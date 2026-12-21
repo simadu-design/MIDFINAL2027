@@ -10,7 +10,7 @@
   <meta property="og:description" content="Buat undangan digital elegan siap pakai. Trial GRATIS 24 jam atau VIP 90 hari (Rp 69.900). Dilengkapi live preview, RSVP, galeri 15 foto, dan musik YouTube." />
   <meta property="og:image" content="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&amp;fit=crop&amp;w=1200&amp;q=80" />
   <meta name="twitter:card" content="summary_large_image" />
-  <title>SIMADU DIGITAL INVITATION v15.0 Final &amp; mens creative</title>
+  <title>SIMADU DIGITAL INVITATION v17.0 Final &amp; mens creative</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
@@ -1700,7 +1700,15 @@
                       : "✓ Konfirmasi RSVP tersimpan di perangkat ini. Terima kasih!",
                     true
                   );
-                  try { rsvpForm.reset(); } catch (_) {}
+                  try {
+                    const _sy = window.scrollY || window.pageYOffset || 0;
+                    rsvpForm.reset();
+                    if (rsvpForm.pax) rsvpForm.pax.value = "1";
+                    requestAnimationFrame(function(){
+                      window.scrollTo(0, _sy);
+                      if (document.scrollingElement) document.scrollingElement.scrollTop = _sy;
+                    });
+                  } catch (_) {}
                 } catch (err) {
                   showRsvpNotif(
                     "✗ Gagal mengirim RSVP: " + (err && err.message ? err.message : "Terjadi kesalahan."),
@@ -4396,7 +4404,7 @@
     window.addEventListener("message", (ev) => {
       if (ev && ev.data && ev.data.type === "SIMADU_RSVP" && ev.data.payload) {
         handleGuestRsvp(ev.data.payload);
-        if (STATE.activeMenu === "admin" && ADMIN_SUBTAB === "rsvp") renderApp();
+        if (!window.__SIMADU_PURE_GUEST__ && STATE.activeMenu === "admin" && ADMIN_SUBTAB === "rsvp") renderApp();
       }
       if (ev && ev.data && ev.data.type === "SIMADU_MUSIC_STATE") {
         MUSIC_ON = !!ev.data.playing;
@@ -4466,7 +4474,7 @@
       );
       if (dup) return;
       STATE.rsvps.unshift({
-        id: "RSVP-" + Date.now().toString().slice(-5),
+        id: "RSVP-" + Date.now().toString().slice(-6) + "-" + Math.random().toString(36).slice(2, 5),
         invId: payload.invId || (getEditingInv() && getEditingInv().id) || "",
         guest: payload.guest,
         status: payload.status || "Hadir",
