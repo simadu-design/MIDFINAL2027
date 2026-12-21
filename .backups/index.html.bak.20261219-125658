@@ -1,0 +1,1452 @@
+<!doctype html>
+<!-- SIMADU DIGITAL INVITATION v21-editor-complete | Consolidated single-file build (v17-merged base + Full Form Editor) -->
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+  <meta name="theme-color" content="#0284C7">
+  <meta name="description" content="SIMADU DIGITAL INVITATION &amp; MENS CREATIVE — Platform Undangan Digital Premium, PWA &amp; APK.">
+  <link rel="icon" type="image/png" href="sid2.png">
+  <link rel="apple-touch-icon" href="sid2.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <title>SIMADU DIGITAL INVITATION &amp; MENS CREATIVE</title>
+  <style>
+    :root {
+      --g: #0284C7; --g2: #0369A1; --g-soft: #E0F2FE; --gold: #38BDF8; --gold-l: #BAE6FD;
+      --accent-dark: #0C4A6E; --iv: #F8FCFF; --card-bg: rgba(255, 255, 255, 0.94);
+      --text: #0F172A; --muted: #475569; --border: #BAE6FD; --danger: #DC2626; --ok: #16A34A;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: #F0F9FF; color: var(--text); font: 14px/1.45 'Plus Jakarta Sans', 'Trebuchet MS', sans-serif; }
+    body.guest-mode { background: #0C4A6E; overflow-x: hidden; }
+    body.guest-mode #appHeader, body.guest-mode #appMain, body.guest-mode #appFooter, body.guest-mode #bottomNav, body.guest-mode #floatingWaBtn { display: none !important; }
+    a { color: inherit; text-decoration: none; }
+    button, select, .btn, .chip, .admin-tab, .badge, label { font-family: 'Plus Jakarta Sans', sans-serif; }
+    input, textarea { font-family: 'Plus Jakarta Sans', 'Trebuchet MS', sans-serif; }
+    button { cursor: pointer; }
+    .top { background: linear-gradient(135deg, #0284C7, #0369A1); color: #fff; padding: 10px 4%; display: flex; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 2px solid #7DD3FC; position: sticky; top: 0; z-index: 40; box-shadow: 0 4px 14px rgba(2, 132, 199, 0.18); }
+    .brand { font-weight: 800; letter-spacing: .04em; cursor: pointer; font-size: 13px; line-height: 1.15; display: flex; align-items: center; gap: 8px; }
+    .brand-icon { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid #E0F2FE; background: rgba(255,255,255,0.16); display: grid; place-items: center; color: #fff; font-size: 14px; flex-shrink: 0; overflow: hidden; }
+    .brand-icon img { width: 100%; height: 100%; object-fit: cover; }
+    .brand small { display: block; color: #E0F2FE; font-size: 8px; font-weight: 600; letter-spacing: .16em; }
+    .top-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+    .badge-admin { background: #16a34a; color: #fff; font-size: 9px; padding: 2px 6px; border-radius: 99px; font-weight: 800; margin-left: 4px; }
+    .btn { border: 1px solid #BAE6FD; border-radius: 9px; padding: 7px 11px; background: #fff; color: var(--accent-dark); font-weight: 700; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; transition: transform .12s, opacity .12s, background .12s; }
+    .btn:active { transform: scale(.97); }
+    .btn.gold { background: linear-gradient(135deg, #38BDF8, #0284C7); border-color: #0284C7; color: #fff; }
+    .btn.dark { background: #0C4A6E; border-color: #0C4A6E; color: #fff; }
+    .btn.green { background: #16a34a; border-color: #15803d; color: #fff; }
+    .btn.danger { background: #FEF2F2; border-color: #FECACA; color: var(--danger); }
+    .btn.red { background: #dc2626; border-color: #b91c1c; color: #fff; }
+    .btn.sm { padding: 5px 8px; font-size: 11px; border-radius: 7px; }
+    .btn.wide { width: 100%; }
+    .wrap { max-width: 1440px; margin: 0 auto; padding: 14px 12px 96px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .panel-box { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; box-shadow: 0 4px 14px rgba(2,132,199,0.06); }
+    .field { width: 100%; padding: 9px 11px; border: 1px solid #BAE6FD; border-radius: 8px; margin: 4px 0 10px; background: #F8FCFF; color: var(--text); }
+    .field:focus { outline: none; border-color: #0284C7; background: #fff; }
+    label { font-size: 12px; font-weight: 700; color: var(--accent-dark); display: block; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    .four { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .hero { background: linear-gradient(135deg, #0284C7 0%, #38BDF8 60%, #7DD3FC 100%); color: #fff; border-radius: 16px; padding: clamp(18px,4vw,42px); display: flex; justify-content: space-between; align-items: center; gap: 16px; border: 1px solid #BAE6FD; box-shadow: 0 10px 26px rgba(2, 132, 199, 0.18); }
+    .hero h1 { font: 700 clamp(24px,4.5vw,46px)/1.08 'Playfair Display', serif; margin: 8px 0; color: #fff; }
+    .hero p { margin: 0 0 14px; color: #F0F9FF; max-width: 560px; font-size: 13px; }
+    .hero-stats { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .stat-pill { background: rgba(255,255,255,.22); border: 1px solid rgba(255,255,255,.55); color: #fff; padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+    .hero-art { font-size: 72px; user-select: none; }
+    .sec-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; margin: 22px 0 10px; flex-wrap: wrap; }
+    .sec-head small { color: #0284C7; font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; display: block; }
+    .sec-head h2 { margin: 2px 0 0; color: var(--accent-dark); font: 700 clamp(18px,2.5vw,24px) 'Playfair Display', serif; }
+    .sec-head p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .toolbar { display: flex; gap: 8px; margin: 10px 0 6px; }
+    .filters { display: flex; gap: 6px; overflow-x: auto; padding: 6px 0 10px; scrollbar-width: none; }
+    .filters::-webkit-scrollbar { display: none; }
+    .chip { white-space: nowrap; border: 1px solid var(--border); border-radius: 99px; padding: 6px 12px; background: #fff; color: var(--accent-dark); font-weight: 600; font-size: 12px; }
+    .chip.active { background: var(--g); color: #fff; border-color: var(--g); }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .card { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: #fff; box-shadow: 0 6px 18px rgba(2,132,199,.10); display: flex; flex-direction: column; }
+    .cover-stage { position: relative; width: 100%; aspect-ratio: 9/13; overflow: hidden; background: #0C4A6E; }
+    .cover-scaler { position: absolute; top: 0; left: 0; width: 390px; height: 564px; transform-origin: 0 0; pointer-events: none; }
+    .cover-scaler iframe { width: 390px; height: 564px; border: 0; display: block; background: #0C4A6E; }
+    .card-body { background: var(--card-bg); padding: 8px; flex: 1; display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--border); }
+    .card-meta { display: flex; justify-content: space-between; gap: 4px; font-size: 9px; font-weight: 800; color: #0284C7; text-transform: uppercase; }
+    .card-title { margin: 0; font-size: 12px; font-weight: 800; color: var(--accent-dark); line-height: 1.25; }
+    .card-price { font-size: 11px; font-weight: 700; color: #0369A1; }
+    .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: auto; padding-top: 4px; }
+    .card-actions .wide { grid-column: 1 / -1; }
+    .card-actions .btn { padding: 5px 4px; font-size: 10px; border-radius: 6px; }
+    .cat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .cat-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 6px; cursor: pointer; transition: transform .12s, border-color .12s; }
+    .cat-card:hover { transform: translateY(-2px); border-color: var(--g); }
+    .cat-icon { width: 32px; height: 32px; border-radius: 8px; background: var(--g-soft); color: var(--g); display: grid; place-items: center; font-size: 15px; }
+    .cat-card b { color: var(--accent-dark); font-size: 13px; }
+    .cat-card p { margin: 0; font-size: 11px; color: var(--muted); line-height: 1.35; flex: 1; }
+    .cat-foot { display: flex; justify-content: space-between; align-items: center; font-size: 10px; font-weight: 700; color: #0284C7; border-top: 1px solid #E0F2FE; padding-top: 6px; }
+    .rules-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .rule-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 13px; }
+    .rule-card b { display: block; color: var(--accent-dark); font-size: 13px; margin-bottom: 6px; }
+    .rule-card ul { margin: 0; padding-left: 16px; font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .rule-card li { margin-bottom: 3px; }
+
+    /* EDITOR V21 ACCORDION & DEVICE PREVIEW */
+    .editor-top-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .editor-layout { display: grid; grid-template-columns: 380px 1fr; gap: 14px; align-items: start; }
+    .editor-preview-sticky { position: sticky; top: 68px; }
+    .live-preview-box { border: 2px solid var(--g); border-radius: 16px; overflow: hidden; background: #0C4A6E; box-shadow: 0 10px 26px rgba(2,132,199,.22); }
+    .live-preview-head { background: #0369A1; color: #E0F2FE; padding: 6px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 10px; font-weight: 800; letter-spacing: .06em; gap: 6px; flex-wrap: wrap; }
+    .live-preview-box.desktop-mode iframe { width: 100%; height: 520px; }
+    .live-preview-box iframe { width: 100%; height: 560px; border: 0; display: block; background: #0C4A6E; }
+    .sec-num { display: flex; justify-content: space-between; align-items: center; margin: 0; color: var(--accent-dark); font-size: 12.5px; font-weight: 800; cursor: pointer; user-select: none; }
+    .acc-body { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #BAE6FD; }
+    .panel-box.open .acc-body { display: block; }
+    .acc-chev { font-size: 12px; color: #0284C7; transition: transform .15s; }
+    .panel-box.open .acc-chev { transform: rotate(180deg); }
+    .sub-card { background: #F8FCFF; border: 1px solid #BAE6FD; border-radius: 10px; padding: 9px 10px; margin-bottom: 8px; }
+    .gallery-15-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+    .gal-slot { position: relative; aspect-ratio: 1/1; border: 1.5px dashed #7DD3FC; border-radius: 8px; background: #F8FCFF; display: grid; place-items: center; font-size: 10px; color: var(--muted); overflow: hidden; cursor: pointer; text-align: center; }
+    .gal-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .gal-slot .slot-num { position: absolute; top: 2px; left: 2px; background: rgba(2,132,199,.9); color: #fff; font-size: 8px; padding: 1px 4px; border-radius: 4px; font-weight: 700; }
+    .gal-slot .slot-del { position: absolute; top: 2px; right: 2px; background: rgba(220,38,38,.9); color: #fff; border: 0; font-size: 10px; width: 16px; height: 16px; border-radius: 50%; padding: 0; line-height: 1; }
+    .bg-grid-v21 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .bg-slot-card { background: #F8FCFF; border: 1px solid var(--border); border-radius: 10px; padding: 9px; }
+    .bg-slot-card b { display: block; font-size: 11px; color: var(--accent-dark); margin-bottom: 5px; }
+    .bg-thumb { width: 100%; height: 42px; object-fit: cover; border-radius: 6px; margin-bottom: 5px; display: none; border: 1px solid var(--border); }
+    .opacity-ctrl { margin-top: 6px; padding-top: 5px; border-top: 1px dashed #BAE6FD; }
+    .opacity-ctrl label { display: flex; justify-content: space-between; font-size: 9.5px; margin-bottom: 2px; }
+    .opacity-ctrl input[type="range"] { width: 100%; accent-color: #0284C7; margin: 2px 0; }
+    .eq-bars { display: inline-flex; gap: 2px; align-items: flex-end; height: 12px; }
+    .eq-bars i { display: block; width: 3px; height: 5px; background: #16a34a; border-radius: 2px; animation: eqAnim .7s infinite ease-in-out; }
+    .eq-bars i:nth-child(2) { animation-delay: .15s; height: 10px; }
+    .eq-bars i:nth-child(3) { animation-delay: .3s; height: 7px; }
+    @keyframes eqAnim { 0%,100%{transform:scaleY(.4)} 50%{transform:scaleY(1.25)} }
+
+    .slot-box { background: #F0F9FF; border: 1.5px solid #7DD3FC; border-radius: 12px; padding: 12px; margin: 12px 0; }
+    .admin-hero { background: linear-gradient(135deg, #0284C7, #0C4A6E); color: #fff; border: 1px solid #7DD3FC; border-radius: 14px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .admin-hero small { color: #BAE6FD; font-size: 10px; font-weight: 700; letter-spacing: .12em; display: block; }
+    .admin-hero h2 { margin: 2px 0 0; font: 700 22px 'Playfair Display', serif; }
+    .admin-hero-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .admin-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px; }
+    .admin-tab { border: 1px solid var(--border); border-radius: 10px; padding: 8px 6px; background: #fff; color: var(--accent-dark); font-weight: 700; font-size: 11px; line-height: 1.2; text-align: center; display: flex; align-items: center; justify-content: center; min-height: 38px; word-break: break-word; }
+    .admin-tab.active { background: var(--g); color: #fff; border-color: var(--g); box-shadow: 0 3px 10px rgba(2,132,199,0.22); }
+    @media (min-width: 768px) { .admin-tabs { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+    .stat-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .stat-card small { display: block; font-size: 10px; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+    .stat-card b { font-size: 20px; color: var(--accent-dark); }
+    .item-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; border-bottom: 1px solid #E0F2FE; padding: 10px 0; }
+    .item-row:last-child { border-bottom: 0; }
+    .compact-footer { background: linear-gradient(135deg, #0284C7, #0369A1); color: #fff; padding: 18px 4% 88px; border-top: 2px solid #7DD3FC; text-align: center; }
+    .footer-brand-stack { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 4px; }
+    .footer-brand-stack .f-line1 { font-size: 14px; font-weight: 800; letter-spacing: .08em; color: #fff; }
+    .footer-brand-stack .f-line2 { font-size: 12px; font-weight: 600; color: #E0F2FE; letter-spacing: .04em; }
+    .footer-brand-stack .f-line3 { font-size: 13px; font-weight: 700; color: #fff; margin-top: 2px; }
+    .footer-brand-stack .f-line3 a { color: #fff; text-decoration: underline; }
+    .bottom { display: grid; position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 2px solid #BAE6FD; grid-template-columns: repeat(4, 1fr); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); z-index: 45; box-shadow: 0 -4px 16px rgba(2,132,199,0.12); }
+    .bottom.has-admin { grid-template-columns: repeat(5, 1fr); }
+    .bottom button { background: none; border: 0; color: #475569; font-size: 11px; font-weight: 700; padding: 4px 2px; border-radius: 8px; }
+    .bottom button.active { background: #E0F2FE; color: #0284C7; }
+    .bottom span { display: block; font-size: 19px; line-height: 1.1; }
+    #floatingWaBtn { position: fixed; right: 16px; bottom: 84px; width: 54px; height: 54px; border-radius: 50%; background: #25D366; color: #fff; border: 2.5px solid #fff; box-shadow: 0 8px 22px rgba(37, 211, 102, 0.45); display: flex; align-items: center; justify-content: center; z-index: 55; cursor: grab; touch-action: none; user-select: none; }
+    #floatingWaBtn svg { width: 30px; height: 30px; fill: #fff; pointer-events: none; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(12,74,110,.68); z-index: 60; place-items: center; padding: 12px; }
+    .modal.open { display: grid; }
+    .modal-box { background: #fff; border-radius: 16px; width: 100%; max-width: 460px; overflow: hidden; border: 2px solid var(--g); }
+    .modal-body iframe { width: 100%; height: 64vh; border: 0; display: block; }
+    #publicInvitationOverlay { display: none; position: fixed; inset: 0; z-index: 90; background: #0C4A6E; }
+    #publicInvitationOverlay.open { display: block; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 10px; font-weight: 800; background: #E0F2FE; color: #0369A1; }
+    .badge.ok { background: #dcfce7; color: #166534; }
+    .badge.lock { background: #fee2e2; color: #991b1b; }
+    .vip-crown-badge { display: inline-flex; align-items: center; gap: 5px; background: linear-gradient(135deg, #FDE047, #EAB308, #CA8A04); color: #1E293B; border: 1.5px solid #FEF08A; padding: 3px 10px; border-radius: 999px; font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+    #floatingToast { position: fixed; left: 50%; top: 64px; transform: translate(-50%, -14px); background: linear-gradient(135deg, #0C4A6E, #0284C7); color: #fff; border: 1.5px solid #7DD3FC; border-radius: 12px; padding: 9px 14px; font-size: 11.5px; font-weight: 700; box-shadow: 0 10px 26px rgba(2, 132, 199, 0.38); z-index: 120; opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; max-width: 92vw; text-align: center; }
+    #floatingToast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+    .uk-card { border: 1.5px solid var(--border); border-radius: 12px; padding: 10px; margin-bottom: 10px; background: #F8FCFF; display: grid; grid-template-columns: 96px 1fr; gap: 10px; align-items: center; }
+    .uk-thumb-stage { position: relative; width: 96px; aspect-ratio: 9/13; border-radius: 8px; overflow: hidden; border: 1.5px solid #7DD3FC; background: #0C4A6E; }
+    .uk-thumb-scaler { position: absolute; top: 0; left: 0; width: 390px; height: 564px; transform: scale(0.246); transform-origin: 0 0; pointer-events: none; }
+    .uk-thumb-scaler iframe { width: 390px; height: 564px; border: 0; display: block; }
+    .uk-actions { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 7px; }
+    @media (max-width: 980px) {
+      .editor-layout { grid-template-columns: 1fr; }
+      .editor-preview-sticky { position: static; }
+      .four { grid-template-columns: repeat(2, 1fr); }
+      .rules-grid, .three, .two, .bg-grid-v21 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      body { font-size: 10.5px; line-height: 1.35; }
+      .wrap { padding: 6px 6px 68px; }
+      .panel-box { padding: 9px; border-radius: 10px; margin-bottom: 8px; }
+      .field { padding: 6px 8px; margin: 2px 0 6px; font-size: 10.5px; border-radius: 6px; }
+      .live-preview-box iframe { height: 320px; }
+      .grid, .cat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="publicInvitationOverlay"></div>
+  <div class="modal" id="publishModal" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="modal-box" style="max-width:420px">
+      <div style="background:linear-gradient(135deg,#0284C7,#0369A1);color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center">
+        <b>&#128640; Panel Publish Undangan</b>
+        <button type="button" class="btn sm" onclick="document.getElementById('publishModal').classList.remove('open')">&#10005;</button>
+      </div>
+      <div style="padding:14px">
+        <div style="font-size:12px;color:#0C4A6E;margin-bottom:6px">Link Undangan Aktif:</div>
+        <div id="pubModalUrl" style="background:#F0F9FF;border:1px solid #BAE6FD;border-radius:8px;padding:8px 10px;font-size:11px;word-break:break-all;color:#0C4A6E;margin-bottom:10px"></div>
+        <label>Nama Tamu (?to=...)</label>
+        <input class="field" id="pubModalGuest" value="Tamu Kehormatan" oninput="window.updatePublishModalUrl()">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+          <button type="button" class="btn" onclick="window.copyPublishModalUrl()">&#128203; Salin Link</button>
+          <button type="button" class="btn green" onclick="window.sharePublishModalWa()">&#128172; Share WA</button>
+          <button type="button" class="btn dark" onclick="window.openPublishModalUrl()">&#127760; Buka Link</button>
+          <button type="button" class="btn gold" onclick="window.nativeSharePublishModal()">&#128228; Share Lainnya</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal" id="lockedPayModal" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="modal-box" style="max-width:340px;width:calc(100% - 24px);max-height:86vh;overflow-y:auto;border-color:#DC2626;border-radius:12px">
+      <div style="background:linear-gradient(135deg,#DC2626,#991B1B);color:#fff;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;font-size:12px">
+        <b>&#128274; Link Terkunci / Tambah Slot</b>
+        <button type="button" class="btn sm" style="padding:2px 6px;font-size:10px" onclick="document.getElementById('lockedPayModal').classList.remove('open')">&#10005;</button>
+      </div>
+      <div style="padding:10px 12px;text-align:center;font-size:11.5px;line-height:1.35">
+        <p style="margin:0 0 8px;color:#0F172A">Gratis: <b>1 link (Trial 24 jam)</b>. VIP: <b>1 link aktif</b>. Tambah link baru wajib beli lagi &amp; konfirmasi ke Admin.</p>
+        <div style="background:#FEF2F2;border:1.5px solid #FECACA;border-radius:8px;padding:6px 8px;margin-bottom:8px">
+          <div style="font-size:10px;color:#991B1B;font-weight:700">Biaya Aktivasi / Tambah 1 Link VIP (90 Hari)</div>
+          <div id="lockPayPrice" style="font-size:18px;font-weight:800;color:#DC2626;margin:1px 0">Rp 69.900</div>
+        </div>
+        <div id="lockPayBanks" style="text-align:left;background:#F8FCFF;border:1px solid #BAE6FD;border-radius:8px;padding:7px 9px;font-size:10.5px;margin-bottom:8px"></div>
+        <div id="lockPayQris" style="margin-bottom:8px"></div>
+        <button type="button" class="btn green wide" style="padding:7px 10px;font-size:11.5px" onclick="window.requestActivateLinkWa()">&#128172; Aktifkan Link ke Admin (WA)</button>
+      </div>
+    </div>
+  </div>
+  <div id="floatingToast" role="status" aria-live="polite"></div>
+  <div id="floatingWaBtn" title="Chat WhatsApp Admin">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M19.11 17.205c-.372 0-1.088 1.39-1.518 1.39a.63.63 0 0 1-.315-.1c-.802-.402-1.504-.817-2.163-1.447-.545-.516-1.146-1.29-1.46-1.963a.426.426 0 0 1-.073-.215c0-.33.99-.945.99-1.49 0-.143-.73-2.09-.832-2.335-.143-.372-.214-.487-.6-.487-.187 0-.36-.043-.53-.043-.302 0-.53.115-.746.315-.688.645-1.032 1.318-1.06 2.264v.114c-.015.99.472 1.977 1.017 2.78 1.23 1.82 2.506 3.41 4.554 4.34.616.287 2.035.888 2.722.888.817 0 2.15-.515 2.478-1.318.13-.33.244-.73.244-1.088 0-.058 0-.144-.03-.215-.1-.172-2.434-1.39-2.678-1.39zm-2.908 7.593c-1.747 0-3.48-.53-4.942-1.49L7.793 24.41l1.132-3.337a8.955 8.955 0 0 1-1.72-5.272c0-4.955 4.04-8.995 8.997-8.995S25.2 10.845 25.2 15.8c0 4.958-4.04 8.998-8.998 8.998zm0-19.798c-5.96 0-10.8 4.842-10.8 10.8 0 1.964.53 3.898 1.546 5.574L5 27.176l5.974-1.92a10.807 10.807 0 0 0 16.03-9.455c0-5.958-4.842-10.8-10.802-10.8z"/></svg>
+  </div>
+  <header class="top" id="appHeader">
+    <div class="brand" onclick="panel('home')">
+      <span class="brand-icon"><img src="sid2.png" alt="SD" onerror="this.style.display='none';this.parentElement.innerHTML='&#9993;'"></span>
+      <div>SIMADU DIGITAL INVITATION<small>&amp; MENS CREATIVE</small></div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn sm" id="btnInstallPwa">Install PWA</button>
+      <button type="button" class="btn dark sm" id="btnInstallApk" onclick="window.triggerDirectApkInstall()">APK</button>
+      <button type="button" class="btn dark sm" id="btnHeaderAdmin" style="display:none" onclick="panel('admin')">Master Admin <span class="badge-admin">ADMIN</span></button>
+      <button type="button" class="btn sm" id="btnHeaderAuth" onclick="panel('profil')">Login / Daftar</button>
+    </div>
+  </header>
+  <main class="wrap" id="appMain">
+    <section id="home" class="panel active">
+      <div class="hero">
+        <div>
+          <small style="color:#E0F2FE;letter-spacing:.18em;font-weight:700">UNDANGAN DIGITAL PREMIUM</small>
+          <h1>Rayakan momen,<br><i>dengan elegan.</i></h1>
+          <p>Pilih tema animasi, uji coba gratis 24 jam, atau aktifkan VIP 90 hari untuk membagikan undangan ke semua tamu.</p>
+          <div class="hero-stats">
+            <span class="stat-pill" id="statThemes">12 Tema Aktif</span>
+            <span class="stat-pill">11 Kategori Acara</span>
+            <span class="stat-pill">PWA &amp; APK</span>
+          </div>
+          <button type="button" class="btn" style="background:#fff;color:#0284C7;border-color:#fff" onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})">Jelajahi Katalog &rarr;</button>
+        </div>
+        <div class="hero-art">&#128140;</div>
+      </div>
+      <div class="sec-head" id="catalog"><div><small>ETALASE TEMA</small><h2>Katalog Tema Undangan</h2></div></div>
+      <div class="toolbar">
+        <input class="field" id="searchInput" style="margin:0;flex:1" placeholder="Cari tema atau kategori..." oninput="drawCatalog()">
+        <button type="button" class="btn" onclick="resetCatalogFilter()">Reset Filter</button>
+      </div>
+      <div class="filters" id="filterChips"></div>
+      <div class="grid" id="catalogGrid"></div>
+      <div class="sec-head"><div><small>KOLEKSI TERKURASI</small><h2>11 Kategori Acara Khusus</h2><p>Setiap kategori memiliki desain, ornamen, doa, dan struktur acara tersendiri.</p></div><button type="button" class="btn sm" onclick="resetCatalogFilter();document.getElementById('catalog').scrollIntoView({behavior:'smooth'})">Lihat Semua Kategori &rarr;</button></div>
+      <div class="cat-grid" id="specialCatGrid"></div>
+      <div class="sec-head"><div><small>INFORMASI RESMI LAYANAN</small><h2>Aturan Pembelian, Masa Aktif, Paket VIP &amp; Gratis Trial</h2></div></div>
+      <div class="rules-grid" id="officialRulesGrid"></div>
+    </section>
+
+    <!-- 2. EDITOR UNDANGAN DIGITAL V21 COMPLETE -->
+    <section id="editor" class="panel">
+      <div class="editor-top-bar">
+        <div>
+          <small style="color:#0284C7;font-size:10px;font-weight:800;letter-spacing:.1em">LIVE CUSTOMIZER V21 &bull; AUTOSAVE AKTIF</small>
+          <h2 style="margin:0;font:700 22px 'Playfair Display',serif;color:var(--accent-dark)">Editor Undangan Digital</h2>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" class="btn" onclick="panel('home')">&larr; Beranda</button>
+          <button type="button" class="btn green sm" id="btnEdSaveThemeHtml" style="display:none" onclick="downloadActiveThemeHtml()">&#11015; Save Tema HTML</button>
+          <button type="button" class="btn gold" id="btnEdSaveCatalog" style="display:none" onclick="saveThemeChanges()">&#128190; Simpan ke Katalog</button>
+          <button type="button" class="btn dark" onclick="saveInvite()">Simpan &amp; Publish</button>
+        </div>
+      </div>
+
+      <div class="editor-layout">
+        <div class="editor-preview-sticky">
+          <div class="live-preview-box" id="editorPreviewBox">
+            <div class="live-preview-head">
+              <span>&#9679; LIVE PREVIEW <span id="edLiveThemeName">blue gold mjl</span></span>
+              <span style="display:inline-flex;gap:4px">
+                <button type="button" class="btn sm" id="btnPrevMobile" onclick="setPreviewDevice('mobile')">HP</button>
+                <button type="button" class="btn sm" id="btnPrevDesktop" onclick="setPreviewDevice('desktop')">Desktop</button>
+                <button type="button" class="btn sm" onclick="openGuestPreviewModal()">Full</button>
+              </span>
+            </div>
+            <iframe id="editorFrame" title="Live Preview Undangan"></iframe>
+          </div>
+          <div class="panel-box" style="margin-top:8px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+            <span id="edAutosaveStatus" style="font-size:10.5px;color:#166534;font-weight:700">&#10004; Autosave siap</span>
+            <span style="display:inline-flex;gap:4px">
+              <button type="button" class="btn sm" onclick="copyPublicUrl()">Salin Link</button>
+              <button type="button" class="btn green sm" onclick="sharePublicUrlWa()">WA</button>
+            </span>
+          </div>
+        </div>
+
+        <div id="editorAccordionRoot">
+          <!-- 0. TEMA, KATEGORI & SLUG -->
+          <div class="panel-box open" data-acc="0">
+            <div class="sec-num" onclick="toggleAcc(this)"><span>0. Tema, Kategori &amp; Slug Undangan</span><span class="acc-chev">&#9660;</span></div>
+            <div class="acc-body">
+              <div class="three">
+                <div>
+                  <label>Kategori Acara</label>
+                  <select class="field" id="edCategorySelect" onchange="onEditorCategoryChange()"></select>
+                </div>
+                <div>
+                  <label>Tema Terpilih</label>
+                  <select class="field" id="edThemeSelect" onchange="onEditorThemeChange()"></select>
+                </div>
+                <div>
+                  <label>Slug / Nama Link</label>
+                  <input class="field" id="edSlug" placeholder="contoh: acara-spesial-963" oninput="scheduleEditorPreview()">
+                </div>
+              </div>
+              <div class="three">
+                <div><label>Warna Utama</label><input class="field" type="color" id="edColorPrimary" value="#0284C7" oninput="scheduleEditorPreview()"></div>
+                <div><label>Warna Aksen</label><input class="field" type="color" id="edColorAccent" value="#38BDF8" oninput="scheduleEditorPreview()"></div>
+                <div><label>Font Undangan</label>
+                  <select class="field" id="edFontFamily" onchange="scheduleEditorPreview()">
+                    <option value="'Playfair Display', Georgia, serif">Playfair Display (Elegan)</option>
+                    <option value="'Plus Jakarta Sans', sans-serif">Plus Jakarta Sans (Modern)</option>
+                    <option value="Georgia, serif">Georgia Classic</option>
+                    <option value="'Trebuchet MS', sans-serif">Trebuchet Clean</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 1. SAMPUL / COVER -->
+          <div class="panel-box open" data-acc="1">
+            <div class="sec-num" onclick="toggleAcc(this)"><span>1. Form Sampul / Cover</span><span class="acc-chev">&#9660;</span></div>
+            <div class="acc-body">
+              <div class="two">
+                <div><label>Judul Undangan</label><input class="field" id="edTitle" oninput="scheduleEditorPreview()"></div>
+                <div><label>Nama Tamu Undangan (Default)</label><input class="field" id="edGuestDefault" value="Tamu Kehormatan" oninput="scheduleEditorPreview()"></div>
+              </div>
+              <div class="two">
+                <div><label>Nama Penyelenggara / Host</label><input class="field" id="edOrg" oninput="scheduleEditorPreview()"></div>
+                <div><label>Tanggal Acara</label><input class="field" id="edDate" oninput="scheduleEditorPreview()"></div>
+              </div>
+              <label>Kalimat Pembuka Sampul</label>
+              <input class="field" id="edCoverOpening" placeholder="Dengan memohon rahmat &amp; ridho Allah SWT..." oninput="scheduleEditorPreview()">
+              <div class="three">
+                <div><label>Foto Cover</label><input class="field" type="file" accept="image/*" onchange="uploadEditorSingleImg(this,'coverPhoto')"></div>
+                <div><label>Background Cover (URL)</label><input class="field" id="edCoverBgUrl" placeholder="https://..." oninput="edMedia.bg1=this.value.trim();scheduleEditorPreview()"></div>
+                <div><label>Upload Background Cover</label><input class="field" type="file" accept="image/*" onchange="uploadPageBg(this,'bg1','bgPrev1')"></div>
+              </div>
+              <div class="three">
+                <div><label>Teks Tombol Buka</label><input class="field" id="edOpenBtnText" value="Buka Undangan" oninput="scheduleEditorPreview()"></div>
+                <div><label>Ukuran Teks (px)</label><input class="field" type="number" id="edCoverFontSize" value="25" min="14" max="48" oninput="scheduleEditorPreview()"></div>
+                <div><label>Posisi &amp; Animasi</label>
+                  <div style="display:flex;gap:4px">
+                    <select class="field" id="edCoverAlign" onchange="scheduleEditorPreview()"><option value="center">Tengah</option><option value="left">Kiri</option><option value="right">Kanan</option></select>
+                    <select class="field" id="edCoverAnim" onchange="scheduleEditorPreview()"><option value="float">Float</option><option value="fade">Fade</option><option value="zoom">Zoom</option></select>
+                  </div>
+                </div>
+              </div>
+              <div class="two">
+                <div><label>Warna Tulisan Cover</label><input class="field" type="color" id="edCoverTextColor" value="#FFFFFF" oninput="scheduleEditorPreview()"></div>
+                <div><label>Font Cover</label><select class="field" id="edCoverFont" onchange="scheduleEditorPreview()"><option value="Georgia, serif">Serif Klasik</option><option value="'Playfair Display', serif">Playfair</option><option value="'Plus Jakarta Sans', sans-serif">Sans Modern</option></select></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. IDENTITAS + 16. KHUSUS KATEGORI -->
+          <div class="panel-box" data-acc="2">
+            <div class="sec-num" onclick="toggleAcc(this)"><span>2. Form Identitas &amp; Data Kategori (<span id="edCatLabel">Majelis Ulama / Pengajian</span>)</span><span class="acc-chev">&#9660;</span></div>
+            <div class="acc-body">
+              <div class="two">
+                <div><label id="edLblSubtitle">Nama Lengkap / Penceramah / Pasangan</label><input class="field" id="edSubtitle" oninput="scheduleEditorPreview()"></div>
+                <div><label>Nama Panggilan</label><input class="field" id="edNickname" oninput="scheduleEditorPreview()"></div>
+              </div>
+              <div class="three">
+                <div><label>Nama Ayah</label><input class="field" id="edFatherName" oninput="scheduleEditorPreview()"></div>
+                <div><label>Nama Ibu</label><input class="field" id="edMotherName" oninput="scheduleEditorPreview()"></div>
+                <div><label>Nama Keluarga / Anak Ke-</label><div style="display:flex;gap:4px"><input class="field" id="edFamilyName" placeholder="Keluarga" oninput="scheduleEditorPreview()"><input class="field" id="edChildOrder" placeholder="Ke-1" style="max-width:74px" oninput="scheduleEditorPreview()"></div></div>
+              </div>
+              <div id="categorySpecificFields" class="sub-card"></div>
+            </div>
+          </div>
+
+          <!-- 3. LOVE STORY / KISAH CINTA -->
+          <div class="panel-box" data-acc="3">
+            <div class="sec-num" onclick="toggleAcc(this)"><span>3. Form Love Story / Kisah Perjalanan</span><span class="acc-chev">&#9660;</span></div>
+            <div class="acc-body">
+              <label>Judul Love Story</label><input class="field" id="edStoryTitle" value="Kisah Perjalanan Kami" oninput="scheduleEditorPreview()">
+              <div class="three">
+                <div><label>Tanggal Pertama Bertemu</label><input class="field" id="edMeetDate" oninput="scheduleEditorPreview()"></div>
+                <div><label>Tanggal Mulai Hubungan</label><input class="field" id="edRelDate" oninput="scheduleEditorPreview()"></div>
+                <div><label>Tanggal Lamaran</label><input class="field" id="edEngageDate" oninput="scheduleEditorPreview()"></div>
+              </div>
+              <div class="two">
+                <div><label>Cerita Pertama Bertemu</label><textarea class="field" id="edMeetStory" rows="2" oninput="scheduleEditorPreview()"></textarea></div>
+                <div><label>Cerita Pendekatan &amp; Lamaran</label><textarea class="field" id="edEngageStory" rows="2" oninput="scheduleEditorPreview()"></textarea></div>
+              </div>
+              <label>Cerita Perjalanan Cinta / Ringkasan</label><textarea class="field" id="edStory" rows="2" oninput="scheduleEditorPreview()"></textarea>
+              <div class="sub-card">
+                <b style="font-size:11.5px;color:var(--accent-dark)">Daftar Cerita (Tambah, Edit, Urutkan, Hapus)</b>
+                <div class="three" style="margin-top:6px">
+                  <input class="field" id="storyItemTitle" placeholder="Judul (cth: Lamaran)">
+                  <input class="field" id="storyItemDate" placeholder="Tanggal (cth: Mei 2025)">
+                  <input class="field" id="storyItemPhoto" placeholder="URL Foto / Kosong">
+                </div>
+                <textarea class="field" id="storyItemDesc" rows="2" placeholder="Isi cerita..."></textarea>
+                <button type="button" class="btn gold sm" onclick="addStoryItem()">+ Tambah Cerita</button>
+                <div id="storyItemsList" style="margin-top:8px"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. DETAIL ACARA -->
+          <div class="panel-box" data-acc="4">
+            <div class="sec-num" onclick="toggleAcc(this)"><span>4. Form Detail Acara &amp; Jadwal</span><span class="acc-chev">&#9660;</span></div>
+            <div class="acc-body">
+              <div class="three">
+                <div><label>Nama Acara</label><input class="field" id="edEventName" oninput="scheduleEditorPreview()"></div>
+                <div><label>Jam Mulai</label><input class="field" id="edStartTime" placeholder="08:00 WIB" oninput="scheduleEditorPreview()"></div>
+                <div><label>Jam Selesai</label><input class="field" id="edEndTime" placeholder="11:00 WIB" oninput="scheduleEditorPreview()"></div>
+              </div>
+              <div class="three">
+                <div><label>Lokasi Acara</label><input class="field" id="edLocation" oninput="scheduleEditorPreview()"></div>
+                <div><label>Nama Gedung / Tempat</label><input class="field" id="edVenue" oninput="scheduleEditorPreview()"></div>
+                <div><label>Dress Code</label><input class="field" id="edDressCode" oninput="scheduleEditorPreview()"></div>
+              </div>
+              <label>Alamat Lengkap</label><input class="field" id="edAddress" oninput="scheduleEditorPreview()">
+              <div class="two">
+                <div><label>Link Google Maps</label><input class="field" id="edMaps" oninput="scheduleEditorPreview()"></div>
+                <div><label>Label Tombol Petunjuk Arah</label><input class="field" id="edMapsBtnText" value="Petunjuk Arah" oninput="scheduleEditorPreview()"></div>
+              </div>
+              <div class="two">
+                <div><label>Waktu &amp; Tempat Sesi 1</label><input class="field" id="edSesi1" oninput="scheduleEditorPreview()"></div>
+                <div><label>Waktu &amp; Tempat Sesi 2</label><input class="field" id="edSesi2" oninput="scheduleEditorPreview()"></div>
+              </div>
+              <label>Keterangan Acara</label><textarea class="field" id="edEventNote" rows="2" oninput="scheduleEditorPreview()"></textarea>
+              <div class="sub-card">
+                <b style="font-size:11.5px;color:var(--accent-dark)">Jadwal Acara Tambahan</b>
+                <div class="three" style="margin-top:6px">
+                  <input class="field" id="schedName" placeholder="Nama Sesi (cth: Akad)">
+                  <input class="field" id="schedTime" placeholder="Jam (cth: 08.00 WIB)">
+                  <input class="field" id="schedPlace" placeholder="Lokasi Sesi">
+                </div>
+                <button type="button" class="btn dark sm" onclick="addScheduleItem()">+ Tambah Jadwal Acara</button>
+                <div id="scheduleItemsList" style="margin-top:8px"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. TURUT MENGUNDANG -->
+          <div class="panel-box" data-acc="5">
+            <div class="sec-num" onclick="toggleAcc(this)"><span>5. Form Turut Mengundang</span><span class="acc-chev">&#9660;</span></div>
+            <div class="acc-body">
+              <div class="two">
+                <div><label>Judul Turut Mengundang</label><input class="field" id="edCoHostTitle" value="Turut Mengundang" oninput="scheduleEditorPreview()"></div>
+                <div style="display:flex;align-items:flex-end;padding-bottom:10px"><label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="edCoHostVisible" checked onchange="scheduleEditorPreview()"> Tampilkan Bagian Turut Mengundang</label></div>
+              </div>
+              <div class="two">
+                <div><label>Keluarga Pihak Pertama</label><input class="field" id="edFam1" oninput="scheduleEditorPreview()"></div>
+                <div><label>Keluarga Pihak Kedua</label><input class="field" id="edFam2" oninput="scheduleEditorPreview()"></div>
+              </div>
+              <div class="sub-card">
+                <div class="three">
+                  <select class="field" id="coHostRole"><option>Orang Tua</option><option>Kerabat</option><option>Sesepuh</option><option>Tokoh Masyarakat</option><option>Pejabat</option></select>
+                  <input class="field" id="coHostName" placeholder="Nama Lengkap">
+                  <input class="field" id="coHostTitle" placeholder="Jabatan / Gelar">
+                </div>
+                <button type="button" class="btn gold sm" onclick="addCoHostItem()">+ Tambah Nama</button>
+                <div id="coHostList" style="margin-top:8px"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6. RSVP / KONFIRMASI KEHADIRAN -->
+          <div class="panel-box" data-acc="6">
+            <div class="sec-num" onclick="toggleAcc(this)"><span>6. Form RSVP &amp; Rekap Kehadiran (Supabase)</span><span class="acc-chev">&#9660;</span></div>
+            <div class="acc-body">
+              <div class="three">
+                <input class="field" id="rsvpQuickName" placeholder="Nama Tamu">
+                <input class="field" id="rsvpQuickWa" placeholder="No. WhatsApp">
+                <select class="field" id="rsvpQuickStatus"><option value="hadir">Hadir</option><option value="tidak_hadir">Tidak Hadir</option><option value="ragu">Masih Ragu</option></select>
+              </div>
+              <div class="three">
+                <input class="field" type="number" id="rsvpQuickCount" min="1" value="1" placeholder="Jumlah Tamu">
+                <input class="field" type="number" id="rsvpQuickComp" min="0" value="0" placeholder="Pendamping">
+                <input class="field" id="rsvpQuickMsg" placeholder="Pesan tambahan">
+              </div>
+              <button type="button" class="btn green sm" onclick="submitEditorRsvp()">Kirim RSVP ke Database</button>
+              <div id="editorRsvpSummary" style="margin-top:8px;font-size:11.5px;font-weight:700;color:var(--accent-dark)"></div>
+              <div id="editorRsvpList" style="margin-top:6px"></div>
+            </div>
+          </div>
+
+          <!-- 7. GALERI FOTO (MAX 15) & VIDEO -->
+          <div class="panel-box open" data-acc="7">
+            <div class="sec-num" onclick="toggleAcc(this)"><span>7. Form Galeri Foto (Maks. 15) &amp; Video</span><span class="acc-chev">&#9660;</span></div>
+            <div class="acc-body">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+                <span style="font-size:11.5px;font-weight:700;color:#0284C7" id="edGalleryCount">0/15 Terisi</span>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <label class="btn gold sm" style="margin:0">+ Upload Sekaligus<input type="file" accept="image/*" multiple style="display:none" onchange="uploadGalleryBatch(this)"></label>
+                  <button type="button" class="btn sm" onclick="clearGallery15()">Kosongkan</button>
+                </div>
+              </div>
+              <input type="file" id="singleGalInput" accept="image/*" style="display:none" onchange="onSingleGalSlotPicked(this)">
+              <div class="gallery-15-grid" id="gallery15Grid"></div>
+              <div class="three" style="margin-top:8px">
+                <div><label>Rasio Foto</label><select class="field" id="edGalRatio" onchange="scheduleEditorPreview()"><option value="1/1">1:1 Kotak</option><option value="4/5">4:5 Portrait</option><option value="16/9">16:9 Landscape</option></select></div>
+                <div><label>Animasi &amp; Bingkai</label><div style="display:flex;gap:4px"><select class="field" id="edGalAnim" onchange="scheduleEditorPreview()"><option value="fade">Fade</option><option value="zoom">Zoom</option></select><select class="field" id="edGalFrame" onchange="scheduleEditorPreview()"><option value="none">Tanpa Bingkai</option><option value="gold">Bingkai Gold</option><option value="polaroid">Polaroid</option></select></div></div>
+                <div><label>Mode Slide</label><select class="field" id="edGalMode" onchange="scheduleEditorPreview()"><option value="grid">Grid + Manual</option><option value="auto">Slide Otomatis</option></select></div>
+              </div>
+              <div class="two">
+                <div><label>Link Video (YouTube / MP4)</label><input class="field" id="edVideoUrl" placeholder="https://..." oninput="scheduleEditorPreview()"></div>
+                <div><label>Upload Video Lokal</label><input class="field" type="file" accept="video/*" onchange="uploadEditorVideo(this)"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 8. KATA-KATA & SAMBUTAN -->
+          <div class="panel-box" data-acc="8">
+            <div class="sec-num" onclick="toggleAcc(this)"><span>8. Form Kata-Kata &amp; Sambutan</span><span class="acc-chev">&#9660;</span></div>
+            <div class="acc-body">
+              <div class="two">
+                <div><label>Kata Pembuka</label><textarea class="field" id="edKataPembuka" rows="2" oninput="scheduleEditorPreview()"></textarea></div>
+                <div><label>Kata Pengantar</label><textarea class="field" id="edKataPengantar" rows="2" oninput="scheduleEditorPreview()"></textarea></div>
+              </div>
+              <div class="two">
+                <div><label>Sambutan Keluarga</label><textarea class="field" id="edKataKeluarga" rows="2" oninput="scheduleEditorPreview()"></textarea></div>
+                <div><label>Kalimat Undangan &amp; Restu</label><textarea class="field" id="edKataUndangan" rows="2" oninput="scheduleEditorPreview()"></textarea></div>
+              </div>
+              <div class="two">
+                <div><label>Permohonan Maaf &amp; Penghormatan</label><textarea class="field" id="edKataMaaf" rows="2" oninput="scheduleEditorPreview()"></textarea></div>
+                <div><label>Kata Penutup &amp; Terima Kasih</label><textarea class="field" id="edKataPenutup" rows="2" oninput="scheduleEditorPreview()"></textarea></div>
+              </div>
+              <div class="three">
+                <input class="field" id="customTextLabel" placeholder="Label Teks Sendiri">
+                <input class="field" id="customTextVal" placeholder="Isi Teks">
+                <button type="button" class="btn dark sm" onclick="addCustomTextItem()">+ Tambah Teks</button>
+              </div>
+              <div id="customTextList"></div>
+            </div>
+          </div>
+
+          <!-- 9. DOA & AYAT SUCI -->
+          <div class="panel-box" data-acc="9">
+            <div class="sec-num" onclick="toggleAcc(this)"><span>9. Form Doa &amp; Ayat Suci</span><span class="acc-chev">&#9660;</span></div>
+            <div class="acc-body">
+              <div class="two">
+                <div><label>Bismillah / Kaligrafi Arab</label><input class="field" id="edBismillah" value="بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ" oninput="scheduleEditorPreview()"></div>
+                <div><label>Surat &amp; Ayat</label><input class="field" id="edSurahRef" placeholder="QS. Ar-Rum: 21" oninput="scheduleEditorPreview()"></div>
+              </div>
+              <label>Teks Arab / Doa Kategori</label><textarea class="field" id="edArabicText" rows="2" oninput="scheduleEditorPreview()"></textarea>
+              <div class="two">
+                <div><label>Bacaan Latin</label><textarea class="field" id="edLatinText" rows="2" oninput="scheduleEditorPreview()"></textarea></div>
+                <div><label>Terjemahan / Hadis</label><textarea class="field" id="edQuote" rows="2" oninput="scheduleEditorPreview()"></textarea></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 10. AMPLOP DIGITAL -->
+          <div class="panel-box" data-acc="10">
+            <div class="sec-num" onclick="toggleAcc(this)"><span>10. Form Amplop Digital &amp; Hadiah</span><span class="acc-chev">&#9660;</span></div>
+            <div class="acc-body">
+              <div class="three">
+                <div><label>Nama Bank / E-Wallet</label><input class="field" id="edBank" oninput="scheduleEditorPreview()"></div>
+                <div><label>Nomor Rekening</label><input class="field" id="edRek" oninput="scheduleEditorPreview()"></div>
+                <div><label>Pemilik Rekening</label><input class="field" id="edRekHolder" oninput="scheduleEditorPreview()"></div>
+              </div>
+              <div class="three">
+                <div><label>Penerima Hadiah</label><input class="field" id="edGiftRecipient" oninput="scheduleEditorPreview()"></div>
+                <div><label>No. WA Penerima</label><input class="field" id="edGiftWa" oninput="scheduleEditorPreview()"></div>
+                <div><label>Upload QRIS</label><input class="field" type="file" accept="image/*" onchange="uploadEditorSingleImg(this,'qrisImg')"></div>
+              </div>
+              <label>Alamat Pengiriman Hadiah &amp; Keterangan</label><input class="field" id="edGiftAddress" oninput="scheduleEditorPreview()">
+              <div class="sub-card">
+                <div class="three">
+                  <input class="field" id="bankAddName" placeholder="Bank Tambahan">
+                  <input class="field" id="bankAddNo" placeholder="No. Rekening">
+                  <input class="field" id="bankAddHolder" placeholder="Atas Nama">
+                </div>
+                <button type="button" class="btn sm" onclick="addBankItem()">+ Tambah Rekening</button>
+                <div id="extraBanksList" style="margin-top:6px"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 11. UCAPAN TAMU & 12. COUNTDOWN & 13. INFO TAMBAHAN -->
+          <div class="panel-box" data-acc="11">
+            <div class="sec-num" onclick="toggleAcc(this)"><span>11-13. Ucapan Tamu, Countdown &amp; Informasi Tambahan</span><span class="acc-chev">&#9660;</span></div>
+            <div class="acc-body">
+              <div class="three">
+                <div><label>Target Countdown (ISO/Teks)</label><input class="field" id="edCountdownDate" placeholder="2026-12-31T08:00:00" oninput="scheduleEditorPreview()"></div>
+                <div><label>Desain Countdown</label><select class="field" id="edCountdownStyle" onchange="scheduleEditorPreview()"><option value="cards">Kartu Kotak</option><option value="pill">Pill Modern</option><option value="minimal">Minimalis</option></select></div>
+                <div><label>Moderasi Ucapan</label><select class="field" id="edWishMod" onchange="scheduleEditorPreview()"><option value="auto">Tampil Otomatis</option><option value="manual">Perlu Persetujuan</option></select></div>
+              </div>
+              <div class="three">
+                <div><label>Info Parkir</label><input class="field" id="edParkInfo" oninput="scheduleEditorPreview()"></div>
+                <div><label>Info Transportasi</label><input class="field" id="edTransInfo" oninput="scheduleEditorPreview()"></div>
+                <div><label>Info Penginapan</label><input class="field" id="edHotelInfo" oninput="scheduleEditorPreview()"></div>
+              </div>
+              <div class="three">
+                <div><label>Kontak Keluarga / WA</label><input class="field" id="edContactWa" oninput="scheduleEditorPreview()"></div>
+                <div><label>Instagram / TikTok</label><input class="field" id="edSocialIg" oninput="scheduleEditorPreview()"></div>
+                <div><label>Website / Link Tambahan</label><input class="field" id="edWebsiteUrl" oninput="scheduleEditorPreview()"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 14. BACKGROUND SETIAP HALAMAN (TERPISAH) -->
+          <div class="panel-box open" data-acc="14">
+            <div class="sec-num" onclick="toggleAcc(this)"><span>14. Background Tiap Halaman (Terpisah &amp; Tersimpan)</span><span class="acc-chev">&#9660;</span></div>
+            <div class="acc-body">
+              <div class="bg-grid-v21" id="perPageBgGrid"></div>
+            </div>
+          </div>
+
+          <!-- 15. MUSIK YOUTUBE (RESMI IFRAME / EMBED) -->
+          <div class="panel-box open" data-acc="15">
+            <div class="sec-num" onclick="toggleAcc(this)"><span>15. Musik YouTube (Sunyi Bawaan &bull; IFrame Resmi)</span><span class="acc-chev">&#9660;</span></div>
+            <div class="acc-body">
+              <div class="three">
+                <div><label>URL YouTube</label><input class="field" id="edYoutube" placeholder="https://youtu.be/..." oninput="validateYoutubeInput();scheduleEditorPreview()"></div>
+                <div><label>Judul Lagu</label><input class="field" id="edSongTitle" oninput="scheduleEditorPreview()"></div>
+                <div><label>Nama Penyanyi</label><input class="field" id="edSongArtist" oninput="scheduleEditorPreview()"></div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn sm" id="edMusicToggleBtn" onclick="toggleEditorMusic()">OFF (Sunyi)</button>
+                <button type="button" class="btn dark sm" onclick="playPauseMusicPreview()">Play / Pause</button>
+                <button type="button" class="btn danger sm" onclick="clearMusicData()">Hapus Musik</button>
+                <span id="musicEqIndicator" style="display:none;align-items:center;gap:5px;font-size:11px;font-weight:700;color:#166534"><span class="eq-bars"><i></i><i></i><i></i></span> Memutar</span>
+                <span id="ytValidMsg" style="font-size:11px;color:#475569"></span>
+              </div>
+              <div id="edMusicMount" style="margin-top:8px"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="undanganku" class="panel">
+      <div class="panel-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+          <h2 style="margin:0;font-family:'Playfair Display',serif;color:var(--accent-dark)">UndanganKu</h2>
+          <button type="button" class="btn sm" onclick="panel('home')">&larr; Beranda</button>
+        </div>
+        <div id="myInvitesBox"></div>
+      </div>
+    </section>
+
+    <section id="profil" class="panel">
+      <div id="profOut" class="two">
+        <div class="panel-box">
+          <h3 style="margin-top:0;color:var(--accent-dark)">Login Akun</h3>
+          <label>Nomor HP</label><input class="field" id="loginPhone" placeholder="08xxxxxxxxxx">
+          <label>Password / PIN</label><input class="field" id="loginPass" type="password">
+          <button type="button" class="btn dark wide" onclick="doLogin()">Login</button>
+          <p style="font-size:12px;margin:10px 0 0">Lupa password? <a id="forgotWaLink" target="_blank" style="color:var(--g);font-weight:700;text-decoration:underline">Minta reset ke Admin (WA)</a></p>
+        </div>
+        <div class="panel-box">
+          <h3 style="margin-top:0;color:var(--accent-dark)">Daftar Baru (Trial 24 Jam)</h3>
+          <label>Nomor HP</label><input class="field" id="regPhone" placeholder="08xxxxxxxxxx">
+          <label>Nama Lengkap</label><input class="field" id="regName" placeholder="Nama Anda">
+          <label>Password</label><input class="field" id="regPass" type="password">
+          <button type="button" class="btn gold wide" onclick="doRegister()">Daftar</button>
+        </div>
+      </div>
+      <div id="profIn" class="panel-box" style="display:none">
+        <h3 id="profName" style="margin-top:0;color:var(--accent-dark)"></h3>
+        <p id="profMeta"></p>
+        <div class="slot-box" id="profSlotBox"></div>
+        <div id="profPayInfo" style="margin:10px 0"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn gold" onclick="requestVipWa()">Upgrade VIP / Tambah Slot (WA)</button>
+          <button type="button" class="btn danger" onclick="doLogout()">Logout</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="admin" class="panel">
+      <div class="admin-hero">
+        <div><small>SIMADU CONTROL CENTER &bull; MASTER ADMIN</small><h2>Master Admin Dashboard</h2></div>
+        <div class="admin-hero-actions">
+          <button type="button" class="btn" style="background:#fff;color:#0284C7" onclick="switchAdminTab('import')">+ Import Tema dari Kode HTML</button>
+          <button type="button" class="btn dark sm" onclick="downloadThemeHtmlOnly()">&#128190; Download HTML Tema</button>
+          <button type="button" class="btn red sm" onclick="doLogout()">Keluar Admin</button>
+        </div>
+      </div>
+      <div class="admin-tabs" id="adminTabs">
+        <button type="button" class="admin-tab active" data-tab="dashboard" onclick="switchAdminTab('dashboard')">Dashboard</button>
+        <button type="button" class="admin-tab" data-tab="import" onclick="switchAdminTab('import')">Import HTML</button>
+        <button type="button" class="admin-tab" data-tab="katalog" onclick="switchAdminTab('katalog')">Katalog (<span id="admCountTab">12</span>)</button>
+        <button type="button" class="admin-tab" data-tab="bayar" onclick="switchAdminTab('bayar')">Pembayaran &amp; Link</button>
+        <button type="button" class="admin-tab" data-tab="cloud" onclick="switchAdminTab('cloud')">Cloud Supabase</button>
+        <button type="button" class="admin-tab" data-tab="rsvp" onclick="switchAdminTab('rsvp')">RSVP Tamu</button>
+        <button type="button" class="admin-tab" data-tab="pin" onclick="switchAdminTab('pin')">Keamanan PIN</button>
+      </div>
+      <div id="adminContent"></div>
+    </section>
+  </main>
+  <footer class="footer compact-footer" id="appFooter">
+    <div class="footer-brand-stack">
+      <div class="f-line1">SIMADU DIGITAL INVITATION 2026</div>
+      <div class="f-line2">simadu tecnologi &amp; mens creative</div>
+      <div class="f-line3"><a href="https://wa.me/6285624736602" target="_blank">085624736602</a></div>
+    </div>
+  </footer>
+  <nav class="bottom" id="bottomNav">
+    <button type="button" data-nav="home" class="active" onclick="panel('home')"><span>&#8962;</span>Beranda</button>
+    <button type="button" data-nav="editor" onclick="panel('editor')"><span>&#9998;</span>Editor</button>
+    <button type="button" data-nav="undanganku" onclick="panel('undanganku')"><span>&#9993;</span>UndanganKu</button>
+    <button type="button" data-nav="profil" onclick="panel('profil')"><span>&#9817;</span>Profil</button>
+    <button type="button" data-nav="admin" id="navAdminBtn" style="display:none" onclick="panel('admin')"><span>&#8862;</span>Admin</button>
+  </nav>
+  <div class="modal" id="previewModal" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="modal-box">
+      <div style="background:var(--g);color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center">
+        <b id="modalTitle">Preview Tema</b>
+        <button type="button" class="btn sm" onclick="document.getElementById('previewModal').classList.remove('open')">&#10005;</button>
+      </div>
+      <div class="modal-body"><iframe id="modalFrame"></iframe></div>
+      <div style="padding:10px;display:flex;justify-content:flex-end;gap:8px;background:#F0F9FF">
+        <button type="button" class="btn gold" id="modalUseBtn">Gunakan Tema</button>
+      </div>
+    </div>
+  </div>
+  <script id="simaduEmbeddedState" type="application/json">{}</script>
+  <script>
+    (function () {
+      'use strict';
+      const ADMIN_PHONE = '085624736602';
+      const DAY_MS = 86400000;
+      const STORE_KEY = 'simadu_complete_v2026';
+      const ACTIVE_PANEL_KEY = 'simadu_active_panel_v2026';
+      const ACTIVE_SWAP_SLUG_KEY = 'simadu_swap_target_slug_v2026';
+      const BG_PAGES = [
+        { key: 'cover', label: '1. Sampul / Cover' },
+        { key: 'identitas', label: '2. Identitas' },
+        { key: 'story', label: '3. Love Story' },
+        { key: 'acara', label: '4. Detail Acara' },
+        { key: 'cohost', label: '5. Turut Mengundang' },
+        { key: 'rsvp', label: '6. RSVP' },
+        { key: 'galeri', label: '7. Galeri' },
+        { key: 'kata', label: '8. Kata-Kata' },
+        { key: 'amplop', label: '9. Amplop Digital' },
+        { key: 'ucapan', label: '10. Ucapan' },
+        { key: 'penutup', label: '11. Penutup' }
+      ];
+      const SPECIAL_CATEGORIES = [
+        { name: 'Pernikahan', icon: '&#10022;', count: '20 Tema Tersedia', desc: 'Undangan walimatul ursy & resepsi pernikahan royal luxury.' },
+        { name: 'Khitanan', icon: '&#9790;', count: '18 Tema Tersedia', desc: 'Undangan walimatul khitan bernuansa Islami & ceria.' },
+        { name: 'Tunangan / Lamaran', icon: '&#9830;', count: '18 Tema Tersedia', desc: 'Undangan khitbah & pertunangan intim.' },
+        { name: 'Aqiqah', icon: '&#9733;', count: '18 Tema Tersedia', desc: 'Undangan tasyakuran aqiqah & pemberian nama buah hati.' },
+        { name: 'Kelahiran', icon: '&#10047;', count: '18 Tema Tersedia', desc: 'Pengumuman kelahiran bayi & syukuran keluarga.' },
+        { name: 'Majelis Ulama / Pengajian', icon: '&#9770;', count: '18 Tema Tersedia', desc: 'Undangan haul, tabligh akbar, majelis taklim & doa bersama.' },
+        { name: 'Ulang Tahun', icon: '&#10035;', count: '18 Tema Tersedia', desc: 'Undangan perayaan ulang tahun anak hingga dewasa.' },
+        { name: 'Wisuda', icon: '&#9829;', count: '18 Tema Tersedia', desc: 'Undangan syukuran kelulusan & wisuda.' },
+        { name: 'Anniversary', icon: '&#10084;', count: '18 Tema Tersedia', desc: 'Undangan hari jadi pernikahan penuh kehangatan.' },
+        { name: 'Acara Keluarga', icon: '&#8962;', count: '18 Tema Tersedia', desc: 'Halal bihalal, reuni & syukuran rumah baru.' },
+        { name: 'Acara Resmi', icon: '&#9635;', count: '18 Tema Tersedia', desc: 'Seminar, peresmian & pelantikan resmi.' }
+      ];
+      const CATEGORIES = ['Semua'].concat(SPECIAL_CATEGORIES.map(c => c.name));
+
+      function defaultThemes() {
+        return [
+          { code:'kht-2', cat:'Khitanan', name:'kht 2', title:'Walimatul Khitan', bg:'#0F2547', accent:'#D4AF37', price:69900, html:'' },
+          { code:'aqiqah-1', cat:'Aqiqah', name:'aqiqah 1', title:'Tasyakuran Aqiqah', bg:'#30203B', accent:'#E8C5D4', price:69900, html:'' },
+          { code:'blue-gold-mjl', cat:'Majelis Ulama / Pengajian', name:'blue gold mjl', title:'Majelis Taklim & Pengajian Akbar', bg:'#0F2547', accent:'#F4E0A2', price:69900, html:'' },
+          { code:'blue-gold-ws', cat:'Wisuda', name:'blue gold ws', title:'Wisuda Sarjana', bg:'#102A43', accent:'#D4AF37', price:69900, html:'' },
+          { code:'royal2', cat:'Pernikahan', name:'royal2', title:'Rama & Shinta', bg:'#0D2818', accent:'#D4AF37', price:69900, html:'' },
+          { code:'royal', cat:'Pernikahan', name:'royal', title:'Ahmad & Siti', bg:'#133C29', accent:'#F4E0A2', price:69900, html:'' },
+          { code:'royal-green-2', cat:'Pernikahan', name:'Royal Green 2', title:'Ahmad & Siti', bg:'#0D2818', accent:'#D4AF37', price:69900, html:'' },
+          { code:'royal-green-em', cat:'Pernikahan', name:'Royal Green Emerald', title:'Raden & Kirana', bg:'#0D3B26', accent:'#F4E0A2', price:69900, html:'' },
+          { code:'gold-green-mjl', cat:'Majelis Ulama / Pengajian', name:'Gold Green Majelis', title:'Tabligh Akbar', bg:'#102D1B', accent:'#D4AF37', price:69900, html:'' },
+          { code:'gold-blue-khitan', cat:'Khitanan', name:'Gold Blue Khitan', title:'Walimatul Khitan', bg:'#0F2547', accent:'#E6C667', price:69900, html:'' },
+          { code:'royal-ivory', cat:'Tunangan / Lamaran', name:'Royal Ivory & Champagne', title:'Aurelia & Bagaskara', bg:'#5A4A24', accent:'#F4E0A2', price:69900, html:'' },
+          { code:'nurani-aqiqah', cat:'Aqiqah', name:'Nurani Aqiqah & Tasmiyah', title:'Tasyakuran Aqiqah', bg:'#3A1E3D', accent:'#F4E0A2', price:69900, html:'' }
+        ];
+      }
+      function defaultDB() {
+        return {
+          adminPass: '@ismantO87',
+          settings: { vipPrice: 69900, slotPrice: 69900, vipDays: 90, waAdmin: '6285624736602', qrisDataUrl: '' },
+          banks: [{ bank: 'OVO / GoPay', no: '085624736602', name: 'Pami Ismanto' }],
+          supabase: { url: 'https://cwzvtebbsvsvolxtyvvu.supabase.co', projectId: 'cwzvtebbsvsvolxtyvvu', key: '', publicKey: '', lastOk: false, lastChecked: '' },
+          themes: defaultThemes(),
+          users: [{ phone: '082114768526', name: 'kv bot', pass: '123456', tier: 'VIP Aktif (90 Hari)', maxSlots: 1 }],
+          invitations: [{
+            slug: 'blue-gold-mjl-963', themeCode: 'blue-gold-mjl', cat: 'Majelis Ulama / Pengajian',
+            title: 'Majelis Taklim & Pengajian Akbar', subtitle: 'KH. Muhammad Al-Fatih & Para Habaib',
+            org: 'DKM Masjid Jami & Majelis Taklim', date: 'Sabtu, 24 Oktober 2026',
+            sesi1: '08.00 WIB • Masjid Agung', sesi2: '11.00 - 14.00 WIB • Gedung Serbaguna',
+            maps: 'https://maps.google.com/?q=Sukabumi', bank: 'BCA / GoPay', rek: '085624736602 a.n. Pami Ismanto',
+            story: '', quote: '', youtube: '', coverPhoto: '', gallery: [], pageBg: {},
+            owner: '085624736602', bg: '#0F2547', accent: '#F4E0A2',
+            expiresAt: Date.now() + 89*DAY_MS, locked: false
+          }]
+        };
+      }
+      function loadDB() {
+        const def = defaultDB();
+        try {
+          const raw = localStorage.getItem(STORE_KEY);
+          if (!raw) return def;
+          const p = JSON.parse(raw);
+          return Object.assign({}, def, p, {
+            settings: Object.assign({}, def.settings, p.settings || {}),
+            supabase: Object.assign({}, def.supabase, p.supabase || {}),
+            themes: Array.isArray(p.themes) && p.themes.length ? p.themes : def.themes
+          });
+        } catch (e) { return def; }
+      }
+      let DB = loadDB();
+      let toastTimer = null;
+      window.showFloatingToast = function (msg) {
+        const el = document.getElementById('floatingToast'); if (!el) return;
+        el.innerHTML = msg; el.classList.add('show');
+        clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+      };
+      function saveDB() {
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(DB)); } catch (e) {}
+      }
+      function fmtRp(n) { return 'Rp ' + Number(n || 0).toLocaleString('id-ID'); }
+      function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+      function getSession() { return localStorage.getItem('simadu_session_v3') || ''; }
+      function isAdmin() { return getSession() === ADMIN_PHONE; }
+      function extractYtId(url) {
+        const m = String(url || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{6,15})/);
+        return m ? m[1] : '';
+      }
+      function getYtEmbed(url, autoplay) {
+        const id = extractYtId(url);
+        if (!id) return '';
+        return 'https://www.youtube.com/embed/' + id + '?autoplay=' + (autoplay ? '1' : '0') + '&loop=1&playlist=' + id + '&rel=0';
+      }
+
+      let activeCat = 'Semua';
+      let currentAdminTab = 'dashboard';
+      let adminCatalogCat = 'Semua';
+      let selectedTheme = DB.themes.find(t => t.code === 'blue-gold-mjl') || DB.themes[0];
+      let activeEditingSlug = '';
+      let edMedia = { coverPhoto: '', qrisImg: '', gallery: new Array(15).fill(''), pageBg: {} };
+      let edLists = { stories: [], schedules: [], cohosts: [], customTexts: [], banks: [] };
+      let pickingGalIdx = 0;
+      let edMusicOn = false;
+      let previewTimer = null;
+      let autosaveTimer = null;
+
+      window.toggleAcc = function (headEl) {
+        const box = headEl && headEl.closest('.panel-box');
+        if (box) box.classList.toggle('open');
+      };
+      window.setPreviewDevice = function (mode) {
+        const box = document.getElementById('editorPreviewBox');
+        if (box) box.classList.toggle('desktop-mode', mode === 'desktop');
+        showFloatingToast('Mode preview: <b>' + (mode === 'desktop' ? 'Desktop' : 'HP') + '</b>');
+      };
+
+      function initPerPageBgUI() {
+        const grid = document.getElementById('perPageBgGrid');
+        if (!grid) return;
+        grid.innerHTML = BG_PAGES.map(p => {
+          const cfg = (edMedia.pageBg && edMedia.pageBg[p.key]) || { type: 'default', value: '', color: '#0C4A6E', grad: 'linear-gradient(135deg,#0284C7,#0C4A6E)', pos: 'center', size: 'cover', opacity: 0.75, blur: 0, overlay: 0.35 };
+          return '<div class="bg-slot-card" data-bg-key="' + p.key + '">' +
+            '<b>' + p.label + '</b>' +
+            '<img id="bgThumb_' + p.key + '" class="bg-thumb" ' + (cfg.value ? 'src="' + cfg.value + '" style="display:block"' : '') + '>' +
+            '<select class="field" style="margin:2px 0 4px;padding:4px;font-size:10px" onchange="onBgTypeChange('' + p.key + '',this.value)">' +
+              '<option value="default"' + (cfg.type==='default'?' selected':'') + '>Bawaan Tema</option>' +
+              '<option value="upload"' + (cfg.type==='upload'?' selected':'') + '>Upload HP</option>' +
+              '<option value="url"' + (cfg.type==='url'?' selected':'') + '>URL Gambar</option>' +
+              '<option value="solid"' + (cfg.type==='solid'?' selected':'') + '>Warna Solid</option>' +
+              '<option value="gradient"' + (cfg.type==='gradient'?' selected':'') + '>Gradient</option>' +
+            '</select>' +
+            '<input class="field" style="margin:2px 0 4px;padding:4px;font-size:10px" placeholder="URL / CSS Gradient" value="' + esc(cfg.value || '') + '" oninput="setBgProp('' + p.key + '','value',this.value)">' +
+            '<div style="display:flex;gap:4px;margin-bottom:4px">' +
+              '<label class="btn dark sm" style="margin:0;flex:1">Upload<input type="file" accept="image/*" style="display:none" onchange="uploadPerPageBg('' + p.key + '',this)"></label>' +
+              '<button type="button" class="btn sm" onclick="resetPerPageBg('' + p.key + '')">Reset</button>' +
+            '</div>' +
+            '<div class="opacity-ctrl">' +
+              '<label>Opacity <span>' + Math.round((cfg.opacity ?? 0.75) * 100) + '%</span></label>' +
+              '<input type="range" min="0" max="100" value="' + Math.round((cfg.opacity ?? 0.75) * 100) + '" oninput="setBgProp('' + p.key + '','opacity',this.value/100)">' +
+              '<label>Blur <span>' + (cfg.blur || 0) + 'px</span></label>' +
+              '<input type="range" min="0" max="16" value="' + (cfg.blur || 0) + '" oninput="setBgProp('' + p.key + '','blur',Number(this.value))">' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+      function ensureBgCfg(key) {
+        if (!edMedia.pageBg) edMedia.pageBg = {};
+        if (!edMedia.pageBg[key]) edMedia.pageBg[key] = { type: 'default', value: '', pos: 'center', size: 'cover', opacity: 0.75, blur: 0, overlay: 0.35 };
+        return edMedia.pageBg[key];
+      }
+      window.onBgTypeChange = (key, type) => { ensureBgCfg(key).type = type; scheduleEditorPreview(); };
+      window.setBgProp = (key, prop, val) => { ensureBgCfg(key)[prop] = val; initPerPageBgUI(); scheduleEditorPreview(); };
+      window.uploadPerPageBg = (key, inp) => {
+        const f = inp.files && inp.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = e => {
+          const cfg = ensureBgCfg(key);
+          cfg.type = 'upload'; cfg.value = e.target.result;
+          initPerPageBgUI(); scheduleEditorPreview();
+        };
+        r.readAsDataURL(f);
+      };
+      window.resetPerPageBg = (key) => {
+        edMedia.pageBg[key] = { type: 'default', value: '', pos: 'center', size: 'cover', opacity: 0.75, blur: 0, overlay: 0.35 };
+        initPerPageBgUI(); scheduleEditorPreview();
+      };
+
+      function renderCategorySpecificFields(cat) {
+        const box = document.getElementById('categorySpecificFields');
+        if (!box) return;
+        const map = {
+          'Pernikahan': ['Mempelai Pria & Wanita', 'Orang Tua Mempelai', 'Akad & Resepsi'],
+          'Khitanan': ['Nama Anak', 'Orang Tua Anak', 'Jadwal Khitanan'],
+          'Aqiqah': ['Nama Bayi', 'Tanggal Lahir', 'Orang Tua Bayi'],
+          'Kelahiran': ['Nama Bayi', 'Tanggal Lahir', 'Pesan Kelahiran'],
+          'Tunangan / Lamaran': ['Data Pasangan', 'Tanggal Lamaran', 'Detail Acara'],
+          'Majelis Ulama / Pengajian': ['Nama Majelis', 'Nama Ustaz / Habib', 'Tema Pengajian'],
+          'Wisuda': ['Nama Wisudawan', 'Kampus & Jurusan', 'Gelar'],
+          'Ulang Tahun': ['Nama & Usia', 'Tema Pesta', 'Dress Code']
+        };
+        const fields = map[cat] || ['Nama / Judul Utama', 'Penyelenggara', 'Catatan Khusus'];
+        box.innerHTML = '<b style="font-size:11px;color:var(--accent-dark)">Field Khusus Kategori: ' + esc(cat) + '</b>' +
+          '<div class="three" style="margin-top:6px">' +
+          fields.map((lbl, idx) => '<div><label>' + esc(lbl) + '</label><input class="field" data-cat-field="' + idx + '" oninput="scheduleEditorPreview()"></div>').join('') +
+          '</div>';
+      }
+
+      function renderListManagers() {
+        const sBox = document.getElementById('storyItemsList');
+        if (sBox) sBox.innerHTML = edLists.stories.map((it, i) =>
+          '<div class="item-row"><span><b>' + esc(it.title) + '</b> (' + esc(it.date) + ') — ' + esc(it.desc) + '</span>' +
+          '<span style="display:flex;gap:4px"><button type="button" class="btn sm" onclick="moveItem('stories',' + i + ',-1)">&uarr;</button><button type="button" class="btn sm" onclick="moveItem('stories',' + i + ',1)">&darr;</button><button type="button" class="btn danger sm" onclick="delItem('stories',' + i + ')">Hapus</button></span></div>'
+        ).join('');
+        const scBox = document.getElementById('scheduleItemsList');
+        if (scBox) scBox.innerHTML = edLists.schedules.map((it, i) =>
+          '<div class="item-row"><span><b>' + esc(it.name) + '</b> &bull; ' + esc(it.time) + ' (' + esc(it.place) + ')</span><button type="button" class="btn danger sm" onclick="delItem('schedules',' + i + ')">Hapus</button></div>'
+        ).join('');
+        const cBox = document.getElementById('coHostList');
+        if (cBox) cBox.innerHTML = edLists.cohosts.map((it, i) =>
+          '<div class="item-row"><span><span class="badge">' + esc(it.role) + '</span> <b>' + esc(it.name) + '</b> ' + esc(it.title) + '</span>' +
+          '<span style="display:flex;gap:4px"><button type="button" class="btn sm" onclick="moveItem('cohosts',' + i + ',-1)">&uarr;</button><button type="button" class="btn sm" onclick="moveItem('cohosts',' + i + ',1)">&darr;</button><button type="button" class="btn danger sm" onclick="delItem('cohosts',' + i + ')">Hapus</button></span></div>'
+        ).join('');
+        const ctBox = document.getElementById('customTextList');
+        if (ctBox) ctBox.innerHTML = edLists.customTexts.map((it, i) =>
+          '<div class="item-row"><span><b>' + esc(it.label) + ':</b> ' + esc(it.val) + '</span><button type="button" class="btn danger sm" onclick="delItem('customTexts',' + i + ')">Hapus</button></div>'
+        ).join('');
+        const bBox = document.getElementById('extraBanksList');
+        if (bBox) bBox.innerHTML = edLists.banks.map((it, i) =>
+          '<div class="item-row"><span><b>' + esc(it.bank) + '</b> ' + esc(it.no) + ' a.n. ' + esc(it.holder) + '</span><button type="button" class="btn danger sm" onclick="delItem('banks',' + i + ')">Hapus</button></div>'
+        ).join('');
+      }
+      window.addStoryItem = () => {
+        const title = document.getElementById('storyItemTitle').value.trim();
+        const date = document.getElementById('storyItemDate').value.trim();
+        const photo = document.getElementById('storyItemPhoto').value.trim();
+        const desc = document.getElementById('storyItemDesc').value.trim();
+        if (!title && !desc) return;
+        edLists.stories.push({ title, date, photo, desc });
+        document.getElementById('storyItemTitle').value = '';
+        document.getElementById('storyItemDate').value = '';
+        document.getElementById('storyItemPhoto').value = '';
+        document.getElementById('storyItemDesc').value = '';
+        renderListManagers(); scheduleEditorPreview();
+      };
+      window.addScheduleItem = () => {
+        const name = document.getElementById('schedName').value.trim();
+        const time = document.getElementById('schedTime').value.trim();
+        const place = document.getElementById('schedPlace').value.trim();
+        if (!name) return;
+        edLists.schedules.push({ name, time, place });
+        document.getElementById('schedName').value = ''; document.getElementById('schedTime').value = ''; document.getElementById('schedPlace').value = '';
+        renderListManagers(); scheduleEditorPreview();
+      };
+      window.addCoHostItem = () => {
+        const role = document.getElementById('coHostRole').value;
+        const name = document.getElementById('coHostName').value.trim();
+        const title = document.getElementById('coHostTitle').value.trim();
+        if (!name) return;
+        edLists.cohosts.push({ role, name, title });
+        document.getElementById('coHostName').value = ''; document.getElementById('coHostTitle').value = '';
+        renderListManagers(); scheduleEditorPreview();
+      };
+      window.addCustomTextItem = () => {
+        const label = document.getElementById('customTextLabel').value.trim();
+        const val = document.getElementById('customTextVal').value.trim();
+        if (!val) return;
+        edLists.customTexts.push({ label: label || 'Catatan', val });
+        document.getElementById('customTextLabel').value = ''; document.getElementById('customTextVal').value = '';
+        renderListManagers(); scheduleEditorPreview();
+      };
+      window.addBankItem = () => {
+        const bank = document.getElementById('bankAddName').value.trim();
+        const no = document.getElementById('bankAddNo').value.trim();
+        const holder = document.getElementById('bankAddHolder').value.trim();
+        if (!bank || !no) return;
+        edLists.banks.push({ bank, no, holder });
+        document.getElementById('bankAddName').value = ''; document.getElementById('bankAddNo').value = ''; document.getElementById('bankAddHolder').value = '';
+        renderListManagers(); scheduleEditorPreview();
+      };
+      window.moveItem = (key, idx, delta) => {
+        const arr = edLists[key]; const ni = idx + delta;
+        if (!arr || ni < 0 || ni >= arr.length) return;
+        const tmp = arr[idx]; arr[idx] = arr[ni]; arr[ni] = tmp;
+        renderListManagers(); scheduleEditorPreview();
+      };
+      window.delItem = (key, idx) => { edLists[key].splice(idx, 1); renderListManagers(); scheduleEditorPreview(); };
+
+      window.validateYoutubeInput = () => {
+        const msg = document.getElementById('ytValidMsg');
+        const val = (document.getElementById('edYoutube').value || '').trim();
+        if (!val) { if (msg) msg.textContent = ''; return; }
+        const id = extractYtId(val);
+        if (msg) msg.innerHTML = id ? '<span style="color:#166534">&#10004; Valid ID: ' + id + '</span>' : '<span style="color:#DC2626">&#10007; Format YouTube tidak valid</span>';
+      };
+      window.toggleEditorMusic = () => {
+        edMusicOn = !edMusicOn;
+        const btn = document.getElementById('edMusicToggleBtn');
+        const eq = document.getElementById('musicEqIndicator');
+        btn.textContent = edMusicOn ? 'ON (Aktif)' : 'OFF (Sunyi)';
+        btn.classList.toggle('gold', edMusicOn);
+        const emb = getYtEmbed(document.getElementById('edYoutube').value, edMusicOn);
+        document.getElementById('edMusicMount').innerHTML = (edMusicOn && emb) ? '<iframe width="100%" height="80" style="border:0;border-radius:8px" src="' + emb + '" allow="autoplay; encrypted-media"></iframe>' : '';
+        if (eq) eq.style.display = (edMusicOn && emb) ? 'inline-flex' : 'none';
+      };
+      window.playPauseMusicPreview = () => {
+        if (!extractYtId(document.getElementById('edYoutube').value)) return alert('Masukkan link YouTube valid.');
+        window.toggleEditorMusic();
+      };
+      window.clearMusicData = () => {
+        document.getElementById('edYoutube').value = '';
+        document.getElementById('edSongTitle').value = '';
+        document.getElementById('edSongArtist').value = '';
+        document.getElementById('edMusicMount').innerHTML = '';
+        edMusicOn = false;
+        window.validateYoutubeInput();
+        scheduleEditorPreview();
+      };
+      window.uploadEditorVideo = inp => {
+        const f = inp.files && inp.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = e => { document.getElementById('edVideoUrl').value = e.target.result; scheduleEditorPreview(); };
+        r.readAsDataURL(f);
+      };
+
+      function gatherEditorData() {
+        const cat = (document.getElementById('edCategorySelect')?.value) || (selectedTheme && selectedTheme.cat) || 'Pernikahan';
+        return {
+          themeCode: selectedTheme.code, cat,
+          bg: document.getElementById('edColorPrimary')?.value || selectedTheme.bg,
+          accent: document.getElementById('edColorAccent')?.value || selectedTheme.accent,
+          fontFamily: document.getElementById('edFontFamily')?.value || "'Playfair Display', Georgia, serif",
+          html: selectedTheme.html,
+          slug: (document.getElementById('edSlug').value || 'undangan').trim().toLowerCase().replace(/[^a-z0-9-]+/g,'-') || 'undangan',
+          title: document.getElementById('edTitle').value.trim() || selectedTheme.name,
+          guestDefault: document.getElementById('edGuestDefault').value.trim() || 'Tamu Kehormatan',
+          org: document.getElementById('edOrg').value.trim(),
+          date: document.getElementById('edDate').value.trim(),
+          coverOpening: document.getElementById('edCoverOpening').value.trim(),
+          openBtnText: document.getElementById('edOpenBtnText').value.trim() || 'Buka Undangan',
+          coverFontSize: Number(document.getElementById('edCoverFontSize').value || 25),
+          coverAlign: document.getElementById('edCoverAlign').value || 'center',
+          coverAnim: document.getElementById('edCoverAnim').value || 'float',
+          coverTextColor: document.getElementById('edCoverTextColor').value || '#FFFFFF',
+          coverFont: document.getElementById('edCoverFont').value || 'Georgia, serif',
+          subtitle: document.getElementById('edSubtitle').value.trim(),
+          nickname: document.getElementById('edNickname').value.trim(),
+          fatherName: document.getElementById('edFatherName').value.trim(),
+          motherName: document.getElementById('edMotherName').value.trim(),
+          familyName: document.getElementById('edFamilyName').value.trim(),
+          childOrder: document.getElementById('edChildOrder').value.trim(),
+          storyTitle: document.getElementById('edStoryTitle').value.trim(),
+          meetDate: document.getElementById('edMeetDate').value.trim(),
+          relDate: document.getElementById('edRelDate').value.trim(),
+          engageDate: document.getElementById('edEngageDate').value.trim(),
+          meetStory: document.getElementById('edMeetStory').value.trim(),
+          engageStory: document.getElementById('edEngageStory').value.trim(),
+          story: document.getElementById('edStory').value.trim(),
+          eventName: document.getElementById('edEventName').value.trim(),
+          startTime: document.getElementById('edStartTime').value.trim(),
+          endTime: document.getElementById('edEndTime').value.trim(),
+          location: document.getElementById('edLocation').value.trim(),
+          venue: document.getElementById('edVenue').value.trim(),
+          dressCode: document.getElementById('edDressCode').value.trim(),
+          address: document.getElementById('edAddress').value.trim(),
+          maps: document.getElementById('edMaps').value.trim(),
+          mapsBtnText: document.getElementById('edMapsBtnText').value.trim() || 'Petunjuk Arah',
+          sesi1: document.getElementById('edSesi1').value.trim(),
+          sesi2: document.getElementById('edSesi2').value.trim(),
+          eventNote: document.getElementById('edEventNote').value.trim(),
+          coHostTitle: document.getElementById('edCoHostTitle').value.trim(),
+          coHostVisible: !!document.getElementById('edCoHostVisible').checked,
+          fam1: document.getElementById('edFam1').value.trim(),
+          fam2: document.getElementById('edFam2').value.trim(),
+          galRatio: document.getElementById('edGalRatio').value || '1/1',
+          galAnim: document.getElementById('edGalAnim').value || 'fade',
+          galFrame: document.getElementById('edGalFrame').value || 'none',
+          galMode: document.getElementById('edGalMode').value || 'grid',
+          videoUrl: document.getElementById('edVideoUrl').value.trim(),
+          kataPembuka: document.getElementById('edKataPembuka').value.trim(),
+          kataPengantar: document.getElementById('edKataPengantar').value.trim(),
+          kataKeluarga: document.getElementById('edKataKeluarga').value.trim(),
+          kataUndangan: document.getElementById('edKataUndangan').value.trim(),
+          kataMaaf: document.getElementById('edKataMaaf').value.trim(),
+          kataPenutup: document.getElementById('edKataPenutup').value.trim(),
+          bismillah: document.getElementById('edBismillah').value.trim(),
+          surahRef: document.getElementById('edSurahRef').value.trim(),
+          arabicText: document.getElementById('edArabicText').value.trim(),
+          latinText: document.getElementById('edLatinText').value.trim(),
+          quote: document.getElementById('edQuote').value.trim(),
+          bank: document.getElementById('edBank').value.trim(),
+          rek: document.getElementById('edRek').value.trim(),
+          rekHolder: document.getElementById('edRekHolder').value.trim(),
+          giftRecipient: document.getElementById('edGiftRecipient').value.trim(),
+          giftWa: document.getElementById('edGiftWa').value.trim(),
+          giftAddress: document.getElementById('edGiftAddress').value.trim(),
+          countdownDate: document.getElementById('edCountdownDate').value.trim(),
+          countdownStyle: document.getElementById('edCountdownStyle').value || 'cards',
+          wishMod: document.getElementById('edWishMod').value || 'auto',
+          parkInfo: document.getElementById('edParkInfo').value.trim(),
+          transInfo: document.getElementById('edTransInfo').value.trim(),
+          hotelInfo: document.getElementById('edHotelInfo').value.trim(),
+          contactWa: document.getElementById('edContactWa').value.trim(),
+          socialIg: document.getElementById('edSocialIg').value.trim(),
+          websiteUrl: document.getElementById('edWebsiteUrl').value.trim(),
+          youtube: document.getElementById('edYoutube').value.trim(),
+          songTitle: document.getElementById('edSongTitle').value.trim(),
+          songArtist: document.getElementById('edSongArtist').value.trim(),
+          coverPhoto: edMedia.coverPhoto,
+          qrisImg: edMedia.qrisImg,
+          gallery: edMedia.gallery.slice(0, 15),
+          pageBg: JSON.parse(JSON.stringify(edMedia.pageBg || {})),
+          lists: JSON.parse(JSON.stringify(edLists))
+        };
+      }
+
+      function buildHtml(data, opts) {
+        opts = opts || {};
+        const guest = esc(opts.guestName || data.guestDefault || 'Tamu Kehormatan');
+        const bg = esc(data.bg || '#0C4A6E');
+        const ac = esc(data.accent || '#7DD3FC');
+        const pbg = data.pageBg || {};
+        function secStyle(key, fallbackBg) {
+          const c = pbg[key];
+          if (!c || c.type === 'default' || !c.value) return 'background:' + fallbackBg + ';';
+          if (c.type === 'solid') return 'background:' + esc(c.value) + ';';
+          if (c.type === 'gradient') return 'background:' + esc(c.value) + ';';
+          const op = c.opacity != null ? c.opacity : 0.75;
+          return 'background:linear-gradient(rgba(12,74,110,' + op + '),rgba(12,74,110,' + Math.min(1, op + 0.1) + ')),url(' + c.value + ') ' + (c.pos || 'center') + '/' + (c.size || 'cover') + ' no-repeat;';
+        }
+        const filledGal = (data.gallery || []).filter(Boolean);
+        const storiesHtml = (data.lists && data.lists.stories || []).map(s => '<div style="border-left:3px solid ' + ac + ';padding:6px 10px;margin:6px 0;text-align:left"><b>' + esc(s.title) + '</b> <small>' + esc(s.date) + '</small><div>' + esc(s.desc) + '</div></div>').join('');
+        const cohostsHtml = (data.coHostVisible !== false && data.lists && data.lists.cohosts && data.lists.cohosts.length)
+          ? '<section style="padding:18px 16px;' + secStyle('cohost','#F8FCFF') + 'color:#0F172A;text-align:center"><h3 style="margin:0 0 8px;color:' + bg + '">' + esc(data.coHostTitle || 'Turut Mengundang') + '</h3>' + data.lists.cohosts.map(c => '<div style="font-size:12px"><b>' + esc(c.name) + '</b> ' + esc(c.title) + ' <small>(' + esc(c.role) + ')</small></div>').join('') + '</section>'
+          : '';
+        return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;font-family:' + (data.fontFamily || "'Plus Jakarta Sans',sans-serif") + ';background:' + bg + ';overflow-x:hidden}</style></head><body>' +
+          '<section style="min-height:' + (opts.catalogPreview ? '320px' : '86vh') + ';display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:' + (data.coverAlign || 'center') + ';padding:22px 16px;' + secStyle('cover','radial-gradient(circle at 70% 25%,rgba(255,255,255,.18),' + bg + ' 65%)') + ';color:' + (data.coverTextColor || '#fff') + '">' +
+            (data.coverPhoto ? '<img src="' + data.coverPhoto + '" style="width:100px;height:100px;border-radius:50%;object-fit:cover;border:3px solid ' + ac + ';margin-bottom:10px">' : '') +
+            '<small style="letter-spacing:.16em;text-transform:uppercase;font-size:10px">' + esc(data.cat || 'UNDANGAN DIGITAL') + '</small>' +
+            (data.coverOpening ? '<p style="font-size:11px;opacity:.9;max-width:340px">' + esc(data.coverOpening) + '</p>' : '') +
+            '<h1 style="margin:6px 0;font-size:' + (data.coverFontSize || 25) + 'px">' + esc(data.title || data.name || 'Acara Spesial') + '</h1>' +
+            (data.subtitle ? '<p style="margin:2px 0;font-size:12px">' + esc(data.subtitle) + '</p>' : '') +
+            '<div style="border-top:1px solid rgba(255,255,255,.3);padding-top:8px;margin-top:10px;width:85%"><small>Kepada Yth.</small><div style="font-weight:800;font-size:14px">' + guest + '</div></div>' +
+          '</section>' +
+          '<section style="padding:18px 16px;' + secStyle('identitas','#F0F9FF') + 'color:#0F172A;text-align:center">' +
+            '<h3 style="margin:0 0 6px;color:' + bg + '">Identitas &amp; Doa</h3>' +
+            (data.bismillah ? '<div style="font-size:16px;margin-bottom:4px">' + esc(data.bismillah) + '</div>' : '') +
+            (data.arabicText ? '<div style="font-size:15px;margin-bottom:4px">' + esc(data.arabicText) + '</div>' : '') +
+            (data.quote ? '<p style="font-size:12px;font-style:italic">&ldquo;' + esc(data.quote) + '&rdquo;</p>' : '') +
+            storiesHtml +
+          '</section>' +
+          '<section style="padding:18px 16px;' + secStyle('acara','#FFFFFF') + 'color:#0F172A;text-align:center">' +
+            '<h3 style="margin:0 0 6px;color:' + bg + '">' + esc(data.date || 'Jadwal Acara') + '</h3>' +
+            '<div style="font-size:12px">' + esc(data.sesi1 || '') + ' &bull; ' + esc(data.sesi2 || '') + '</div>' +
+            (data.address ? '<div style="font-size:11px;margin-top:4px">' + esc(data.address) + '</div>' : '') +
+            (data.maps ? '<a href="' + esc(data.maps) + '" target="_blank" style="display:inline-block;margin-top:8px;padding:6px 12px;background:' + bg + ';color:#fff;border-radius:8px;font-size:11px;font-weight:700">' + esc(data.mapsBtnText || 'Petunjuk Arah') + '</a>' : '') +
+          '</section>' +
+          cohostsHtml +
+          '<section style="padding:18px 16px;' + secStyle('galeri','#F0F9FF') + 'color:#0F172A;text-align:center">' +
+            (filledGal.length ? '<h3 style="margin:0 0 8px;color:' + bg + '">Galeri (' + filledGal.length + '/15)</h3><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">' + filledGal.map(u => '<img src="' + u + '" style="width:100%;aspect-ratio:' + (data.galRatio || '1/1') + ';object-fit:cover;border-radius:8px">').join('') + '</div>' : '') +
+            '<div style="margin-top:12px;padding:10px;background:rgba(255,255,255,.9);border-radius:10px">' +
+              '<b>Amplop Digital:</b> ' + esc(data.bank || '-') + ' &bull; ' + esc(data.rek || '-') + ' ' + esc(data.rekHolder || '') +
+              (data.qrisImg ? '<div><img src="' + data.qrisImg + '" style="max-width:120px;margin-top:6px;border-radius:8px"></div>' : '') +
+            '</div>' +
+          '</section>' +
+          '</body></html>';
+      }
+
+      function loadEditorForm() {
+        const catSel = document.getElementById('edCategorySelect');
+        catSel.innerHTML = SPECIAL_CATEGORIES.map(c => '<option value="' + esc(c.name) + '"' + (selectedTheme && selectedTheme.cat === c.name ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('');
+        const sel = document.getElementById('edThemeSelect');
+        sel.innerHTML = DB.themes.map(t => '<option value="' + esc(t.code) + '"' + (selectedTheme && t.code === selectedTheme.code ? ' selected' : '') + '>' + esc(t.name) + ' — ' + esc(t.cat) + '</option>').join('');
+        document.getElementById('edCatLabel').textContent = selectedTheme.cat;
+        document.getElementById('edLiveThemeName').textContent = selectedTheme.name;
+        document.getElementById('edSlug').value = activeEditingSlug || (selectedTheme.code + '-' + Date.now().toString().slice(-3));
+        document.getElementById('edTitle').value = selectedTheme.title || selectedTheme.name || '';
+        document.getElementById('edColorPrimary').value = selectedTheme.bg || '#0284C7';
+        document.getElementById('edColorAccent').value = selectedTheme.accent || '#38BDF8';
+        renderCategorySpecificFields(selectedTheme.cat);
+        initPerPageBgUI();
+        renderGallery15();
+        renderListManagers();
+        updateEditorPreview();
+      }
+      window.onEditorCategoryChange = () => {
+        const cat = document.getElementById('edCategorySelect').value;
+        document.getElementById('edCatLabel').textContent = cat;
+        renderCategorySpecificFields(cat);
+        scheduleEditorPreview();
+      };
+      window.onEditorThemeChange = () => {
+        const code = document.getElementById('edThemeSelect').value;
+        selectedTheme = DB.themes.find(t => t.code === code) || DB.themes[0];
+        document.getElementById('edCategorySelect').value = selectedTheme.cat;
+        document.getElementById('edCatLabel').textContent = selectedTheme.cat;
+        document.getElementById('edLiveThemeName').textContent = selectedTheme.name;
+        renderCategorySpecificFields(selectedTheme.cat);
+        scheduleEditorPreview();
+      };
+      window.scheduleEditorPreview = () => {
+        clearTimeout(previewTimer);
+        previewTimer = setTimeout(updateEditorPreview, 160);
+        clearTimeout(autosaveTimer);
+        autosaveTimer = setTimeout(() => {
+          const st = document.getElementById('edAutosaveStatus');
+          if (st) st.textContent = 'Autosave ' + new Date().toLocaleTimeString('id-ID');
+          saveDB();
+        }, 700);
+      };
+      window.updateEditorPreview = () => {
+        const data = gatherEditorData();
+        const fr = document.getElementById('editorFrame');
+        if (fr) fr.srcdoc = buildHtml(data, { coverOnly: false });
+      };
+      window.uploadEditorSingleImg = (inp, key) => {
+        const f = inp.files && inp.files[0]; if (!f) return;
+        const r = new FileReader(); r.onload = e => { edMedia[key] = e.target.result; updateEditorPreview(); }; r.readAsDataURL(f);
+      };
+      window.uploadPageBg = (inp, key, prevId) => {
+        const f = inp.files && inp.files[0]; if (!f) return;
+        const r = new FileReader(); r.onload = e => {
+          const cfg = ensureBgCfg(key === 'bg1' ? 'cover' : key);
+          cfg.type = 'upload'; cfg.value = e.target.result;
+          initPerPageBgUI(); scheduleEditorPreview();
+        }; r.readAsDataURL(f);
+      };
+      window.renderGallery15 = () => {
+        const filled = edMedia.gallery.filter(Boolean).length;
+        const el = document.getElementById('edGalleryCount');
+        if (el) el.textContent = filled + '/15 Terisi';
+        const grid = document.getElementById('gallery15Grid');
+        if (!grid) return;
+        grid.innerHTML = edMedia.gallery.map((src, i) =>
+          '<div class="gal-slot" onclick="window.pickGalSlot(' + i + ')"><span class="slot-num">#' + (i + 1) + '</span>' +
+          (src ? '<img src="' + src + '" alt="Foto"><button type="button" class="slot-del" onclick="event.stopPropagation();window.delGalSlot(' + i + ')">&times;</button>' : '+ Foto ' + (i + 1)) + '</div>'
+        ).join('');
+      };
+      window.pickGalSlot = i => { pickingGalIdx = i; document.getElementById('singleGalInput').click(); };
+      window.onSingleGalSlotPicked = inp => {
+        const f = inp.files && inp.files[0]; if (!f) return;
+        const r = new FileReader(); r.onload = e => { edMedia.gallery[pickingGalIdx] = e.target.result; renderGallery15(); scheduleEditorPreview(); }; r.readAsDataURL(f); inp.value = '';
+      };
+      window.delGalSlot = i => { edMedia.gallery[i] = ''; renderGallery15(); scheduleEditorPreview(); };
+      window.uploadGalleryBatch = inp => {
+        const files = Array.from(inp.files || []); let ptr = 0;
+        files.forEach(f => {
+          while (ptr < 15 && edMedia.gallery[ptr]) ptr++;
+          if (ptr >= 15) return;
+          const slot = ptr++;
+          const r = new FileReader(); r.onload = e => { edMedia.gallery[slot] = e.target.result; renderGallery15(); scheduleEditorPreview(); }; r.readAsDataURL(f);
+        });
+        inp.value = '';
+      };
+      window.clearGallery15 = () => { edMedia.gallery = new Array(15).fill(''); renderGallery15(); scheduleEditorPreview(); };
+
+      window.saveInvite = () => {
+        const s = getSession(); if (!s) return panel('profil');
+        const data = gatherEditorData();
+        const idx = DB.invitations.findIndex(x => x.slug === data.slug);
+        const rec = Object.assign({}, idx >= 0 ? DB.invitations[idx] : {}, data, {
+          owner: s, locked: false, expiresAt: Date.now() + (DB.settings.vipDays || 90) * DAY_MS
+        });
+        if (idx >= 0) DB.invitations[idx] = rec; else DB.invitations.unshift(rec);
+        activeEditingSlug = rec.slug;
+        saveDB();
+        showFloatingToast('&#10004; Undangan <b>/' + esc(rec.slug) + '</b> tersimpan!');
+        renderMyInvites();
+      };
+      window.saveThemeChanges = () => {
+        if (!isAdmin()) return showFloatingToast('&#128274; Khusus Master Admin.');
+        const data = gatherEditorData();
+        const idx = DB.themes.findIndex(t => t.code === selectedTheme.code);
+        if (idx >= 0) DB.themes[idx] = Object.assign({}, DB.themes[idx], data, { updatedAt: Date.now() });
+        saveDB(); drawCatalog();
+        showFloatingToast('&#128190; Perubahan tema disimpan ke katalog.');
+      };
+      window.submitEditorRsvp = () => {
+        const name = (document.getElementById('rsvpQuickName').value || '').trim();
+        if (!name) return alert('Isi nama tamu.');
+        const status = document.getElementById('rsvpQuickStatus').value;
+        const cnt = Number(document.getElementById('rsvpQuickCount').value || 1);
+        const sum = document.getElementById('editorRsvpSummary');
+        if (sum) sum.textContent = 'RSVP tercatat: ' + name + ' (' + status + ', ' + cnt + ' org)';
+        const list = document.getElementById('editorRsvpList');
+        if (list) list.innerHTML = '<div class="item-row"><span><b>' + esc(name) + '</b> &bull; ' + esc(status) + ' &bull; ' + cnt + ' org</span></div>' + list.innerHTML;
+      };
+
+      function renderFilters() {
+        document.getElementById('filterChips').innerHTML = CATEGORIES.map(c => '<button type="button" class="chip ' + (activeCat === c ? 'active' : '') + '" onclick="window.setCat('' + esc(c) + '')">' + esc(c) + '</button>').join('');
+      }
+      function renderSpecialCategories() {
+        document.getElementById('specialCatGrid').innerHTML = SPECIAL_CATEGORIES.map(c =>
+          '<div class="cat-card" onclick="window.setCat('' + esc(c.name) + '');document.getElementById('catalog').scrollIntoView({behavior:'smooth'})">' +
+            '<div class="cat-icon">' + c.icon + '</div><b>' + esc(c.name) + '</b><p>' + esc(c.desc) + '</p>' +
+            '<div class="cat-foot"><span>' + esc(c.count) + '</span><span>&rarr;</span></div></div>'
+        ).join('');
+      }
+      function renderOfficialRules() {
+        document.getElementById('officialRulesGrid').innerHTML =
+          '<div class="rule-card"><b>1. Gratis Trial 24 Jam</b><ul><li>Akses katalog &amp; coba editor.</li><li>Masa aktif link 24 jam.</li></ul></div>' +
+          '<div class="rule-card"><b>2. Paket VIP (' + fmtRp(DB.settings.vipPrice) + ')</b><ul><li>Masa aktif ' + DB.settings.vipDays + ' hari.</li><li>Aktivasi via WA Admin.</li></ul></div>' +
+          '<div class="rule-card"><b>3. Aturan Slot Link</b><ul><li>1 pembelian = 1 link aktif.</li><li>Tambah slot via Admin.</li></ul></div>' +
+          '<div class="rule-card"><b>4. Dibuatkan Admin</b><ul><li>Terima beres via WhatsApp.</li></ul></div>';
+      }
+      window.setCat = c => { activeCat = c; renderFilters(); drawCatalog(); };
+      window.resetCatalogFilter = () => { activeCat = 'Semua'; document.getElementById('searchInput').value = ''; renderFilters(); drawCatalog(); };
+      window.drawCatalog = () => {
+        const q = (document.getElementById('searchInput').value || '').toLowerCase();
+        const list = DB.themes.filter(t => (activeCat === 'Semua' || t.cat === activeCat) && (t.name + ' ' + t.cat).toLowerCase().includes(q));
+        document.getElementById('statThemes').textContent = DB.themes.length + ' Tema Aktif';
+        const grid = document.getElementById('catalogGrid');
+        grid.innerHTML = list.map(t =>
+          '<article class="card"><div class="cover-stage" data-code="' + esc(t.code) + '"><div class="cover-scaler"><iframe></iframe></div></div>' +
+          '<div class="card-body"><div class="card-meta"><span>' + esc(t.cat) + '</span><span>' + esc(t.code) + '</span></div>' +
+          '<h3 class="card-title">' + esc(t.name) + '</h3><div class="card-price">' + fmtRp(t.price || DB.settings.vipPrice) + '</div>' +
+          '<div class="card-actions"><button type="button" class="btn" onclick="window.openPreview('' + esc(t.code) + '')">Preview</button>' +
+          '<button type="button" class="btn gold" onclick="window.useTheme('' + esc(t.code) + '')">Gunakan</button></div></div></article>'
+        ).join('');
+        grid.querySelectorAll('.cover-stage').forEach(st => {
+          const t = DB.themes.find(x => x.code === st.getAttribute('data-code'));
+          const fr = st.querySelector('iframe');
+          if (t && fr) fr.srcdoc = buildHtml(t, { catalogPreview: true });
+          const sc = st.querySelector('.cover-scaler');
+          if (sc && st.clientWidth) sc.style.transform = 'scale(' + (st.clientWidth / 390) + ')';
+        });
+      };
+      window.openPreview = code => {
+        const t = DB.themes.find(x => x.code === code); if (!t) return;
+        document.getElementById('modalTitle').textContent = t.name;
+        document.getElementById('modalFrame').srcdoc = buildHtml(t, {});
+        document.getElementById('modalUseBtn').onclick = () => { document.getElementById('previewModal').classList.remove('open'); useTheme(code); };
+        document.getElementById('previewModal').classList.add('open');
+      };
+      window.useTheme = code => {
+        if (!getSession()) { panel('profil'); return alert('Silakan login terlebih dahulu.'); }
+        activeEditingSlug = '';
+        selectedTheme = DB.themes.find(t => t.code === code) || DB.themes[0];
+        panel('editor'); loadEditorForm();
+      };
+      window.panel = (id, skipSave) => {
+        if (id === 'admin' && !isAdmin()) id = 'profil';
+        document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === id));
+        document.querySelectorAll('#bottomNav button').forEach(b => b.classList.toggle('active', b.getAttribute('data-nav') === id));
+        if (!skipSave) localStorage.setItem(ACTIVE_PANEL_KEY, id);
+        if (id === 'home') drawCatalog();
+        if (id === 'editor') loadEditorForm();
+        if (id === 'undanganku') renderMyInvites();
+        if (id === 'profil') renderProfile();
+        if (id === 'admin') renderAdmin();
+        window.scrollTo(0, 0);
+      };
+      function syncAuthUI() {
+        const s = getSession(), adm = isAdmin();
+        document.getElementById('btnHeaderAuth').textContent = adm ? 'Master Admin' : (s || 'Login / Daftar');
+        document.getElementById('btnHeaderAdmin').style.display = adm ? 'inline-flex' : 'none';
+        document.getElementById('navAdminBtn').style.display = adm ? 'block' : 'none';
+        document.getElementById('bottomNav').classList.toggle('has-admin', adm);
+        document.getElementById('forgotWaLink').href = 'https://wa.me/' + DB.settings.waAdmin;
+      }
+      window.doLogin = () => {
+        const p = document.getElementById('loginPhone').value.trim(), pw = document.getElementById('loginPass').value;
+        if (p === ADMIN_PHONE && pw === DB.adminPass) { localStorage.setItem('simadu_session_v3', ADMIN_PHONE); syncAuthUI(); panel('admin'); return; }
+        const u = DB.users.find(x => x.phone === p && x.pass === pw);
+        if (!u) return alert('Login gagal.');
+        localStorage.setItem('simadu_session_v3', u.phone); syncAuthUI(); panel('profil');
+      };
+      window.doRegister = () => {
+        const p = document.getElementById('regPhone').value.trim(), n = document.getElementById('regName').value.trim() || p, pw = document.getElementById('regPass').value;
+        if (!p || !pw) return alert('Lengkapi data.');
+        DB.users.push({ phone: p, name: n, pass: pw, tier: 'Gratis (Trial 24 Jam)', maxSlots: 1 });
+        saveDB(); localStorage.setItem('simadu_session_v3', p); syncAuthUI(); panel('profil');
+      };
+      window.doLogout = () => { localStorage.removeItem('simadu_session_v3'); syncAuthUI(); panel('home'); };
+      function renderProfile() {
+        const s = getSession();
+        document.getElementById('profOut').style.display = s ? 'none' : 'grid';
+        document.getElementById('profIn').style.display = s ? 'block' : 'none';
+        if (s) document.getElementById('profName').textContent = isAdmin() ? 'Master Admin' : s;
+      }
+      function renderMyInvites() {
+        const s = getSession(), box = document.getElementById('myInvitesBox');
+        if (!s) { box.innerHTML = '<p>Silakan login.</p>'; return; }
+        const list = isAdmin() ? DB.invitations : DB.invitations.filter(x => x.owner === s);
+        box.innerHTML = list.map(i => '<div class="uk-card"><div class="uk-thumb-stage"><div class="uk-thumb-scaler"><iframe></iframe></div></div><div><b>' + esc(i.title) + '</b><div><small>/' + esc(i.slug) + '</small></div></div></div>').join('') || '<p>Belum ada undangan.</p>';
+      }
+      window.switchAdminTab = t => { currentAdminTab = t; renderAdmin(); };
+      function renderAdmin() {
+        if (!isAdmin()) return;
+        document.getElementById('admCountTab').textContent = DB.themes.length;
+        document.getElementById('adminContent').innerHTML = '<div class="panel-box"><b>Tab aktif: ' + esc(currentAdminTab) + '</b> &bull; Total tema: ' + DB.themes.length + ' &bull; Total link: ' + DB.invitations.length + '</div>';
+      }
+      window.downloadActiveThemeHtml = () => {
+        const blob = new Blob([buildHtml(gatherEditorData(), {})], { type: 'text/html;charset=utf-8' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'tema-simadu.html'; a.click();
+      };
+      window.downloadThemeHtmlOnly = window.downloadActiveThemeHtml;
+      window.openGuestPreviewModal = () => {
+        document.getElementById('modalTitle').textContent = 'Preview Full Layar';
+        document.getElementById('modalFrame').srcdoc = buildHtml(gatherEditorData(), {});
+        document.getElementById('previewModal').classList.add('open');
+      };
+      window.copyPublicUrl = () => {
+        const u = location.origin + location.pathname + '?u=' + encodeURIComponent(document.getElementById('edSlug').value || 'undangan');
+        if (navigator.clipboard) navigator.clipboard.writeText(u);
+        showFloatingToast('Link disalin: ' + u);
+      };
+      window.sharePublicUrlWa = () => {
+        const u = location.origin + location.pathname + '?u=' + encodeURIComponent(document.getElementById('edSlug').value || 'undangan');
+        window.open('https://wa.me/?text=' + encodeURIComponent(u), '_blank');
+      };
+      window.triggerDirectApkInstall = () => showFloatingToast('Gunakan Install PWA dari menu browser.');
+      document.getElementById('btnInstallPwa').onclick = () => showFloatingToast('Gunakan Install PWA dari menu browser.');
+
+      syncAuthUI(); renderFilters(); renderSpecialCategories(); renderOfficialRules(); drawCatalog();
+    })();
+  </script>
+</body>
+</html>
