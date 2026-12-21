@@ -10,7 +10,7 @@
   <meta property="og:description" content="Buat undangan digital elegan siap pakai. Trial GRATIS 24 jam atau VIP 90 hari (Rp 69.900). Dilengkapi live preview, RSVP, galeri 15 foto, dan musik YouTube." />
   <meta property="og:image" content="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&amp;fit=crop&amp;w=1200&amp;q=80" />
   <meta name="twitter:card" content="summary_large_image" />
-  <title>SIMADU DIGITAL INVITATION v12.0 Final &amp; mens creative</title>
+  <title>SIMADU DIGITAL INVITATION v15.0 Final &amp; mens creative</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
@@ -1647,6 +1647,25 @@
                   var bc = new BroadcastChannel("SIMADU_RSVP_CHANNEL");
                   bc.postMessage({ type: "SIMADU_RSVP", payload: payload });
                   bc.close();
+                }
+              } catch (_) {}
+              try {
+                var sbCfg = ${JSON.stringify({ url: "", anonKey: "" })};
+                var liveSb = (window.parent && window.parent.STATE && window.parent.STATE.supabase) || null;
+                var sbUrl = String((liveSb && liveSb.url) || "").trim().replace(/\/+$/, "").replace(/\.co\.id$/i, ".supabase.co");
+                var sbKey = String((liveSb && liveSb.anonKey) || "").trim();
+                if (!sent && sbUrl && sbKey && /^[0-9a-f-]{36}$/i.test(String(payload.invId || ""))) {
+                  fetch(sbUrl + "/rest/v1/rsvps", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "apikey": sbKey, "Authorization": "Bearer " + sbKey, "Prefer": "return=minimal" },
+                    body: JSON.stringify({
+                      invitation_id: payload.invId,
+                      guest_name: payload.guest,
+                      attendance: payload.status,
+                      pax: payload.count,
+                      note: payload.note || null
+                    })
+                  }).catch(function(){});
                 }
               } catch (_) {}
               var msgNow = document.getElementById("simaduRsvpMsg") || msg;
@@ -4033,8 +4052,10 @@
 
       function cfg() {
         const s = (window.STATE && window.STATE.supabase) || {};
+        let u = String(s.url || "").trim().replace(/\/+$/, "");
+        if (/\.co\.id$/i.test(u)) u = u.replace(/\.co\.id$/i, ".supabase.co");
         return {
-          url: String(s.url || "").replace(/\/+$/, ""),
+          url: u,
           anonKey: String(s.anonKey || "").trim()
         };
       }
@@ -4427,6 +4448,8 @@
           attendance: payload.status || "Hadir",
           pax: Number(payload.count || 1),
           note: payload.note || null
+        }).then(() => {
+          pushLog("RSVP cloud tersimpan: " + payload.guest);
         }).catch((e) => pushLog("RSVP cloud gagal: " + e.message));
       }
       showToast(`RSVP dari ${payload.guest} tersimpan.`);
