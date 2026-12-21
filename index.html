@@ -4097,6 +4097,8 @@
         upsertInvitation: (invRow) => rest("invitations", { method: "POST", body: invRow, params: "?on_conflict=id" }),
         createPayment: (payRow) => rest("payments", { method: "POST", body: payRow }),
         listPayments: () => rest("payments", { params: "?select=*&order=created_at.desc" }),
+        listThemes: () => rest("themes", { params: "?select=*&order=updated_at.desc" }),
+        upsertTheme: (themeRow) => rest("themes", { method: "POST", body: themeRow, params: "?on_conflict=id" }),
         listRsvps: () => rest("rsvps", { params: "?select=*&order=created_at.desc" }),
         verifyPaymentRpc: (paymentId) => rest("rpc/verify_payment_and_activate", { method: "POST", body: { p_payment_id: paymentId } }),
         rejectPaymentRpc: (paymentId, reason) => rest("rpc/reject_payment", { method: "POST", body: { p_payment_id: paymentId, p_reason: reason || "Ditolak oleh Admin" } }),
@@ -4181,9 +4183,23 @@
           });
           pushedInv++;
         }
+        let pushedTheme = 0;
+        for (const t of (STATE.themes || [])) {
+          try {
+            await SimaduCloud.upsertTheme({
+              id: t.id,
+              name: t.name || "Tema",
+              category_fit: t.categoryFit || [],
+              price_idr: Number(t.price || (STATE.pricing && STATE.pricing.vipPrice) || 69900),
+              html_template: t.html || "",
+              is_active: t.isActive !== false
+            });
+            pushedTheme++;
+          } catch (_) {}
+        }
         STATE.supabase.connected = true;
         STATE.supabase.lastCheck = new Date().toLocaleTimeString("id-ID");
-        STATE.supabase.lastSyncNote = `Push selesai: ${pushedInv} undangan tersinkron${skippedInv ? ` (${skippedInv} ID lokal dilewati)` : ""}.`;
+        STATE.supabase.lastSyncNote = `Push selesai: ${pushedInv} undangan, ${pushedTheme} tema tersinkron${skippedInv ? ` (${skippedInv} ID lokal dilewati)` : ""}.`;
         saveState();
         pushLog(`Supabase Push: ${pushedInv} undangan dikirim.`);
         renderApp();
@@ -4206,6 +4222,34 @@
         let pulledInv = 0;
         let pulledPay = 0;
         let pulledRsvp = 0;
+        let pulledTheme = 0;
+        try {
+          const themeRows = await SimaduCloud.listThemes();
+          if (Array.isArray(themeRows) && themeRows.length) {
+            const activeThemes = themeRows.filter((t) => t.is_active !== false);
+            if (activeThemes.length) {
+              const mappedThemes = activeThemes.map((t) => ({
+                id: t.id,
+                name: t.name || "Tema",
+                categoryFit: Array.isArray(t.category_fit) ? t.category_fit : [],
+                price: Number(t.price_idr || (STATE.pricing && STATE.pricing.vipPrice) || 69900),
+                accent: t.accent || "#0284c7",
+                bg: t.bg || "#ffffff",
+                cardBg: t.card_bg || "#ffffff",
+                isActive: t.is_active !== false,
+                html: t.html_template || ""
+              })).filter((t) => t.html);
+              if (mappedThemes.length) {
+                const byId = new Map((STATE.themes || []).map((t) => [t.id, t]));
+                mappedThemes.forEach((t) => byId.set(t.id, t));
+                STATE.themes = Array.from(byId.values());
+                pulledTheme = mappedThemes.length;
+              }
+            }
+          }
+        } catch (e) {
+          pushLog("Pull themes gagal: " + e.message);
+        }
         try {
           const invRows = await SimaduCloud.listInvitations();
           if (Array.isArray(invRows) && invRows.length) {
@@ -4259,7 +4303,7 @@
         }
         STATE.supabase.connected = true;
         STATE.supabase.lastCheck = new Date().toLocaleTimeString("id-ID");
-        STATE.supabase.lastSyncNote = `Tarik data selesai: ${pulledInv} undangan, ${pulledPay} pembayaran, ${pulledRsvp} RSVP.`;
+        STATE.supabase.lastSyncNote = `Tarik data selesai: ${pulledInv} undangan, ${pulledTheme} tema, ${pulledPay} pembayaran, ${pulledRsvp} RSVP.`;
         saveState();
         pushLog(`Supabase Pull: ${pulledInv} inv, ${pulledPay} pay, ${pulledRsvp} rsvp.`);
         renderApp();
@@ -4378,9 +4422,10 @@
       });
       saveState();
       pushLog(`RSVP baru dari ${payload.guest} (${payload.status}).`);
-      if (SimaduCloud.isReady() && /^[0-9a-f-]{36}$/i.test(String(payload.invId || ""))) {
+      const targetInvId = String(payload.invId || (getEditingInv() && getEditingInv().id) || "");
+      if (SimaduCloud.isReady() && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(targetInvId)) {
         SimaduCloud.submitRsvp({
-          invitation_id: payload.invId,
+          invitation_id: targetInvId,
           guest_name: payload.guest,
           attendance: payload.status || "Hadir",
           pax: Number(payload.count || 1),
@@ -4408,30 +4453,72 @@
 
     (function applyGuestUrlParams() {
       try {
-        const params = new URLSearchParams(window.location.search || "");
-        const viewMode = (params.get("view") || "").trim().toLowerCase();
-        const uParam = (params.get("u") || "").trim().toLowerCase();
-        const invId = (params.get("inv") || "").trim();
-        const guestTo = params.get("to");
+        const searchParams = new URLSearchParams(window.location.search || "");
+        const rawHash = (window.location.hash || "").replace(/^#/, "");
+        const hashParams = new URLSearchParams(rawHash.includes("=") ? rawHash : "");
+        const getParam = (k) => (searchParams.get(k) || hashParams.get(k) || "").trim();
+        const viewMode = getParam("view").toLowerCase();
+        const uParam = getParam("u").toLowerCase();
+        const invId = getParam("inv");
+        const guestTo = getParam("to");
+        const isGuestRequest = viewMode === "guest" || Boolean(uParam) || Boolean(invId);
         const slugify = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-        const found = STATE.invitations.find((x) =>
-          (invId && x.id === invId) ||
-          (uParam && (x.id.toLowerCase() === uParam || slugify(x.title) === uParam || slugify(x.slug) === uParam))
-        );
-        if (found) {
+        const renderGuestIframe = (found) => {
           STATE.editingId = found.id;
           if (guestTo) {
             found.data = found.data || {};
             found.data.guest_name = guestTo;
           }
-          if (viewMode === "guest") {
-            const theme = STATE.themes.find((t) => t.id === found.themeId) || STATE.themes[0];
-            document.body.innerHTML = `<iframe style="position:fixed;inset:0;width:100%;height:100%;border:0;" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads" srcdoc="${escapeHtml(renderInvitationHtml(found, theme, { guestLocked: true }))}"></iframe>`;
+          const theme = (STATE.themes || []).find((t) => t.id === found.themeId) || STATE.themes[0];
+          document.body.innerHTML = `<iframe style="position:fixed;inset:0;width:100%;height:100%;border:0;" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads" srcdoc="${escapeHtml(renderInvitationHtml(found, theme, { guestLocked: true }))}"></iframe>`;
+        };
+        const found = (STATE.invitations || []).find((x) =>
+          (invId && x.id === invId) ||
+          (uParam && (String(x.id || "").toLowerCase() === uParam || slugify(x.title) === uParam || slugify(x.slug) === uParam))
+        );
+        if (found) {
+          if (viewMode === "guest" || isGuestRequest) {
+            renderGuestIframe(found);
             window.__SIMADU_PURE_GUEST__ = true;
             return;
           }
+          STATE.editingId = found.id;
+          if (guestTo) { found.data = found.data || {}; found.data.guest_name = guestTo; }
           STATE.activeMenu = "buat";
           EDITOR_MOBILE_MODE = "preview";
+        } else if (isGuestRequest && typeof SimaduCloud !== "undefined" && SimaduCloud.isReady()) {
+          window.__SIMADU_PURE_GUEST__ = true;
+          document.body.innerHTML = `<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;background:#f0f7ff;color:#0369a1;font-weight:700;">Memuat undangan...</div>`;
+          Promise.resolve(SimaduCloud.listInvitations()).then((rows) => {
+            if (Array.isArray(rows) && rows.length) {
+              const mapped = rows.map((r) => {
+                const base = (r.payload && typeof r.payload === "object") ? r.payload : {};
+                return {
+                  ...base,
+                  id: r.id,
+                  title: r.title || base.title || "Undangan",
+                  category: r.category || base.category || "Pernikahan",
+                  themeId: r.theme_id || base.themeId || "theme-royal-ivory",
+                  status: r.status || base.status || "Draft",
+                  pages: base.pages || defaultPagesState(),
+                  data: base.data || {}
+                };
+              });
+              const remoteFound = mapped.find((x) =>
+                (invId && x.id === invId) ||
+                (uParam && (String(x.id || "").toLowerCase() === uParam || slugify(x.title) === uParam || slugify(x.slug) === uParam))
+              );
+              if (remoteFound) {
+                renderGuestIframe(remoteFound);
+                return;
+              }
+            }
+            window.__SIMADU_PURE_GUEST__ = false;
+            document.body.innerHTML = `<div style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-family:system-ui,sans-serif;background:#f0f7ff;color:#0b2545;padding:24px;text-align:center;"><div style="font-size:18px;font-weight:800;">Undangan tidak ditemukan</div><div style="font-size:13px;color:#52708f;">Periksa kembali tautan yang dibagikan atau buka halaman utama aplikasi.</div><a href="${window.location.pathname}" style="padding:10px 18px;border-radius:10px;background:#0284c7;color:#fff;text-decoration:none;font-weight:700;font-size:13px;">Buka Beranda</a></div>`;
+          }).catch(() => {
+            window.__SIMADU_PURE_GUEST__ = false;
+            renderApp();
+          });
         }
       } catch (e) {}
     })();
