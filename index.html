@@ -2670,8 +2670,12 @@
     }
 
     function buildGuestShareLink(inv, guestName) {
-      const cleanGuest = (guestName || inv.data.guest_name || "Tamu Kehormatan").trim();
-      const base = (window.location.href || "https://simadu.invite").split("#")[0].split("?")[0];
+      const cleanGuest = (guestName || (inv.data && inv.data.guest_name) || "Tamu Kehormatan").trim();
+      const rawHref = String(window.location.href || "");
+      const isHttp = /^https?:\/\//i.test(rawHref);
+      const base = isHttp
+        ? rawHref.split("#")[0].split("?")[0]
+        : "https://midfinal2027.pages.dev/";
       const slug = String(inv.slug || inv.title || inv.id || "undangan").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
       return `${base}?view=guest&u=${encodeURIComponent(slug)}&inv=${encodeURIComponent(inv.id)}&to=${encodeURIComponent(cleanGuest)}`;
     }
