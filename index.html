@@ -4456,15 +4456,31 @@
           (invId && x.id === invId) ||
           (uParam && (x.id.toLowerCase() === uParam || slugify(x.title) === uParam || slugify(x.slug) === uParam))
         );
-        if (found) {
-          STATE.editingId = found.id;
+        const guestTitle = (params.get("title") || uParam.replace(/-/g, " ") || "Undangan Digital").trim();
+        const fallbackBase = (STATE.invitations && STATE.invitations[0] && STATE.invitations[0].data) || {};
+        const guestInv = found || (viewMode === "guest" ? {
+          id: invId || "guest-link",
+          slug: uParam,
+          title: guestTitle,
+          category: (STATE.invitations && STATE.invitations[0] && STATE.invitations[0].category) || "Pernikahan",
+          themeId: (STATE.themes && STATE.themes[0] && STATE.themes[0].id) || "theme-royal-ivory",
+          status: "Aktif",
+          pages: typeof defaultPagesState === "function" ? defaultPagesState() : {},
+          data: {
+            ...fallbackBase,
+            title: guestTitle,
+            guest_name: guestTo || "Tamu Undangan"
+          }
+        } : null);
+        if (guestInv) {
+          STATE.editingId = guestInv.id;
           if (guestTo) {
-            found.data = found.data || {};
-            found.data.guest_name = guestTo;
+            guestInv.data = guestInv.data || {};
+            guestInv.data.guest_name = guestTo;
           }
           if (viewMode === "guest") {
-            const theme = STATE.themes.find((t) => t.id === found.themeId) || STATE.themes[0];
-            document.body.innerHTML = `<iframe style="position:fixed;inset:0;width:100%;height:100%;border:0;" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads" srcdoc="${escapeHtml(renderInvitationHtml(found, theme, { guestLocked: true }))}"></iframe>`;
+            const theme = STATE.themes.find((t) => t.id === guestInv.themeId) || STATE.themes[0];
+            document.body.innerHTML = `<iframe style="position:fixed;inset:0;width:100%;height:100%;border:0;" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads" srcdoc="${escapeHtml(renderInvitationHtml(guestInv, theme, { guestLocked: true }))}"></iframe>`;
             window.__SIMADU_PURE_GUEST__ = true;
             return;
           }
