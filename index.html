@@ -10,7 +10,7 @@
   <meta property="og:description" content="Buat undangan digital elegan siap pakai. Trial GRATIS 24 jam atau VIP 90 hari (Rp 69.900). Dilengkapi live preview, RSVP, galeri 15 foto, dan musik YouTube." />
   <meta property="og:image" content="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&amp;fit=crop&amp;w=1200&amp;q=80" />
   <meta name="twitter:card" content="summary_large_image" />
-  <title>SIMADU DIGITAL INVITATION v17.0 Final &amp; mens creative</title>
+  <title>SIMADU DIGITAL INVITATION v11.21 &amp; mens creative</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
@@ -364,7 +364,7 @@
     .toast {
       position: fixed;
       right: 16px;
-      bottom: 152px;
+      bottom: 86px;
       z-index: 90;
       background: linear-gradient(135deg, #0b2545, #0369a1);
       color: #fff;
@@ -376,7 +376,7 @@
       border: 1px solid rgba(186, 230, 253, 0.4);
       display: none;
     }
-    @media (min-width: 768px) { .toast { bottom: 160px; right: 22px; } }
+    @media (min-width: 768px) { .toast { bottom: 92px; } }
 
     .modal-backdrop {
       position: fixed;
@@ -761,7 +761,7 @@
           <section class="sec" data-page="faq"><div class="tag">FAQ &amp; Kontak</div><div class="box" data-edit="whatsapp_contact" data-label="Kontak WhatsApp">{{whatsapp_contact}}</div></section>
           <section class="sec" data-page="map"><div class="tag">Peta Lokasi (Map)</div><div class="box" id="mapSlot"><div data-edit="maps_note" data-label="Catatan Maps">{{maps_note}}</div></div></section>
           <section class="sec" data-page="penutup"><div class="tag">Penutup</div><div class="box" data-edit="closing" data-label="Ucapan Penutup">{{closing}}</div></section>
-</body></html>`
+        </body></html>`
       },
       {
         id: "theme-emerald-islami",
@@ -1447,21 +1447,10 @@
               sBtn.addEventListener("click", (e) => {
                 if (suppressNextClick || dockMoved) { e.preventDefault(); e.stopPropagation(); return; }
                 if (scrollTimer) {
-                  cancelAnimationFrame(scrollTimer); scrollTimer = null;
+                  clearInterval(scrollTimer); scrollTimer = null;
                   updateScrollBtn(false);
                 } else {
-                  const sp = Math.max(1, Math.min(5, Number(${JSON.stringify(d.autoScrollSpeed || 1)})));
-                  let acc = 0;
-                  const step = () => {
-                    acc += sp * 0.45;
-                    if (acc >= 1) {
-                      const dy = Math.floor(acc);
-                      window.scrollBy(0, dy);
-                      acc -= dy;
-                    }
-                    scrollTimer = requestAnimationFrame(step);
-                  };
-                  scrollTimer = requestAnimationFrame(step);
+                  const sp = Math.max(1, Math.min(5, Number(${JSON.stringify(d.autoScrollSpeed || 1)}))); scrollTimer = setInterval(() => { window.scrollBy(0, sp); }, 35);
                   updateScrollBtn(true);
                 }
               });
@@ -1604,123 +1593,61 @@
             </select>
             <input name="pax" type="number" min="1" max="10" value="1" placeholder="Jumlah Tamu" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;" />
             <textarea name="note" placeholder="Ucapan &amp; doa..." style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;min-height:56px;"></textarea>
-            <button type="submit" id="btnRsvp" style="padding:9px 12px;border:0;border-radius:8px;background:#0284c7;color:#fff;font-weight:700;font-size:12px;cursor:pointer;">Kirim Konfirmasi RSVP</button>
-            <div id="rsvpNotif" style="display:none;padding:9px 12px;border-radius:8px;font-size:12px;font-weight:600;line-height:1.4;"></div>
+            <button type="submit" style="padding:9px 12px;border:0;border-radius:8px;background:#0284c7;color:#fff;font-weight:700;font-size:12px;cursor:pointer;">Kirim Konfirmasi RSVP</button>
+            <div id="simaduRsvpMsg" style="font-size:11.5px;color:#0369a1;"></div>
           </form>
         `;
         const rsvpScript = doc.createElement("script");
         rsvpScript.textContent = `
           (function(){
-            const rsvpForm = document.getElementById("simaduRsvpForm");
-            const btnRsvp = document.getElementById("btnRsvp");
-            const rsvpNotif = document.getElementById("rsvpNotif");
-
-            function showRsvpNotif(msg, isSuccess = true) {
-              if (!rsvpNotif) return;
-              rsvpNotif.style.display = "block";
-              rsvpNotif.style.background = isSuccess ? "#dcfce7" : "#fee2e2";
-              rsvpNotif.style.color = isSuccess ? "#166534" : "#991b1b";
-              rsvpNotif.style.border = isSuccess ? "1px solid #86efac" : "1px solid #fca5a5";
-              rsvpNotif.textContent = msg;
-            }
-
-            if (rsvpForm && btnRsvp) {
-              rsvpForm.addEventListener("submit", async function(e){
-                e.preventDefault(); // cegah halaman reload
-                const originalText = btnRsvp.textContent;
-                btnRsvp.disabled = true;
-                btnRsvp.textContent = "Mengirim...";
-                btnRsvp.style.opacity = "0.7";
-                if (rsvpNotif) rsvpNotif.style.display = "none";
-
-                try {
-                  const guestName = (rsvpForm.guest_name.value || "").trim();
-                  if (!guestName) {
-                    throw new Error("Nama tamu wajib diisi.");
-                  }
-                  const payload = {
-                    invId: ${JSON.stringify(inv.id || "")},
-                    guest: guestName,
-                    status: rsvpForm.attendance.value,
-                    count: Number(rsvpForm.pax.value || 1),
-                    note: (rsvpForm.note.value || "").trim()
-                  };
-                  var sent = false;
-                  try {
-                    if (window.parent && window.parent !== window && typeof window.parent.handleGuestRsvp === "function") {
-                      window.parent.handleGuestRsvp(payload);
-                      sent = true;
-                    }
-                  } catch (_) {}
-                  try {
-                    if (window.parent && window.parent !== window) {
-                      window.parent.postMessage({ type: "SIMADU_RSVP", payload: payload }, "*");
-                      sent = true;
-                    }
-                  } catch (_) {}
-                  try {
-                    var key = "SIMADU_GUEST_RSVP_QUEUE";
-                    var q = JSON.parse(localStorage.getItem(key) || "[]");
-                    q.unshift(Object.assign({ createdAt: Date.now() }, payload));
-                    localStorage.setItem(key, JSON.stringify(q.slice(0, 100)));
-                  } catch (_) {}
-                  try {
-                    if (typeof BroadcastChannel !== "undefined") {
-                      var bc = new BroadcastChannel("SIMADU_RSVP_CHANNEL");
-                      bc.postMessage({ type: "SIMADU_RSVP", payload: payload });
-                      bc.close();
-                    }
-                  } catch (_) {}
-                  try {
-                    var liveSb = (window.parent && window.parent.STATE && window.parent.STATE.supabase) || null;
-                    var sbUrl = String((liveSb && liveSb.url) || "").trim().replace(/\/+$/, "").replace(/\.co\.id$/i, ".supabase.co");
-                    var sbKey = String((liveSb && liveSb.anonKey) || "").trim();
-                    if (!sent && sbUrl && sbKey && /^[0-9a-f-]{36}$/i.test(String(payload.invId || ""))) {
-                      const res = await fetch(sbUrl + "/rest/v1/rsvps", {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json", "apikey": sbKey, "Authorization": "Bearer " + sbKey, "Prefer": "return=minimal" },
-                        body: JSON.stringify({
-                          invitation_id: payload.invId,
-                          guest_name: payload.guest,
-                          attendance: payload.status,
-                          pax: payload.count,
-                          note: payload.note || null
-                        })
-                      });
-                      if (!res.ok) throw new Error("Gagal mengirim ke server (" + res.status + ").");
-                      sent = true;
-                    }
-                  } catch (sbErr) {
-                    console.warn("RSVP Supabase error:", sbErr);
-                  }
-
-                  showRsvpNotif(
-                    sent
-                      ? "✓ Konfirmasi RSVP berhasil terkirim & tercatat. Terima kasih!"
-                      : "✓ Konfirmasi RSVP tersimpan di perangkat ini. Terima kasih!",
-                    true
-                  );
-                  try {
-                    const _sy = window.scrollY || window.pageYOffset || 0;
-                    rsvpForm.reset();
-                    if (rsvpForm.pax) rsvpForm.pax.value = "1";
-                    requestAnimationFrame(function(){
-                      window.scrollTo(0, _sy);
-                      if (document.scrollingElement) document.scrollingElement.scrollTop = _sy;
-                    });
-                  } catch (_) {}
-                } catch (err) {
-                  showRsvpNotif(
-                    "✗ Gagal mengirim RSVP: " + (err && err.message ? err.message : "Terjadi kesalahan."),
-                    false
-                  );
-                } finally {
-                  btnRsvp.disabled = false;
-                  btnRsvp.textContent = originalText;
-                  btnRsvp.style.opacity = "1";
+            const f = document.getElementById("simaduRsvpForm");
+            if (!f) return;
+            f.addEventListener("submit", function(ev){
+              ev.preventDefault();
+              const msg = document.getElementById("simaduRsvpMsg");
+              const payload = {
+                invId: ${JSON.stringify(inv.id || "")},
+                guest: f.guest_name.value.trim(),
+                status: f.attendance.value,
+                count: Number(f.pax.value || 1),
+                note: f.note.value.trim()
+              };
+              var sent = false;
+              try {
+                if (window.parent && window.parent !== window && typeof window.parent.handleGuestRsvp === "function") {
+                  window.parent.handleGuestRsvp(payload);
+                  sent = true;
                 }
-              });
-            }
+              } catch (_) {}
+              try {
+                if (window.parent && window.parent !== window) {
+                  window.parent.postMessage({ type: "SIMADU_RSVP", payload: payload }, "*");
+                  sent = true;
+                }
+              } catch (_) {}
+              try {
+                var key = "SIMADU_GUEST_RSVP_QUEUE";
+                var q = JSON.parse(localStorage.getItem(key) || "[]");
+                q.unshift(Object.assign({ createdAt: Date.now() }, payload));
+                localStorage.setItem(key, JSON.stringify(q.slice(0, 100)));
+              } catch (_) {}
+              try {
+                if (typeof BroadcastChannel !== "undefined") {
+                  var bc = new BroadcastChannel("SIMADU_RSVP_CHANNEL");
+                  bc.postMessage({ type: "SIMADU_RSVP", payload: payload });
+                  bc.close();
+                }
+              } catch (_) {}
+              var msgNow = document.getElementById("simaduRsvpMsg") || msg;
+              if (msgNow) {
+                msgNow.style.color = "#0f766e";
+                msgNow.style.fontWeight = "700";
+                msgNow.textContent = sent
+                  ? "✓ Konfirmasi RSVP terkirim & tercatat. Terima kasih!"
+                  : "✓ Konfirmasi RSVP tersimpan di perangkat ini. Terima kasih!";
+              }
+              try { f.reset(); } catch (_) {}
+            });
           })();
         `;
         doc.body.appendChild(rsvpScript);
@@ -1908,7 +1835,18 @@
       });
       saveState();
       pushLog(`Tema "${theme.name}" dihapus dari katalog oleh Admin.`);
-      renderApp();
+      
+    (function registerSimaduSw(){
+      try {
+        if (!('serviceWorker' in navigator)) return;
+        if (!/^https?:$/.test(location.protocol)) return;
+        const swBlob = new Blob(["self.addEventListener('install', (e) => { self.skipWaiting(); });\nself.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()); });\nself.addEventListener('fetch', (e) => {\n  if (e.request.method !== 'GET') return;\n  e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));\n});"], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(swBlob);
+        navigator.serviceWorker.register(swUrl, { scope: './' }).catch(function(){});
+      } catch (_) {}
+    })();
+
+    renderApp();
       showToast(`Tema "${theme.name}" berhasil dihapus.`);
     }
 
@@ -2419,42 +2357,6 @@
       scheduleEditorPreview();
     }
 
-
-    function compressImageFile(file, maxWidth = 1080, quality = 0.76) {
-      return new Promise((resolve) => {
-        if (!file || !file.type.startsWith('image/')) {
-          const r = new FileReader();
-          r.onload = () => resolve(r.result);
-          r.readAsDataURL(file);
-          return;
-        }
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onload = () => {
-            try {
-              const scale = Math.min(1, maxWidth / Math.max(img.width, 1));
-              const w = Math.max(1, Math.round(img.width * scale));
-              const h = Math.max(1, Math.round(img.height * scale));
-              const canvas = document.createElement('canvas');
-              canvas.width = w;
-              canvas.height = h;
-              const ctx = canvas.getContext('2d');
-              ctx.drawImage(img, 0, 0, w, h);
-              const out = canvas.toDataURL('image/jpeg', quality);
-              resolve(out && out.length < ev.target.result.length ? out : ev.target.result);
-            } catch (_) {
-              resolve(ev.target.result);
-            }
-          };
-          img.onerror = () => resolve(ev.target.result);
-          img.src = ev.target.result;
-        };
-        reader.onerror = () => resolve('');
-        reader.readAsDataURL(file);
-      });
-    }
-
     async function handlePhotoUpload(input, target) {
       const file = input.files && input.files[0];
       if (!file) return;
@@ -2475,10 +2377,9 @@
           updateInvField(target, url);
         }
       };
-      const compressed = await compressImageFile(file, 1080, 0.75);
-      if (!compressed) { showToast("Gagal memproses foto."); return; }
-      applyUrl(compressed);
-      showToast("Foto berhasil dikompres & dimuat.");
+      const reader = new FileReader();
+      reader.onload = () => { applyUrl(reader.result); showToast("Foto (base64) berhasil dimuat."); };
+      reader.readAsDataURL(file);
     }
 
     function refreshEditorPreview() {
@@ -2732,12 +2633,8 @@
     }
 
     function buildGuestShareLink(inv, guestName) {
-      const cleanGuest = (guestName || (inv.data && inv.data.guest_name) || "Tamu Kehormatan").trim();
-      const rawHref = String(window.location.href || "");
-      const isHttp = /^https?:\/\//i.test(rawHref);
-      const base = isHttp
-        ? rawHref.split("#")[0].split("?")[0]
-        : "https://midfinal2027.pages.dev/";
+      const cleanGuest = (guestName || inv.data.guest_name || "Tamu Kehormatan").trim();
+      const base = (window.location.href || "https://simadu.invite").split("#")[0].split("?")[0];
       const slug = String(inv.slug || inv.title || inv.id || "undangan").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
       return `${base}?view=guest&u=${encodeURIComponent(slug)}&inv=${encodeURIComponent(inv.id)}&to=${encodeURIComponent(cleanGuest)}`;
     }
@@ -3362,10 +3259,9 @@
         const el = document.getElementById("checkoutProofPreview");
         if (el) el.innerHTML = `<img src="${escapeHtml(url)}" alt="Bukti Bayar" style="max-height:110px;border-radius:8px;border:1px solid var(--border);" />`;
       };
-      const compressed = await compressImageFile(file, 1000, 0.72);
-      if (!compressed) { showToast("Gagal memproses bukti bayar."); return; }
-      setPrev(compressed);
-      showToast("Bukti bayar berhasil dikompres & dimuat.");
+      const reader = new FileReader();
+      reader.onload = () => { setPrev(reader.result); showToast("Bukti bayar (base64) dimuat."); };
+      reader.readAsDataURL(file);
     }
 
     function confirmCheckoutPayment(payId, item, amount, skipToast) {
@@ -4095,10 +3991,8 @@
 
       function cfg() {
         const s = (window.STATE && window.STATE.supabase) || {};
-        let u = String(s.url || "").trim().replace(/\/+$/, "");
-        if (/\.co\.id$/i.test(u)) u = u.replace(/\.co\.id$/i, ".supabase.co");
         return {
-          url: u,
+          url: String(s.url || "").replace(/\/+$/, ""),
           anonKey: String(s.anonKey || "").trim()
         };
       }
@@ -4404,7 +4298,7 @@
     window.addEventListener("message", (ev) => {
       if (ev && ev.data && ev.data.type === "SIMADU_RSVP" && ev.data.payload) {
         handleGuestRsvp(ev.data.payload);
-        if (!window.__SIMADU_PURE_GUEST__ && STATE.activeMenu === "admin" && ADMIN_SUBTAB === "rsvp") renderApp();
+        if (STATE.activeMenu === "admin" && ADMIN_SUBTAB === "rsvp") renderApp();
       }
       if (ev && ev.data && ev.data.type === "SIMADU_MUSIC_STATE") {
         MUSIC_ON = !!ev.data.playing;
@@ -4474,7 +4368,7 @@
       );
       if (dup) return;
       STATE.rsvps.unshift({
-        id: "RSVP-" + Date.now().toString().slice(-6) + "-" + Math.random().toString(36).slice(2, 5),
+        id: "RSVP-" + Date.now().toString().slice(-5),
         invId: payload.invId || (getEditingInv() && getEditingInv().id) || "",
         guest: payload.guest,
         status: payload.status || "Hadir",
@@ -4491,8 +4385,6 @@
           attendance: payload.status || "Hadir",
           pax: Number(payload.count || 1),
           note: payload.note || null
-        }).then(() => {
-          pushLog("RSVP cloud tersimpan: " + payload.guest);
         }).catch((e) => pushLog("RSVP cloud gagal: " + e.message));
       }
       showToast(`RSVP dari ${payload.guest} tersimpan.`);
@@ -4526,31 +4418,15 @@
           (invId && x.id === invId) ||
           (uParam && (x.id.toLowerCase() === uParam || slugify(x.title) === uParam || slugify(x.slug) === uParam))
         );
-        const guestTitle = (params.get("title") || uParam.replace(/-/g, " ") || "Undangan Digital").trim();
-        const fallbackBase = (STATE.invitations && STATE.invitations[0] && STATE.invitations[0].data) || {};
-        const guestInv = found || (viewMode === "guest" ? {
-          id: invId || "guest-link",
-          slug: uParam,
-          title: guestTitle,
-          category: (STATE.invitations && STATE.invitations[0] && STATE.invitations[0].category) || "Pernikahan",
-          themeId: (STATE.themes && STATE.themes[0] && STATE.themes[0].id) || "theme-royal-ivory",
-          status: "Aktif",
-          pages: typeof defaultPagesState === "function" ? defaultPagesState() : {},
-          data: {
-            ...fallbackBase,
-            title: guestTitle,
-            guest_name: guestTo || "Tamu Undangan"
-          }
-        } : null);
-        if (guestInv) {
-          STATE.editingId = guestInv.id;
+        if (found) {
+          STATE.editingId = found.id;
           if (guestTo) {
-            guestInv.data = guestInv.data || {};
-            guestInv.data.guest_name = guestTo;
+            found.data = found.data || {};
+            found.data.guest_name = guestTo;
           }
           if (viewMode === "guest") {
-            const theme = STATE.themes.find((t) => t.id === guestInv.themeId) || STATE.themes[0];
-            document.body.innerHTML = `<iframe style="position:fixed;inset:0;width:100%;height:100%;border:0;" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads" srcdoc="${escapeHtml(renderInvitationHtml(guestInv, theme, { guestLocked: true }))}"></iframe>`;
+            const theme = STATE.themes.find((t) => t.id === found.themeId) || STATE.themes[0];
+            document.body.innerHTML = `<iframe style="position:fixed;inset:0;width:100%;height:100%;border:0;" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads" srcdoc="${escapeHtml(renderInvitationHtml(found, theme, { guestLocked: true }))}"></iframe>`;
             window.__SIMADU_PURE_GUEST__ = true;
             return;
           }
