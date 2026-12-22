@@ -4270,7 +4270,7 @@
         try {
           const rsvpRows = await SimaduCloud.listRsvps();
           if (Array.isArray(rsvpRows)) {
-            STATE.rsvps = rsvpRows.map((r) => ({
+            const cloudRsvps = rsvpRows.map((r) => ({
               id: r.id,
               invId: r.invitation_id,
               guest: r.guest_name,
@@ -4278,7 +4278,11 @@
               count: r.pax,
               note: r.message || r.note || ""
             }));
-            pulledRsvp = rsvpRows.length;
+            const existing = Array.isArray(STATE.rsvps) ? STATE.rsvps : [];
+            const seen = new Set(cloudRsvps.map((x) => `${x.invId}|${x.guest}|${x.note}`.toLowerCase()));
+            const localOnly = existing.filter((x) => !seen.has(`${x.invId || x.invitation_id || ""}|${x.guest || ""}|${x.note || ""}`.toLowerCase()));
+            STATE.rsvps = [...cloudRsvps, ...localOnly];
+            pulledRsvp = cloudRsvps.length;
           }
         } catch (e) { pushLog("Pull rsvps dilewati: " + e.message); }
         STATE.supabase.connected = true;
