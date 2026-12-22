@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIMADU DIGITAL INVITATION &amp; mens creative — Unified Cloud-First (v12)</title>
+  <title>SIMADU DIGITAL INVITATION &amp; mens creative — Cloud Importer v13</title>
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; connect-src 'self' https: wss:;" />
   <style>
     :root {
@@ -50,20 +50,21 @@
     .badge.warn { background: #fffbeb; color: var(--warn); border-color: #fde68a; }
     .badge.err { background: #fef2f2; color: var(--err); border-color: #fecaca; }
 
-    .container { max-width: 1060px; margin: 0 auto; padding: 16px; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 16px; }
     .card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
       padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
     .card h2 { margin: 0 0 10px; font-size: 1.02rem; color: var(--brand-dark); }
-    .card h3 { margin: 14px 0 6px; font-size: 0.92rem; color: var(--text); }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+    .card h3 { margin: 12px 0 6px; font-size: 0.92rem; color: var(--text); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 14px; }
     label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin: 10px 0 4px; }
     input, select, textarea {
       width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
       background: var(--surface-2); color: var(--text); font-size: 0.92rem;
     }
-    textarea { min-height: 76px; resize: vertical; }
+    textarea { min-height: 92px; resize: vertical; }
+    textarea.code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; min-height: 150px; }
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     button {
       padding: 10px 14px; border-radius: 10px; border: 1px solid transparent;
@@ -77,33 +78,27 @@
     .page { display: none; }
     .page.active { display: block; }
 
-    .theme-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .theme-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
     .theme-card {
       border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: var(--surface-2);
     }
     .theme-preview {
-      height: 82px; border-radius: 9px; padding: 10px; margin-bottom: 8px;
+      height: 96px; border-radius: 9px; padding: 10px; margin-bottom: 8px;
       display: flex; flex-direction: column; justify-content: space-between; font-weight: 700;
+      overflow: hidden;
     }
-    .preview-dark-gold { background: linear-gradient(135deg, #0b1120, #1e293b); color: #fbbf24; border: 1px solid #d97706; }
-    .preview-sky-blue { background: linear-gradient(135deg, #0284c7, #bae6fd); color: #0f172a; }
-    .preview-ivory-gold { background: linear-gradient(135deg, #fffbeb, #fef3c7); color: #78350f; border: 1px solid #f59e0b; }
-
+    .muted { color: var(--muted); font-size: 0.82rem; }
     .list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
     .list-item {
       border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
       background: var(--surface-2); display: flex; flex-wrap: wrap; gap: 8px;
       justify-content: space-between; align-items: center;
     }
-    .muted { color: var(--muted); font-size: 0.82rem; }
-    .guest-card {
-      border: 2px solid var(--brand); background: #eff6ff; border-radius: 14px;
-      padding: 16px; margin-bottom: 14px; display: none;
-    }
 
+    #custom-footer-slot { margin-top: 18px; }
     footer.site-footer {
       background: linear-gradient(180deg, #0b69b8, #074b87);
-      color: #fff; border-radius: 16px; padding: 20px; margin-top: 18px;
+      color: #fff; border-radius: 16px; padding: 20px;
     }
     .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; margin-top: 10px; }
     .footer-pill {
@@ -157,79 +152,43 @@
   </header>
 
   <main class="container">
-    <section id="guest-banner" class="guest-card"></section>
-
     <!-- BERANDA -->
     <section id="page-home" class="page active">
       <div class="card">
         <div class="btn-row" style="margin-top:0; justify-content:space-between; align-items:center;">
           <div>
-            <h2 style="margin:0;">Katalog Tema &amp; Info Paket</h2>
-            <div id="home-price-info" class="muted">VIP: Rp 69.900 untuk 90 hari (tersinkron otomatis dari Master Admin).</div>
+            <h2 style="margin:0;">Katalog Tema (Tersinkron Cloud)</h2>
+            <div id="home-price-info" class="muted">VIP: Rp 69.900 untuk 90 hari</div>
           </div>
           <div class="btn-row" style="margin-top:0;">
-            <button id="btn-backup-json" class="btn-soft">Backup JSON</button>
-            <button id="btn-restore-json" class="btn-soft">Restore</button>
-            <input id="restore-file" type="file" accept="application/json" style="display:none;" />
+            <button id="btn-export-bundle" class="btn-soft">Export Bundle JSON</button>
+            <button id="btn-pull-home" class="btn-soft">Pull Paksa Cloud</button>
           </div>
         </div>
         <div id="theme-catalog" class="theme-grid" style="margin-top:12px;"></div>
-      </div>
-
-      <div class="card">
-        <h3>Cara Menggunakan Tema</h3>
-        <ol class="muted" style="margin:6px 0 0; padding-left:18px; line-height:1.6;">
-          <li><strong>Pilih Tema:</strong> klik <em>Pilih &amp; Edit</em> pada katalog atau <em>Ganti Tema Cepat</em> di UndanganKu.</li>
-          <li><strong>Edit Data Acara:</strong> isi nama mempelai/acara, jadwal, lokasi, musik, dan status di Editor.</li>
-          <li><strong>Bagikan Link &amp; Nama Tamu:</strong> salin link tamu dari UndanganKu untuk mengirim ke WA.</li>
-          <li><strong>Butuh Bantuan:</strong> hubungi Admin WA resmi yang tersinkron dari konfigurasi global.</li>
-        </ol>
       </div>
     </section>
 
     <!-- EDITOR -->
     <section id="page-editor" class="page">
       <div class="card">
-        <h2>Editor Undangan (Sinkron Cloud)</h2>
+        <h2>Editor Undangan</h2>
         <div class="grid-2">
           <div>
             <label for="ed-slug">Slug / ID Undangan</label>
             <input id="ed-slug" value="undangan-vip-01" />
-            <label for="ed-category">Kategori Acara</label>
-            <select id="ed-category">
-              <option value="Pernikahan">Pernikahan</option>
-              <option value="Khitanan">Khitanan</option>
-              <option value="Aqiqah">Aqiqah</option>
-              <option value="Ulang Tahun">Ulang Tahun</option>
-              <option value="Wisuda / Resmi">Wisuda / Resmi</option>
-            </select>
-            <label for="ed-theme">Tema Undangan</label>
-            <select id="ed-theme">
-              <option value="dark-gold">Premium Dark Gold</option>
-              <option value="sky-blue">Sky Blue &amp; Gold</option>
-              <option value="ivory-gold">Royal Ivory &amp; Gold</option>
-            </select>
             <label for="ed-title">Judul / Nama Mempelai</label>
             <input id="ed-title" value="Raka &amp; Nadia" />
           </div>
           <div>
-            <label for="ed-tier">Paket &amp; Status</label>
-            <select id="ed-tier">
-              <option value="vip-90d">VIP 90 Hari (Aktif)</option>
-              <option value="trial-24h">Trial 24 Jam (Aktif)</option>
-              <option value="locked">Terkunci / Menunggu Bayar</option>
-            </select>
+            <label for="ed-theme-id">Tema Terpilih</label>
+            <input id="ed-theme-id" value="dark-gold" />
             <label for="ed-date">Jadwal &amp; Lokasi</label>
             <input id="ed-date" value="Sabtu, 12 Juni 2027 • Lengkong, Sukabumi" />
-            <label for="ed-music">Link Musik / Catatan</label>
-            <input id="ed-music" value="https://youtu.be/example • Silent default" />
-            <label for="ed-notes">Ucapan Pembuka</label>
-            <textarea id="ed-notes">Dengan memohon rahmat Tuhan Yang Maha Esa, kami mengundang Bapak/Ibu/Saudara/i.</textarea>
           </div>
         </div>
         <div class="btn-row">
-          <button id="btn-save-inv" class="btn-primary">Simpan &amp; Terbitkan ke Cloud</button>
-          <button id="btn-copy-guest-link" class="btn-accent">Salin Link Tamu</button>
+          <button id="btn-save-inv" class="btn-primary">Simpan Undangan ke Cloud</button>
         </div>
       </div>
     </section>
@@ -237,36 +196,8 @@
     <!-- UNDANGANKU -->
     <section id="page-mine" class="page">
       <div class="card">
-        <h2>UndanganKu (Daftar Tersinkron Lintas Perangkat)</h2>
-        <div class="btn-row" style="margin-top:0;">
-          <button id="btn-pull-now" class="btn-soft">Pull Paksa dari Cloud</button>
-          <button id="btn-flush-now" class="btn-soft">Flush Antrean Offline</button>
-        </div>
+        <h2>UndanganKu (Cloud)</h2>
         <div id="inv-list" class="list"></div>
-      </div>
-
-      <div class="card">
-        <h3>RSVP &amp; Ucapan Tamu (Slug Aktif)</h3>
-        <div class="grid-2">
-          <div>
-            <label for="rsvp-name">Nama Tamu</label>
-            <input id="rsvp-name" placeholder="Contoh: Budi Santoso" />
-          </div>
-          <div>
-            <label for="rsvp-status">Status Kehadiran</label>
-            <select id="rsvp-status">
-              <option value="Hadir">Hadir</option>
-              <option value="Ragu">Ragu-ragu</option>
-              <option value="Tidak Hadir">Tidak Hadir</option>
-            </select>
-          </div>
-        </div>
-        <label for="rsvp-msg">Ucapan / Doa</label>
-        <textarea id="rsvp-msg" placeholder="Selamat berbahagia..."></textarea>
-        <div class="btn-row">
-          <button id="btn-send-rsvp" class="btn-primary">Kirim RSVP ke Cloud</button>
-        </div>
-        <div id="rsvp-list" class="list"></div>
       </div>
     </section>
 
@@ -274,7 +205,6 @@
     <section id="page-profile" class="page">
       <div class="card">
         <h2>Profil &amp; Akses Admin</h2>
-        <p class="muted">Status login admin disimpan lokal per perangkat, sedangkan konfigurasi toko, harga, footer, dan daftar undangan selalu diambil dari Supabase.</p>
         <div class="btn-row">
           <button id="btn-open-pin" class="btn-primary">Masuk Master Admin (PIN)</button>
           <button id="btn-logout-pin" class="btn-soft">Keluar Mode Admin</button>
@@ -286,43 +216,71 @@
     <section id="page-pay" class="page">
       <div class="card">
         <h2>Pembayaran &amp; Aktivasi VIP</h2>
-        <div id="pay-info" class="muted">Memuat info pembayaran dari Cloud...</div>
+        <div id="pay-info" class="muted">Memuat info pembayaran...</div>
       </div>
     </section>
 
-    <!-- MASTER ADMIN -->
+    <!-- MASTER ADMIN: IMPORT HTML TEMA & KETIKAN MANUAL FOOTER -->
     <section id="page-admin" class="page">
       <div class="card">
-        <h2>Master Admin — Konfigurasi Global (app_config)</h2>
+        <h2>1. Import HTML Tema Terpisah → Masuk Katalog &amp; Cloud</h2>
         <div class="grid-2">
           <div>
-            <label for="cfg-brand">Nama Brand</label>
-            <input id="cfg-brand" />
-            <label for="cfg-price">Harga Paket VIP (Rp)</label>
-            <input id="cfg-price" />
-            <label for="cfg-qris">Rekening / QRIS Admin</label>
-            <input id="cfg-qris" />
-            <label for="cfg-wa">Kontak WA</label>
-            <input id="cfg-wa" />
+            <label for="imp-theme-id">ID Tema</label>
+            <input id="imp-theme-id" placeholder="contoh: royal-gold-2027" />
+            <label for="imp-theme-name">Nama Tema</label>
+            <input id="imp-theme-name" placeholder="contoh: Royal Gold Exclusive" />
+            <label for="imp-theme-file">Upload File HTML Tema (.html / .txt)</label>
+            <input id="imp-theme-file" type="file" accept=".html,.htm,.txt" />
           </div>
           <div>
-            <label for="cfg-ig">Instagram</label>
-            <input id="cfg-ig" />
-            <label for="cfg-tt">TikTok</label>
-            <input id="cfg-tt" />
-            <label for="cfg-fb">Facebook</label>
-            <input id="cfg-fb" />
-            <label for="cfg-email">Email</label>
-            <input id="cfg-email" />
+            <label for="imp-theme-html">Atau Tempel Kode HTML Tema</label>
+            <textarea id="imp-theme-html" class="code" placeholder="<div style='background:#0b1120;color:#fbbf24;padding:16px'>Preview Tema</div>"></textarea>
           </div>
         </div>
         <div class="btn-row">
-          <button id="btn-save-cfg" class="btn-primary">Simpan Config Global ke Cloud</button>
+          <button id="btn-import-theme-cloud" class="btn-primary">Import &amp; Push Tema ke Cloud</button>
         </div>
       </div>
 
       <div class="card">
-        <h2>Koneksi Supabase &amp; SQL Setup</h2>
+        <h2>2. Footer Global: Ketikan Manual &amp; Import HTML Footer</h2>
+        <div class="grid-2">
+          <div>
+            <label for="ft-mode">Mode Render Footer</label>
+            <select id="ft-mode">
+              <option value="manual">Ketikan Manual (Form Terstruktur)</option>
+              <option value="html">HTML Footer Kustom (Dari Upload / Tempel)</option>
+            </select>
+            <label for="ft-m-brand">Brand Footer</label>
+            <input id="ft-m-brand" value="SIMADU DIGITAL INVITATION" />
+            <label for="ft-m-price">Harga VIP / Info Paket</label>
+            <input id="ft-m-price" value="Rp 69.900 / 90 hari" />
+            <label for="ft-m-wa">WA</label>
+            <input id="ft-m-wa" value="085624736602" />
+            <label for="ft-m-ig">IG</label>
+            <input id="ft-m-ig" value="@simadu.invite" />
+            <label for="ft-m-tt">TT</label>
+            <input id="ft-m-tt" value="@simadu.invite" />
+            <label for="ft-m-fb">FB</label>
+            <input id="ft-m-fb" value="SIMADU Invite" />
+            <label for="ft-m-email">Email</label>
+            <input id="ft-m-email" value="martabaksimadu0@gmail.com" />
+          </div>
+          <div>
+            <label for="imp-footer-file">Upload File HTML Footer (.html / .txt)</label>
+            <input id="imp-footer-file" type="file" accept=".html,.htm,.txt" />
+            <label for="imp-footer-html">HTML Footer Kustom (Sanitized)</label>
+            <textarea id="imp-footer-html" class="code" placeholder="<footer class='site-footer'>...</footer>"></textarea>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button id="btn-save-footer-cloud" class="btn-primary">Simpan &amp; Push Footer ke Cloud</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>3. Koneksi Supabase &amp; SQL Setup</h2>
         <div class="grid-2">
           <div>
             <label for="sb-url">Supabase Project URL</label>
@@ -349,48 +307,20 @@ create table if not exists public.invitations (
   payload jsonb not null default '{}'::jsonb,
   updated_at timestamptz not null default now()
 );
-create table if not exists public.rsvps (
-  id uuid primary key default gen_random_uuid(),
-  invitation_slug text not null,
-  guest_name text not null,
-  status text not null default 'Hadir',
-  message text default '',
-  created_at timestamptz not null default now()
-);
 alter table public.app_config enable row level security;
 alter table public.invitations enable row level security;
-alter table public.rsvps enable row level security;
 create policy "p_cfg_all" on public.app_config for all using (true) with check (true);
 create policy "p_inv_all" on public.invitations for all using (true) with check (true);
-create policy "p_rsvp_sel" on public.rsvps for select using (true);
-create policy "p_rsvp_ins" on public.rsvps for insert with check (true);
 alter publication supabase_realtime add table public.app_config;
-alter publication supabase_realtime add table public.invitations;
-alter publication supabase_realtime add table public.rsvps;</pre>
+alter publication supabase_realtime add table public.invitations;</pre>
         <pre id="sync-log"></pre>
       </div>
     </section>
 
-    <!-- FOOTER GLOBAL (MENIMPA PENUH DARI app_config.footer) -->
-    <footer class="site-footer">
-      <div id="ft-brand" style="font-weight:800; font-size:1.05rem;">SIMADU DIGITAL INVITATION</div>
-      <div class="muted" style="color:#e0f2fe; margin-top:4px;">
-        Trial: 24 jam (1 link) • VIP: Rp <span id="ft-price">69.900</span> / 90 hari (1 slot = 1 link aktif)
-      </div>
-      <div class="footer-grid">
-        <div id="ft-wa" class="footer-pill">WA: 085624736602</div>
-        <div id="ft-ig" class="footer-pill">IG: @simadu.invite</div>
-        <div id="ft-tt" class="footer-pill">TT: @simadu.invite</div>
-        <div id="ft-fb" class="footer-pill">FB: SIMADU Invite</div>
-      </div>
-      <div id="ft-email" class="footer-pill" style="margin-top:8px;">Email: martabaksimadu0@gmail.com</div>
-      <div style="margin-top:10px; font-size:0.8rem; color:#dbeafe;">
-        © 2026 <span id="ft-copy-brand">SIMADU DIGITAL INVITATION &amp; mens creative</span>
-      </div>
-    </footer>
+    <!-- SLOT FOOTER GLOBAL (MANUAL ATAU HTML DARI CLOUD) -->
+    <div id="custom-footer-slot"></div>
   </main>
 
-  <!-- MODAL PIN ADMIN -->
   <div id="pin-modal" class="modal-backdrop">
     <div class="modal-box">
       <h3 style="margin-top:0;">Masuk Master Admin</h3>
@@ -417,9 +347,10 @@ alter publication supabase_realtime add table public.rsvps;</pre>
 
     const DEFAULT_CONFIG = {
       brand: 'SIMADU DIGITAL INVITATION',
-      sub: '& mens creative • Platform Undangan Digital',
-      price: '69.900',
+      priceText: 'Rp 69.900 / 90 hari',
       qris: 'BCA / QRIS - SIMADU DIGITAL INVITE',
+      footerMode: 'manual',
+      footerHtml: '',
       footer: {
         wa: '085624736602',
         ig: '@simadu.invite',
@@ -427,31 +358,28 @@ alter publication supabase_realtime add table public.rsvps;</pre>
         fb: 'SIMADU Invite',
         email: 'martabaksimadu0@gmail.com'
       },
+      themes: [
+        { id: 'dark-gold', name: 'Premium Dark Gold', html: '<div style="background:#0b1120;color:#fbbf24;padding:12px;border-radius:8px;height:100%;">Premium Dark Gold</div>' },
+        { id: 'sky-blue', name: 'Sky Blue & Gold', html: '<div style="background:linear-gradient(135deg,#0284c7,#bae6fd);color:#0f172a;padding:12px;border-radius:8px;height:100%;">Sky Blue & Gold</div>' }
+      ],
       updated_at: ''
     };
 
-    const THEMES = [
-      { id: 'dark-gold', name: 'Premium Dark Gold', cls: 'preview-dark-gold', desc: 'Elegan gelap & emas' },
-      { id: 'sky-blue', name: 'Sky Blue & Gold', cls: 'preview-sky-blue', desc: 'Bersih biru langit & putih' },
-      { id: 'ivory-gold', name: 'Royal Ivory & Gold', cls: 'preview-ivory-gold', desc: 'Hangat gading & champagne' }
-    ];
-
     const KEYS = {
-      creds: 'simadu_v12_creds',
-      cache: 'simadu_v12_cache',
-      queue: 'simadu_v12_queue',
-      adminSession: 'simadu_v12_admin_session'
+      creds: 'simadu_v13_creds',
+      cache: 'simadu_v13_cache',
+      queue: 'simadu_v13_queue',
+      adminSession: 'simadu_v13_admin_session'
     };
 
     const state = {
       client: null,
       channel: null,
       isAdmin: localStorage.getItem(KEYS.adminSession) === '1',
-      dirtyConfig: false,
+      dirtyFooter: false,
       cache: {
         config: structuredClone(DEFAULT_CONFIG),
-        invitations: {},
-        rsvps: []
+        invitations: {}
       },
       queue: []
     };
@@ -462,6 +390,19 @@ alter publication supabase_realtime add table public.rsvps;</pre>
       const ts = new Date().toLocaleTimeString('id-ID');
       $('sync-log').textContent = `[${ts}] [${level.toUpperCase()}] ${msg}
 ` + $('sync-log').textContent;
+    }
+
+    function sanitizeHtml(rawHtml) {
+      const doc = new DOMParser().parseFromString(rawHtml || '', 'text/html');
+      doc.querySelectorAll('script,iframe,object,embed,link[rel="import"]').forEach((el) => el.remove());
+      doc.querySelectorAll('*').forEach((el) => {
+        for (const attr of [...el.attributes]) {
+          if (attr.name.toLowerCase().startsWith('on') || /^javascript:/i.test(attr.value.trim())) {
+            el.removeAttribute(attr.name);
+          }
+        }
+      });
+      return doc.body.innerHTML;
     }
 
     function saveLocal() {
@@ -478,11 +419,11 @@ alter publication supabase_realtime add table public.rsvps;</pre>
           state.cache.config = {
             ...DEFAULT_CONFIG,
             ...c.config,
-            footer: { ...DEFAULT_CONFIG.footer, ...(c.config.footer || {}) }
+            footer: { ...DEFAULT_CONFIG.footer, ...(c.config.footer || {}) },
+            themes: Array.isArray(c.config.themes) && c.config.themes.length ? c.config.themes : DEFAULT_CONFIG.themes
           };
         }
         if (c?.invitations) state.cache.invitations = c.invitations;
-        if (Array.isArray(c?.rsvps)) state.cache.rsvps = c.rsvps;
         const q = JSON.parse(localStorage.getItem(KEYS.queue) || '[]');
         if (Array.isArray(q)) state.queue = q;
       } catch (_) {}
@@ -494,59 +435,79 @@ alter publication supabase_realtime add table public.rsvps;</pre>
       return new Date(a).getTime() >= new Date(b).getTime();
     }
 
+    function switchPage(pageId) {
+      document.querySelectorAll('.page').forEach((p) => p.classList.toggle('active', p.id === pageId));
+      document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.page === pageId));
+    }
+
     function applyAdminUI() {
       $('nav-admin').style.display = state.isAdmin ? 'flex' : 'none';
       $('bottom-nav').classList.toggle('guest-hidden', !state.isAdmin);
       $('badge-role').textContent = state.isAdmin ? 'Mode: Master Admin' : 'Mode: Publik';
       $('badge-role').className = state.isAdmin ? 'badge ok' : 'badge';
-      if (!state.isAdmin && $('page-admin').classList.contains('active')) {
-        switchPage('page-home');
-      }
+      if (!state.isAdmin && $('page-admin').classList.contains('active')) switchPage('page-home');
     }
 
-    function renderGlobalConfig() {
+    function renderFooterSlot() {
       const cfg = state.cache.config;
+      const slot = $('custom-footer-slot');
+      if (cfg.footerMode === 'html' && cfg.footerHtml) {
+        slot.innerHTML = sanitizeHtml(cfg.footerHtml);
+        return;
+      }
       const ft = cfg.footer || DEFAULT_CONFIG.footer;
-      $('hdr-brand').textContent = cfg.brand;
-      $('hdr-sub').textContent = cfg.sub || DEFAULT_CONFIG.sub;
-      $('home-price-info').textContent = `VIP: Rp ${cfg.price} untuk 90 hari (tersinkron otomatis dari Master Admin).`;
-      $('pay-info').innerHTML = `Paket VIP 90 Hari: <strong>Rp ${cfg.price}</strong><br/>Tujuan: <strong>${cfg.qris}</strong>`;
-      $('ft-brand').textContent = cfg.brand;
-      $('ft-price').textContent = cfg.price;
-      $('ft-wa').textContent = `WA: ${ft.wa}`;
-      $('ft-ig').textContent = `IG: ${ft.ig}`;
-      $('ft-tt').textContent = `TT: ${ft.tt}`;
-      $('ft-fb').textContent = `FB: ${ft.fb}`;
-      $('ft-email').textContent = `Email: ${ft.email}`;
-      $('ft-copy-brand').textContent = `${cfg.brand} & mens creative`;
+      slot.innerHTML = `
+        <footer class="site-footer">
+          <div style="font-weight:800; font-size:1.05rem;">${cfg.brand}</div>
+          <div style="color:#e0f2fe; font-size:0.84rem; margin-top:4px;">VIP: ${cfg.priceText}</div>
+          <div class="footer-grid">
+            <div class="footer-pill">WA: ${ft.wa}</div>
+            <div class="footer-pill">IG: ${ft.ig}</div>
+            <div class="footer-pill">TT: ${ft.tt}</div>
+            <div class="footer-pill">FB: ${ft.fb}</div>
+          </div>
+          <div class="footer-pill" style="margin-top:8px;">Email: ${ft.email}</div>
+        </footer>
+      `;
+    }
 
-      if (!state.dirtyConfig) {
-        $('cfg-brand').value = cfg.brand;
-        $('cfg-price').value = cfg.price;
-        $('cfg-qris').value = cfg.qris;
-        $('cfg-wa').value = ft.wa;
-        $('cfg-ig').value = ft.ig;
-        $('cfg-tt').value = ft.tt;
-        $('cfg-fb').value = ft.fb;
-        $('cfg-email').value = ft.email;
+    function renderConfigUI() {
+      const cfg = state.cache.config;
+      $('hdr-brand').textContent = cfg.brand;
+      $('home-price-info').textContent = `VIP: ${cfg.priceText}`;
+      $('pay-info').innerHTML = `Paket VIP: <strong>${cfg.priceText}</strong><br/>Tujuan: <strong>${cfg.qris}</strong>`;
+      renderFooterSlot();
+
+      if (!state.dirtyFooter) {
+        const ft = cfg.footer || DEFAULT_CONFIG.footer;
+        $('ft-mode').value = cfg.footerMode || 'manual';
+        $('ft-m-brand').value = cfg.brand || DEFAULT_CONFIG.brand;
+        $('ft-m-price').value = cfg.priceText || DEFAULT_CONFIG.priceText;
+        $('ft-m-wa').value = ft.wa || '';
+        $('ft-m-ig').value = ft.ig || '';
+        $('ft-m-tt').value = ft.tt || '';
+        $('ft-m-fb').value = ft.fb || '';
+        $('ft-m-email').value = ft.email || '';
+        $('imp-footer-html').value = cfg.footerHtml || '';
       }
     }
 
     function renderThemes() {
       const box = $('theme-catalog');
+      const themes = state.cache.config.themes || [];
       box.innerHTML = '';
-      for (const t of THEMES) {
+      for (const t of themes) {
         const el = document.createElement('div');
         el.className = 'theme-card';
         el.innerHTML = `
-          <div class="theme-preview ${t.cls}">
-            <span>${t.name}</span>
-            <small>${t.desc}</small>
+          <div class="theme-preview">${sanitizeHtml(t.html || '')}</div>
+          <strong>${t.name || t.id}</strong> <span class="muted">(${t.id})</span>
+          <div class="btn-row">
+            <button class="btn-primary" style="width:100%;">Pilih &amp; Edit</button>
           </div>
-          <button class="btn-primary" style="width:100%;" data-theme="${t.id}">Pilih &amp; Edit</button>
         `;
         el.querySelector('button').onclick = () => {
-          $('ed-theme').value = t.id;
+          $('ed-theme-id').value = t.id;
           switchPage('page-editor');
         };
         box.appendChild(el);
@@ -555,176 +516,15 @@ alter publication supabase_realtime add table public.rsvps;</pre>
 
     function renderInvitations() {
       const box = $('inv-list');
-      const items = Object.values(state.cache.invitations || {});
-      box.innerHTML = items.length ? '' : '<div class="muted">Belum ada undangan tersinkron.</div>';
-      for (const row of items) {
-        const p = row.payload || {};
-        const el = document.createElement('div');
-        el.className = 'list-item';
-        el.innerHTML = `
-          <div>
-            <strong>${p.title || row.slug}</strong> <span class="muted">(${row.slug})</span><br/>
-            <span class="muted">${p.category || 'Pernikahan'} • ${p.tier || 'trial-24h'} • ${p.date || ''}</span>
-          </div>
-          <div class="btn-row" style="margin-top:0;">
-            <button class="btn-soft" data-edit="${row.slug}">Edit</button>
-            <button class="btn-accent" data-link="${row.slug}">Link Tamu</button>
-          </div>
-        `;
-        el.querySelector('[data-edit]').onclick = () => {
-          $('ed-slug').value = row.slug;
-          $('ed-category').value = p.category || 'Pernikahan';
-          $('ed-theme').value = p.theme || 'dark-gold';
-          $('ed-title').value = p.title || '';
-          $('ed-tier').value = p.tier || 'trial-24h';
-          $('ed-date').value = p.date || '';
-          $('ed-music').value = p.music || '';
-          $('ed-notes').value = p.notes || '';
-          switchPage('page-editor');
-        };
-        el.querySelector('[data-link]').onclick = async () => {
-          const url = `${location.origin}${location.pathname}?view=guest&u=${encodeURIComponent(row.slug)}&to=Tamu%20Kehormatan`;
-          await navigator.clipboard?.writeText(url);
-          log(`Link tamu disalin: ${url}`);
-        };
-        box.appendChild(el);
-      }
-    }
-
-    function renderRsvps() {
-      const slug = $('ed-slug').value.trim();
-      const box = $('rsvp-list');
-      const rows = (state.cache.rsvps || []).filter((r) => !slug || r.invitation_slug === slug);
-      box.innerHTML = rows.length ? '' : '<div class="muted">Belum ada RSVP untuk slug ini.</div>';
+      const rows = Object.values(state.cache.invitations || {});
+      box.innerHTML = rows.length ? '' : '<div class="muted">Belum ada undangan.</div>';
       for (const r of rows) {
+        const p = r.payload || {};
         const el = document.createElement('div');
         el.className = 'list-item';
-        el.innerHTML = `<div><strong>${r.guest_name}</strong> — ${r.status}<br/><span class="muted">${r.message || ''}</span></div>`;
+        el.innerHTML = `<div><strong>${p.title || r.slug}</strong> <span class="muted">(${r.slug} • tema: ${p.themeId || '-'})</span></div>`;
         box.appendChild(el);
       }
-    }
-
-    function renderGuestBanner() {
-      const params = new URLSearchParams(location.search);
-      const slug = params.get('u') || params.get('inv');
-      const to = params.get('to') || 'Tamu Undangan';
-      const banner = $('guest-banner');
-      if (!slug) {
-        banner.style.display = 'none';
-        return;
-      }
-      const row = state.cache.invitations[slug];
-      const p = row?.payload || {};
-      banner.style.display = 'block';
-      banner.innerHTML = `
-        <strong>Undangan Khusus:</strong> Kepada Yth. <strong>${to}</strong><br/>
-        <strong>${p.title || slug}</strong> (${p.tier || 'memuat...'}) — ${p.date || 'Menunggu sinkronisasi cloud...'}<br/>
-        <span class="muted">${p.notes || ''}</span>
-      `;
-    }
-
-    function switchPage(pageId) {
-      document.querySelectorAll('.page').forEach((p) => p.classList.toggle('active', p.id === pageId));
-      document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.page === pageId));
-    }
-
-    async function connectSupabase() {
-      const url = $('sb-url').value.trim();
-      const key = $('sb-key').value.trim();
-      if (!url || !key) return;
-      localStorage.setItem(KEYS.creds, JSON.stringify({ url, key }));
-      state.client = createClient(url, key, { realtime: { params: { eventsPerSecond: 10 } } });
-      $('badge-cloud').textContent = 'Cloud: Terhubung';
-      $('badge-cloud').className = 'badge ok';
-      await pullAllFromCloud();
-      subscribeRealtime();
-      await flushQueue();
-    }
-
-    async function pullAllFromCloud() {
-      if (!state.client) return;
-      try {
-        const [cfgRes, invRes, rsvpRes] = await Promise.all([
-          state.client.from('app_config').select('*').eq('id', 'global').maybeSingle(),
-          state.client.from('invitations').select('*').order('updated_at', { ascending: false }),
-          state.client.from('rsvps').select('*').order('created_at', { ascending: false }).limit(100)
-        ]);
-        if (cfgRes.error) throw cfgRes.error;
-        if (invRes.error) throw invRes.error;
-        if (rsvpRes.error) throw rsvpRes.error;
-
-        if (cfgRes.data && isNewer(cfgRes.data.updated_at, state.cache.config.updated_at)) {
-          state.cache.config = {
-            ...DEFAULT_CONFIG,
-            ...(cfgRes.data.payload || {}),
-            footer: { ...DEFAULT_CONFIG.footer, ...((cfgRes.data.payload || {}).footer || {}) },
-            updated_at: cfgRes.data.updated_at
-          };
-        }
-        for (const row of (invRes.data || [])) {
-          const prev = state.cache.invitations[row.slug];
-          if (!prev || isNewer(row.updated_at, prev.updated_at)) {
-            state.cache.invitations[row.slug] = row;
-          }
-        }
-        state.cache.rsvps = rsvpRes.data || [];
-        saveLocal();
-        renderGlobalConfig();
-        renderInvitations();
-        renderRsvps();
-        renderGuestBanner();
-        $('badge-cloud').textContent = 'Cloud: Sinkron';
-        $('badge-cloud').className = 'badge ok';
-        log('Pull penuh dari Supabase selesai.');
-      } catch (err) {
-        $('badge-cloud').textContent = 'Cloud: Gagal Pull';
-        $('badge-cloud').className = 'badge err';
-        log(`Pull gagal: ${err.message || err}`, 'err');
-      }
-    }
-
-    function subscribeRealtime() {
-      if (!state.client) return;
-      if (state.channel) state.client.removeChannel(state.channel);
-      state.channel = state.client
-        .channel('simadu-v12-sync')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'app_config' }, (payload) => {
-          const row = payload.new;
-          if (row && row.id === 'global' && isNewer(row.updated_at, state.cache.config.updated_at)) {
-            state.cache.config = {
-              ...DEFAULT_CONFIG,
-              ...(row.payload || {}),
-              footer: { ...DEFAULT_CONFIG.footer, ...((row.payload || {}).footer || {}) },
-              updated_at: row.updated_at
-            };
-            saveLocal();
-            renderGlobalConfig();
-            log('Realtime: app_config diperbarui.');
-          }
-        })
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'invitations' }, (payload) => {
-          const row = payload.new;
-          if (row?.slug) {
-            state.cache.invitations[row.slug] = row;
-            saveLocal();
-            renderInvitations();
-            renderGuestBanner();
-            log(`Realtime: undangan ${row.slug} diperbarui.`);
-          }
-        })
-        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'rsvps' }, (payload) => {
-          const row = payload.new;
-          if (row) {
-            state.cache.rsvps = [row, ...state.cache.rsvps.filter((x) => x.id !== row.id)];
-            saveLocal();
-            renderRsvps();
-            log(`Realtime: RSVP baru dari ${row.guest_name}.`);
-          }
-        })
-        .subscribe((status) => {
-          $('badge-rt').textContent = `Realtime: ${status === 'SUBSCRIBED' ? 'Live' : status}`;
-          $('badge-rt').className = status === 'SUBSCRIBED' ? 'badge ok' : 'badge warn';
-        });
     }
 
     async function runOp(op) {
@@ -734,9 +534,6 @@ alter publication supabase_realtime add table public.rsvps;</pre>
         if (error) throw error;
       } else if (op.type === 'invitation') {
         const { error } = await state.client.from('invitations').upsert(op.row, { onConflict: 'slug' });
-        if (error) throw error;
-      } else if (op.type === 'rsvp') {
-        const { error } = await state.client.from('rsvps').insert(op.row);
         if (error) throw error;
       }
     }
@@ -756,10 +553,118 @@ alter publication supabase_realtime add table public.rsvps;</pre>
       saveLocal();
     }
 
+    async function pullAllFromCloud() {
+      if (!state.client) return;
+      try {
+        const [cfgRes, invRes] = await Promise.all([
+          state.client.from('app_config').select('*').eq('id', 'global').maybeSingle(),
+          state.client.from('invitations').select('*').order('updated_at', { ascending: false })
+        ]);
+        if (cfgRes.error) throw cfgRes.error;
+        if (invRes.error) throw invRes.error;
+
+        if (cfgRes.data && isNewer(cfgRes.data.updated_at, state.cache.config.updated_at)) {
+          const p = cfgRes.data.payload || {};
+          state.cache.config = {
+            ...DEFAULT_CONFIG,
+            ...p,
+            footer: { ...DEFAULT_CONFIG.footer, ...(p.footer || {}) },
+            themes: Array.isArray(p.themes) && p.themes.length ? p.themes : DEFAULT_CONFIG.themes,
+            updated_at: cfgRes.data.updated_at
+          };
+        }
+        for (const row of (invRes.data || [])) {
+          const prev = state.cache.invitations[row.slug];
+          if (!prev || isNewer(row.updated_at, prev.updated_at)) state.cache.invitations[row.slug] = row;
+        }
+        saveLocal();
+        renderConfigUI();
+        renderThemes();
+        renderInvitations();
+        $('badge-cloud').textContent = 'Cloud: Sinkron';
+        $('badge-cloud').className = 'badge ok';
+        log('Pull penuh dari Supabase berhasil.');
+      } catch (err) {
+        $('badge-cloud').textContent = 'Cloud: Gagal Pull';
+        $('badge-cloud').className = 'badge err';
+        log(`Pull gagal: ${err.message || err}`, 'err');
+      }
+    }
+
+    function subscribeRealtime() {
+      if (!state.client) return;
+      if (state.channel) state.client.removeChannel(state.channel);
+      state.channel = state.client
+        .channel('simadu-v13-sync')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'app_config' }, (payload) => {
+          const row = payload.new;
+          if (row && row.id === 'global' && isNewer(row.updated_at, state.cache.config.updated_at)) {
+            const p = row.payload || {};
+            state.cache.config = {
+              ...DEFAULT_CONFIG,
+              ...p,
+              footer: { ...DEFAULT_CONFIG.footer, ...(p.footer || {}) },
+              themes: Array.isArray(p.themes) && p.themes.length ? p.themes : DEFAULT_CONFIG.themes,
+              updated_at: row.updated_at
+            };
+            saveLocal();
+            renderConfigUI();
+            renderThemes();
+            log('Realtime: katalog tema / footer diperbarui.');
+          }
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'invitations' }, (payload) => {
+          const row = payload.new;
+          if (row?.slug) {
+            state.cache.invitations[row.slug] = row;
+            saveLocal();
+            renderInvitations();
+          }
+        })
+        .subscribe((status) => {
+          $('badge-rt').textContent = `Realtime: ${status === 'SUBSCRIBED' ? 'Live' : status}`;
+          $('badge-rt').className = status === 'SUBSCRIBED' ? 'badge ok' : 'badge warn';
+        });
+    }
+
+    async function connectSupabase() {
+      const url = $('sb-url').value.trim();
+      const key = $('sb-key').value.trim();
+      if (!url || !key) return;
+      localStorage.setItem(KEYS.creds, JSON.stringify({ url, key }));
+      state.client = createClient(url, key, { realtime: { params: { eventsPerSecond: 10 } } });
+      $('badge-cloud').textContent = 'Cloud: Terhubung';
+      $('badge-cloud').className = 'badge ok';
+      await pullAllFromCloud();
+      subscribeRealtime();
+      await flushQueue();
+    }
+
+    async function pushGlobalConfig() {
+      const now = new Date().toISOString();
+      const payload = {
+        brand: state.cache.config.brand,
+        priceText: state.cache.config.priceText,
+        qris: state.cache.config.qris,
+        footerMode: state.cache.config.footerMode,
+        footerHtml: state.cache.config.footerHtml,
+        footer: state.cache.config.footer,
+        themes: state.cache.config.themes
+      };
+      const row = { id: 'global', payload, updated_at: now };
+      state.cache.config.updated_at = now;
+      saveLocal();
+      try {
+        await runOp({ type: 'config', row });
+        log('app_config (tema + footer) berhasil di-push ke Supabase.');
+      } catch (err) {
+        enqueue({ type: 'config', row });
+        log(`Push gagal, masuk antrean: ${err.message || err}`, 'warn');
+      }
+    }
+
     // Bindings
-    document.querySelectorAll('.nav-btn').forEach((b) => {
-      b.onclick = () => switchPage(b.dataset.page);
-    });
+    document.querySelectorAll('.nav-btn').forEach((b) => { b.onclick = () => switchPage(b.dataset.page); });
     $('btn-open-pin').onclick = () => $('pin-modal').classList.add('open');
     $('btn-close-pin').onclick = () => $('pin-modal').classList.remove('open');
     $('btn-submit-pin').onclick = () => {
@@ -770,9 +675,7 @@ alter publication supabase_realtime add table public.rsvps;</pre>
         $('pin-modal').classList.remove('open');
         applyAdminUI();
         switchPage('page-admin');
-      } else {
-        alert('PIN salah');
-      }
+      } else alert('PIN salah');
     };
     $('btn-logout-pin').onclick = () => {
       state.isAdmin = false;
@@ -780,124 +683,87 @@ alter publication supabase_realtime add table public.rsvps;</pre>
       applyAdminUI();
     };
 
-    for (const id of ['cfg-brand', 'cfg-price', 'cfg-qris', 'cfg-wa', 'cfg-ig', 'cfg-tt', 'cfg-fb', 'cfg-email']) {
-      $(id).addEventListener('input', () => { state.dirtyConfig = true; });
+    $('imp-theme-file').onchange = async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      $('imp-theme-html').value = await f.text();
+      if (!$('imp-theme-name').value) $('imp-theme-name').value = f.name.replace(/\.(html|htm|txt)$/i, '');
+    };
+
+    $('imp-footer-file').onchange = async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      $('imp-footer-html').value = await f.text();
+      $('ft-mode').value = 'html';
+      state.dirtyFooter = true;
+    };
+
+    for (const id of ['ft-mode', 'ft-m-brand', 'ft-m-price', 'ft-m-wa', 'ft-m-ig', 'ft-m-tt', 'ft-m-fb', 'ft-m-email', 'imp-footer-html']) {
+      $(id).addEventListener('input', () => { state.dirtyFooter = true; });
+      $(id).addEventListener('change', () => { state.dirtyFooter = true; });
     }
 
-    $('btn-save-cfg').onclick = async () => {
-      const now = new Date().toISOString();
-      const payload = {
-        brand: $('cfg-brand').value.trim() || DEFAULT_CONFIG.brand,
-        sub: DEFAULT_CONFIG.sub,
-        price: $('cfg-price').value.trim() || DEFAULT_CONFIG.price,
-        qris: $('cfg-qris').value.trim() || DEFAULT_CONFIG.qris,
-        footer: {
-          wa: $('cfg-wa').value.trim(),
-          ig: $('cfg-ig').value.trim(),
-          tt: $('cfg-tt').value.trim(),
-          fb: $('cfg-fb').value.trim(),
-          email: $('cfg-email').value.trim()
-        }
+    $('btn-import-theme-cloud').onclick = async () => {
+      const id = ($('imp-theme-id').value.trim() || 'tema-' + Date.now()).toLowerCase().replace(/[^a-z0-9-_]/g, '-');
+      const name = $('imp-theme-name').value.trim() || id;
+      const html = sanitizeHtml($('imp-theme-html').value);
+      if (!html) return alert('Isi atau upload HTML tema dulu.');
+      const nextThemes = (state.cache.config.themes || []).filter((t) => t.id !== id);
+      nextThemes.unshift({ id, name, html });
+      state.cache.config.themes = nextThemes;
+      renderThemes();
+      await pushGlobalConfig();
+    };
+
+    $('btn-save-footer-cloud').onclick = async () => {
+      state.cache.config.footerMode = $('ft-mode').value;
+      state.cache.config.brand = $('ft-m-brand').value.trim() || DEFAULT_CONFIG.brand;
+      state.cache.config.priceText = $('ft-m-price').value.trim() || DEFAULT_CONFIG.priceText;
+      state.cache.config.footerHtml = sanitizeHtml($('imp-footer-html').value);
+      state.cache.config.footer = {
+        wa: $('ft-m-wa').value.trim(),
+        ig: $('ft-m-ig').value.trim(),
+        tt: $('ft-m-tt').value.trim(),
+        fb: $('ft-m-fb').value.trim(),
+        email: $('ft-m-email').value.trim()
       };
-      const row = { id: 'global', payload, updated_at: now };
-      state.cache.config = { ...payload, updated_at: now };
-      state.dirtyConfig = false;
-      saveLocal();
-      renderGlobalConfig();
-      try {
-        await runOp({ type: 'config', row });
-        log('app_config tersimpan ke Cloud.');
-      } catch (err) {
-        enqueue({ type: 'config', row });
-        log(`Config masuk antrean offline: ${err.message || err}`, 'warn');
-      }
+      state.dirtyFooter = false;
+      renderConfigUI();
+      await pushGlobalConfig();
     };
 
     $('btn-save-inv').onclick = async () => {
       const slug = $('ed-slug').value.trim() || 'undangan-vip-01';
       const now = new Date().toISOString();
-      const payload = {
-        category: $('ed-category').value,
-        theme: $('ed-theme').value,
-        title: $('ed-title').value.trim(),
-        tier: $('ed-tier').value,
-        date: $('ed-date').value.trim(),
-        music: $('ed-music').value.trim(),
-        notes: $('ed-notes').value.trim()
+      const row = {
+        id: slug,
+        slug,
+        updated_at: now,
+        payload: {
+          title: $('ed-title').value.trim(),
+          themeId: $('ed-theme-id').value.trim(),
+          date: $('ed-date').value.trim()
+        }
       };
-      const row = { id: slug, slug, payload, updated_at: now };
       state.cache.invitations[slug] = row;
       saveLocal();
       renderInvitations();
-      renderGuestBanner();
-      try {
-        await runOp({ type: 'invitation', row });
-        log(`Undangan ${slug} tersimpan ke Cloud.`);
-      } catch (err) {
-        enqueue({ type: 'invitation', row });
-        log(`Undangan masuk antrean offline: ${err.message || err}`, 'warn');
-      }
+      try { await runOp({ type: 'invitation', row }); log(`Undangan ${slug} tersimpan ke Cloud.`); }
+      catch (err) { enqueue({ type: 'invitation', row }); log(`Undangan masuk antrean: ${err.message || err}`, 'warn'); }
     };
 
-    $('btn-copy-guest-link').onclick = async () => {
-      const slug = $('ed-slug').value.trim() || 'undangan-vip-01';
-      const url = `${location.origin}${location.pathname}?view=guest&u=${encodeURIComponent(slug)}&to=Tamu%20Kehormatan`;
-      await navigator.clipboard?.writeText(url);
-      log(`Link tamu disalin: ${url}`);
-    };
-
-    $('btn-send-rsvp').onclick = async () => {
-      const slug = $('ed-slug').value.trim() || 'undangan-vip-01';
-      const guest_name = $('rsvp-name').value.trim();
-      if (!guest_name) return;
-      const row = {
-        invitation_slug: slug,
-        guest_name,
-        status: $('rsvp-status').value,
-        message: $('rsvp-msg').value.trim()
-      };
-      state.cache.rsvps = [{ ...row, id: 'local-' + Date.now(), created_at: new Date().toISOString() }, ...state.cache.rsvps];
-      saveLocal();
-      renderRsvps();
-      try {
-        await runOp({ type: 'rsvp', row });
-        $('rsvp-name').value = '';
-        $('rsvp-msg').value = '';
-        await pullAllFromCloud();
-      } catch (err) {
-        enqueue({ type: 'rsvp', row });
-        log(`RSVP masuk antrean offline: ${err.message || err}`, 'warn');
-      }
+    $('btn-export-bundle').onclick = () => {
+      const blob = new Blob([JSON.stringify(state.cache.config, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'simadu-config-bundle-v13.json';
+      a.click();
     };
 
     $('btn-connect-sb').onclick = connectSupabase;
-    $('btn-pull-now').onclick = pullAllFromCloud;
-    $('btn-flush-now').onclick = flushQueue;
-    $('btn-copy-sql').onclick = async () => {
-      await navigator.clipboard?.writeText($('sql-box').textContent);
-      log('SQL disalin.');
-    };
+    $('btn-pull-home').onclick = pullAllFromCloud;
+    $('btn-copy-sql').onclick = async () => { await navigator.clipboard?.writeText($('sql-box').textContent); log('SQL disalin.'); };
     $('btn-clear-log').onclick = () => { $('sync-log').textContent = ''; };
-
-    $('btn-backup-json').onclick = () => {
-      const blob = new Blob([JSON.stringify(state.cache, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'simadu-backup-v12.json';
-      a.click();
-    };
-    $('btn-restore-json').onclick = () => $('restore-file').click();
-    $('restore-file').onchange = async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const data = JSON.parse(await file.text());
-      state.cache = { ...state.cache, ...data };
-      saveLocal();
-      renderGlobalConfig();
-      renderInvitations();
-      renderRsvps();
-      log('Backup JSON dipulihkan.');
-    };
 
     window.addEventListener('online', () => flushQueue().then(pullAllFromCloud));
     document.addEventListener('visibilitychange', () => {
@@ -907,11 +773,9 @@ alter publication supabase_realtime add table public.rsvps;</pre>
     // Init
     loadLocal();
     applyAdminUI();
-    renderGlobalConfig();
+    renderConfigUI();
     renderThemes();
     renderInvitations();
-    renderRsvps();
-    renderGuestBanner();
 
     try {
       const creds = JSON.parse(localStorage.getItem(KEYS.creds) || 'null');
