@@ -3,195 +3,352 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIMADU DIGITAL INVITATION — Cloud-First Sync Engine (v11)</title>
+  <title>SIMADU DIGITAL INVITATION &amp; mens creative — Unified Cloud-First (v12)</title>
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; connect-src 'self' https: wss:;" />
   <style>
     :root {
-      --bg: #070b14;
-      --panel: #0f172a;
-      --panel-2: #162033;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --gold: #f59e0b;
-      --gold-soft: rgba(245, 158, 11, 0.14);
-      --ok: #10b981;
-      --warn: #f59e0b;
-      --err: #ef4444;
-      --border: rgba(148, 163, 184, 0.2);
+      --bg: #eef6ff;
+      --surface: #ffffff;
+      --surface-2: #f4f9ff;
+      --brand: #0b69b8;
+      --brand-dark: #074b87;
+      --accent: #eab308;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --ok: #059669;
+      --warn: #d97706;
+      --err: #dc2626;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: radial-gradient(circle at top, #13203b 0%, var(--bg) 55%);
+      background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
+      padding-bottom: 84px;
     }
-    .wrap { max-width: 1120px; margin: 0 auto; padding: 20px; }
-    header {
-      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
-      padding: 16px 20px; border: 1px solid var(--border); border-radius: 16px;
-      background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(8px);
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: #ffffff; border-bottom: 1px solid var(--border);
+      padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 10px;
+      align-items: center; justify-content: space-between;
     }
-    .brand h1 { margin: 0; font-size: 1.15rem; letter-spacing: 0.04em; color: var(--gold); }
-    .brand p { margin: 4px 0 0; font-size: 0.85rem; color: var(--muted); }
-    .status-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .pill {
-      padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
-      border: 1px solid var(--border); background: var(--panel-2);
+    .brand-box { display: flex; gap: 10px; align-items: center; }
+    .logo {
+      width: 38px; height: 38px; border-radius: 10px; background: var(--brand);
+      color: #fff; font-weight: 800; display: grid; place-items: center; font-size: 1.05rem;
     }
-    .pill.ok { color: #6ee7b7; border-color: rgba(16,185,129,0.45); background: rgba(16,185,129,0.12); }
-    .pill.warn { color: #fcd34d; border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.12); }
-    .pill.err { color: #fca5a5; border-color: rgba(239,68,68,0.45); background: rgba(239,68,68,0.12); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-top: 18px; }
+    .brand-title { font-weight: 800; font-size: 0.98rem; color: var(--brand-dark); }
+    .brand-sub { font-size: 0.78rem; color: var(--muted); }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .badge {
+      font-size: 0.74rem; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    }
+    .badge.ok { background: #ecfdf5; color: var(--ok); border-color: #a7f3d0; }
+    .badge.warn { background: #fffbeb; color: var(--warn); border-color: #fde68a; }
+    .badge.err { background: #fef2f2; color: var(--err); border-color: #fecaca; }
+
+    .container { max-width: 1060px; margin: 0 auto; padding: 16px; }
     .card {
-      background: rgba(15, 23, 42, 0.9); border: 1px solid var(--border); border-radius: 16px; padding: 18px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
-    .card h2 { margin: 0 0 12px; font-size: 1rem; color: var(--gold); }
-    label { display: block; font-size: 0.8rem; color: var(--muted); margin: 10px 0 4px; }
+    .card h2 { margin: 0 0 10px; font-size: 1.02rem; color: var(--brand-dark); }
+    .card h3 { margin: 14px 0 6px; font-size: 0.92rem; color: var(--text); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+    label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin: 10px 0 4px; }
     input, select, textarea {
       width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--panel-2); color: var(--text); font-size: 0.9rem;
+      background: var(--surface-2); color: var(--text); font-size: 0.92rem;
     }
     textarea { min-height: 76px; resize: vertical; }
-    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     button {
       padding: 10px 14px; border-radius: 10px; border: 1px solid transparent;
-      font-weight: 600; font-size: 0.88rem; cursor: pointer; transition: 0.15s ease;
+      font-weight: 700; font-size: 0.86rem; cursor: pointer;
     }
-    button.primary { background: var(--gold); color: #111827; }
-    button.secondary { background: var(--panel-2); color: var(--text); border-color: var(--border); }
-    button.danger { background: rgba(239,68,68,0.18); color: #fecaca; border-color: rgba(239,68,68,0.4); }
-    .list { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow: auto; }
-    .item {
-      padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--panel-2);
-      display: flex; justify-content: space-between; gap: 10px; align-items: center; font-size: 0.84rem;
+    .btn-primary { background: var(--brand); color: #fff; }
+    .btn-accent { background: var(--accent); color: #0f172a; }
+    .btn-soft { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+    .btn-danger { background: #fef2f2; color: var(--err); border-color: #fecaca; }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .theme-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .theme-card {
+      border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: var(--surface-2);
     }
-    .muted { color: var(--muted); font-size: 0.78rem; }
+    .theme-preview {
+      height: 82px; border-radius: 9px; padding: 10px; margin-bottom: 8px;
+      display: flex; flex-direction: column; justify-content: space-between; font-weight: 700;
+    }
+    .preview-dark-gold { background: linear-gradient(135deg, #0b1120, #1e293b); color: #fbbf24; border: 1px solid #d97706; }
+    .preview-sky-blue { background: linear-gradient(135deg, #0284c7, #bae6fd); color: #0f172a; }
+    .preview-ivory-gold { background: linear-gradient(135deg, #fffbeb, #fef3c7); color: #78350f; border: 1px solid #f59e0b; }
+
+    .list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .list-item {
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+      background: var(--surface-2); display: flex; flex-wrap: wrap; gap: 8px;
+      justify-content: space-between; align-items: center;
+    }
+    .muted { color: var(--muted); font-size: 0.82rem; }
+    .guest-card {
+      border: 2px solid var(--brand); background: #eff6ff; border-radius: 14px;
+      padding: 16px; margin-bottom: 14px; display: none;
+    }
+
+    footer.site-footer {
+      background: linear-gradient(180deg, #0b69b8, #074b87);
+      color: #fff; border-radius: 16px; padding: 20px; margin-top: 18px;
+    }
+    .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; margin-top: 10px; }
+    .footer-pill {
+      background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 9px; padding: 8px 10px; font-size: 0.84rem;
+    }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      background: #fff; border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(6, 1fr);
+    }
+    .bottom-nav.guest-hidden { grid-template-columns: repeat(5, 1fr); }
+    .nav-btn {
+      background: transparent; border: none; border-radius: 0; padding: 9px 4px;
+      font-size: 0.72rem; color: var(--muted); display: flex; flex-direction: column;
+      align-items: center; gap: 2px;
+    }
+    .nav-btn.active { color: var(--brand-dark); background: #eff6ff; font-weight: 800; }
+
     pre {
-      margin: 10px 0 0; padding: 12px; border-radius: 12px; background: #050811;
-      border: 1px solid var(--border); color: #cbd5e1; font-size: 0.76rem; overflow: auto; max-height: 240px;
+      background: #0b1120; color: #e2e8f0; padding: 12px; border-radius: 10px;
+      font-size: 0.76rem; overflow: auto; max-height: 220px;
     }
-    .guest-banner {
-      margin-top: 16px; padding: 16px; border-radius: 14px; border: 1px solid rgba(245,158,11,0.45);
-      background: var(--gold-soft); display: none;
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 60;
+      display: none; place-items: center; padding: 16px;
     }
-    .sql-box { margin-top: 18px; }
+    .modal-backdrop.open { display: grid; }
+    .modal-box {
+      width: 100%; max-width: 380px; background: #fff; border-radius: 14px;
+      padding: 18px; border: 1px solid var(--border);
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <div class="brand">
-        <h1>SIMADU DIGITAL INVITATION — CLOUD-FIRST v11</h1>
-        <p>Sumber data utama Supabase + Realtime lintas perangkat (Admin, Pembeli, Tamu)</p>
+  <header class="topbar">
+    <div class="brand-box">
+      <div class="logo">S</div>
+      <div>
+        <div id="hdr-brand" class="brand-title">SIMADU DIGITAL INVITATION</div>
+        <div id="hdr-sub" class="brand-sub">&amp; mens creative • Platform Undangan Digital</div>
       </div>
-      <div class="status-bar">
-        <span id="pill-cloud" class="pill warn">Cloud: Menunggu Konfigurasi</span>
-        <span id="pill-rt" class="pill warn">Realtime: Off</span>
-        <span id="pill-queue" class="pill ok">Antrean: 0</span>
+    </div>
+    <div class="badges">
+      <span id="badge-cloud" class="badge warn">Cloud: Menunggu</span>
+      <span id="badge-rt" class="badge warn">Realtime: Off</span>
+      <span id="badge-role" class="badge">Mode: Publik</span>
+      <span id="badge-queue" class="badge ok">Antrean: 0</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="guest-banner" class="guest-card"></section>
+
+    <!-- BERANDA -->
+    <section id="page-home" class="page active">
+      <div class="card">
+        <div class="btn-row" style="margin-top:0; justify-content:space-between; align-items:center;">
+          <div>
+            <h2 style="margin:0;">Katalog Tema &amp; Info Paket</h2>
+            <div id="home-price-info" class="muted">VIP: Rp 69.900 untuk 90 hari (tersinkron otomatis dari Master Admin).</div>
+          </div>
+          <div class="btn-row" style="margin-top:0;">
+            <button id="btn-backup-json" class="btn-soft">Backup JSON</button>
+            <button id="btn-restore-json" class="btn-soft">Restore</button>
+            <input id="restore-file" type="file" accept="application/json" style="display:none;" />
+          </div>
+        </div>
+        <div id="theme-catalog" class="theme-grid" style="margin-top:12px;"></div>
       </div>
-    </header>
 
-    <div id="guest-banner" class="guest-banner"></div>
+      <div class="card">
+        <h3>Cara Menggunakan Tema</h3>
+        <ol class="muted" style="margin:6px 0 0; padding-left:18px; line-height:1.6;">
+          <li><strong>Pilih Tema:</strong> klik <em>Pilih &amp; Edit</em> pada katalog atau <em>Ganti Tema Cepat</em> di UndanganKu.</li>
+          <li><strong>Edit Data Acara:</strong> isi nama mempelai/acara, jadwal, lokasi, musik, dan status di Editor.</li>
+          <li><strong>Bagikan Link &amp; Nama Tamu:</strong> salin link tamu dari UndanganKu untuk mengirim ke WA.</li>
+          <li><strong>Butuh Bantuan:</strong> hubungi Admin WA resmi yang tersinkron dari konfigurasi global.</li>
+        </ol>
+      </div>
+    </section>
 
-    <div class="grid">
-      <section class="card">
-        <h2>1. Koneksi Supabase (Single Source of Truth)</h2>
-        <label for="sb-url">Supabase Project URL</label>
-        <input id="sb-url" placeholder="https://xxxx.supabase.co" />
-        <label for="sb-key">Supabase Anon Key</label>
-        <input id="sb-key" placeholder="eyJ..." />
-        <label for="sb-slug">Slug / ID Undangan Aktif</label>
-        <input id="sb-slug" value="undangan-vip-01" />
-        <div class="row">
-          <button class="primary" id="btn-connect">Simpan &amp; Hubungkan Cloud</button>
-          <button class="secondary" id="btn-pull">Pull Paksa Sekarang</button>
-          <button class="secondary" id="btn-flush">Flush Antrean</button>
+    <!-- EDITOR -->
+    <section id="page-editor" class="page">
+      <div class="card">
+        <h2>Editor Undangan (Sinkron Cloud)</h2>
+        <div class="grid-2">
+          <div>
+            <label for="ed-slug">Slug / ID Undangan</label>
+            <input id="ed-slug" value="undangan-vip-01" />
+            <label for="ed-category">Kategori Acara</label>
+            <select id="ed-category">
+              <option value="Pernikahan">Pernikahan</option>
+              <option value="Khitanan">Khitanan</option>
+              <option value="Aqiqah">Aqiqah</option>
+              <option value="Ulang Tahun">Ulang Tahun</option>
+              <option value="Wisuda / Resmi">Wisuda / Resmi</option>
+            </select>
+            <label for="ed-theme">Tema Undangan</label>
+            <select id="ed-theme">
+              <option value="dark-gold">Premium Dark Gold</option>
+              <option value="sky-blue">Sky Blue &amp; Gold</option>
+              <option value="ivory-gold">Royal Ivory &amp; Gold</option>
+            </select>
+            <label for="ed-title">Judul / Nama Mempelai</label>
+            <input id="ed-title" value="Raka &amp; Nadia" />
+          </div>
+          <div>
+            <label for="ed-tier">Paket &amp; Status</label>
+            <select id="ed-tier">
+              <option value="vip-90d">VIP 90 Hari (Aktif)</option>
+              <option value="trial-24h">Trial 24 Jam (Aktif)</option>
+              <option value="locked">Terkunci / Menunggu Bayar</option>
+            </select>
+            <label for="ed-date">Jadwal &amp; Lokasi</label>
+            <input id="ed-date" value="Sabtu, 12 Juni 2027 • Lengkong, Sukabumi" />
+            <label for="ed-music">Link Musik / Catatan</label>
+            <input id="ed-music" value="https://youtu.be/example • Silent default" />
+            <label for="ed-notes">Ucapan Pembuka</label>
+            <textarea id="ed-notes">Dengan memohon rahmat Tuhan Yang Maha Esa, kami mengundang Bapak/Ibu/Saudara/i.</textarea>
+          </div>
         </div>
-        <p class="muted" style="margin-top:10px;">
-          Aturan: setiap simpan/edit menulis ke Supabase terlebih dahulu. Jika offline/gagal, masuk antrean retry otomatis tanpa menimpa data cloud yang lebih baru.
-        </p>
-      </section>
-
-      <section class="card">
-        <h2>2. Konfigurasi Global Toko &amp; VIP (app_config)</h2>
-        <label for="cfg-brand">Nama Brand / Toko</label>
-        <input id="cfg-brand" value="SIMADU &amp; Mens Creative" />
-        <label for="cfg-price">Harga Paket VIP (Rp)</label>
-        <input id="cfg-price" value="69.900" />
-        <label for="cfg-qris">Info Rekening / QRIS Admin</label>
-        <input id="cfg-qris" value="BCA / QRIS - SIMADU DIGITAL INVITE" />
-        <label for="cfg-theme">Tema Aktif Katalog</label>
-        <select id="cfg-theme">
-          <option value="dark-gold">Premium Dark Gold</option>
-          <option value="royal-ivory">Royal Ivory &amp; Champagne</option>
-          <option value="sky-blue">Sky Blue &amp; Gold</option>
-        </select>
-        <div class="row">
-          <button class="primary" id="btn-save-config">Simpan Config ke Cloud</button>
+        <div class="btn-row">
+          <button id="btn-save-inv" class="btn-primary">Simpan &amp; Terbitkan ke Cloud</button>
+          <button id="btn-copy-guest-link" class="btn-accent">Salin Link Tamu</button>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <section class="card">
-        <h2>3. Editor Undangan Klien (invitations)</h2>
-        <label for="inv-id">ID / Slug Undangan</label>
-        <input id="inv-id" value="undangan-vip-01" />
-        <label for="inv-title">Judul Acara / Mempelai</label>
-        <input id="inv-title" value="Raka &amp; Nadia" />
-        <label for="inv-tier">Paket &amp; Status</label>
-        <select id="inv-tier">
-          <option value="vip-90d">VIP 90 Hari (Aktif)</option>
-          <option value="trial-24h">Trial 24 Jam (Aktif)</option>
-          <option value="locked">Terkunci / Menunggu Bayar</option>
-        </select>
-        <label for="inv-notes">Catatan / Lokasi / Musik URL</label>
-        <textarea id="inv-notes">Gedung Serbaguna Lengkong, Sukabumi • 09.00 WIB</textarea>
-        <div class="row">
-          <button class="primary" id="btn-save-inv">Simpan Undangan ke Cloud</button>
-          <button class="secondary" id="btn-copy-guest">Salin Link Tamu</button>
+    <!-- UNDANGANKU -->
+    <section id="page-mine" class="page">
+      <div class="card">
+        <h2>UndanganKu (Daftar Tersinkron Lintas Perangkat)</h2>
+        <div class="btn-row" style="margin-top:0;">
+          <button id="btn-pull-now" class="btn-soft">Pull Paksa dari Cloud</button>
+          <button id="btn-flush-now" class="btn-soft">Flush Antrean Offline</button>
         </div>
         <div id="inv-list" class="list"></div>
-      </section>
+      </div>
 
-      <section class="card">
-        <h2>4. RSVP &amp; Ucapan Tamu (rsvps)</h2>
-        <label for="rsvp-name">Nama Tamu</label>
-        <input id="rsvp-name" placeholder="Contoh: Budi Santoso" />
-        <label for="rsvp-status">Kehadiran</label>
-        <select id="rsvp-status">
-          <option value="Hadir">Hadir</option>
-          <option value="Ragu">Ragu-ragu</option>
-          <option value="Tidak Hadir">Tidak Hadir</option>
-        </select>
-        <label for="rsvp-msg">Ucapan</label>
-        <textarea id="rsvp-msg" placeholder="Selamat menempuh hidup baru..."></textarea>
-        <div class="row">
-          <button class="primary" id="btn-send-rsvp">Kirim RSVP ke Cloud</button>
+      <div class="card">
+        <h3>RSVP &amp; Ucapan Tamu (Slug Aktif)</h3>
+        <div class="grid-2">
+          <div>
+            <label for="rsvp-name">Nama Tamu</label>
+            <input id="rsvp-name" placeholder="Contoh: Budi Santoso" />
+          </div>
+          <div>
+            <label for="rsvp-status">Status Kehadiran</label>
+            <select id="rsvp-status">
+              <option value="Hadir">Hadir</option>
+              <option value="Ragu">Ragu-ragu</option>
+              <option value="Tidak Hadir">Tidak Hadir</option>
+            </select>
+          </div>
+        </div>
+        <label for="rsvp-msg">Ucapan / Doa</label>
+        <textarea id="rsvp-msg" placeholder="Selamat berbahagia..."></textarea>
+        <div class="btn-row">
+          <button id="btn-send-rsvp" class="btn-primary">Kirim RSVP ke Cloud</button>
         </div>
         <div id="rsvp-list" class="list"></div>
-      </section>
-    </div>
-
-    <section class="card sql-box">
-      <h2>5. Skema SQL Supabase &amp; Log Sinkronisasi</h2>
-      <div class="row">
-        <button class="secondary" id="btn-copy-sql">Salin SQL Tabel + Realtime + RLS</button>
-        <button class="danger" id="btn-clear-log">Bersihkan Log</button>
       </div>
-      <pre id="sql-preview">create table if not exists public.app_config (
+    </section>
+
+    <!-- PROFIL -->
+    <section id="page-profile" class="page">
+      <div class="card">
+        <h2>Profil &amp; Akses Admin</h2>
+        <p class="muted">Status login admin disimpan lokal per perangkat, sedangkan konfigurasi toko, harga, footer, dan daftar undangan selalu diambil dari Supabase.</p>
+        <div class="btn-row">
+          <button id="btn-open-pin" class="btn-primary">Masuk Master Admin (PIN)</button>
+          <button id="btn-logout-pin" class="btn-soft">Keluar Mode Admin</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PEMBAYARAN -->
+    <section id="page-pay" class="page">
+      <div class="card">
+        <h2>Pembayaran &amp; Aktivasi VIP</h2>
+        <div id="pay-info" class="muted">Memuat info pembayaran dari Cloud...</div>
+      </div>
+    </section>
+
+    <!-- MASTER ADMIN -->
+    <section id="page-admin" class="page">
+      <div class="card">
+        <h2>Master Admin — Konfigurasi Global (app_config)</h2>
+        <div class="grid-2">
+          <div>
+            <label for="cfg-brand">Nama Brand</label>
+            <input id="cfg-brand" />
+            <label for="cfg-price">Harga Paket VIP (Rp)</label>
+            <input id="cfg-price" />
+            <label for="cfg-qris">Rekening / QRIS Admin</label>
+            <input id="cfg-qris" />
+            <label for="cfg-wa">Kontak WA</label>
+            <input id="cfg-wa" />
+          </div>
+          <div>
+            <label for="cfg-ig">Instagram</label>
+            <input id="cfg-ig" />
+            <label for="cfg-tt">TikTok</label>
+            <input id="cfg-tt" />
+            <label for="cfg-fb">Facebook</label>
+            <input id="cfg-fb" />
+            <label for="cfg-email">Email</label>
+            <input id="cfg-email" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button id="btn-save-cfg" class="btn-primary">Simpan Config Global ke Cloud</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Koneksi Supabase &amp; SQL Setup</h2>
+        <div class="grid-2">
+          <div>
+            <label for="sb-url">Supabase Project URL</label>
+            <input id="sb-url" placeholder="https://xxxx.supabase.co" />
+          </div>
+          <div>
+            <label for="sb-key">Supabase Anon Key</label>
+            <input id="sb-key" placeholder="eyJ..." />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button id="btn-connect-sb" class="btn-accent">Hubungkan &amp; Sinkronkan</button>
+          <button id="btn-copy-sql" class="btn-soft">Salin SQL Supabase</button>
+          <button id="btn-clear-log" class="btn-danger">Bersihkan Log</button>
+        </div>
+        <pre id="sql-box">create table if not exists public.app_config (
   id text primary key,
   payload jsonb not null default '{}'::jsonb,
   updated_at timestamptz not null default now()
 );
-
 create table if not exists public.invitations (
   id text primary key,
   slug text unique not null,
   payload jsonb not null default '{}'::jsonb,
   updated_at timestamptz not null default now()
 );
-
 create table if not exists public.rsvps (
   id uuid primary key default gen_random_uuid(),
   invitation_slug text not null,
@@ -200,40 +357,99 @@ create table if not exists public.rsvps (
   message text default '',
   created_at timestamptz not null default now()
 );
-
 alter table public.app_config enable row level security;
 alter table public.invitations enable row level security;
 alter table public.rsvps enable row level security;
-
-create policy "public_read_config" on public.app_config for select using (true);
-create policy "public_upsert_config" on public.app_config for all using (true) with check (true);
-create policy "public_read_invitations" on public.invitations for select using (true);
-create policy "public_upsert_invitations" on public.invitations for all using (true) with check (true);
-create policy "public_read_rsvps" on public.rsvps for select using (true);
-create policy "public_insert_rsvps" on public.rsvps for insert with check (true);
-
+create policy "p_cfg_all" on public.app_config for all using (true) with check (true);
+create policy "p_inv_all" on public.invitations for all using (true) with check (true);
+create policy "p_rsvp_sel" on public.rsvps for select using (true);
+create policy "p_rsvp_ins" on public.rsvps for insert with check (true);
 alter publication supabase_realtime add table public.app_config;
 alter publication supabase_realtime add table public.invitations;
 alter publication supabase_realtime add table public.rsvps;</pre>
-      <pre id="sync-log"></pre>
+        <pre id="sync-log"></pre>
+      </div>
     </section>
+
+    <!-- FOOTER GLOBAL (MENIMPA PENUH DARI app_config.footer) -->
+    <footer class="site-footer">
+      <div id="ft-brand" style="font-weight:800; font-size:1.05rem;">SIMADU DIGITAL INVITATION</div>
+      <div class="muted" style="color:#e0f2fe; margin-top:4px;">
+        Trial: 24 jam (1 link) • VIP: Rp <span id="ft-price">69.900</span> / 90 hari (1 slot = 1 link aktif)
+      </div>
+      <div class="footer-grid">
+        <div id="ft-wa" class="footer-pill">WA: 085624736602</div>
+        <div id="ft-ig" class="footer-pill">IG: @simadu.invite</div>
+        <div id="ft-tt" class="footer-pill">TT: @simadu.invite</div>
+        <div id="ft-fb" class="footer-pill">FB: SIMADU Invite</div>
+      </div>
+      <div id="ft-email" class="footer-pill" style="margin-top:8px;">Email: martabaksimadu0@gmail.com</div>
+      <div style="margin-top:10px; font-size:0.8rem; color:#dbeafe;">
+        © 2026 <span id="ft-copy-brand">SIMADU DIGITAL INVITATION &amp; mens creative</span>
+      </div>
+    </footer>
+  </main>
+
+  <!-- MODAL PIN ADMIN -->
+  <div id="pin-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="margin-top:0;">Masuk Master Admin</h3>
+      <label for="pin-input">PIN Admin (default: 2026)</label>
+      <input id="pin-input" type="password" placeholder="Masukkan PIN" />
+      <div class="btn-row">
+        <button id="btn-submit-pin" class="btn-primary">Masuk</button>
+        <button id="btn-close-pin" class="btn-soft">Batal</button>
+      </div>
+    </div>
   </div>
+
+  <nav id="bottom-nav" class="bottom-nav guest-hidden">
+    <button class="nav-btn active" data-page="page-home">🏠<span>Beranda</span></button>
+    <button class="nav-btn" data-page="page-editor">✏️<span>Buat Undangan</span></button>
+    <button class="nav-btn" data-page="page-mine">💌<span>UndanganKu</span></button>
+    <button class="nav-btn" data-page="page-profile">👤<span>Profil</span></button>
+    <button class="nav-btn" data-page="page-pay">💳<span>Pembayaran</span></button>
+    <button id="nav-admin" class="nav-btn" data-page="page-admin" style="display:none;">🛡️<span>Master Admin</span></button>
+  </nav>
 
   <script type="module">
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-    const STORAGE_KEYS = {
-      creds: 'simadu_v11_creds',
-      queue: 'simadu_v11_queue',
-      cache: 'simadu_v11_cache'
+    const DEFAULT_CONFIG = {
+      brand: 'SIMADU DIGITAL INVITATION',
+      sub: '& mens creative • Platform Undangan Digital',
+      price: '69.900',
+      qris: 'BCA / QRIS - SIMADU DIGITAL INVITE',
+      footer: {
+        wa: '085624736602',
+        ig: '@simadu.invite',
+        tt: '@simadu.invite',
+        fb: 'SIMADU Invite',
+        email: 'martabaksimadu0@gmail.com'
+      },
+      updated_at: ''
+    };
+
+    const THEMES = [
+      { id: 'dark-gold', name: 'Premium Dark Gold', cls: 'preview-dark-gold', desc: 'Elegan gelap & emas' },
+      { id: 'sky-blue', name: 'Sky Blue & Gold', cls: 'preview-sky-blue', desc: 'Bersih biru langit & putih' },
+      { id: 'ivory-gold', name: 'Royal Ivory & Gold', cls: 'preview-ivory-gold', desc: 'Hangat gading & champagne' }
+    ];
+
+    const KEYS = {
+      creds: 'simadu_v12_creds',
+      cache: 'simadu_v12_cache',
+      queue: 'simadu_v12_queue',
+      adminSession: 'simadu_v12_admin_session'
     };
 
     const state = {
       client: null,
       channel: null,
-      dirty: new Set(),
+      isAdmin: localStorage.getItem(KEYS.adminSession) === '1',
+      dirtyConfig: false,
       cache: {
-        config: { brand: 'SIMADU & Mens Creative', price: '69.900', qris: 'BCA / QRIS - SIMADU DIGITAL INVITE', theme: 'dark-gold', updated_at: '' },
+        config: structuredClone(DEFAULT_CONFIG),
         invitations: {},
         rsvps: []
       },
@@ -244,110 +460,182 @@ alter publication supabase_realtime add table public.rsvps;</pre>
 
     function log(msg, level = 'info') {
       const ts = new Date().toLocaleTimeString('id-ID');
-      const el = $('sync-log');
-      el.textContent = `[${ts}] [${level.toUpperCase()}] ${msg}
-` + el.textContent;
+      $('sync-log').textContent = `[${ts}] [${level.toUpperCase()}] ${msg}
+` + $('sync-log').textContent;
     }
 
-    function saveLocalCache() {
-      localStorage.setItem(STORAGE_KEYS.cache, JSON.stringify(state.cache));
-      localStorage.setItem(STORAGE_KEYS.queue, JSON.stringify(state.queue));
-      $('pill-queue').textContent = `Antrean: ${state.queue.length}`;
-      $('pill-queue').className = state.queue.length ? 'pill warn' : 'pill ok';
+    function saveLocal() {
+      localStorage.setItem(KEYS.cache, JSON.stringify(state.cache));
+      localStorage.setItem(KEYS.queue, JSON.stringify(state.queue));
+      $('badge-queue').textContent = `Antrean: ${state.queue.length}`;
+      $('badge-queue').className = state.queue.length ? 'badge warn' : 'badge ok';
     }
 
-    function loadLocalCache() {
+    function loadLocal() {
       try {
-        const c = JSON.parse(localStorage.getItem(STORAGE_KEYS.cache) || 'null');
-        if (c) state.cache = { ...state.cache, ...c };
-        const q = JSON.parse(localStorage.getItem(STORAGE_KEYS.queue) || '[]');
+        const c = JSON.parse(localStorage.getItem(KEYS.cache) || 'null');
+        if (c?.config) {
+          state.cache.config = {
+            ...DEFAULT_CONFIG,
+            ...c.config,
+            footer: { ...DEFAULT_CONFIG.footer, ...(c.config.footer || {}) }
+          };
+        }
+        if (c?.invitations) state.cache.invitations = c.invitations;
+        if (Array.isArray(c?.rsvps)) state.cache.rsvps = c.rsvps;
+        const q = JSON.parse(localStorage.getItem(KEYS.queue) || '[]');
         if (Array.isArray(q)) state.queue = q;
       } catch (_) {}
     }
 
-    function setCloudStatus(text, cls) {
-      $('pill-cloud').textContent = `Cloud: ${text}`;
-      $('pill-cloud').className = `pill ${cls}`;
+    function isNewer(a, b) {
+      if (!a) return false;
+      if (!b) return true;
+      return new Date(a).getTime() >= new Date(b).getTime();
     }
 
-    function setRealtimeStatus(text, cls) {
-      $('pill-rt').textContent = `Realtime: ${text}`;
-      $('pill-rt').className = `pill ${cls}`;
+    function applyAdminUI() {
+      $('nav-admin').style.display = state.isAdmin ? 'flex' : 'none';
+      $('bottom-nav').classList.toggle('guest-hidden', !state.isAdmin);
+      $('badge-role').textContent = state.isAdmin ? 'Mode: Master Admin' : 'Mode: Publik';
+      $('badge-role').className = state.isAdmin ? 'badge ok' : 'badge';
+      if (!state.isAdmin && $('page-admin').classList.contains('active')) {
+        switchPage('page-home');
+      }
     }
 
-    function renderConfigForm() {
-      const cfg = state.cache.config || {};
-      if (!state.dirty.has('config')) {
-        $('cfg-brand').value = cfg.brand || '';
-        $('cfg-price').value = cfg.price || '';
-        $('cfg-qris').value = cfg.qris || '';
-        $('cfg-theme').value = cfg.theme || 'dark-gold';
+    function renderGlobalConfig() {
+      const cfg = state.cache.config;
+      const ft = cfg.footer || DEFAULT_CONFIG.footer;
+      $('hdr-brand').textContent = cfg.brand;
+      $('hdr-sub').textContent = cfg.sub || DEFAULT_CONFIG.sub;
+      $('home-price-info').textContent = `VIP: Rp ${cfg.price} untuk 90 hari (tersinkron otomatis dari Master Admin).`;
+      $('pay-info').innerHTML = `Paket VIP 90 Hari: <strong>Rp ${cfg.price}</strong><br/>Tujuan: <strong>${cfg.qris}</strong>`;
+      $('ft-brand').textContent = cfg.brand;
+      $('ft-price').textContent = cfg.price;
+      $('ft-wa').textContent = `WA: ${ft.wa}`;
+      $('ft-ig').textContent = `IG: ${ft.ig}`;
+      $('ft-tt').textContent = `TT: ${ft.tt}`;
+      $('ft-fb').textContent = `FB: ${ft.fb}`;
+      $('ft-email').textContent = `Email: ${ft.email}`;
+      $('ft-copy-brand').textContent = `${cfg.brand} & mens creative`;
+
+      if (!state.dirtyConfig) {
+        $('cfg-brand').value = cfg.brand;
+        $('cfg-price').value = cfg.price;
+        $('cfg-qris').value = cfg.qris;
+        $('cfg-wa').value = ft.wa;
+        $('cfg-ig').value = ft.ig;
+        $('cfg-tt').value = ft.tt;
+        $('cfg-fb').value = ft.fb;
+        $('cfg-email').value = ft.email;
+      }
+    }
+
+    function renderThemes() {
+      const box = $('theme-catalog');
+      box.innerHTML = '';
+      for (const t of THEMES) {
+        const el = document.createElement('div');
+        el.className = 'theme-card';
+        el.innerHTML = `
+          <div class="theme-preview ${t.cls}">
+            <span>${t.name}</span>
+            <small>${t.desc}</small>
+          </div>
+          <button class="btn-primary" style="width:100%;" data-theme="${t.id}">Pilih &amp; Edit</button>
+        `;
+        el.querySelector('button').onclick = () => {
+          $('ed-theme').value = t.id;
+          switchPage('page-editor');
+        };
+        box.appendChild(el);
       }
     }
 
     function renderInvitations() {
-      const container = $('inv-list');
+      const box = $('inv-list');
       const items = Object.values(state.cache.invitations || {});
-      container.innerHTML = items.length ? '' : '<div class="muted">Belum ada undangan di cloud/cache.</div>';
-      for (const inv of items) {
-        const p = inv.payload || {};
-        const div = document.createElement('div');
-        div.className = 'item';
-        div.innerHTML = `
+      box.innerHTML = items.length ? '' : '<div class="muted">Belum ada undangan tersinkron.</div>';
+      for (const row of items) {
+        const p = row.payload || {};
+        const el = document.createElement('div');
+        el.className = 'list-item';
+        el.innerHTML = `
           <div>
-            <strong>${p.title || inv.slug}</strong> <span class="muted">(${inv.slug})</span><br/>
-            <span class="muted">${p.tier || 'trial-24h'} • ${p.notes || ''}</span>
+            <strong>${p.title || row.slug}</strong> <span class="muted">(${row.slug})</span><br/>
+            <span class="muted">${p.category || 'Pernikahan'} • ${p.tier || 'trial-24h'} • ${p.date || ''}</span>
           </div>
-          <button class="secondary" data-slug="${inv.slug}">Muat</button>
+          <div class="btn-row" style="margin-top:0;">
+            <button class="btn-soft" data-edit="${row.slug}">Edit</button>
+            <button class="btn-accent" data-link="${row.slug}">Link Tamu</button>
+          </div>
         `;
-        div.querySelector('button').onclick = () => {
-          $('inv-id').value = inv.slug;
-          $('sb-slug').value = inv.slug;
-          $('inv-title').value = p.title || '';
-          $('inv-tier').value = p.tier || 'trial-24h';
-          $('inv-notes').value = p.notes || '';
+        el.querySelector('[data-edit]').onclick = () => {
+          $('ed-slug').value = row.slug;
+          $('ed-category').value = p.category || 'Pernikahan';
+          $('ed-theme').value = p.theme || 'dark-gold';
+          $('ed-title').value = p.title || '';
+          $('ed-tier').value = p.tier || 'trial-24h';
+          $('ed-date').value = p.date || '';
+          $('ed-music').value = p.music || '';
+          $('ed-notes').value = p.notes || '';
+          switchPage('page-editor');
         };
-        container.appendChild(div);
+        el.querySelector('[data-link]').onclick = async () => {
+          const url = `${location.origin}${location.pathname}?view=guest&u=${encodeURIComponent(row.slug)}&to=Tamu%20Kehormatan`;
+          await navigator.clipboard?.writeText(url);
+          log(`Link tamu disalin: ${url}`);
+        };
+        box.appendChild(el);
       }
     }
 
     function renderRsvps() {
-      const slug = $('sb-slug').value.trim();
-      const container = $('rsvp-list');
+      const slug = $('ed-slug').value.trim();
+      const box = $('rsvp-list');
       const rows = (state.cache.rsvps || []).filter((r) => !slug || r.invitation_slug === slug);
-      container.innerHTML = rows.length ? '' : '<div class="muted">Belum ada RSVP untuk slug ini.</div>';
+      box.innerHTML = rows.length ? '' : '<div class="muted">Belum ada RSVP untuk slug ini.</div>';
       for (const r of rows) {
-        const div = document.createElement('div');
-        div.className = 'item';
-        div.innerHTML = `
-          <div>
-            <strong>${r.guest_name}</strong> — <span>${r.status}</span><br/>
-            <span class="muted">${r.message || ''} (${r.invitation_slug})</span>
-          </div>
-        `;
-        container.appendChild(div);
+        const el = document.createElement('div');
+        el.className = 'list-item';
+        el.innerHTML = `<div><strong>${r.guest_name}</strong> — ${r.status}<br/><span class="muted">${r.message || ''}</span></div>`;
+        box.appendChild(el);
       }
     }
 
-    function isNewer(incomingTs, currentTs) {
-      if (!incomingTs) return false;
-      if (!currentTs) return true;
-      return new Date(incomingTs).getTime() >= new Date(currentTs).getTime();
+    function renderGuestBanner() {
+      const params = new URLSearchParams(location.search);
+      const slug = params.get('u') || params.get('inv');
+      const to = params.get('to') || 'Tamu Undangan';
+      const banner = $('guest-banner');
+      if (!slug) {
+        banner.style.display = 'none';
+        return;
+      }
+      const row = state.cache.invitations[slug];
+      const p = row?.payload || {};
+      banner.style.display = 'block';
+      banner.innerHTML = `
+        <strong>Undangan Khusus:</strong> Kepada Yth. <strong>${to}</strong><br/>
+        <strong>${p.title || slug}</strong> (${p.tier || 'memuat...'}) — ${p.date || 'Menunggu sinkronisasi cloud...'}<br/>
+        <span class="muted">${p.notes || ''}</span>
+      `;
+    }
+
+    function switchPage(pageId) {
+      document.querySelectorAll('.page').forEach((p) => p.classList.toggle('active', p.id === pageId));
+      document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.page === pageId));
     }
 
     async function connectSupabase() {
       const url = $('sb-url').value.trim();
       const key = $('sb-key').value.trim();
-      if (!url || !key) {
-        setCloudStatus('URL/Key Kosong', 'err');
-        return;
-      }
-      localStorage.setItem(STORAGE_KEYS.creds, JSON.stringify({ url, key }));
-      state.client = createClient(url, key, {
-        realtime: { params: { eventsPerSecond: 10 } }
-      });
-      setCloudStatus('Terhubung', 'ok');
-      log('Klien Supabase aktif.');
+      if (!url || !key) return;
+      localStorage.setItem(KEYS.creds, JSON.stringify({ url, key }));
+      state.client = createClient(url, key, { realtime: { params: { eventsPerSecond: 10 } } });
+      $('badge-cloud').textContent = 'Cloud: Terhubung';
+      $('badge-cloud').className = 'badge ok';
       await pullAllFromCloud();
       subscribeRealtime();
       await flushQueue();
@@ -361,32 +649,36 @@ alter publication supabase_realtime add table public.rsvps;</pre>
           state.client.from('invitations').select('*').order('updated_at', { ascending: false }),
           state.client.from('rsvps').select('*').order('created_at', { ascending: false }).limit(100)
         ]);
-
         if (cfgRes.error) throw cfgRes.error;
         if (invRes.error) throw invRes.error;
         if (rsvpRes.error) throw rsvpRes.error;
 
         if (cfgRes.data && isNewer(cfgRes.data.updated_at, state.cache.config.updated_at)) {
-          state.cache.config = { ...(cfgRes.data.payload || {}), updated_at: cfgRes.data.updated_at };
+          state.cache.config = {
+            ...DEFAULT_CONFIG,
+            ...(cfgRes.data.payload || {}),
+            footer: { ...DEFAULT_CONFIG.footer, ...((cfgRes.data.payload || {}).footer || {}) },
+            updated_at: cfgRes.data.updated_at
+          };
         }
-
         for (const row of (invRes.data || [])) {
           const prev = state.cache.invitations[row.slug];
           if (!prev || isNewer(row.updated_at, prev.updated_at)) {
             state.cache.invitations[row.slug] = row;
           }
         }
-
         state.cache.rsvps = rsvpRes.data || [];
-        saveLocalCache();
-        renderConfigForm();
+        saveLocal();
+        renderGlobalConfig();
         renderInvitations();
         renderRsvps();
-        applyGuestModeIfNeeded();
-        setCloudStatus('Sinkron', 'ok');
-        log('Pull penuh dari Supabase berhasil.');
+        renderGuestBanner();
+        $('badge-cloud').textContent = 'Cloud: Sinkron';
+        $('badge-cloud').className = 'badge ok';
+        log('Pull penuh dari Supabase selesai.');
       } catch (err) {
-        setCloudStatus('Gagal Pull', 'err');
+        $('badge-cloud').textContent = 'Cloud: Gagal Pull';
+        $('badge-cloud').className = 'badge err';
         log(`Pull gagal: ${err.message || err}`, 'err');
       }
     }
@@ -394,49 +686,48 @@ alter publication supabase_realtime add table public.rsvps;</pre>
     function subscribeRealtime() {
       if (!state.client) return;
       if (state.channel) state.client.removeChannel(state.channel);
-
       state.channel = state.client
-        .channel('simadu-live-sync')
+        .channel('simadu-v12-sync')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'app_config' }, (payload) => {
           const row = payload.new;
           if (row && row.id === 'global' && isNewer(row.updated_at, state.cache.config.updated_at)) {
-            state.cache.config = { ...(row.payload || {}), updated_at: row.updated_at };
-            saveLocalCache();
-            renderConfigForm();
-            log('Realtime: app_config diperbarui dari perangkat lain.');
+            state.cache.config = {
+              ...DEFAULT_CONFIG,
+              ...(row.payload || {}),
+              footer: { ...DEFAULT_CONFIG.footer, ...((row.payload || {}).footer || {}) },
+              updated_at: row.updated_at
+            };
+            saveLocal();
+            renderGlobalConfig();
+            log('Realtime: app_config diperbarui.');
           }
         })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'invitations' }, (payload) => {
           const row = payload.new;
-          if (row && row.slug) {
+          if (row?.slug) {
             state.cache.invitations[row.slug] = row;
-            saveLocalCache();
+            saveLocal();
             renderInvitations();
-            applyGuestModeIfNeeded();
-            log(`Realtime: undangan "${row.slug}" diperbarui.`);
+            renderGuestBanner();
+            log(`Realtime: undangan ${row.slug} diperbarui.`);
           }
         })
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'rsvps' }, (payload) => {
           const row = payload.new;
           if (row) {
             state.cache.rsvps = [row, ...state.cache.rsvps.filter((x) => x.id !== row.id)];
-            saveLocalCache();
+            saveLocal();
             renderRsvps();
             log(`Realtime: RSVP baru dari ${row.guest_name}.`);
           }
         })
         .subscribe((status) => {
-          if (status === 'SUBSCRIBED') setRealtimeStatus('Live', 'ok');
-          else setRealtimeStatus(status, 'warn');
+          $('badge-rt').textContent = `Realtime: ${status === 'SUBSCRIBED' ? 'Live' : status}`;
+          $('badge-rt').className = status === 'SUBSCRIBED' ? 'badge ok' : 'badge warn';
         });
     }
 
-    function enqueueOp(op) {
-      state.queue.push({ ...op, queued_at: new Date().toISOString() });
-      saveLocalCache();
-    }
-
-    async function executeOp(op) {
+    async function runOp(op) {
       if (!state.client) throw new Error('Supabase belum terhubung');
       if (op.type === 'config') {
         const { error } = await state.client.from('app_config').upsert(op.row, { onConflict: 'id' });
@@ -450,71 +741,113 @@ alter publication supabase_realtime add table public.rsvps;</pre>
       }
     }
 
+    function enqueue(op) {
+      state.queue.push(op);
+      saveLocal();
+    }
+
     async function flushQueue() {
       if (!state.client || !state.queue.length) return;
       const pending = [...state.queue];
       state.queue = [];
       for (const op of pending) {
-        try {
-          await executeOp(op);
-          log(`Antrean ${op.type} terkirim ke Cloud.`);
-        } catch (err) {
-          state.queue.push(op);
-          log(`Antrean ${op.type} gagal lagi: ${err.message || err}`, 'warn');
-        }
+        try { await runOp(op); } catch (_) { state.queue.push(op); }
       }
-      saveLocalCache();
+      saveLocal();
     }
 
-    async function saveConfigCloud() {
+    // Bindings
+    document.querySelectorAll('.nav-btn').forEach((b) => {
+      b.onclick = () => switchPage(b.dataset.page);
+    });
+    $('btn-open-pin').onclick = () => $('pin-modal').classList.add('open');
+    $('btn-close-pin').onclick = () => $('pin-modal').classList.remove('open');
+    $('btn-submit-pin').onclick = () => {
+      if ($('pin-input').value.trim() === '2026') {
+        state.isAdmin = true;
+        localStorage.setItem(KEYS.adminSession, '1');
+        $('pin-input').value = '';
+        $('pin-modal').classList.remove('open');
+        applyAdminUI();
+        switchPage('page-admin');
+      } else {
+        alert('PIN salah');
+      }
+    };
+    $('btn-logout-pin').onclick = () => {
+      state.isAdmin = false;
+      localStorage.removeItem(KEYS.adminSession);
+      applyAdminUI();
+    };
+
+    for (const id of ['cfg-brand', 'cfg-price', 'cfg-qris', 'cfg-wa', 'cfg-ig', 'cfg-tt', 'cfg-fb', 'cfg-email']) {
+      $(id).addEventListener('input', () => { state.dirtyConfig = true; });
+    }
+
+    $('btn-save-cfg').onclick = async () => {
       const now = new Date().toISOString();
       const payload = {
-        brand: $('cfg-brand').value.trim(),
-        price: $('cfg-price').value.trim(),
-        qris: $('cfg-qris').value.trim(),
-        theme: $('cfg-theme').value
+        brand: $('cfg-brand').value.trim() || DEFAULT_CONFIG.brand,
+        sub: DEFAULT_CONFIG.sub,
+        price: $('cfg-price').value.trim() || DEFAULT_CONFIG.price,
+        qris: $('cfg-qris').value.trim() || DEFAULT_CONFIG.qris,
+        footer: {
+          wa: $('cfg-wa').value.trim(),
+          ig: $('cfg-ig').value.trim(),
+          tt: $('cfg-tt').value.trim(),
+          fb: $('cfg-fb').value.trim(),
+          email: $('cfg-email').value.trim()
+        }
       };
       const row = { id: 'global', payload, updated_at: now };
       state.cache.config = { ...payload, updated_at: now };
-      state.dirty.delete('config');
-      saveLocalCache();
+      state.dirtyConfig = false;
+      saveLocal();
+      renderGlobalConfig();
       try {
-        await executeOp({ type: 'config', row });
-        setCloudStatus('Tersimpan', 'ok');
-        log('app_config tersimpan langsung ke Supabase.');
+        await runOp({ type: 'config', row });
+        log('app_config tersimpan ke Cloud.');
       } catch (err) {
-        enqueueOp({ type: 'config', row });
-        setCloudStatus('Antre Offline', 'warn');
-        log(`Gagal simpan config ke Cloud, masuk antrean: ${err.message || err}`, 'warn');
+        enqueue({ type: 'config', row });
+        log(`Config masuk antrean offline: ${err.message || err}`, 'warn');
       }
-    }
+    };
 
-    async function saveInvitationCloud() {
-      const slug = $('inv-id').value.trim() || 'undangan-vip-01';
-      $('sb-slug').value = slug;
+    $('btn-save-inv').onclick = async () => {
+      const slug = $('ed-slug').value.trim() || 'undangan-vip-01';
       const now = new Date().toISOString();
       const payload = {
-        title: $('inv-title').value.trim(),
-        tier: $('inv-tier').value,
-        notes: $('inv-notes').value.trim()
+        category: $('ed-category').value,
+        theme: $('ed-theme').value,
+        title: $('ed-title').value.trim(),
+        tier: $('ed-tier').value,
+        date: $('ed-date').value.trim(),
+        music: $('ed-music').value.trim(),
+        notes: $('ed-notes').value.trim()
       };
       const row = { id: slug, slug, payload, updated_at: now };
       state.cache.invitations[slug] = row;
-      saveLocalCache();
+      saveLocal();
       renderInvitations();
+      renderGuestBanner();
       try {
-        await executeOp({ type: 'invitation', row });
-        setCloudStatus('Tersimpan', 'ok');
-        log(`Undangan "${slug}" tersimpan langsung ke Supabase.`);
+        await runOp({ type: 'invitation', row });
+        log(`Undangan ${slug} tersimpan ke Cloud.`);
       } catch (err) {
-        enqueueOp({ type: 'invitation', row });
-        setCloudStatus('Antre Offline', 'warn');
-        log(`Gagal simpan undangan ke Cloud, masuk antrean: ${err.message || err}`, 'warn');
+        enqueue({ type: 'invitation', row });
+        log(`Undangan masuk antrean offline: ${err.message || err}`, 'warn');
       }
-    }
+    };
 
-    async function sendRsvpCloud() {
-      const slug = $('sb-slug').value.trim() || 'undangan-vip-01';
+    $('btn-copy-guest-link').onclick = async () => {
+      const slug = $('ed-slug').value.trim() || 'undangan-vip-01';
+      const url = `${location.origin}${location.pathname}?view=guest&u=${encodeURIComponent(slug)}&to=Tamu%20Kehormatan`;
+      await navigator.clipboard?.writeText(url);
+      log(`Link tamu disalin: ${url}`);
+    };
+
+    $('btn-send-rsvp').onclick = async () => {
+      const slug = $('ed-slug').value.trim() || 'undangan-vip-01';
       const guest_name = $('rsvp-name').value.trim();
       if (!guest_name) return;
       const row = {
@@ -524,78 +857,64 @@ alter publication supabase_realtime add table public.rsvps;</pre>
         message: $('rsvp-msg').value.trim()
       };
       state.cache.rsvps = [{ ...row, id: 'local-' + Date.now(), created_at: new Date().toISOString() }, ...state.cache.rsvps];
-      saveLocalCache();
+      saveLocal();
       renderRsvps();
       try {
-        await executeOp({ type: 'rsvp', row });
+        await runOp({ type: 'rsvp', row });
         $('rsvp-name').value = '';
         $('rsvp-msg').value = '';
-        log(`RSVP "${guest_name}" terkirim ke Supabase.`);
         await pullAllFromCloud();
       } catch (err) {
-        enqueueOp({ type: 'rsvp', row });
+        enqueue({ type: 'rsvp', row });
         log(`RSVP masuk antrean offline: ${err.message || err}`, 'warn');
       }
-    }
-
-    function applyGuestModeIfNeeded() {
-      const params = new URLSearchParams(window.location.search);
-      const guestSlug = params.get('u') || params.get('inv');
-      const guestName = params.get('to') || 'Tamu Undangan';
-      const banner = $('guest-banner');
-      if (!guestSlug) {
-        banner.style.display = 'none';
-        return;
-      }
-      const inv = state.cache.invitations[guestSlug];
-      const p = inv?.payload || {};
-      banner.style.display = 'block';
-      banner.innerHTML = `
-        <strong>Mode Tamu Aktif:</strong> Kepada Yth. <strong>${guestName}</strong><br/>
-        Undangan: <strong>${p.title || guestSlug}</strong> (${p.tier || 'memuat...'}) — ${p.notes || 'Menunggu sinkronisasi cloud...'}
-      `;
-    }
-
-    // Event bindings
-    $('btn-connect').onclick = connectSupabase;
-    $('btn-pull').onclick = pullAllFromCloud;
-    $('btn-flush').onclick = flushQueue;
-    $('btn-save-config').onclick = saveConfigCloud;
-    $('btn-save-inv').onclick = saveInvitationCloud;
-    $('btn-send-rsvp').onclick = sendRsvpCloud;
-    $('btn-copy-guest').onclick = async () => {
-      const slug = $('inv-id').value.trim() || 'undangan-vip-01';
-      const url = `${window.location.origin}${window.location.pathname}?view=guest&u=${encodeURIComponent(slug)}&to=Tamu%20Kehormatan`;
-      await navigator.clipboard?.writeText(url);
-      log(`Link tamu disalin: ${url}`);
     };
+
+    $('btn-connect-sb').onclick = connectSupabase;
+    $('btn-pull-now').onclick = pullAllFromCloud;
+    $('btn-flush-now').onclick = flushQueue;
     $('btn-copy-sql').onclick = async () => {
-      await navigator.clipboard?.writeText($('sql-preview').textContent);
-      log('SQL skema Supabase + RLS + Realtime disalin.');
+      await navigator.clipboard?.writeText($('sql-box').textContent);
+      log('SQL disalin.');
     };
     $('btn-clear-log').onclick = () => { $('sync-log').textContent = ''; };
-    for (const id of ['cfg-brand', 'cfg-price', 'cfg-qris', 'cfg-theme']) {
-      $(id).addEventListener('input', () => state.dirty.add('config'));
-    }
-    window.addEventListener('online', () => {
-      log('Koneksi internet kembali, menjalankan flush antrean.');
-      flushQueue().then(pullAllFromCloud);
-    });
+
+    $('btn-backup-json').onclick = () => {
+      const blob = new Blob([JSON.stringify(state.cache, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'simadu-backup-v12.json';
+      a.click();
+    };
+    $('btn-restore-json').onclick = () => $('restore-file').click();
+    $('restore-file').onchange = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const data = JSON.parse(await file.text());
+      state.cache = { ...state.cache, ...data };
+      saveLocal();
+      renderGlobalConfig();
+      renderInvitations();
+      renderRsvps();
+      log('Backup JSON dipulihkan.');
+    };
+
+    window.addEventListener('online', () => flushQueue().then(pullAllFromCloud));
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && state.client) {
-        pullAllFromCloud();
-      }
+      if (document.visibilityState === 'visible' && state.client) pullAllFromCloud();
     });
 
     // Init
-    loadLocalCache();
-    renderConfigForm();
+    loadLocal();
+    applyAdminUI();
+    renderGlobalConfig();
+    renderThemes();
     renderInvitations();
     renderRsvps();
-    applyGuestModeIfNeeded();
+    renderGuestBanner();
 
     try {
-      const creds = JSON.parse(localStorage.getItem(STORAGE_KEYS.creds) || 'null');
+      const creds = JSON.parse(localStorage.getItem(KEYS.creds) || 'null');
       if (creds?.url && creds?.key) {
         $('sb-url').value = creds.url;
         $('sb-key').value = creds.key;
