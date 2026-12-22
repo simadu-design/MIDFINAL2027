@@ -4404,20 +4404,74 @@
       }
     });
 
+    async function fetchGuestInvitationFromCloud(invId) {
+      if (!invId || !SimaduCloud.isReady()) return null;
+      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(invId).trim());
+      if (!isUuid) return null;
+      try {
+        const s = (window.STATE && window.STATE.supabase) || {};
+        const url = String(s.url || "").replace(/\/+$/, "");
+        const anonKey = String(s.anonKey || "").trim();
+        if (!url || !anonKey) return null;
+        const res = await fetch(`${url}/rest/v1/invitations?id=eq.${encodeURIComponent(invId)}&select=*`, {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: anonKey,
+            Authorization: `Bearer ${anonKey}`
+          }
+        });
+        if (!res.ok) return null;
+        const rows = await res.json();
+        if (!Array.isArray(rows) || !rows.length) return null;
+        const row = rows[0];
+        const p = row.payload && typeof row.payload === "object" ? row.payload : {};
+        return {
+          ...p,
+          id: row.id || p.id,
+          title: row.title || p.title || "Undangan",
+          category: row.category || p.category || "Pernikahan",
+          themeId: row.theme_id || p.themeId || STATE.themes[0].id,
+          status: row.status || p.status || "Terbit",
+          pages: p.pages || defaultPagesState(),
+          data: p.data || {}
+        };
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function renderGuestNotFound(invId) {
+      const root = document.getElementById("appRoot");
+      if (!root) return;
+      root.style.maxWidth = "560px";
+      root.style.padding = "32px 16px";
+      root.innerHTML = `
+        <div class="card" style="text-align:center;padding:28px 20px;">
+          <div class="badge badge-warn" style="margin-bottom:10px;">TIDAK DITEMUKAN</div>
+          <h2 style="margin-bottom:8px;">Undangan Tidak Ditemukan</h2>
+          <p class="muted" style="margin-bottom:16px;">
+            Tautan undangan dengan ID <code>${escapeHtml(invId || "-")}</code> belum tersedia di Cloud atau belum diterbitkan. Pastikan Anda sudah menekan <strong>Push Data</strong> di menu Cloud Supabase.
+          </p>
+          <a class="btn btn-primary" style="text-decoration:none;display:inline-block;" href="./">Kembali ke Beranda</a>
+        </div>
+      `;
+    }
+
+    async function autoPullFromCloudOnStart() {
+      if (!SimaduCloud.isReady()) return;
+      try {
+        await pullSupabaseData();
+      } catch (_) {}
+    }
+
     function checkGuestUrlMode() {
       const qs = new URLSearchParams(window.location.search);
       const isGuest = qs.get("view") === "guest";
-      const invId = qs.get("inv");
+      const invId = (qs.get("inv") || "").trim();
       const guestName = qs.get("to");
       if (!isGuest) return false;
-      const inv = (STATE.invitations || []).find((x) => x.id === invId) || STATE.invitations[0];
-      if (!inv) return false;
-      const clone = JSON.parse(JSON.stringify(inv));
-      if (guestName) {
-        clone.data = clone.data || {};
-        clone.data.guest_name = guestName;
-      }
-      const theme = STATE.themes.find((t) => t.id === clone.themeId) || STATE.themes[0];
+
       const topbar = document.querySelector(".topbar");
       const bottomNav = document.getElementById("bottomNav");
       const footer = document.getElementById("siteFooter");
@@ -4426,11 +4480,41 @@
       if (bottomNav) bottomNav.style.display = "none";
       if (footer) footer.style.display = "none";
       document.body.style.paddingBottom = "0";
+
+      const mountGuestInvitation = (inv) => {
+        const clone = JSON.parse(JSON.stringify(inv));
+        if (guestName) {
+          clone.data = clone.data || {};
+          clone.data.guest_name = guestName;
+        }
+        const theme = STATE.themes.find((t) => t.id === clone.themeId) || STATE.themes[0];
+        if (root) {
+          root.style.maxWidth = "100%";
+          root.style.padding = "0";
+          root.innerHTML = `<iframe style="width:100vw;height:100vh;border:0;display:block;" sandbox="allow-same-origin allow-scripts allow-downloads allow-popups" srcdoc="${escapeHtml(renderInvitationHtml(clone, theme, { guestLocked: true }))}"></iframe>`;
+        }
+      };
+
+      const localInv = invId
+        ? (STATE.invitations || []).find((x) => x.id === invId)
+        : (STATE.invitations || [])[0];
+
       if (root) {
-        root.style.maxWidth = "100%";
-        root.style.padding = "0";
-        root.innerHTML = `<iframe style="width:100vw;height:100vh;border:0;display:block;" sandbox="allow-same-origin allow-scripts allow-downloads allow-popups" srcdoc="${escapeHtml(renderInvitationHtml(clone, theme, { guestLocked: true }))}"></iframe>`;
+        root.style.maxWidth = "480px";
+        root.style.padding = "40px 16px";
+        root.innerHTML = `<div class="card" style="text-align:center;"><h3>Memuat Undangan...</h3><p class="muted">Mengambil data terbaru dari Cloud Supabase.</p></div>`;
       }
+
+      (async () => {
+        let inv = await fetchGuestInvitationFromCloud(invId);
+        if (!inv && localInv) inv = localInv;
+        if (!inv) {
+          renderGuestNotFound(invId);
+          return;
+        }
+        mountGuestInvitation(inv);
+      })();
+
       return true;
     }
 
@@ -4473,6 +4557,7 @@
     if (!checkGuestUrlMode()) {
       flushGuestRsvpQueueNow();
       renderApp();
+      autoPullFromCloudOnStart();
     }
   </script>
 </body>
