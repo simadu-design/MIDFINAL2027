@@ -10,7 +10,7 @@
   <meta property="og:description" content="Buat undangan digital elegan siap pakai. Trial GRATIS 24 jam atau VIP 90 hari (Rp 69.900). Dilengkapi live preview, RSVP, galeri 15 foto, dan musik YouTube." />
   <meta property="og:image" content="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&amp;fit=crop&amp;w=1200&amp;q=80" />
   <meta name="twitter:card" content="summary_large_image" />
-  <title>SIMADU DIGITAL INVITATION v18.2 (Auto Sync Pendaftar &amp; Aktivasi) &amp; mens creative</title>
+  <title>SIMADU DIGITAL INVITATION v18.3 (Fix Aktivasi User → Admin) &amp; mens creative</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -3446,47 +3446,71 @@
       reader.readAsDataURL(file);
     }
 
-    function confirmCheckoutPayment(payId, item, amount, skipToast) {
+    async function confirmCheckoutPayment(payId, item, amount, skipToast) {
       const note = ((document.getElementById("checkoutSenderNote") || {}).value || "").trim();
       const proofUrl = CHECKOUT_PROOF_URL || "";
-      const exists = STATE.payments.some((p) => p.id === payId);
+      const exists = STATE.payments.some((p) => p.id === payId || p.code === payId);
+      let cloudSaved = false;
+      let cloudErrMsg = "";
       if (!exists) {
         const activeInv = getEditingInv();
         const sess = SimaduCloud.getSession();
+        const userEmail = (STATE.currentUserEmail || (STATE.user && STATE.user.email) || "tamu@simadu.id");
         const payRow = {
           id: payId,
           code: payId,
-          user_id: (sess && sess.user && sess.user.id) || STATE.currentUserEmail || "local-user",
+          user_id: (sess && sess.user && sess.user.id) || userEmail || "local-user",
           invitation_id: activeInv ? activeInv.id : null,
-          user: (STATE.currentUserEmail || (STATE.user && STATE.user.email) || "tamu@simadu.id"),
+          user: note ? `${userEmail} (${note})` : userEmail,
           item: note ? `${item} (${note})` : item,
           amount,
           proof_url: proofUrl,
-          status: "pending"
+          status: "pending",
+          localOnly: true
         };
         STATE.payments.unshift(payRow);
         saveState();
         pushLog(`Pengajuan ${item} (${formatRp(amount)}) dibuat.`);
-        if (SimaduCloud.isReady() && (!sess || !sess.user)) {
-          showToast("Catatan: Login akun dulu agar pesanan aktivasi langsung masuk ke panel Admin.");
-        }
         if (SimaduCloud.isReady() && sess && sess.user) {
-          SimaduCloud.createPayment({
-            code: payId,
-            user_id: sess.user.id,
-            invitation_id: activeInv && /^[0-9a-f-]{36}$/i.test(activeInv.id) ? activeInv.id : null,
-            kind: /slot/i.test(item) ? "slot_addon" : "vip_90d",
-            amount_idr: amount,
-            sender_note: note || null,
-            proof_url: proofUrl || null,
-            status: "pending"
-          }).catch((e) => pushLog("Gagal kirim payment ke Supabase: " + e.message));
+          try {
+            const payload = {
+              code: payId,
+              user_id: sess.user.id,
+              invitation_id: activeInv && /^[0-9a-f-]{36}$/i.test(String(activeInv.id || "")) ? activeInv.id : null,
+              kind: /slot/i.test(item) ? "slot_addon" : "vip_90d",
+              amount_idr: Number(amount || 0),
+              sender_note: note ? `${userEmail} — ${note}` : userEmail,
+              proof_url: proofUrl || null,
+              status: "pending"
+            };
+            const res = await SimaduCloud.createPayment(payload);
+            const created = Array.isArray(res) ? res[0] : res;
+            if (created && created.id) {
+              payRow.id = created.id;
+              payRow.code = created.code || payId;
+              payRow.localOnly = false;
+              cloudSaved = true;
+              saveState(true);
+              pushLog(`Pengajuan ${payRow.code} berhasil masuk ke Cloud Supabase.`);
+            }
+          } catch (e) {
+            cloudErrMsg = (e && e.message) || String(e);
+            payRow.syncError = cloudErrMsg;
+            saveState(true);
+            pushLog("Gagal kirim payment ke Supabase: " + cloudErrMsg);
+          }
+        } else if (SimaduCloud.isReady() && (!sess || !sess.user)) {
+          cloudErrMsg = "Belum login sesi Supabase Auth.";
         }
       }
       CHECKOUT_PROOF_URL = "";
       closeModal();
       renderApp();
-      if (!skipToast) showToast("Konfirmasi pembayaran dicatat. Silakan kirim bukti ke WA Admin.");
+      if (!skipToast) {
+        if (cloudSaved) showToast("✓ Permintaan aktivasi terkirim ke Admin (Cloud).");
+        else if (cloudErrMsg) showToast("Tersimpan lokal, tapi gagal ke Cloud: " + cloudErrMsg);
+        else showToast("Konfirmasi pembayaran dicatat. Silakan kirim bukti ke WA Admin.");
+      }
     }
 
     function addAdminAccount() {
@@ -4543,19 +4567,23 @@
       if (!SimaduCloud.isReady()) return;
       try {
         const rows = await SimaduCloud.listPayments();
-        if (Array.isArray(rows) && rows.length) {
-          STATE.payments = rows.map((r) => ({
+        if (Array.isArray(rows)) {
+          const cloudMapped = rows.map((r) => ({
             id: r.id,
             code: r.code || r.id,
             user_id: r.user_id,
             invitation_id: r.invitation_id,
-            user: r.sender_note || r.user_id,
+            user: r.sender_note || r.user_email || r.user_id,
             item: r.kind === "slot_addon" ? "Tambah Slot Link" : "VIP 90 Hari",
             amount: r.amount_idr,
             proof_url: r.proof_url,
-            status: r.status
+            status: r.status,
+            localOnly: false
           }));
-          saveState();
+          const cloudCodes = new Set(cloudMapped.map((x) => String(x.code || x.id)));
+          const localOnly = (STATE.payments || []).filter((p) => p.localOnly && !cloudCodes.has(String(p.code || p.id)));
+          STATE.payments = [...cloudMapped, ...localOnly];
+          saveState(true);
         }
       } catch (e) {
         pushLog("Sync payments gagal: " + e.message);
@@ -4905,7 +4933,7 @@
       try {
         if (!("serviceWorker" in navigator) || (location.protocol !== "https:" && location.hostname !== "localhost")) return;
         const swCode = `
-          const CACHE_NAME = 'simadu-invite-v18.2-sync';
+          const CACHE_NAME = 'simadu-invite-v18.3-activation-fix';
           self.addEventListener('install', (e) => {
             self.skipWaiting();
             e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(['./']).catch(() => {})));
