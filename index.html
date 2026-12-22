@@ -1604,16 +1604,34 @@
             const sbUrl = ${JSON.stringify(sbUrl)};
             const sbAnon = ${JSON.stringify(sbAnon)};
             const invUuid = ${JSON.stringify(invUuid)};
-            f.addEventListener("submit", async function(ev){
-              ev.preventDefault();
-              const msg = document.getElementById("simaduRsvpMsg");
+            function showRsvpBanner(text, isError) {
+              var banner = document.getElementById("simaduRsvpBanner");
+              if (!banner) {
+                banner = document.createElement("div");
+                banner.id = "simaduRsvpBanner";
+                f.appendChild(banner);
+              }
+              banner.style.cssText = isError
+                ? "display:block;margin-top:8px;padding:10px 12px;border-radius:10px;background:#fef2f2;border:1.5px solid #fca5a5;color:#991b1b;font-weight:700;font-size:12.5px;"
+                : "display:block;margin-top:8px;padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1.5px solid #34d399;color:#065f46;font-weight:700;font-size:12.5px;";
+              banner.textContent = text;
+              try { banner.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (_) {}
+            }
+            async function submitRsvpHandler(ev) {
+              if (ev && ev.preventDefault) ev.preventDefault();
+              if (ev && ev.stopPropagation) ev.stopPropagation();
               const submitBtn = f.querySelector('button[type="submit"]');
+              const guestVal = (f.guest_name && f.guest_name.value ? f.guest_name.value : "").trim();
+              if (!guestVal) {
+                showRsvpBanner("Mohon isi nama tamu terlebih dahulu.", true);
+                return;
+              }
               const payload = {
                 invId: ${JSON.stringify(inv.id || "")},
-                guest: f.guest_name.value.trim(),
-                status: f.attendance.value,
-                count: Number(f.pax.value || 1),
-                note: f.note.value.trim()
+                guest: guestVal,
+                status: (f.attendance && f.attendance.value) || "Hadir",
+                count: Number((f.pax && f.pax.value) || 1),
+                note: (f.note && f.note.value ? f.note.value : "").trim()
               };
               if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "Mengirim..."; }
               var sent = false;
@@ -1664,29 +1682,25 @@
                   if (res.ok) cloudOk = true;
                 } catch (_) {}
               }
-              var msgNow = document.getElementById("simaduRsvpMsg") || msg;
-              if (msgNow) {
-                msgNow.style.display = "block";
-                msgNow.style.padding = "8px 10px";
-                msgNow.style.borderRadius = "8px";
-                msgNow.style.background = "#ecfdf5";
-                msgNow.style.border = "1px solid #6ee7b7";
-                msgNow.style.color = "#065f46";
-                msgNow.style.fontWeight = "700";
-                msgNow.textContent = cloudOk
-                  ? "✓ Konfirmasi RSVP terkirim ke Cloud & tercatat. Terima kasih!"
-                  : (sent
-                      ? "✓ Konfirmasi RSVP terkirim & tercatat. Terima kasih!"
-                      : "✓ Konfirmasi RSVP tersimpan di perangkat ini. Terima kasih!");
-              }
+              const doneMsg = cloudOk
+                ? "✓ Konfirmasi RSVP terkirim ke Cloud & tercatat. Terima kasih!"
+                : (sent
+                    ? "✓ Konfirmasi RSVP terkirim & tercatat. Terima kasih!"
+                    : "✓ Konfirmasi RSVP tersimpan di perangkat ini. Terima kasih!");
+              showRsvpBanner(doneMsg, false);
               try {
                 if (window.parent && window.parent !== window && typeof window.parent.showToast === "function") {
-                  window.parent.showToast("✓ Konfirmasi RSVP berhasil dikirim.");
+                  window.parent.showToast(doneMsg);
                 }
               } catch (_) {}
-              try { alert("✓ Konfirmasi RSVP berhasil dikirim. Terima kasih!"); } catch (_) {}
               try { f.reset(); } catch (_) {}
               if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "Kirim Konfirmasi RSVP"; }
+            }
+            f.addEventListener("submit", submitRsvpHandler);
+            const btn = f.querySelector('button[type="submit"]');
+            if (btn) btn.addEventListener("click", function(e) {
+              if (e && e.preventDefault) e.preventDefault();
+              submitRsvpHandler(e);
             });
           })();
         `;
