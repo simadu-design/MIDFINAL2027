@@ -10,7 +10,7 @@
   <meta property="og:description" content="Buat undangan digital elegan siap pakai. Trial GRATIS 24 jam atau VIP 90 hari (Rp 69.900). Dilengkapi live preview, RSVP, galeri 15 foto, dan musik YouTube." />
   <meta property="og:image" content="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&amp;fit=crop&amp;w=1200&amp;q=80" />
   <meta name="twitter:card" content="summary_large_image" />
-  <title>SIMADU DIGITAL INVITATION v17 Patched &amp; mens creative</title>
+  <title>SIMADU DIGITAL INVITATION v18 Global Catalog Sync &amp; mens creative</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -1063,21 +1063,29 @@
       }
     }
 
-    async function syncCatalogCloudNow(label) {
+    async function syncCatalogCloudNow(label, notifyUser = false) {
       try {
-        if (typeof SimaduCloud === "undefined" || !SimaduCloud.isReady()) return;
-        if (!canAccessAdminPanel()) return;
-        await SimaduCloud.upsertSiteConfig({
+        if (typeof SimaduCloud === "undefined" || !SimaduCloud.isReady()) {
+          if (notifyUser) showToast("Konfigurasi Supabase belum lengkap.");
+          return false;
+        }
+        if (!canAccessAdminPanel()) {
+          if (notifyUser) showToast("Sync katalog global khusus akun Admin.");
+          return false;
+        }
+        const payloadObj = {
           themes: STATE.themes || [],
           footer: STATE.footer || {},
           pricing: STATE.pricing || {},
           adminPayment: STATE.adminPayment || {},
           updatedAt: Date.now(),
           source: label || "auto-sync"
-        });
+        };
+        const approxBytes = new Blob([JSON.stringify(payloadObj)]).size;
+        await SimaduCloud.upsertSiteConfig(payloadObj);
         STATE.supabase.connected = true;
         STATE.supabase.lastCheck = new Date().toLocaleTimeString("id-ID");
-        STATE.supabase.lastSyncNote = `Auto-sync global (${label || "update"}) berhasil.`;
+        STATE.supabase.lastSyncNote = `Sync katalog global (${label || "update"}) berhasil • ${(approxBytes / 1024).toFixed(1)} KB.`;
         saveState(true);
         try {
           if (typeof BroadcastChannel !== "undefined") {
@@ -1086,8 +1094,33 @@
             bc.close();
           }
         } catch (_) {}
+        if (notifyUser) showToast("Katalog tema & aturan global tersinkron ke Cloud.");
+        return true;
       } catch (e) {
+        STATE.supabase = STATE.supabase || {};
+        STATE.supabase.lastCheck = new Date().toLocaleTimeString("id-ID");
+        STATE.supabase.lastSyncNote = `Sync katalog global gagal (${label || "update"}): ${e.message}`;
+        saveState(true);
         pushLog("Auto-sync global gagal: " + e.message);
+        if (notifyUser) showToast("Sync katalog gagal: " + e.message);
+        return false;
+      }
+    }
+
+    async function reloadCatalogFromCloud() {
+      const ok = await pullPublicConfigFallback();
+      STATE.supabase = STATE.supabase || {};
+      STATE.supabase.lastCheck = new Date().toLocaleTimeString("id-ID");
+      if (ok) {
+        STATE.supabase.connected = true;
+        STATE.supabase.lastSyncNote = "Katalog tema diperbarui dari Cloud.";
+        saveState(true);
+        renderApp();
+        showToast("Katalog tema diperbarui dari Cloud.");
+      } else {
+        saveState(true);
+        renderApp();
+        showToast("Tidak ada pembaruan katalog baru atau RLS belum aktif.");
       }
     }
 
@@ -2258,7 +2291,10 @@
         <div class="card" id="katalogSection">
           <div class="row" style="justify-content:space-between;margin-bottom:8px;">
             <h3 style="margin:0;">Katalog Tema</h3>
-            <span class="badge">${catalogList.length} Tema</span>
+            <div class="row">
+              <button class="btn btn-sm" type="button" onclick="reloadCatalogFromCloud()">Muat Ulang Katalog</button>
+              <span class="badge">${catalogList.length} Tema</span>
+            </div>
           </div>
           <input type="search" placeholder="Cari tema undangan..." value="${escapeHtml(BERANDA_SEARCH)}" oninput="BERANDA_SEARCH=this.value;renderApp();" style="width:100%;max-width:420px;margin:0 0 10px;display:block;border-radius:999px;padding:8px 14px;" />
           ${catalogList.length
@@ -3578,8 +3614,7 @@
       });
       saveState();
       pushLog(`Tema baru diimpor: ${name}`);
-      syncCatalogCloudNow("import:" + name);
-      showToast("Tema disimpan ke katalog & disinkronkan ke Cloud.");
+      syncCatalogCloudNow("import:" + name, true);
       setAdminSubtab("katalog");
     }
 
@@ -4826,7 +4861,7 @@
       try {
         if (!("serviceWorker" in navigator) || (location.protocol !== "https:" && location.hostname !== "localhost")) return;
         const swCode = `
-          const CACHE_NAME = 'simadu-invite-v17-sync';
+          const CACHE_NAME = 'simadu-invite-v18-sync';
           self.addEventListener('install', (e) => {
             self.skipWaiting();
             e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(['./']).catch(() => {})));
