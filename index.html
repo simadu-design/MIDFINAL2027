@@ -10,7 +10,7 @@
   <meta property="og:description" content="Buat undangan digital elegan siap pakai. Trial GRATIS 24 jam atau VIP 90 hari (Rp 69.900). Dilengkapi live preview, RSVP, galeri 15 foto, dan musik YouTube." />
   <meta property="og:image" content="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&amp;fit=crop&amp;w=1200&amp;q=80" />
   <meta name="twitter:card" content="summary_large_image" />
-  <title>SIMADU DIGITAL INVITATION v18.4 (All Panels + Global Cloud Sync) &amp; mens creative</title>
+  <title>SIMADU DIGITAL INVITATION v18.5 (Auto Session + Payment Retry Queue) &amp; mens creative</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -3188,6 +3188,9 @@
             vipUntil: new Date(profile.vip_until).getTime()
           } : { name: email, email, role: "user", plan: "Trial 24 Jam", slots: 1 };
           saveState();
+          if (typeof flushPendingPayments === "function") {
+            try { await flushPendingPayments(true); } catch (_) {}
+          }
           await syncCloudPayments();
           pushLog("Login Supabase Auth berhasil: " + email);
           renderApp();
@@ -3231,9 +3234,15 @@
       if (!email || !pass) { showToast("Email dan password wajib diisi."); return; }
       if (SimaduCloud.isReady()) {
         try {
-          await SimaduCloud.signUp(email, pass, name);
+          const regRes = await SimaduCloud.signUp(email, pass, name);
+          if (!(regRes && regRes.access_token)) {
+            try { await SimaduCloud.signIn(email, pass); } catch (_) {}
+          }
+          if (typeof flushPendingPayments === "function") {
+            try { await flushPendingPayments(true); } catch (_) {}
+          }
           pushLog("Registrasi Supabase Auth dikirim: " + email);
-          showToast("Akun dibuat di Supabase. Silakan cek email verifikasi atau login.");
+          showToast(SimaduCloud.getSession() ? "Akun dibuat & sesi Cloud aktif!" : "Akun dibuat di Supabase. Silakan cek email verifikasi atau login.");
         } catch (e) {
           pushLog("SignUp Supabase gagal (fallback lokal): " + e.message);
         }
@@ -3500,7 +3509,26 @@
             pushLog("Gagal kirim payment ke Supabase: " + cloudErrMsg);
           }
         } else if (SimaduCloud.isReady() && (!sess || !sess.user)) {
-          cloudErrMsg = "Belum login sesi Supabase Auth.";
+          cloudErrMsg = "Belum login sesi Supabase Auth — masuk antrean kirim otomatis.";
+          payRow.syncError = cloudErrMsg;
+          try {
+            const qKey = "SIMADU_PENDING_PAYMENTS";
+            const q = JSON.parse(localStorage.getItem(qKey) || "[]");
+            if (!q.some((x) => x.code === payId)) {
+              q.unshift({
+                code: payId,
+                invitation_id: activeInv && /^[0-9a-f-]{36}$/i.test(String(activeInv.id || "")) ? activeInv.id : null,
+                kind: /slot/i.test(item) ? "slot_addon" : "vip_90d",
+                amount_idr: Number(amount || 0),
+                sender_note: note ? `${userEmail} — ${note}` : userEmail,
+                proof_url: proofUrl || null,
+                status: "pending",
+                createdAt: Date.now()
+              });
+              localStorage.setItem(qKey, JSON.stringify(q.slice(0, 50)));
+            }
+          } catch (_) {}
+          saveState(true);
         }
       }
       CHECKOUT_PROOF_URL = "";
@@ -3508,9 +3536,60 @@
       renderApp();
       if (!skipToast) {
         if (cloudSaved) showToast("✓ Permintaan aktivasi terkirim ke Admin (Cloud).");
-        else if (cloudErrMsg) showToast("Tersimpan lokal, tapi gagal ke Cloud: " + cloudErrMsg);
+        else if (cloudErrMsg) showToast("Tersimpan di antrean & akan otomatis dikirim saat sesi Cloud aktif.");
         else showToast("Konfirmasi pembayaran dicatat. Silakan kirim bukti ke WA Admin.");
       }
+    }
+
+    async function flushPendingPayments(silent = false) {
+      if (typeof SimaduCloud === "undefined" || !SimaduCloud.isReady()) return 0;
+      const sess = SimaduCloud.getSession();
+      if (!sess || !sess.user) return 0;
+      const qKey = "SIMADU_PENDING_PAYMENTS";
+      let q = [];
+      try { q = JSON.parse(localStorage.getItem(qKey) || "[]"); } catch (_) { q = []; }
+      if (!Array.isArray(q) || !q.length) return 0;
+      const remaining = [];
+      let sentCount = 0;
+      for (const item of q) {
+        try {
+          const payload = {
+            code: item.code,
+            user_id: sess.user.id,
+            invitation_id: item.invitation_id || null,
+            kind: item.kind || "vip_90d",
+            amount_idr: Number(item.amount_idr || 0),
+            sender_note: item.sender_note || sess.user.email || "",
+            proof_url: item.proof_url || null,
+            status: "pending"
+          };
+          const res = await SimaduCloud.createPayment(payload);
+          const created = Array.isArray(res) ? res[0] : res;
+          if (created && created.id) {
+            const localRow = (STATE.payments || []).find((p) => p.code === item.code || p.id === item.code);
+            if (localRow) {
+              localRow.id = created.id;
+              localRow.localOnly = false;
+              delete localRow.syncError;
+            }
+            sentCount++;
+          } else {
+            remaining.push(item);
+          }
+        } catch (e) {
+          remaining.push(item);
+        }
+      }
+      try {
+        if (remaining.length) localStorage.setItem(qKey, JSON.stringify(remaining));
+        else localStorage.removeItem(qKey);
+      } catch (_) {}
+      if (sentCount > 0) {
+        saveState(true);
+        pushLog(`${sentCount} pengajuan pembayaran dari antrean otomatis terkirim ke Cloud.`);
+        if (!silent) { renderApp(); showToast(`✓ ${sentCount} pengajuan pembayaran otomatis terkirim ke Cloud.`); }
+      }
+      return sentCount;
     }
 
     function addAdminAccount() {
@@ -4237,7 +4316,25 @@
           else localStorage.removeItem(SESSION_KEY);
         } catch (_) {}
       }
-      async function api(path, opts = {}) {
+      async function refreshSessionIfNeeded() {
+        const c = cfg();
+        if (!c.url || !c.anonKey || !session || !session.refresh_token) return null;
+        try {
+          const res = await fetch(c.url + "/auth/v1/token?grant_type=refresh_token", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", apikey: c.anonKey },
+            body: JSON.stringify({ refresh_token: session.refresh_token })
+          });
+          if (!res.ok) return null;
+          const data = await res.json();
+          if (data && data.access_token) {
+            saveSession(data);
+            return data;
+          }
+        } catch (_) {}
+        return null;
+      }
+      async function api(path, opts = {}, _retried = false) {
         const c = cfg();
         if (!c.url || !c.anonKey) throw new Error("Supabase URL/Anon Key belum diisi.");
         const headers = {
@@ -4247,6 +4344,10 @@
           ...(opts.headers || {})
         };
         const res = await fetch(c.url + path, { ...opts, headers });
+        if (res.status === 401 && !_retried && session && session.refresh_token && !String(path).includes("/auth/v1/token")) {
+          const refreshed = await refreshSessionIfNeeded();
+          if (refreshed) return api(path, opts, true);
+        }
         const text = await res.text();
         let json = null;
         try { json = text ? JSON.parse(text) : null; } catch (_) {}
@@ -4258,11 +4359,16 @@
       return {
         isReady,
         getSession: () => session,
+        refreshSession: refreshSessionIfNeeded,
         async signUp(email, password, fullName) {
-          return api("/auth/v1/signup", {
+          const data = await api("/auth/v1/signup", {
             method: "POST",
             body: JSON.stringify({ email, password, data: { full_name: fullName || "" } })
           });
+          if (data && data.access_token) {
+            saveSession(data);
+          }
+          return data;
         },
         async signIn(email, password) {
           const data = await api("/auth/v1/token?grant_type=password", {
@@ -4789,6 +4895,7 @@
           }
           if (typeof SimaduCloud.getSession === "function" && SimaduCloud.getSession() && SimaduCloud.getSession().user) {
             try {
+              if (typeof flushPendingPayments === "function") await flushPendingPayments(true);
               if (!hasLocalDirty) {
                 await pullSupabaseData(true);
                 renderApp();
