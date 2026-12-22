@@ -10,7 +10,7 @@
   <meta property="og:description" content="Buat undangan digital elegan siap pakai. Trial GRATIS 24 jam atau VIP 90 hari (Rp 69.900). Dilengkapi live preview, RSVP, galeri 15 foto, dan musik YouTube." />
   <meta property="og:image" content="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&amp;fit=crop&amp;w=1200&amp;q=80" />
   <meta name="twitter:card" content="summary_large_image" />
-  <title>SIMADU DIGITAL INVITATION v18 Global Catalog Sync &amp; mens creative</title>
+  <title>SIMADU DIGITAL INVITATION v18.1 (Anti-Loop Sync) &amp; mens creative</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -1018,6 +1018,7 @@
 
     let _AUTO_PUSH_TIMER = null;
     let _AUTO_PUSH_IN_FLIGHT = false;
+    let _AUTO_PUSH_COOLDOWN_UNTIL = 0;
 
     function scheduleAutoCloudPush() {
       try {
@@ -1027,8 +1028,9 @@
         const key = String(STATE.supabase.anonKey || "").trim();
         if (!url || !key) return;
         clearTimeout(_AUTO_PUSH_TIMER);
+        if (Date.now() < _AUTO_PUSH_COOLDOWN_UNTIL) return;
         _AUTO_PUSH_TIMER = setTimeout(async () => {
-          if (_AUTO_PUSH_IN_FLIGHT) return;
+          if (_AUTO_PUSH_IN_FLIGHT || Date.now() < _AUTO_PUSH_COOLDOWN_UNTIL) return;
           _AUTO_PUSH_IN_FLIGHT = true;
           try {
             if (typeof syncCatalogCloudNow === "function") {
@@ -1097,12 +1099,16 @@
         if (notifyUser) showToast("Katalog tema & aturan global tersinkron ke Cloud.");
         return true;
       } catch (e) {
+        const msg = String((e && e.message) || e || "");
+        if (msg.includes("401") || msg.includes("403") || msg.toLowerCase().includes("row-level security")) {
+          _AUTO_PUSH_COOLDOWN_UNTIL = Date.now() + 45000;
+        }
         STATE.supabase = STATE.supabase || {};
         STATE.supabase.lastCheck = new Date().toLocaleTimeString("id-ID");
-        STATE.supabase.lastSyncNote = `Sync katalog global gagal (${label || "update"}): ${e.message}`;
+        STATE.supabase.lastSyncNote = `Sync katalog global gagal (${label || "update"}): ${msg}`;
         saveState(true);
-        pushLog("Auto-sync global gagal: " + e.message);
-        if (notifyUser) showToast("Sync katalog gagal: " + e.message);
+        pushLog("Auto-sync global gagal: " + msg);
+        if (notifyUser) showToast("Sync katalog gagal: " + msg);
         return false;
       }
     }
@@ -1127,7 +1133,7 @@
     function pushLog(msg) {
       STATE.logs.unshift({ time: new Date().toLocaleTimeString("id-ID"), msg });
       STATE.logs = STATE.logs.slice(0, 60);
-      saveState();
+      saveState(true);
     }
 
     function showToast(msg) {
@@ -4861,7 +4867,7 @@
       try {
         if (!("serviceWorker" in navigator) || (location.protocol !== "https:" && location.hostname !== "localhost")) return;
         const swCode = `
-          const CACHE_NAME = 'simadu-invite-v18-sync';
+          const CACHE_NAME = 'simadu-invite-v18.1-sync';
           self.addEventListener('install', (e) => {
             self.skipWaiting();
             e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(['./']).catch(() => {})));
