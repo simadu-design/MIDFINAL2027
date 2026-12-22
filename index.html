@@ -1048,6 +1048,31 @@
       }
     }
 
+    async function syncCatalogCloudNow(label) {
+      try {
+        if (typeof SimaduCloud === "undefined" || !SimaduCloud.isReady()) return;
+        const sess = SimaduCloud.getSession();
+        if (!sess || !sess.user) return;
+        if (!canAccessAdminPanel()) return;
+        if (typeof SimaduCloud.syncThemesToCloud === "function") {
+          await SimaduCloud.syncThemesToCloud(STATE.themes || []);
+        } else {
+          await SimaduCloud.upsertSiteConfig({
+            themes: STATE.themes || [],
+            footer: STATE.footer || {},
+            pricing: STATE.pricing || {},
+            adminPayment: STATE.adminPayment || {}
+          });
+        }
+        STATE.supabase.connected = true;
+        STATE.supabase.lastCheck = new Date().toLocaleTimeString("id-ID");
+        STATE.supabase.lastSyncNote = `Auto-sync katalog (${label || "update"}) berhasil.`;
+        saveState(true);
+      } catch (e) {
+        pushLog("Auto-sync katalog gagal: " + e.message);
+      }
+    }
+
     function pushLog(msg) {
       STATE.logs.unshift({ time: new Date().toLocaleTimeString("id-ID"), msg });
       STATE.logs = STATE.logs.slice(0, 60);
@@ -1937,8 +1962,9 @@
       });
       saveState();
       pushLog(`Tema "${theme.name}" dihapus dari katalog oleh Admin.`);
+      syncCatalogCloudNow("delete:" + theme.name);
       renderApp();
-      showToast(`Tema "${theme.name}" berhasil dihapus.`);
+      showToast(`Tema "${theme.name}" berhasil dihapus & disinkronkan.`);
     }
 
     function openEditThemeModal(themeId) {
@@ -1978,9 +2004,10 @@
       if (newHtmlEl && newHtmlEl.value.trim()) theme.html = newHtmlEl.value;
       saveState();
       pushLog(`Tema "${theme.name}" diperbarui oleh Admin.`);
+      syncCatalogCloudNow("edit:" + theme.name);
       closeModal();
       renderApp();
-      showToast("Perubahan tema & HTML disimpan.");
+      showToast("Perubahan tema & HTML disimpan & disinkronkan.");
     }
 
     function renderAdminCatalogCard(theme) {
@@ -3528,7 +3555,8 @@
       });
       saveState();
       pushLog(`Tema baru diimpor: ${name}`);
-      showToast("Tema disimpan ke katalog.");
+      syncCatalogCloudNow("import:" + name);
+      showToast("Tema disimpan ke katalog & disinkronkan ke Cloud.");
       setAdminSubtab("katalog");
     }
 
@@ -4197,6 +4225,20 @@
           body: { id: "global", payload: payloadObj, updated_at: new Date().toISOString() },
           params: "?on_conflict=id"
         }),
+        syncThemesToCloud: (themesArr) => rest("app_config", {
+          method: "POST",
+          body: {
+            id: "global",
+            payload: {
+              themes: Array.isArray(themesArr) ? themesArr : [],
+              footer: (window.STATE && window.STATE.footer) || {},
+              pricing: (window.STATE && window.STATE.pricing) || {},
+              adminPayment: (window.STATE && window.STATE.adminPayment) || {}
+            },
+            updated_at: new Date().toISOString()
+          },
+          params: "?on_conflict=id"
+        }),
         verifyPaymentRpc: (paymentId) => rest("rpc/verify_payment_and_activate", { method: "POST", body: { p_payment_id: paymentId } }),
         rejectPaymentRpc: (paymentId, reason) => rest("rpc/reject_payment", { method: "POST", body: { p_payment_id: paymentId, p_reason: reason || "Ditolak oleh Admin" } }),
         submitRsvp: (rsvpRow) => rest("rsvps", { method: "POST", body: rsvpRow }),
@@ -4662,6 +4704,15 @@
       }
 
       (async () => {
+        try {
+          if (SimaduCloud.isReady()) {
+            const cfgRow = await SimaduCloud.getSiteConfig();
+            const p = cfgRow && cfgRow.payload && typeof cfgRow.payload === "object" ? cfgRow.payload : null;
+            if (p && Array.isArray(p.themes) && p.themes.length) {
+              STATE.themes = p.themes;
+            }
+          }
+        } catch (_) {}
         let inv = await fetchGuestInvitationFromCloud(invId);
         if (!inv && localInv) inv = localInv;
         if (!inv) {
@@ -4678,7 +4729,7 @@
       try {
         if (!("serviceWorker" in navigator) || (location.protocol !== "https:" && location.hostname !== "localhost")) return;
         const swCode = `
-          const CACHE_NAME = 'simadu-invite-v11-21';
+          const CACHE_NAME = 'simadu-invite-v11-22';
           self.addEventListener('install', (e) => {
             self.skipWaiting();
             e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(['./']).catch(() => {})));
