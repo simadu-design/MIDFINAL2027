@@ -10,7 +10,7 @@
   <meta property="og:description" content="Buat undangan digital elegan siap pakai. Trial GRATIS 24 jam atau VIP 90 hari (Rp 69.900). Dilengkapi live preview, RSVP, galeri 15 foto, dan musik YouTube." />
   <meta property="og:image" content="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&amp;fit=crop&amp;w=1200&amp;q=80" />
   <meta name="twitter:card" content="summary_large_image" />
-  <title>SIMADU DIGITAL INVITATION v9 &amp; mens creative</title>
+  <title>SIMADU DIGITAL INVITATION v15 &amp; mens creative</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -3769,11 +3769,12 @@
           </div>
           <div class="row" style="margin-bottom:10px;">
             <button class="btn btn-sm btn-primary" type="button" onclick="checkSupabaseConnection()">Periksa Koneksi</button>
+            <button class="btn btn-sm" type="button" onclick="testPublicAppConfig()">Test Baca Publik</button>
             <button class="btn btn-sm" type="button" onclick="pushSupabaseData()">⬆️ Push Data (Lokal → Cloud)</button>
             <button class="btn btn-sm" type="button" onclick="pullSupabaseData()">⬇️ Tarik Data (Cloud → Lokal)</button>
           </div>
           <div class="guide-box" style="font-size:12px;">
-            <div><strong>Status:</strong> ${sb.connected ? "Terhubung ke Supabase" : "Mode Lokal (Belum terverifikasi)"} • <strong>Cek terakhir:</strong> ${escapeHtml(sb.lastCheck || "-")}</div>
+            <div><strong>Status:</strong> ${sb.connected ? "Terhubung ke Supabase" : "Mode Lokal (Belum terverifikasi)"} • <strong>Sesi Auth:</strong> ${(typeof SimaduCloud !== "undefined" && SimaduCloud.getSession() && SimaduCloud.getSession().user) ? "Aktif" : "Belum Login"} • <strong>Cek terakhir:</strong> ${escapeHtml(sb.lastCheck || "-")}</div>
             <div class="muted" style="margin-top:4px;">Ringkasan lokal: ${(STATE.invitations||[]).length} undangan (${uuidCount} ID UUID siap sync), ${(STATE.payments||[]).length} pembayaran, ${(STATE.rsvps||[]).length} RSVP.</div>
             ${((STATE.invitations||[]).length - uuidCount) > 0 ? `<div style="margin-top:6px;"><button class="btn btn-sm" type="button" onclick="migrateLocalInvIdsToUuid()">Konversi ID Lokal ke UUID</button></div>` : ""}
             ${sb.lastSyncNote ? `<div style="margin-top:6px;color:var(--primary-dark);"><strong>Sync terakhir:</strong> ${escapeHtml(sb.lastSyncNote)}</div>` : ""}
@@ -4189,8 +4190,14 @@
           if (refreshed) return rest(path, { method, body, params, _retried: true });
         }
         const text = await res.text();
-        const data = text ? JSON.parse(text) : null;
-        if (!res.ok) throw new Error((data && data.message) || `REST error ${res.status}`);
+        let data = null;
+        try { data = text ? JSON.parse(text) : null; } catch (_) { data = { message: text }; }
+        if (!res.ok) {
+          const msg = (data && (data.message || data.error_description || data.hint)) || text || "REST error";
+          const err = new Error(`HTTP ${res.status}: ${msg}`);
+          err.status = res.status;
+          throw err;
+        }
         return data;
       }
 
@@ -4316,7 +4323,12 @@
       const sess = SimaduCloud.getSession();
       const userId = sess && sess.user && sess.user.id;
       if (!userId) {
-        if (!silent) showToast("Login akun Supabase dulu di tab Profil/Akun untuk Push Data.");
+        STATE.supabase.lastSyncNote = "Push diblokir: belum ada sesi Auth Supabase (login via Profil/Akun untuk sinkron lintas perangkat).";
+        saveState(true);
+        if (!silent) {
+          renderApp();
+          showToast("Login akun Supabase dulu di tab Profil/Akun untuk Push Data.");
+        }
         return;
       }
       const isUuid = (v) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v || ""));
@@ -4674,11 +4686,19 @@
         const res = await fetch(`${baseUrl}/rest/v1/app_config?id=eq.global&select=*`, {
           headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` }
         });
-        if (!res.ok) return false;
+        if (!res.ok) {
+          STATE.supabase = STATE.supabase || {};
+          STATE.supabase.lastSyncNote = `Baca publik app_config gagal (HTTP ${res.status}). Cek RLS SELECT di Supabase.`;
+          return false;
+        }
         const rows = await res.json();
         const row = Array.isArray(rows) ? rows[0] : null;
         const p = row && row.payload && typeof row.payload === "object" ? row.payload : null;
-        if (!p) return false;
+        if (!p) {
+          STATE.supabase = STATE.supabase || {};
+          STATE.supabase.lastSyncNote = "Baris app_config (id=global) kosong di Cloud. Admin perlu Push Data.";
+          return false;
+        }
         let changed = false;
         if (Array.isArray(p.themes) && p.themes.length) { STATE.themes = p.themes; changed = true; }
         if (p.footer && typeof p.footer === "object") { STATE.footer = { ...(STATE.footer || {}), ...p.footer }; changed = true; }
@@ -4691,6 +4711,23 @@
         return changed;
       } catch (_) {
         return false;
+      }
+    }
+
+    async function testPublicAppConfig() {
+      const ok = await pullPublicConfigFallback();
+      STATE.supabase = STATE.supabase || {};
+      STATE.supabase.lastCheck = new Date().toLocaleTimeString("id-ID");
+      if (ok) {
+        STATE.supabase.connected = true;
+        STATE.supabase.lastSyncNote = "Test Baca Publik SUKSES: katalog & config global terbaca oleh perangkat lain.";
+        saveState(true);
+        renderApp();
+        showToast("Baca publik app_config berhasil.");
+      } else {
+        saveState(true);
+        renderApp();
+        showToast("Baca publik gagal. Cek lastSyncNote / RLS Supabase.");
       }
     }
 
@@ -4774,7 +4811,7 @@
       try {
         if (!("serviceWorker" in navigator) || (location.protocol !== "https:" && location.hostname !== "localhost")) return;
         const swCode = `
-          const CACHE_NAME = 'simadu-invite-v14-sync';
+          const CACHE_NAME = 'simadu-invite-v15-sync';
           self.addEventListener('install', (e) => {
             self.skipWaiting();
             e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(['./']).catch(() => {})));
