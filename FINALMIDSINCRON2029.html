@@ -1679,6 +1679,11 @@
                       ? "✓ Konfirmasi RSVP terkirim & tercatat. Terima kasih!"
                       : "✓ Konfirmasi RSVP tersimpan di perangkat ini. Terima kasih!");
               }
+              try {
+                if (window.parent && window.parent !== window && typeof window.parent.showToast === "function") {
+                  window.parent.showToast("✓ Konfirmasi RSVP berhasil dikirim.");
+                }
+              } catch (_) {}
               try { alert("✓ Konfirmasi RSVP berhasil dikirim. Terima kasih!"); } catch (_) {}
               try { f.reset(); } catch (_) {}
               if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "Kirim Konfirmasi RSVP"; }
@@ -1840,7 +1845,7 @@
       return `
         <div class="card" style="margin-bottom:0;display:flex;flex-direction:column;">
           <div class="catalog-thumb-wrap">
-            <iframe class="catalog-thumb-iframe" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads" srcdoc="${srcDoc}" title="${escapeHtml(theme.name)}"></iframe>
+            <iframe class="catalog-thumb-iframe" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads allow-modals" srcdoc="${srcDoc}" title="${escapeHtml(theme.name)}"></iframe>
           </div>
           <div style="margin-bottom:7px;">
             <div style="font-weight:800;font-size:13px;line-height:1.25;margin-bottom:4px;">${escapeHtml(theme.name)}</div>
@@ -1940,7 +1945,7 @@
       return `
         <div class="card" style="margin-bottom:0;display:flex;flex-direction:column;">
           <div class="catalog-thumb-wrap">
-            <iframe class="catalog-thumb-iframe" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads" srcdoc="${srcDoc}" title="${escapeHtml(theme.name)}"></iframe>
+            <iframe class="catalog-thumb-iframe" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads allow-modals" srcdoc="${srcDoc}" title="${escapeHtml(theme.name)}"></iframe>
           </div>
           <div style="font-weight:700;font-size:13.5px;margin-bottom:2px;">${escapeHtml(theme.name)}</div>
           <div class="muted" style="font-size:11px;margin-bottom:8px;">Kategori: ${escapeHtml(catLabel)}</div>
@@ -1973,7 +1978,7 @@
       const html = renderInvitationHtml({ ...sampleInv, themeId: theme.id }, theme);
       openModal(`
         <h3>Preview Tema: ${escapeHtml(theme.name)}</h3>
-        <iframe style="width:100%;height:460px;border:1px solid var(--border);border-radius:12px;" sandbox="allow-same-origin allow-scripts allow-downloads" srcdoc="${escapeHtml(html)}"></iframe>
+        <iframe style="width:100%;height:460px;border:1px solid var(--border);border-radius:12px;" sandbox="allow-same-origin allow-scripts allow-downloads allow-modals" srcdoc="${escapeHtml(html)}"></iframe>
         <div class="row" style="margin-top:12px;justify-content:flex-end;">
           <button class="btn btn-primary" type="button" onclick="closeModal();selectThemeForEditor('${theme.id}')">Gunakan Tema Ini</button>
           <button class="btn" type="button" onclick="closeModal()">Tutup</button>
@@ -2454,7 +2459,7 @@
       const html = renderInvitationHtml(inv, theme, { guestLocked: true });
       openModal(`
         <h3>Link Publik (Guest-Locked) — ${escapeHtml(inv.title)}</h3>
-        <iframe style="width:100%;height:480px;border:1px solid var(--border);border-radius:12px;" sandbox="allow-same-origin allow-scripts allow-downloads" srcdoc="${escapeHtml(html)}"></iframe>
+        <iframe style="width:100%;height:480px;border:1px solid var(--border);border-radius:12px;" sandbox="allow-same-origin allow-scripts allow-downloads allow-modals" srcdoc="${escapeHtml(html)}"></iframe>
         <div class="row" style="margin-top:12px;justify-content:flex-end;">
           <button class="btn" type="button" onclick="closeModal()">Tutup</button>
         </div>
@@ -2647,7 +2652,7 @@
                 <strong>Live Preview Undangan</strong>
                 <button id="headerMusicBtn" class="btn btn-sm" type="button" onclick="const fr=document.getElementById('editorLiveIframe');if(fr&&fr.contentDocument){const b=fr.contentDocument.getElementById('btnMusicToggle');if(b)b.click();}else{showToast('Buka Live Preview terlebih dahulu.');}">${MUSIC_ON ? "Musik: ON" : "Musik: OFF"}</button>
               </div>
-              <iframe id="editorLiveIframe" class="preview-frame" sandbox="allow-same-origin allow-scripts allow-downloads" srcdoc="${escapeHtml(renderInvitationHtml(inv, theme))}"></iframe>
+              <iframe id="editorLiveIframe" class="preview-frame" sandbox="allow-same-origin allow-scripts allow-downloads allow-modals" srcdoc="${escapeHtml(renderInvitationHtml(inv, theme))}"></iframe>
             </div>
           </div>
         </div>
@@ -2746,7 +2751,7 @@
       const html = renderInvitationHtml(clone, theme, { guestLocked: true });
       openModal(`
         <h3>Preview Undangan untuk: ${escapeHtml(val)}</h3>
-        <iframe style="width:100%;height:460px;border:1px solid var(--border);border-radius:12px;" sandbox="allow-same-origin allow-scripts allow-downloads" srcdoc="${escapeHtml(html)}"></iframe>
+        <iframe style="width:100%;height:460px;border:1px solid var(--border);border-radius:12px;" sandbox="allow-same-origin allow-scripts allow-downloads allow-modals" srcdoc="${escapeHtml(html)}"></iframe>
         <div class="row" style="margin-top:12px;justify-content:flex-end;">
           <button class="btn btn-sm" type="button" onclick="openGuestLinkModal('${inv.id}')">Kembali ke Bagikan</button>
           <button class="btn btn-sm" type="button" onclick="closeModal()">Tutup</button>
@@ -2827,7 +2832,7 @@
             return `
               <div class="card" style="margin:0;border-color:${active ? "var(--primary)" : "var(--border)"};">
                 <div class="catalog-thumb-wrap" style="height:105px;">
-                  <iframe class="catalog-thumb-iframe" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads" srcdoc="${thumb}"></iframe>
+                  <iframe class="catalog-thumb-iframe" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads allow-modals" srcdoc="${thumb}"></iframe>
                 </div>
                 <div style="font-weight:700;font-size:12.5px;margin-bottom:6px;">${escapeHtml(th.name)}</div>
                 <button class="btn btn-sm ${active ? "btn-primary" : ""}" style="width:100%;" type="button" onclick="changeInvitationTheme('${inv.id}','${th.id}');closeModal();">${active ? "Tema Aktif" : "Pilih Tema"}</button>
@@ -2920,7 +2925,7 @@
               return `
                 <div class="card" style="margin:0;">
                   <div class="catalog-thumb-wrap">
-                    <iframe class="catalog-thumb-iframe" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads" srcdoc="${escapeHtml(renderInvitationHtml(inv, t))}" title="${escapeHtml(t.name)}"></iframe>
+                    <iframe class="catalog-thumb-iframe" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads allow-modals" srcdoc="${escapeHtml(renderInvitationHtml(inv, t))}" title="${escapeHtml(t.name)}"></iframe>
                   </div>
                   <div class="row" style="justify-content:space-between;margin-bottom:4px;">
                     <span class="badge ${inv.expiresAt && (inv.expiresAt - Date.now()) < 3 * 86400000 ? "badge-warn" : "badge-ok"}" style="font-size:10px;padding:2px 8px;">${escapeHtml(inv.status)}${inv.expiresAt ? (inv.expiresAt > Date.now() ? " • Sisa " + Math.max(1, Math.ceil((inv.expiresAt - Date.now()) / 86400000)) + " hari" : " • Expired") : ""}</span>
@@ -3558,7 +3563,7 @@
                 <span class="muted">Halaman: ${scan.pages.length} • Field: ${scan.editables.length} • Placeholder: ${scan.placeholders.length} • Gambar: ${scan.images}</span>
               </div>
               <label>Live Sandbox Preview</label>
-              <iframe id="importSandboxIframe" class="preview-frame" style="height:430px;" sandbox="allow-same-origin allow-scripts allow-downloads" srcdoc="${escapeHtml(IMPORT_DRAFT_HTML)}"></iframe>
+              <iframe id="importSandboxIframe" class="preview-frame" style="height:430px;" sandbox="allow-same-origin allow-scripts allow-downloads allow-modals" srcdoc="${escapeHtml(IMPORT_DRAFT_HTML)}"></iframe>
             </div>
           </div>
         `;
@@ -4535,7 +4540,7 @@
         if (root) {
           root.style.maxWidth = "100%";
           root.style.padding = "0";
-          root.innerHTML = `<iframe style="width:100vw;height:100vh;border:0;display:block;" sandbox="allow-same-origin allow-scripts allow-downloads allow-popups" srcdoc="${escapeHtml(renderInvitationHtml(clone, theme, { guestLocked: true }))}"></iframe>`;
+          root.innerHTML = `<iframe style="width:100vw;height:100vh;border:0;display:block;" sandbox="allow-same-origin allow-scripts allow-downloads allow-popups allow-modals" srcdoc="${escapeHtml(renderInvitationHtml(clone, theme, { guestLocked: true }))}"></iframe>`;
         }
       };
 
