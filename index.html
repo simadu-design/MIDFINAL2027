@@ -10,7 +10,7 @@
   <meta property="og:description" content="Buat undangan digital elegan siap pakai. Trial GRATIS 24 jam atau VIP 90 hari (Rp 69.900). Dilengkapi live preview, RSVP, galeri 15 foto, dan musik YouTube." />
   <meta property="og:image" content="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&amp;fit=crop&amp;w=1200&amp;q=80" />
   <meta name="twitter:card" content="summary_large_image" />
-  <title>SIMADU DIGITAL INVITATION v7 &amp; mens creative</title>
+  <title>SIMADU DIGITAL INVITATION v9 &amp; mens creative</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
@@ -4167,6 +4167,15 @@
         createPayment: (payRow) => rest("payments", { method: "POST", body: payRow }),
         listPayments: () => rest("payments", { params: "?select=*&order=created_at.desc" }),
         listRsvps: () => rest("rsvps", { params: "?select=*&order=created_at.desc" }),
+        getSiteConfig: async () => {
+          const rows = await rest("app_config", { params: "?id=eq.global&select=*" });
+          return rows && rows[0] ? rows[0] : null;
+        },
+        upsertSiteConfig: (payloadObj) => rest("app_config", {
+          method: "POST",
+          body: { id: "global", payload: payloadObj, updated_at: new Date().toISOString() },
+          params: "?on_conflict=id"
+        }),
         verifyPaymentRpc: (paymentId) => rest("rpc/verify_payment_and_activate", { method: "POST", body: { p_payment_id: paymentId } }),
         rejectPaymentRpc: (paymentId, reason) => rest("rpc/reject_payment", { method: "POST", body: { p_payment_id: paymentId, p_reason: reason || "Ditolak oleh Admin" } }),
         submitRsvp: (rsvpRow) => rest("rsvps", { method: "POST", body: rsvpRow }),
@@ -4250,13 +4259,29 @@
           });
           pushedInv++;
         }
+        let cfgSynced = false;
+        if (canAccessAdminPanel()) {
+          try {
+            await SimaduCloud.upsertSiteConfig({
+              themes: STATE.themes || [],
+              footer: STATE.footer || {},
+              pricing: STATE.pricing || {},
+              adminPayment: STATE.adminPayment || {}
+            });
+            cfgSynced = true;
+          } catch (cfgErr) {
+            pushLog("Sync app_config dilewati: " + cfgErr.message);
+          }
+        }
         STATE.supabase.connected = true;
         STATE.supabase.lastCheck = new Date().toLocaleTimeString("id-ID");
-        STATE.supabase.lastSyncNote = `Push selesai: ${pushedInv} undangan tersinkron${skippedInv ? ` (${skippedInv} ID lokal dilewati)` : ""}.`;
-        saveState();
-        pushLog(`Supabase Push: ${pushedInv} undangan dikirim.`);
-        renderApp();
-        showToast(`Push data selesai (${pushedInv} undangan).`);
+        STATE.supabase.lastSyncNote = `Push selesai: ${pushedInv} undangan${cfgSynced ? " + katalog tema & footer" : ""}${skippedInv ? ` (${skippedInv} ID lokal dilewati)` : ""}.`;
+        saveState(true);
+        pushLog(`Supabase Push: ${pushedInv} undangan${cfgSynced ? " + themes/footer" : ""} dikirim.`);
+        if (!silent) {
+          renderApp();
+          showToast(`Push data selesai (${pushedInv} undangan${cfgSynced ? ", tema & footer tersinkron" : ""}).`);
+        }
       } catch (e) {
         STATE.supabase.lastSyncNote = "Push gagal: " + e.message;
         saveState();
@@ -4275,6 +4300,18 @@
         let pulledInv = 0;
         let pulledPay = 0;
         let pulledRsvp = 0;
+        let pulledCfg = false;
+        try {
+          const cfgRow = await SimaduCloud.getSiteConfig();
+          const p = cfgRow && cfgRow.payload && typeof cfgRow.payload === "object" ? cfgRow.payload : null;
+          if (p) {
+            if (Array.isArray(p.themes) && p.themes.length) STATE.themes = p.themes;
+            if (p.footer && typeof p.footer === "object") STATE.footer = { ...(STATE.footer || {}), ...p.footer };
+            if (p.pricing && typeof p.pricing === "object") STATE.pricing = { ...(STATE.pricing || {}), ...p.pricing };
+            if (p.adminPayment && typeof p.adminPayment === "object") STATE.adminPayment = { ...(STATE.adminPayment || {}), ...p.adminPayment };
+            pulledCfg = true;
+          }
+        } catch (e) { pushLog("Pull app_config dilewati: " + e.message); }
         try {
           const invRows = await SimaduCloud.listInvitations();
           if (Array.isArray(invRows) && invRows.length) {
@@ -4334,9 +4371,9 @@
         } catch (e) { pushLog("Pull rsvps dilewati: " + e.message); }
         STATE.supabase.connected = true;
         STATE.supabase.lastCheck = new Date().toLocaleTimeString("id-ID");
-        STATE.supabase.lastSyncNote = `Pull selesai: ${pulledInv} undangan, ${pulledPay} pembayaran, ${pulledRsvp} RSVP.`;
-        saveState();
-        pushLog(`Supabase Pull: ${pulledInv} inv, ${pulledPay} pay, ${pulledRsvp} rsvp.`);
+        STATE.supabase.lastSyncNote = `Pull selesai: ${pulledInv} undangan, ${pulledPay} pembayaran, ${pulledRsvp} RSVP${pulledCfg ? ", tema & footer" : ""}.`;
+        saveState(true);
+        pushLog(`Supabase Pull: ${pulledInv} inv, ${pulledPay} pay, ${pulledRsvp} rsvp, cfg=${pulledCfg}.`);
         renderApp();
         showToast("Tarik data dari Supabase selesai.");
       } catch (e) {
