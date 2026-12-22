@@ -535,7 +535,6 @@
       color: #ffffff;
     }
 
-
     .footer-links { display: flex; flex-direction: column; gap: 6px; }
     .footer-link {
       color: #ffffff;
@@ -555,7 +554,6 @@
     }
     .footer-link:hover { background: rgba(255, 255, 255, 0.24); }
 
-  
     /* Mobile-first compact polish */
     @media (max-width: 767px) {
       .topbar { padding: 8px 10px; gap: 6px; }
@@ -585,7 +583,6 @@
       }
     }
 
-  
     /* Extra compact mobile typography & spacing (desktop unchanged) */
     @media (max-width: 767px) {
       body { font-size: 11.5px; line-height: 1.4; }
@@ -615,7 +612,6 @@
         box-shadow: none !important;
       }
     }
-
   </style>
 
   <meta name="theme-color" content="#0284c7" />
@@ -874,7 +870,7 @@
             { bank: "blu by BCA Digital", number: "ISI-REKENING-CADANGAN", holder: "Pami Ismanto" }
           ]
         },
-        supabase: { url: "", anonKey: "", connected: false, lastCheck: "-" },
+        supabase: { url: "https://pvpjvvfnqkkcqanocmto.supabase.co", anonKey: "", connected: false, lastCheck: "-" },
         user: { name: "Pami Ismanto", email: "pami@simadu.id", plan: "Trial 24 Jam", slots: 1, vipUntil: now + 24 * 3600 * 1000, role: "user" },
         currentUserEmail: null,
         users: [
@@ -970,7 +966,8 @@
           ...parsed,
           pricing: { ...def.pricing, ...(parsed.pricing || {}) },
           adminPayment: { ...def.adminPayment, ...(parsed.adminPayment || {}) },
-          footer: { ...def.footer, ...(parsed.footer || {}) }
+          footer: { ...def.footer, ...(parsed.footer || {}) },
+          supabase: { ...def.supabase, ...(parsed.supabase || {}) }
         };
       } catch (e) {
         return createDefaultState();
@@ -998,9 +995,7 @@
         try {
           if (Array.isArray(STATE.logs)) STATE.logs = STATE.logs.slice(0, 5);
           localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE));
-        } catch (_) {
-          // Pertahankan data base64 di memori STATE agar UI tetap jalan tanpa error
-        }
+        } catch (_) {}
       }
     }
 
@@ -1756,7 +1751,6 @@
       inv.data.dress_code = m.dressCode;
     }
 
-
     function isAdminUser() {
       const u = STATE.user || {};
       const curEmail = String(STATE.currentUserEmail || u.email || "").toLowerCase();
@@ -1835,18 +1829,7 @@
       });
       saveState();
       pushLog(`Tema "${theme.name}" dihapus dari katalog oleh Admin.`);
-      
-    (function registerSimaduSw(){
-      try {
-        if (!('serviceWorker' in navigator)) return;
-        if (!/^https?:$/.test(location.protocol)) return;
-        const swBlob = new Blob(["self.addEventListener('install', (e) => { self.skipWaiting(); });\nself.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()); });\nself.addEventListener('fetch', (e) => {\n  if (e.request.method !== 'GET') return;\n  e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));\n});"], { type: 'application/javascript' });
-        const swUrl = URL.createObjectURL(swBlob);
-        navigator.serviceWorker.register(swUrl, { scope: './' }).catch(function(){});
-      } catch (_) {}
-    })();
-
-    renderApp();
+      renderApp();
       showToast(`Tema "${theme.name}" berhasil dihapus.`);
     }
 
@@ -2252,7 +2235,6 @@
       saveState();
       scheduleEditorPreview();
     }
-
 
     function getStorageUsageInfo() {
       try {
@@ -4209,65 +4191,66 @@
         try {
           const invRows = await SimaduCloud.listInvitations();
           if (Array.isArray(invRows) && invRows.length) {
-            const mapped = invRows.map((r) => {
-              const base = (r.payload && typeof r.payload === "object") ? r.payload : {};
+            STATE.invitations = invRows.map((row) => {
+              const p = row.payload && typeof row.payload === "object" ? row.payload : {};
               return {
-                ...base,
-                id: r.id,
-                title: r.title || base.title || "Undangan",
-                category: r.category || base.category || "Pernikahan",
-                themeId: r.theme_id || base.themeId || "theme-royal-ivory",
-                status: r.status || base.status || "Draft",
-                expiresAt: Math.max(
-                  Number(base.expiresAt || 0),
-                  r.expires_at ? new Date(r.expires_at).getTime() : 0,
-                  Number((STATE.user && STATE.user.vipUntil) || 0)
-                ) || (Date.now() + (STATE.pricing.trialHours || 24) * 3600 * 1000),
-                updatedAt: r.updated_at ? new Date(r.updated_at).getTime() : Date.now(),
-                pages: base.pages || defaultPagesState(),
-                data: base.data || {}
+                ...p,
+                id: row.id || p.id,
+                title: row.title || p.title || "Undangan",
+                category: row.category || p.category || "Pernikahan",
+                themeId: row.theme_id || p.themeId || STATE.themes[0].id,
+                status: row.status || p.status || "Draft",
+                pages: p.pages || defaultPagesState(),
+                data: p.data || {}
               };
             });
-            STATE.invitations = mapped;
             if (!STATE.invitations.some((x) => x.id === STATE.editingId)) {
               STATE.editingId = STATE.invitations[0].id;
             }
-            pulledInv = mapped.length;
+            pulledInv = invRows.length;
           }
-        } catch (e) {
-          pushLog("Pull invitations gagal: " + e.message);
-        }
+        } catch (e) { pushLog("Pull invitations dilewati: " + e.message); }
         try {
-          await syncCloudPayments();
-          pulledPay = (STATE.payments || []).length;
-        } catch (_) {}
+          const payRows = await SimaduCloud.listPayments();
+          if (Array.isArray(payRows)) {
+            STATE.payments = payRows.map((r) => ({
+              id: r.id,
+              code: r.code || r.id,
+              user_id: r.user_id,
+              invitation_id: r.invitation_id,
+              user: r.sender_note || r.user_id,
+              item: r.kind === "slot_addon" ? "Tambah Slot Link" : "VIP 90 Hari",
+              amount: r.amount_idr,
+              proof_url: r.proof_url,
+              status: r.status
+            }));
+            pulledPay = payRows.length;
+          }
+        } catch (e) { pushLog("Pull payments dilewati: " + e.message); }
         try {
           const rsvpRows = await SimaduCloud.listRsvps();
-          if (Array.isArray(rsvpRows) && rsvpRows.length) {
+          if (Array.isArray(rsvpRows)) {
             STATE.rsvps = rsvpRows.map((r) => ({
               id: r.id,
-              invId: r.invitation_id || "",
-              guest: r.guest_name || "-",
-              status: r.attendance || "Hadir",
-              count: Number(r.pax || 1),
-              note: r.note || ""
+              invId: r.invitation_id,
+              guest: r.guest_name,
+              status: r.attendance,
+              count: r.pax,
+              note: r.message || r.note || ""
             }));
-            pulledRsvp = STATE.rsvps.length;
+            pulledRsvp = rsvpRows.length;
           }
-        } catch (e) {
-          pushLog("Pull rsvps gagal: " + e.message);
-        }
+        } catch (e) { pushLog("Pull rsvps dilewati: " + e.message); }
         STATE.supabase.connected = true;
         STATE.supabase.lastCheck = new Date().toLocaleTimeString("id-ID");
-        STATE.supabase.lastSyncNote = `Tarik data selesai: ${pulledInv} undangan, ${pulledPay} pembayaran, ${pulledRsvp} RSVP.`;
+        STATE.supabase.lastSyncNote = `Pull selesai: ${pulledInv} undangan, ${pulledPay} pembayaran, ${pulledRsvp} RSVP.`;
         saveState();
         pushLog(`Supabase Pull: ${pulledInv} inv, ${pulledPay} pay, ${pulledRsvp} rsvp.`);
         renderApp();
-        showToast("Data berhasil ditarik dari Supabase.");
+        showToast("Tarik data dari Supabase selesai.");
       } catch (e) {
-        STATE.supabase.lastSyncNote = "Tarik data gagal: " + e.message;
+        STATE.supabase.lastSyncNote = "Pull gagal: " + e.message;
         saveState();
-        pushLog("Supabase Pull gagal: " + e.message);
         renderApp();
         showToast("Tarik data gagal: " + e.message);
       }
@@ -4282,54 +4265,39 @@
             id: r.id,
             code: r.code || r.id,
             user_id: r.user_id,
-            invitation_id: r.invitation_id || "-",
-            user: r.user_email || r.user_id || "-",
-            item: r.kind || r.item || "VIP 90 Hari",
-            amount: r.amount_idr || r.amount || 0,
-            status: r.status || "pending"
+            invitation_id: r.invitation_id,
+            user: r.sender_note || r.user_id,
+            item: r.kind === "slot_addon" ? "Tambah Slot Link" : "VIP 90 Hari",
+            amount: r.amount_idr,
+            proof_url: r.proof_url,
+            status: r.status
           }));
           saveState();
         }
       } catch (e) {
-        pushLog("Sinkronisasi payments Supabase gagal: " + e.message);
+        pushLog("Sync payments gagal: " + e.message);
       }
     }
 
-    window.addEventListener("message", (ev) => {
-      if (ev && ev.data && ev.data.type === "SIMADU_RSVP" && ev.data.payload) {
-        handleGuestRsvp(ev.data.payload);
-        if (STATE.activeMenu === "admin" && ADMIN_SUBTAB === "rsvp") renderApp();
-      }
-      if (ev && ev.data && ev.data.type === "SIMADU_MUSIC_STATE") {
-        MUSIC_ON = !!ev.data.playing;
-        const hb = document.getElementById("headerMusicBtn");
-        if (hb) hb.textContent = MUSIC_ON ? "Musik: ON" : "Musik: OFF";
-      }
-    });
-    window.addEventListener("storage", (ev) => {
-      if (ev && ev.key === "SIMADU_GUEST_RSVP_QUEUE" && ev.newValue) {
-        flushGuestRsvpQueueNow();
-      }
-    });
-    (function initRsvpBroadcast(){
-      try {
-        if (typeof BroadcastChannel !== "undefined") {
-          const bc = new BroadcastChannel("SIMADU_RSVP_CHANNEL");
-          bc.onmessage = (ev) => {
-            if (ev && ev.data && ev.data.type === "SIMADU_RSVP" && ev.data.payload) {
-              handleGuestRsvp(ev.data.payload);
-              try { localStorage.removeItem("SIMADU_GUEST_RSVP_QUEUE"); } catch (_) {}
-              if (STATE.activeMenu === "admin" && ADMIN_SUBTAB === "rsvp") renderApp();
-            }
-          };
-        }
-      } catch (_) {}
-    })();
+    function exportStandaloneHtml() {
+      const inv = getEditingInv();
+      const theme = STATE.themes.find((t) => t.id === inv.themeId) || STATE.themes[0];
+      const html = renderInvitationHtml(inv, theme, { guestLocked: true });
+      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      const slug = String(inv.title || "undangan").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "undangan";
+      a.download = `undangan-${slug}.html`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("File HTML undangan berhasil diekspor.");
+    }
 
-    function deleteAdminRsvp(id) {
-      STATE.rsvps = (STATE.rsvps || []).filter((r) => r.id !== id);
+    function deleteAdminRsvp(rsvpId) {
+      STATE.rsvps = (STATE.rsvps || []).filter((r) => String(r.id) !== String(rsvpId));
       saveState();
-      pushLog("RSVP dihapus oleh Admin: " + id);
+      pushLog("RSVP dihapus: " + rsvpId);
       renderApp();
       showToast("Data RSVP dihapus.");
     }
@@ -4341,116 +4309,171 @@
         const rid = r.invId || r.invitation_id || "";
         return ADMIN_RSVP_FILTER === "ALL" || rid === ADMIN_RSVP_FILTER;
       });
-      const esc = (v) => '"' + String(v ?? "").replace(/"/g, '""') + '"';
-      const lines = ["Undangan,Tamu,Status,Jumlah,Catatan"].concat(
-        rows.map((r) => {
+      const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const csv = [
+        ["ID", "Undangan", "Nama Tamu", "Status", "Jumlah", "Catatan"].map(esc).join(","),
+        ...rows.map((r) => {
           const rid = r.invId || r.invitation_id || "";
-          return [invMap[rid] || rid, r.guest, r.status, r.count, r.note].map(esc).join(",");
+          return [r.id, invMap[rid] || rid, r.guest, r.status, r.count, r.note].map(esc).join(",");
         })
-      );
-      const blob = new Blob([lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url; a.download = "rsvp-simadu.csv"; a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast("CSV RSVP diunduh.");
-    }
-
-    function handleGuestRsvp(payload) {
-      if (!payload || !payload.guest) return;
-      STATE.rsvps = STATE.rsvps || [];
-      const now = Date.now();
-      const dup = STATE.rsvps.some((r) =>
-        r.guest === payload.guest &&
-        r.status === (payload.status || "Hadir") &&
-        String(r.note || "") === String(payload.note || "") &&
-        (!r._ts || (now - r._ts) < 3000)
-      );
-      if (dup) return;
-      STATE.rsvps.unshift({
-        id: "RSVP-" + Date.now().toString().slice(-5),
-        invId: payload.invId || (getEditingInv() && getEditingInv().id) || "",
-        guest: payload.guest,
-        status: payload.status || "Hadir",
-        count: Number(payload.count || 1),
-        note: payload.note || "",
-        _ts: now
-      });
-      saveState();
-      pushLog(`RSVP baru dari ${payload.guest} (${payload.status}).`);
-      if (SimaduCloud.isReady() && /^[0-9a-f-]{36}$/i.test(String(payload.invId || ""))) {
-        SimaduCloud.submitRsvp({
-          invitation_id: payload.invId,
-          guest_name: payload.guest,
-          attendance: payload.status || "Hadir",
-          pax: Number(payload.count || 1),
-          note: payload.note || null
-        }).catch((e) => pushLog("RSVP cloud gagal: " + e.message));
-      }
-      showToast(`RSVP dari ${payload.guest} tersimpan.`);
-    }
-
-    function exportStandaloneHtml() {
-      const inv = getEditingInv();
-      if (!inv) return;
-      const theme = STATE.themes.find((t) => t.id === inv.themeId) || STATE.themes[0];
-      const html = renderInvitationHtml(inv, theme, { guestLocked: true });
-      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      ].join("\r\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      const slug = (inv.title || "undangan").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-      a.download = `undangan-${slug || "simadu"}.html`;
+      a.download = "simadu-rsvp-tamu.csv";
       a.click();
-      URL.revokeObjectURL(url);
-      showToast("File HTML undangan mandiri diunduh.");
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`CSV RSVP diekspor (${rows.length} baris).`);
     }
 
-    (function applyGuestUrlParams() {
-      try {
-        const params = new URLSearchParams(window.location.search || "");
-        const viewMode = (params.get("view") || "").trim().toLowerCase();
-        const uParam = (params.get("u") || "").trim().toLowerCase();
-        const invId = (params.get("inv") || "").trim();
-        const guestTo = params.get("to");
-        const slugify = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-        const found = STATE.invitations.find((x) =>
-          (invId && x.id === invId) ||
-          (uParam && (x.id.toLowerCase() === uParam || slugify(x.title) === uParam || slugify(x.slug) === uParam))
-        );
-        if (found) {
-          STATE.editingId = found.id;
-          if (guestTo) {
-            found.data = found.data || {};
-            found.data.guest_name = guestTo;
-          }
-          if (viewMode === "guest") {
-            const theme = STATE.themes.find((t) => t.id === found.themeId) || STATE.themes[0];
-            document.body.innerHTML = `<iframe style="position:fixed;inset:0;width:100%;height:100%;border:0;" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads" srcdoc="${escapeHtml(renderInvitationHtml(found, theme, { guestLocked: true }))}"></iframe>`;
-            window.__SIMADU_PURE_GUEST__ = true;
-            return;
-          }
-          STATE.activeMenu = "buat";
-          EDITOR_MOBILE_MODE = "preview";
+    window.handleGuestRsvp = async function(payload) {
+      const rec = {
+        id: "RSVP-" + Date.now().toString().slice(-5),
+        invId: payload.invId || (getEditingInv() && getEditingInv().id) || "",
+        guest: payload.guest || "Tamu",
+        status: payload.status || "Hadir",
+        count: Number(payload.count || 1),
+        note: payload.note || ""
+      };
+      STATE.rsvps = STATE.rsvps || [];
+      STATE.rsvps.unshift(rec);
+      saveState();
+      pushLog(`RSVP masuk dari ${rec.guest} (${rec.status}, ${rec.count} org).`);
+      if (STATE.activeMenu === "admin" && ADMIN_SUBTAB === "rsvp") {
+        renderApp();
+      }
+      if (SimaduCloud.isReady() && rec.invId && /^[0-9a-f-]{36}$/i.test(rec.invId)) {
+        try {
+          await SimaduCloud.submitRsvp({
+            invitation_id: rec.invId,
+            guest_name: rec.guest,
+            attendance: rec.status,
+            pax: rec.count,
+            message: rec.note
+          });
+        } catch (e) {
+          pushLog("Gagal kirim RSVP ke Supabase: " + e.message);
         }
-      } catch (e) {}
-    })();
+      }
+      showToast(`RSVP diterima: ${rec.guest} (${rec.status})`);
+    };
 
-    function flushGuestRsvpQueueNow(){
+    function flushGuestRsvpQueueNow() {
       try {
-        var key = "SIMADU_GUEST_RSVP_QUEUE";
-        var q = JSON.parse(localStorage.getItem(key) || "[]");
+        const key = "SIMADU_GUEST_RSVP_QUEUE";
+        const q = JSON.parse(localStorage.getItem(key) || "[]");
         if (Array.isArray(q) && q.length) {
-          q.slice().reverse().forEach(function(item){
-            if (item && item.guest) handleGuestRsvp(item);
+          q.forEach((p) => {
+            if (p && p.guest) {
+              const dup = (STATE.rsvps || []).some((r) => r.guest === p.guest && r.note === (p.note || "") && r.invId === (p.invId || ""));
+              if (!dup && typeof window.handleGuestRsvp === "function") {
+                window.handleGuestRsvp(p);
+              }
+            }
           });
           localStorage.removeItem(key);
-          if (STATE.activeMenu === "admin" && ADMIN_SUBTAB === "rsvp") renderApp();
         }
       } catch (_) {}
     }
-    flushGuestRsvpQueueNow();
-    if (!window.__SIMADU_PURE_GUEST__) renderApp();
+
+    if (typeof BroadcastChannel !== "undefined") {
+      try {
+        const simaduRsvpBc = new BroadcastChannel("SIMADU_RSVP_CHANNEL");
+        simaduRsvpBc.onmessage = (ev) => {
+          if (ev && ev.data && ev.data.type === "SIMADU_RSVP" && ev.data.payload) {
+            window.handleGuestRsvp(ev.data.payload);
+          }
+        };
+      } catch (_) {}
+    }
+
+    window.addEventListener("storage", (ev) => {
+      if (ev && ev.key === "SIMADU_GUEST_RSVP_QUEUE" && ev.newValue) {
+        flushGuestRsvpQueueNow();
+      }
+    });
+
+    window.addEventListener("message", (ev) => {
+      if (ev && ev.data && ev.data.type === "SIMADU_RSVP" && ev.data.payload) {
+        window.handleGuestRsvp(ev.data.payload);
+      } else if (ev && ev.data && ev.data.type === "SIMADU_MUSIC_STATE") {
+        MUSIC_ON = !!ev.data.playing;
+        const hb = document.getElementById("headerMusicBtn");
+        if (hb) hb.textContent = MUSIC_ON ? "Musik: ON" : "Musik: OFF";
+      }
+    });
+
+    function checkGuestUrlMode() {
+      const qs = new URLSearchParams(window.location.search);
+      const isGuest = qs.get("view") === "guest";
+      const invId = qs.get("inv");
+      const guestName = qs.get("to");
+      if (!isGuest) return false;
+      const inv = (STATE.invitations || []).find((x) => x.id === invId) || STATE.invitations[0];
+      if (!inv) return false;
+      const clone = JSON.parse(JSON.stringify(inv));
+      if (guestName) {
+        clone.data = clone.data || {};
+        clone.data.guest_name = guestName;
+      }
+      const theme = STATE.themes.find((t) => t.id === clone.themeId) || STATE.themes[0];
+      const topbar = document.querySelector(".topbar");
+      const bottomNav = document.getElementById("bottomNav");
+      const footer = document.getElementById("siteFooter");
+      const root = document.getElementById("appRoot");
+      if (topbar) topbar.style.display = "none";
+      if (bottomNav) bottomNav.style.display = "none";
+      if (footer) footer.style.display = "none";
+      document.body.style.paddingBottom = "0";
+      if (root) {
+        root.style.maxWidth = "100%";
+        root.style.padding = "0";
+        root.innerHTML = `<iframe style="width:100vw;height:100vh;border:0;display:block;" sandbox="allow-same-origin allow-scripts allow-downloads allow-popups" srcdoc="${escapeHtml(renderInvitationHtml(clone, theme, { guestLocked: true }))}"></iframe>`;
+      }
+      return true;
+    }
+
+    function registerSimaduSw() {
+      try {
+        if (!("serviceWorker" in navigator) || (location.protocol !== "https:" && location.hostname !== "localhost")) return;
+        const swCode = `
+          const CACHE_NAME = 'simadu-invite-v11-21';
+          self.addEventListener('install', (e) => {
+            self.skipWaiting();
+            e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(['./']).catch(() => {})));
+          });
+          self.addEventListener('activate', (e) => {
+            e.waitUntil(
+              caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+                .then(() => self.clients.claim())
+            );
+          });
+          self.addEventListener('fetch', (e) => {
+            const req = e.request;
+            if (req.method !== 'GET') return;
+            e.respondWith(
+              fetch(req).then((res) => {
+                if (res && res.status === 200 && req.url.startsWith(self.location.origin)) {
+                  const copy = res.clone();
+                  caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
+                }
+                return res;
+              }).catch(() => caches.match(req).then((m) => m || caches.match('./')))
+            );
+          });
+        `;
+        const blob = new Blob([swCode], { type: "application/javascript" });
+        const swUrl = URL.createObjectURL(blob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      } catch (_) {}
+    }
+
+    registerSimaduSw();
+    if (!checkGuestUrlMode()) {
+      flushGuestRsvpQueueNow();
+      renderApp();
+    }
   </script>
 </body>
 </html>
