@@ -3,8 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIMADU DIGITAL INVITATION &amp; mens creative — Cloud Importer v13</title>
+  <title>SIMADU DIGITAL INVITATION &amp; mens creative — Cloud Importer v14 (Plus Jakarta Sans)</title>
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; connect-src 'self' https: wss:;" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
   <style>
     :root {
       --bg: #eef6ff;
@@ -19,11 +23,15 @@
       --ok: #059669;
       --warn: #d97706;
       --err: #dc2626;
+      --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-family: var(--font-ui);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
       background: var(--bg);
       color: var(--text);
       padding-bottom: 84px;
@@ -61,14 +69,14 @@
     label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin: 10px 0 4px; }
     input, select, textarea {
       width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--surface-2); color: var(--text); font-size: 0.92rem;
+      background: var(--surface-2); color: var(--text); font-size: 0.92rem; font-family: var(--font-ui);
     }
     textarea { min-height: 92px; resize: vertical; }
-    textarea.code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; min-height: 150px; }
+    textarea.code { font-family: var(--font-mono); font-size: 0.8rem; min-height: 150px; }
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     button {
       padding: 10px 14px; border-radius: 10px; border: 1px solid transparent;
-      font-weight: 700; font-size: 0.86rem; cursor: pointer;
+      font-weight: 700; font-size: 0.86rem; cursor: pointer; font-family: var(--font-ui);
     }
     .btn-primary { background: var(--brand); color: #fff; }
     .btn-accent { background: var(--accent); color: #0f172a; }
@@ -121,7 +129,7 @@
 
     pre {
       background: #0b1120; color: #e2e8f0; padding: 12px; border-radius: 10px;
-      font-size: 0.76rem; overflow: auto; max-height: 220px;
+      font-size: 0.76rem; overflow: auto; max-height: 220px; font-family: var(--font-mono);
     }
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 60;
@@ -131,6 +139,18 @@
     .modal-box {
       width: 100%; max-width: 380px; background: #fff; border-radius: 14px;
       padding: 18px; border: 1px solid var(--border);
+    }
+
+    .topbar, .container, .bottom-nav, .modal-box,
+    .topbar *, .container *, .bottom-nav *, .modal-box * {
+      font-family: var(--font-ui);
+    }
+    .theme-preview, .theme-preview *,
+    #custom-footer-slot, #custom-footer-slot * {
+      font-family: inherit;
+    }
+    pre, textarea.code {
+      font-family: var(--font-mono) !important;
     }
   </style>
 </head>
