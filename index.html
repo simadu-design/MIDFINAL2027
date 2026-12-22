@@ -1592,14 +1592,22 @@
             <div id="simaduRsvpMsg" style="font-size:11.5px;color:#0369a1;"></div>
           </form>
         `;
+        const sbCfg = (window.STATE && window.STATE.supabase) || {};
+        const sbUrl = String(sbCfg.url || "").replace(/\/+$/, "");
+        const sbAnon = String(sbCfg.anonKey || "").trim();
+        const invUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(inv.id || "")) ? String(inv.id) : "";
         const rsvpScript = doc.createElement("script");
         rsvpScript.textContent = `
           (function(){
             const f = document.getElementById("simaduRsvpForm");
             if (!f) return;
-            f.addEventListener("submit", function(ev){
+            const sbUrl = ${JSON.stringify(sbUrl)};
+            const sbAnon = ${JSON.stringify(sbAnon)};
+            const invUuid = ${JSON.stringify(invUuid)};
+            f.addEventListener("submit", async function(ev){
               ev.preventDefault();
               const msg = document.getElementById("simaduRsvpMsg");
+              const submitBtn = f.querySelector('button[type="submit"]');
               const payload = {
                 invId: ${JSON.stringify(inv.id || "")},
                 guest: f.guest_name.value.trim(),
@@ -1607,7 +1615,9 @@
                 count: Number(f.pax.value || 1),
                 note: f.note.value.trim()
               };
+              if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "Mengirim..."; }
               var sent = false;
+              var cloudOk = false;
               try {
                 if (window.parent && window.parent !== window && typeof window.parent.handleGuestRsvp === "function") {
                   window.parent.handleGuestRsvp(payload);
@@ -1633,15 +1643,45 @@
                   bc.close();
                 }
               } catch (_) {}
+              if (sbUrl && sbAnon && invUuid) {
+                try {
+                  const res = await fetch(sbUrl + "/rest/v1/rsvps", {
+                    method: "POST",
+                    headers: {
+                      "Content-Type": "application/json",
+                      apikey: sbAnon,
+                      Authorization: "Bearer " + sbAnon,
+                      Prefer: "return=minimal"
+                    },
+                    body: JSON.stringify({
+                      invitation_id: invUuid,
+                      guest_name: payload.guest,
+                      attendance: payload.status,
+                      pax: payload.count,
+                      message: payload.note
+                    })
+                  });
+                  if (res.ok) cloudOk = true;
+                } catch (_) {}
+              }
               var msgNow = document.getElementById("simaduRsvpMsg") || msg;
               if (msgNow) {
-                msgNow.style.color = "#0f766e";
+                msgNow.style.display = "block";
+                msgNow.style.padding = "8px 10px";
+                msgNow.style.borderRadius = "8px";
+                msgNow.style.background = "#ecfdf5";
+                msgNow.style.border = "1px solid #6ee7b7";
+                msgNow.style.color = "#065f46";
                 msgNow.style.fontWeight = "700";
-                msgNow.textContent = sent
-                  ? "✓ Konfirmasi RSVP terkirim & tercatat. Terima kasih!"
-                  : "✓ Konfirmasi RSVP tersimpan di perangkat ini. Terima kasih!";
+                msgNow.textContent = cloudOk
+                  ? "✓ Konfirmasi RSVP terkirim ke Cloud & tercatat. Terima kasih!"
+                  : (sent
+                      ? "✓ Konfirmasi RSVP terkirim & tercatat. Terima kasih!"
+                      : "✓ Konfirmasi RSVP tersimpan di perangkat ini. Terima kasih!");
               }
+              try { alert("✓ Konfirmasi RSVP berhasil dikirim. Terima kasih!"); } catch (_) {}
               try { f.reset(); } catch (_) {}
+              if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "Kirim Konfirmasi RSVP"; }
             });
           })();
         `;
