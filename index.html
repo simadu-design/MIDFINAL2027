@@ -10,7 +10,7 @@
   <meta property="og:description" content="Buat undangan digital elegan siap pakai. Trial GRATIS 24 jam atau VIP 90 hari (Rp 69.900). Dilengkapi live preview, RSVP, galeri 15 foto, dan musik YouTube." />
   <meta property="og:image" content="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&amp;fit=crop&amp;w=1200&amp;q=80" />
   <meta name="twitter:card" content="summary_large_image" />
-  <title>SIMADU DIGITAL INVITATION v18.1 (Anti-Loop Sync) &amp; mens creative</title>
+  <title>SIMADU DIGITAL INVITATION v18.2 (Auto Sync Pendaftar &amp; Aktivasi) &amp; mens creative</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -3467,6 +3467,9 @@
         STATE.payments.unshift(payRow);
         saveState();
         pushLog(`Pengajuan ${item} (${formatRp(amount)}) dibuat.`);
+        if (SimaduCloud.isReady() && (!sess || !sess.user)) {
+          showToast("Catatan: Login akun dulu agar pesanan aktivasi langsung masuk ke panel Admin.");
+        }
         if (SimaduCloud.isReady() && sess && sess.user) {
           SimaduCloud.createPayment({
             code: payId,
@@ -3576,6 +3579,8 @@
       ADMIN_SUBTAB = tab;
       localStorage.setItem(ADMIN_SUBTAB_KEY, tab);
       if (tab === "rsvp") flushGuestRsvpQueueNow();
+      if (tab === "aktivasi") syncCloudPayments().then(() => renderApp());
+      if (tab === "konsumen") syncCloudProfiles().then(() => renderApp());
       renderApp();
     }
 
@@ -3876,7 +3881,10 @@
       } else if (ADMIN_SUBTAB === "konsumen") {
         ensureUsersList();
         body = `
-          <h3 style="margin-top:0;">Kelola Konsumen &amp; Reset Password</h3>
+          <div class="row" style="justify-content:space-between;margin-bottom:6px;">
+            <h3 style="margin:0;">Kelola Konsumen &amp; Reset Password</h3>
+            <button class="btn btn-sm" type="button" onclick="syncCloudProfiles().then(()=>renderApp())">Sync Pendaftar Cloud</button>
+          </div>
           <div class="muted" style="margin-bottom:10px;">Admin dapat melihat semua akun terdaftar dan mereset password bagi konsumen yang lupa password.</div>
           <div class="table-wrap">
             <table>
@@ -4288,6 +4296,7 @@
         listInvitations: () => rest("invitations", { params: "?select=*&order=updated_at.desc" }),
         upsertInvitation: (invRow) => rest("invitations", { method: "POST", body: invRow, params: "?on_conflict=id" }),
         createPayment: (payRow) => rest("payments", { method: "POST", body: payRow }),
+        listProfiles: () => rest("profiles", { params: "?select=*&order=created_at.desc" }),
         listPayments: () => rest("payments", { params: "?select=*&order=created_at.desc" }),
         listRsvps: () => rest("rsvps", { params: "?select=*&order=created_at.desc" }),
         getSiteConfig: async () => {
@@ -4551,6 +4560,35 @@
       } catch (e) {
         pushLog("Sync payments gagal: " + e.message);
       }
+    }
+
+    async function syncCloudProfiles() {
+      if (!SimaduCloud.isReady() || !canAccessAdminPanel()) return false;
+      try {
+        const rows = await SimaduCloud.listProfiles();
+        if (Array.isArray(rows) && rows.length) {
+          ensureUsersList();
+          const mapped = rows.map((r) => ({
+            id: r.id,
+            name: r.full_name || r.email || "Konsumen",
+            email: r.email || "",
+            password: "",
+            role: r.role || "user",
+            plan: r.plan === "vip" ? "VIP 90 Hari" : (r.plan || "Trial 24 Jam"),
+            slots: Number(r.slots || 1),
+            vipUntil: r.vip_until ? new Date(r.vip_until).getTime() : Date.now(),
+            source: "cloud"
+          }));
+          const seen = new Set(mapped.map((x) => (x.email || "").toLowerCase()));
+          const localOnly = (STATE.users || []).filter((u) => !seen.has((u.email || "").toLowerCase()));
+          STATE.users = [...mapped, ...localOnly];
+          saveState(true);
+          return true;
+        }
+      } catch (e) {
+        pushLog("Sync profiles gagal: " + e.message);
+      }
+      return false;
     }
 
     function exportStandaloneHtml() {
@@ -4867,7 +4905,7 @@
       try {
         if (!("serviceWorker" in navigator) || (location.protocol !== "https:" && location.hostname !== "localhost")) return;
         const swCode = `
-          const CACHE_NAME = 'simadu-invite-v18.1-sync';
+          const CACHE_NAME = 'simadu-invite-v18.2-sync';
           self.addEventListener('install', (e) => {
             self.skipWaiting();
             e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(['./']).catch(() => {})));
@@ -4911,7 +4949,14 @@
     }
     setInterval(() => {
       if (document.hidden) return;
-      if (typeof canAccessAdminPanel === "function" && canAccessAdminPanel()) return;
+      if (typeof canAccessAdminPanel === "function" && canAccessAdminPanel()) {
+        if (STATE.activeMenu === "admin" && ADMIN_SUBTAB === "aktivasi") {
+          syncCloudPayments().then(() => renderApp()).catch(() => {});
+        } else if (STATE.activeMenu === "admin" && ADMIN_SUBTAB === "konsumen") {
+          syncCloudProfiles().then(() => renderApp()).catch(() => {});
+        }
+        return;
+      }
       pullPublicConfigFallback().catch(() => {});
     }, 25000);
     if (!checkGuestUrlMode()) {
