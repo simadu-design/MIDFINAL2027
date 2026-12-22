@@ -679,6 +679,8 @@
     const ADMIN_PASSWORD = "@ismantO87";
     const ADMIN_WA = "6285624736602";
     const ADMIN_WA_DISPLAY = "085624736602";
+    const DEFAULT_SUPABASE_URL = "https://pvpjvvfnqkkcqanocmto.supabase.co";
+    const DEFAULT_SUPABASE_ANON_KEY = (window.SIMADU_SUPABASE_ANON_KEY || "").trim();
 
     function buildWaUrl(text) {
       return `https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(text)}`;
@@ -988,7 +990,12 @@
           pricing: { ...def.pricing, ...(parsed.pricing || {}) },
           adminPayment: { ...def.adminPayment, ...(parsed.adminPayment || {}) },
           footer: { ...def.footer, ...(parsed.footer || {}) },
-          supabase: { ...def.supabase, ...(parsed.supabase || {}) }
+          supabase: {
+            ...def.supabase,
+            ...(parsed.supabase || {}),
+            url: String((parsed.supabase && parsed.supabase.url) || def.supabase.url || DEFAULT_SUPABASE_URL).trim(),
+            anonKey: String((parsed.supabase && parsed.supabase.anonKey) || DEFAULT_SUPABASE_ANON_KEY || "").trim()
+          }
         };
       } catch (e) {
         return createDefaultState();
@@ -4110,8 +4117,8 @@
       function cfg() {
         const s = (window.STATE && window.STATE.supabase) || {};
         return {
-          url: String(s.url || "").replace(/\/+$/, ""),
-          anonKey: String(s.anonKey || "").trim()
+          url: String(s.url || DEFAULT_SUPABASE_URL || "").replace(/\/+$/, ""),
+          anonKey: String(s.anonKey || DEFAULT_SUPABASE_ANON_KEY || "").trim()
         };
       }
 
@@ -4652,14 +4659,45 @@
       `;
     }
 
+    async function pullPublicConfigFallback() {
+      const baseUrl = String((STATE.supabase && STATE.supabase.url) || DEFAULT_SUPABASE_URL || "").replace(/\/+$/, "");
+      const anonKey = String((STATE.supabase && STATE.supabase.anonKey) || DEFAULT_SUPABASE_ANON_KEY || "").trim();
+      if (!baseUrl || !anonKey) return false;
+      try {
+        const res = await fetch(`${baseUrl}/rest/v1/app_config?id=eq.global&select=*`, {
+          headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` }
+        });
+        if (!res.ok) return false;
+        const rows = await res.json();
+        const row = Array.isArray(rows) ? rows[0] : null;
+        const p = row && row.payload && typeof row.payload === "object" ? row.payload : null;
+        if (!p) return false;
+        let changed = false;
+        if (Array.isArray(p.themes) && p.themes.length) { STATE.themes = p.themes; changed = true; }
+        if (p.footer && typeof p.footer === "object") { STATE.footer = { ...(STATE.footer || {}), ...p.footer }; changed = true; }
+        if (p.pricing && typeof p.pricing === "object") { STATE.pricing = { ...(STATE.pricing || {}), ...p.pricing }; changed = true; }
+        if (p.adminPayment && typeof p.adminPayment === "object") { STATE.adminPayment = { ...(STATE.adminPayment || {}), ...p.adminPayment }; changed = true; }
+        if (changed) {
+          saveState(true);
+          renderApp();
+        }
+        return changed;
+      } catch (_) {
+        return false;
+      }
+    }
+
     async function autoPullFromCloudOnStart() {
-      if (!SimaduCloud.isReady()) return;
       try {
         if (localStorage.getItem("SIMADU_DIRTY") === "1") {
           console.info("[Simadu] Melewati auto-pull karena ada perubahan lokal yang belum di-push.");
           return;
         }
-        await pullSupabaseData();
+        if (SimaduCloud.isReady()) {
+          await pullSupabaseData();
+        } else {
+          await pullPublicConfigFallback();
+        }
       } catch (_) {}
     }
 
@@ -4729,7 +4767,7 @@
       try {
         if (!("serviceWorker" in navigator) || (location.protocol !== "https:" && location.hostname !== "localhost")) return;
         const swCode = `
-          const CACHE_NAME = 'simadu-invite-v11-22';
+          const CACHE_NAME = 'simadu-invite-v11-23';
           self.addEventListener('install', (e) => {
             self.skipWaiting();
             e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(['./']).catch(() => {})));
