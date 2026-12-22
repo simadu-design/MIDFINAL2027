@@ -655,7 +655,7 @@
       </div>
     </div>
     <nav class="desktop-nav" id="desktopNav"></nav>
-    <div class="row">
+    <div class="row" id="adminTopbarActions" style="display:none;">
       <button class="btn btn-sm" id="btnExportJson" type="button">Backup JSON</button>
       <label class="btn btn-sm" style="margin:0;cursor:pointer;">
         Restore <input type="file" id="inputRestoreJson" accept=".json" style="display:none;" />
@@ -1022,6 +1022,7 @@
 
     function scheduleAutoCloudPush() {
       try {
+        if (typeof canAccessAdminPanel !== "function" || !canAccessAdminPanel()) return;
         if (!STATE || !STATE.supabase) return;
         const url = String(STATE.supabase.url || "").trim();
         const key = String(STATE.supabase.anonKey || "").trim();
@@ -2136,6 +2137,8 @@
       bottomNav.innerHTML = menus.map((m) =>
         `<button class="bottom-btn ${STATE.activeMenu === m.id ? "active" : ""}" type="button" onclick="switchMenu('${m.id}')"><span>${m.icon}</span><span>${m.label.split("/")[0]}</span></button>`
       ).join("");
+      const adminTop = document.getElementById("adminTopbarActions");
+      if (adminTop) adminTop.style.display = showAdmin ? "flex" : "none";
     }
 
     function switchMenu(id) {
@@ -4303,14 +4306,17 @@
     }
 
     async function pushSupabaseData(silent = false) {
+      if (typeof canAccessAdminPanel !== "function" || !canAccessAdminPanel()) {
+        return;
+      }
       if (!SimaduCloud.isReady()) {
-        showToast("Isi Supabase URL & Anon Key terlebih dahulu.");
+        if (!silent) showToast("Isi Supabase URL & Anon Key terlebih dahulu.");
         return;
       }
       const sess = SimaduCloud.getSession();
       const userId = sess && sess.user && sess.user.id;
       if (!userId) {
-        showToast("Login akun Supabase dulu di tab Profil/Akun untuk Push Data.");
+        if (!silent) showToast("Login akun Supabase dulu di tab Profil/Akun untuk Push Data.");
         return;
       }
       const isUuid = (v) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v || ""));
@@ -4694,7 +4700,7 @@
           console.info("[Simadu] Melewati auto-pull karena ada perubahan lokal yang belum di-push.");
           return;
         }
-        if (SimaduCloud.isReady()) {
+        if (typeof canAccessAdminPanel === "function" && canAccessAdminPanel() && SimaduCloud.isReady()) {
           await pullSupabaseData();
         } else {
           await pullPublicConfigFallback();
@@ -4768,7 +4774,7 @@
       try {
         if (!("serviceWorker" in navigator) || (location.protocol !== "https:" && location.hostname !== "localhost")) return;
         const swCode = `
-          const CACHE_NAME = 'simadu-invite-v11-23';
+          const CACHE_NAME = 'simadu-invite-v14-sync';
           self.addEventListener('install', (e) => {
             self.skipWaiting();
             e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(['./']).catch(() => {})));
