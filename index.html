@@ -10,7 +10,7 @@
   <meta property="og:description" content="Buat undangan digital elegan siap pakai. Trial GRATIS 24 jam atau VIP 90 hari (Rp 69.900). Dilengkapi live preview, RSVP, galeri 15 foto, dan musik YouTube." />
   <meta property="og:image" content="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&amp;fit=crop&amp;w=1200&amp;q=80" />
   <meta name="twitter:card" content="summary_large_image" />
-  <title>SIMADU DIGITAL INVITATION v15 &amp; mens creative</title>
+  <title>SIMADU DIGITAL INVITATION v16 &amp; mens creative</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -890,8 +890,7 @@
           qrisLabel: "QRIS SIMADU DIGITAL INVITATION (GoPay Merchant / BCA)",
           qrisImageUrl: "",
           accounts: [
-            { bank: "BCA", number: "ISI-REKENING-ADMIN", holder: "Pami Ismanto" },
-            { bank: "blu by BCA Digital", number: "ISI-REKENING-CADANGAN", holder: "Pami Ismanto" }
+            { bank: "BCA", number: "3390909356", holder: "Pami Ismanto" }
           ]
         },
         supabase: { url: "https://pvpjvvfnqkkcqanocmto.supabase.co", anonKey: "", connected: false, lastCheck: "-" },
@@ -950,7 +949,7 @@
               streaming_url: "https://youtube.com",
               whatsapp_contact: "081234567890",
               closing: "Terima kasih atas doa dan restu yang diberikan.",
-              accounts: [{ bank: "BCA", number: "ISI-REKENING-ADMIN", holder: "Raka Pratama" }],
+              accounts: [{ bank: "BCA", number: "3390909356", holder: "Raka Pratama" }],
               qrisNote: "QRIS SIMADU Merchant Aktif",
               gallery: SAMPLE_PHOTOS.slice(0, 3),
               storyPhotos: SAMPLE_PHOTOS.slice(0, 2),
@@ -1033,6 +1032,9 @@
           if (_AUTO_PUSH_IN_FLIGHT) return;
           _AUTO_PUSH_IN_FLIGHT = true;
           try {
+            if (typeof syncCatalogCloudNow === "function") {
+              await syncCatalogCloudNow("auto-save");
+            }
             await pushSupabaseData(true);
           } catch (_) {
             // silent fail so local editing stays uninterrupted
@@ -3321,13 +3323,16 @@
         STATE.adminPayment = {
           qrisLabel: "QRIS SIMADU DIGITAL INVITATION",
           qrisImageUrl: "",
-          accounts: [{ bank: "BCA", number: "ISI-REKENING-ADMIN", holder: "Pami Ismanto" }]
+          accounts: [{ bank: "BCA", number: "3390909356", holder: "Pami Ismanto" }]
         };
       }
       if (!Array.isArray(STATE.adminPayment.accounts)) STATE.adminPayment.accounts = [];
     }
 
-    function openCheckoutModal(kind) {
+    async function openCheckoutModal(kind) {
+      if (typeof pullPublicConfigFallback === "function") {
+        try { await pullPublicConfigFallback(); } catch (_) {}
+      }
       ensureAdminPayment();
       const isSlot = kind === "slot";
       const label = isSlot ? "Tambah Slot Link Baru" : "Aktivasi / Upgrade VIP 90 Hari";
@@ -3684,8 +3689,8 @@
         ensureAdminPayment();
         body = `
           <div class="grid-2" style="margin-bottom:14px;">
-            <div class="field"><label>Harga VIP 90 Hari (Rp)</label><input type="number" value="${STATE.pricing.vipPrice}" onchange="STATE.pricing.vipPrice=+this.value;saveState();renderApp();showToast('Harga VIP tersinkron')" /></div>
-            <div class="field"><label>Harga Slot Link Tambahan (Rp)</label><input type="number" value="${STATE.pricing.slotPrice}" onchange="STATE.pricing.slotPrice=+this.value;saveState();renderApp();showToast('Harga Slot tersinkron')" /></div>
+            <div class="field"><label>Harga VIP 90 Hari (Rp)</label><input type="number" value="${STATE.pricing.vipPrice}" onchange="STATE.pricing.vipPrice=+this.value;saveState();syncCatalogCloudNow('harga-vip');renderApp();showToast('Harga VIP tersinkron ke Cloud')" /></div>
+            <div class="field"><label>Harga Slot Link Tambahan (Rp)</label><input type="number" value="${STATE.pricing.slotPrice}" onchange="STATE.pricing.slotPrice=+this.value;saveState();syncCatalogCloudNow('harga-slot');renderApp();showToast('Harga Slot tersinkron ke Cloud')" /></div>
           </div>
           <div class="card" style="margin-bottom:0;">
             <div class="row" style="justify-content:space-between;margin-bottom:8px;">
@@ -3704,6 +3709,9 @@
             `).join("")}
             <div class="grid-2" style="margin-top:8px;">
               <div class="field"><label>Label QRIS Admin</label><input value="${escapeHtml(STATE.adminPayment.qrisLabel || "")}" oninput="STATE.adminPayment.qrisLabel=this.value;saveState()" /></div>
+              <div class="field" style="display:flex;align-items:flex-end;">
+                <button class="btn btn-sm btn-primary" type="button" onclick="syncCatalogCloudNow('rekening-harga-qris').then(()=>showToast('Harga, Rekening & QRIS dipush ke Supabase!'))">☁️ Push Harga, Rekening &amp; QRIS Sekarang</button>
+              </div>
               <div class="field">
                 <label>Upload Gambar QRIS Admin</label>
                 <label class="btn btn-sm" style="margin:0;cursor:pointer;">Pilih Gambar QRIS <input type="file" accept="image/*" style="display:none;" onchange="handleQrisUpload(this)" /></label>
@@ -4737,10 +4745,9 @@
           console.info("[Simadu] Melewati auto-pull karena ada perubahan lokal yang belum di-push.");
           return;
         }
+        await pullPublicConfigFallback();
         if (typeof canAccessAdminPanel === "function" && canAccessAdminPanel() && SimaduCloud.isReady()) {
           await pullSupabaseData();
-        } else {
-          await pullPublicConfigFallback();
         }
       } catch (_) {}
     }
@@ -4811,7 +4818,7 @@
       try {
         if (!("serviceWorker" in navigator) || (location.protocol !== "https:" && location.hostname !== "localhost")) return;
         const swCode = `
-          const CACHE_NAME = 'simadu-invite-v15-sync';
+          const CACHE_NAME = 'simadu-invite-v16-sync';
           self.addEventListener('install', (e) => {
             self.skipWaiting();
             e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(['./']).catch(() => {})));
