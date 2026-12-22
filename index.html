@@ -10,7 +10,7 @@
   <meta property="og:description" content="Buat undangan digital elegan siap pakai. Trial GRATIS 24 jam atau VIP 90 hari (Rp 69.900). Dilengkapi live preview, RSVP, galeri 15 foto, dan musik YouTube." />
   <meta property="og:image" content="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&amp;fit=crop&amp;w=1200&amp;q=80" />
   <meta name="twitter:card" content="summary_large_image" />
-  <title>SIMADU DIGITAL INVITATION v17 Global Sync &amp; mens creative</title>
+  <title>SIMADU DIGITAL INVITATION v17 Patched &amp; mens creative</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -961,7 +961,7 @@
               showAutoScrollWidget: true,
               showGuestLockBadge: false,
               autoScrollSpeed: 1,
-              autoStartOnOpen: true,
+              autoStartOnOpen: false,
               maps_embed_url: ""
             }
           }
@@ -980,7 +980,7 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("SIMADU_REBUILD_V10") || localStorage.getItem("SIMADU_REBUILD_V1");
+        const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return createDefaultState();
         const parsed = JSON.parse(raw);
         const def = createDefaultState();
@@ -1049,6 +1049,9 @@
     function saveState(skipCloudPush = false) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE));
+        if (!skipCloudPush && typeof canAccessAdminPanel === "function" && canAccessAdminPanel()) {
+          localStorage.setItem("SIMADU_DIRTY", "1");
+        }
       } catch (err) {
         try {
           if (Array.isArray(STATE.logs)) STATE.logs = STATE.logs.slice(0, 5);
@@ -1540,7 +1543,7 @@
               });
             }
 
-            const autoStartEnabled = ${JSON.stringify(d.autoStartOnOpen !== false)};
+            const autoStartEnabled = ${JSON.stringify(d.autoStartOnOpen === true)};
             let autoStarted = false;
             function startMusicAndScroll() {
               if (!autoStartEnabled || autoStarted) return;
@@ -4377,6 +4380,7 @@
         STATE.supabase.connected = true;
         STATE.supabase.lastCheck = new Date().toLocaleTimeString("id-ID");
         STATE.supabase.lastSyncNote = `Push selesai: ${pushedInv} undangan${cfgSynced ? " + katalog tema & footer" : ""}${skippedInv ? ` (${skippedInv} ID lokal dilewati)` : ""}.`;
+        try { localStorage.removeItem("SIMADU_DIRTY"); } catch (_) {}
         saveState(true);
         pushLog(`Supabase Push: ${pushedInv} undangan${cfgSynced ? " + themes/footer" : ""} dikirim.`);
         if (!silent) {
@@ -4822,7 +4826,7 @@
       try {
         if (!("serviceWorker" in navigator) || (location.protocol !== "https:" && location.hostname !== "localhost")) return;
         const swCode = `
-          const CACHE_NAME = 'simadu-invite-v16-sync';
+          const CACHE_NAME = 'simadu-invite-v17-sync';
           self.addEventListener('install', (e) => {
             self.skipWaiting();
             e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(['./']).catch(() => {})));
