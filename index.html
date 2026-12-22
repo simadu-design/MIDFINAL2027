@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:; frame-src https://www.youtube.com https://youtube.com https://www.youtube-nocookie.com https://www.google.com https://maps.google.com data: blob:; style-src 'self' 'unsafe-inline' https:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https: blob:;" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:; frame-src https://www.youtube.com https://youtube.com https://www.youtube-nocookie.com https://www.google.com https://maps.google.com data: blob:; style-src 'self' 'unsafe-inline' https:; script-src 'self' 'unsafe-inline' https: blob:;" />
     <meta name="description" content="SIMADU DIGITAL INVITATION &amp; mens creative — Platform undangan digital elegan, 12 kategori, 15 halaman, RSVP otomatis, dan kirim via WhatsApp." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="SIMADU DIGITAL INVITATION &amp; mens creative" />
@@ -4534,14 +4534,17 @@
 
     async function fetchGuestInvitationFromCloud(invId) {
       if (!invId || !SimaduCloud.isReady()) return null;
-      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(invId).trim());
-      if (!isUuid) return null;
+      const cleanId = String(invId).trim();
+      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(cleanId);
       try {
         const s = (window.STATE && window.STATE.supabase) || {};
         const url = String(s.url || "").replace(/\/+$/, "");
         const anonKey = String(s.anonKey || "").trim();
         if (!url || !anonKey) return null;
-        const res = await fetch(`${url}/rest/v1/invitations?id=eq.${encodeURIComponent(invId)}&select=*`, {
+        const filter = isUuid
+          ? `id=eq.${encodeURIComponent(cleanId)}`
+          : `payload->>id=eq.${encodeURIComponent(cleanId)}`;
+        const res = await fetch(`${url}/rest/v1/invitations?${filter}&select=*`, {
           method: "GET",
           headers: {
             "Content-Type": "application/json",
@@ -4589,6 +4592,10 @@
     async function autoPullFromCloudOnStart() {
       if (!SimaduCloud.isReady()) return;
       try {
+        if (localStorage.getItem("SIMADU_DIRTY") === "1") {
+          console.info("[Simadu] Melewati auto-pull karena ada perubahan lokal yang belum di-push.");
+          return;
+        }
         await pullSupabaseData();
       } catch (_) {}
     }
