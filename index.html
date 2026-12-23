@@ -984,6 +984,7 @@
               tiktok_url: "https://tiktok.com",
               youtube_live_url: "https://youtube.com",
               musicYoutubeUrl: "",
+              musicMp3Url: "",
               showMusicWidget: true,
               showAutoScrollWidget: true,
               showGuestLockBadge: false,
@@ -1330,6 +1331,7 @@
       const showMusic = d.showMusicWidget !== false;
       const showScroll = d.showAutoScrollWidget !== false;
       if (showMusic || showScroll) {
+        const mp3Url = String(d.musicMp3Url || "").trim();
         const ytMatch = String(d.musicYoutubeUrl || "").match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{6,})/);
         const ytId = ytMatch ? ytMatch[1] : "";
         const floatPanel = doc.createElement("div");
@@ -1417,7 +1419,27 @@
                 window.addEventListener("mouseup", endDrag);
               }
             }
+            const mp3Url = ${JSON.stringify(mp3Url)};
             const ytId = ${JSON.stringify(ytId)};
+            const hasMusic = !!(mp3Url || ytId);
+            let mp3Audio = null;
+            function ensureMp3Audio() {
+              if (!mp3Url) return null;
+              if (!mp3Audio) {
+                mp3Audio = document.createElement("audio");
+                mp3Audio.src = mp3Url;
+                mp3Audio.loop = true;
+                mp3Audio.preload = "auto";
+                mp3Audio.style.display = "none";
+                document.body.appendChild(mp3Audio);
+                mp3Audio.addEventListener("play", () => { playing = true; updateMusicBtn(); notifyParentMusicState(true); });
+                mp3Audio.addEventListener("pause", () => { playing = false; updateMusicBtn(); notifyParentMusicState(false); });
+                mp3Audio.addEventListener("error", () => {
+                  playing = false; wantPlay = false; updateMusicBtn(); notifyParentMusicState(false);
+                });
+              }
+              return mp3Audio;
+            }
             let playing = false;
             let ytPlayer = null;
             let ytReady = false;
@@ -1556,10 +1578,13 @@
                 lastToggleAt = now;
                 if (!playing) {
                   playing = true;
-                  wantPlay = !!ytId;
+                  wantPlay = hasMusic;
                   updateMusicBtn();
                   notifyParentMusicState(true);
-                  if (ytId) {
+                  if (mp3Url) {
+                    const a = ensureMp3Audio();
+                    if (a) { a.play().catch(() => { playing = false; wantPlay = false; updateMusicBtn(); notifyParentMusicState(false); }); }
+                  } else if (ytId) {
                     if (ytPlayer && ytReady) {
                       try { ytPlayer.playVideo(); } catch (_) {}
                     } else {
@@ -1569,6 +1594,9 @@
                 } else {
                   playing = false;
                   wantPlay = false;
+                  if (mp3Audio) {
+                    try { mp3Audio.pause(); } catch (_) {}
+                  }
                   if (ytPlayer && ytReady) {
                     try { ytPlayer.pauseVideo(); } catch (_) {}
                   }
@@ -1604,14 +1632,19 @@
             let autoScrollStarted = false;
 
             function startOnOpen() {
-              if (autoMusicEnabled && !autoMusicStarted && ytId && !playing) {
+              if (autoMusicEnabled && !autoMusicStarted && hasMusic && !playing) {
                 autoMusicStarted = true;
                 if (mBtn) {
                   try { mBtn.click(); } catch (_) {}
                 } else {
                   wantPlay = true;
                   playing = true;
-                  ensureYtPlayer();
+                  if (mp3Url) {
+                    const a = ensureMp3Audio();
+                    if (a) { a.play().catch(() => {}); }
+                  } else {
+                    ensureYtPlayer();
+                  }
                 }
               }
               if (autoScrollEnabled && !autoScrollStarted && sBtn && !scrollTimer) {
@@ -2423,6 +2456,25 @@
       showToast("Pilihan kata undangan diterapkan.");
     }
 
+    window.handleMp3FileSelect = function(input) {
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      if (file.size > 2.5 * 1024 * 1024) {
+        alert("Ukuran file MP3 terlalu besar (" + (file.size / 1048576).toFixed(2) + " MB). Untuk penyimpanan lokal/sinkron, gunakan file di bawah 2,5 MB atau tempel Link URL MP3 dari Supabase Storage/CDN.");
+        input.value = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        if (typeof ev.target.result === "string") {
+          updateInvField("musicMp3Url", ev.target.result);
+          if (typeof toast === "function") toast("MP3 berhasil dimuat (" + (file.size / 1024).toFixed(0) + " KB)");
+          if (typeof render === "function") render();
+        }
+      };
+      reader.readAsDataURL(file);
+    };
+
     function updateInvField(key, value) {
       const inv = getEditingInv();
       if (!inv) return;
@@ -2747,7 +2799,19 @@
                 <div class="field"><label>Instagram</label><input value="${escapeHtml(d.instagram_url || "")}" oninput="updateInvField('instagram_url', this.value)" placeholder="https://instagram.com/..." /></div>
               </div>
               <div class="grid-2">
-                <div class="field"><label>Link Musik YouTube (Backsound)</label><input value="${escapeHtml(d.musicYoutubeUrl || "")}" oninput="updateInvField('musicYoutubeUrl', this.value)" placeholder="https://youtu.be/..." /></div>
+                <div class="field">
+                  <label>Link Musik YouTube (Backsound)</label>
+                  <input value="${escapeHtml(d.musicYoutubeUrl || "")}" oninput="updateInvField('musicYoutubeUrl', this.value)" placeholder="https://youtu.be/..." />
+                </div>
+                <div class="field">
+                  <label>Link MP3 / Upload MP3 (Opsional — Prioritas)</label>
+                  <div style="display:flex;gap:6px;align-items:center;">
+                    <input value="${escapeHtml(d.musicMp3Url || "")}" oninput="updateInvField('musicMp3Url', this.value)" placeholder="https://.../lagu.mp3 (kosongkan jika pakai YouTube)" style="flex:1;" />
+                    <label class="btn btn-sm" style="margin:0;cursor:pointer;white-space:nowrap;">Upload MP3<input type="file" accept="audio/mpeg,audio/mp3,.mp3" style="display:none;" onchange="handleMp3FileSelect(this)" /></label>
+                    ${d.musicMp3Url ? `<button type="button" class="btn btn-sm" onclick="updateInvField('musicMp3Url','');render();" title="Hapus MP3">✕</button>` : ""}
+                  </div>
+                  <small style="color:var(--muted);font-size:11px;">Jika diisi, MP3 diputar lebih dulu. Upload lokal disarankan maks. 1,5 MB agar tidak memenuhi penyimpanan browser.</small>
+                </div>
                 <div class="field"><label>Turut Mengundang</label><input value="${escapeHtml(d.cohosts || "")}" oninput="updateInvField('cohosts', this.value)" /></div>
               </div>
               <div style="background:var(--surface-3);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:10px;">
