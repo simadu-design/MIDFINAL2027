@@ -10,7 +10,7 @@
   <meta property="og:description" content="Buat undangan digital elegan siap pakai. Trial GRATIS 24 jam atau VIP 90 hari (Rp 69.900). Dilengkapi live preview, RSVP, galeri 15 foto, dan musik YouTube." />
   <meta property="og:image" content="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&amp;fit=crop&amp;w=1200&amp;q=80" />
   <meta name="twitter:card" content="summary_large_image" />
-  <title>SIMADU DIGITAL INVITATION v18.5 (Auto Session + Payment Retry Queue) &amp; mens creative</title>
+  <title>SIMADU DIGITAL INVITATION v18.6 (Slot &amp; Status Auto-Sync + Auto Session) &amp; mens creative</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -3324,10 +3324,43 @@
       renderApp();
     }
 
+    function getEffectiveUserSlotInfo() {
+      const u = STATE.user || {};
+      const curEmail = (STATE.currentUserEmail || u.email || "").toLowerCase();
+      const isAdmin = u.role === "admin" || (curEmail && curEmail === ADMIN_EMAIL.toLowerCase());
+      const invCount = Array.isArray(STATE.invitations) ? STATE.invitations.length : 0;
+
+      const verifiedSlotAddons = (STATE.payments || []).filter((p) => {
+        const st = String(p.status || "").toLowerCase();
+        const isVerif = st.includes("verif") || st.includes("aktif");
+        const isSlot = /slot/i.test(String(p.item || "") + " " + String(p.kind || ""));
+        return isVerif && isSlot;
+      }).length;
+
+      const hasVerifiedVip = (STATE.payments || []).some((p) => {
+        const st = String(p.status || "").toLowerCase();
+        const isVerif = st.includes("verif") || st.includes("aktif");
+        const isVip = /vip/i.test(String(p.item || "") + " " + String(p.kind || ""));
+        return isVerif && isVip;
+      });
+
+      const activeSlots = isAdmin
+        ? 9999
+        : Math.max(1, Number(u.slots || 1), invCount, 1 + verifiedSlotAddons);
+
+      const vipActive = isAdmin || hasVerifiedVip || (Number(u.vipUntil || 0) > Date.now());
+      const planLabel = isAdmin
+        ? "MASTER ADMIN • UNLIMITED"
+        : (vipActive ? (u.plan && !/trial/i.test(u.plan) ? u.plan : "VIP 90 Hari") : (u.plan || "Trial 24 Jam"));
+
+      return { isAdmin, activeSlots, invCount, planLabel, vipActive, verifiedSlotAddons };
+    }
+
     function renderProfil() {
       const isLoggedIn = !!STATE.currentUserEmail;
       const u = STATE.user || {};
-      const isAdmin = u.role === "admin" || (STATE.currentUserEmail || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
+      const slotInfo = getEffectiveUserSlotInfo();
+      const isAdmin = slotInfo.isAdmin;
       if (!isLoggedIn) {
         return `
           <div class="grid-2">
@@ -3361,8 +3394,8 @@
           <p class="muted" style="margin-top:8px;">
             Nama: <strong>${escapeHtml(u.name)}</strong><br/>
             Email: <strong>${escapeHtml(u.email || STATE.currentUserEmail)}</strong><br/>
-            Status: <span class="badge badge-ok">${isAdmin ? "MASTER ADMIN • UNLIMITED" : escapeHtml(u.plan || "Trial 24 Jam")}</span><br/>
-            Slot Aktif: <strong>${isAdmin ? "Tidak Terbatas (Unlimited)" : (u.slots || 1)}</strong>
+            Status: <span class="badge badge-ok">${escapeHtml(slotInfo.planLabel)}</span><br/>
+            Slot Aktif: <strong>${isAdmin ? "Tidak Terbatas (Unlimited)" : `${slotInfo.activeSlots} (Undangan Aktif: ${slotInfo.invCount})`}</strong>
           </p>
           <div class="row" style="margin-top:10px;">
             ${isAdmin ? `<button class="btn btn-sm btn-primary" type="button" onclick="switchMenu('admin')">Buka Master Admin</button>` : ""}
@@ -4147,6 +4180,13 @@
           await syncCloudPayments();
           const days = (STATE.pricing && STATE.pricing.vipDays) || 90;
           const targets = extendInvitationExpiry(p.invitation_id, days, p);
+          const _slotInfo = getEffectiveUserSlotInfo();
+          STATE.user = STATE.user || {};
+          if (!(_slotInfo.isAdmin)) {
+            STATE.user.slots = Math.max(Number(STATE.user.slots || 1), _slotInfo.activeSlots);
+            if (/slot/i.test(p.item || "")) STATE.user.slots = Math.max(STATE.user.slots, (STATE.invitations || []).length + 1);
+          }
+          saveState();
           await syncInvitationsExpiryToCloud(targets);
           pushLog(`RPC verify_payment_and_activate sukses untuk ${p.code || p.id} (+${days} hari).`);
           renderApp();
