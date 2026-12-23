@@ -2907,8 +2907,16 @@
       `;
     }
 
+    function sanitizeGuestNameForUrl(guestName, fallback = "Tamu Kehormatan") {
+      const cleaned = String(guestName || "")
+        .replace(/[\u0000-\u001F\u007F]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+      return cleaned || fallback;
+    }
+
     function buildGuestShareLink(inv, guestName) {
-      const cleanGuest = (guestName || inv.data.guest_name || "Tamu Kehormatan").trim();
+      const cleanGuest = sanitizeGuestNameForUrl(guestName || (inv.data && inv.data.guest_name), "Tamu Kehormatan");
       const base = (window.location.href || "https://simadu.invite").split("#")[0].split("?")[0];
       const slug = String(inv.slug || inv.title || inv.id || "undangan").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
       return `${base}?view=guest&u=${encodeURIComponent(slug)}&inv=${encodeURIComponent(inv.id)}&to=${encodeURIComponent(cleanGuest)}`;
@@ -2966,7 +2974,7 @@
     function updateGuestLinkPreview(invId) {
       const inv = STATE.invitations.find((x) => x.id === invId);
       if (!inv) return;
-      const val = ((document.getElementById("shareGuestInput") || {}).value || "Tamu Kehormatan").trim();
+      const val = sanitizeGuestNameForUrl((document.getElementById("shareGuestInput") || {}).value, "Tamu Kehormatan");
       const tpl = ((document.getElementById("shareTemplateSelect") || {}).value || "islami");
       const link = buildGuestShareLink(inv, val);
       const msg = buildGuestWaMessage(inv, val, tpl, link);
@@ -3122,7 +3130,8 @@
       if (!out) return;
       if (!lines.length) { out.innerHTML = `<div class="muted">Belum ada nama tamu.</div>`; return; }
       out.innerHTML = lines.map((name) => {
-        const link = buildGuestShareLink(inv, name);
+        const safeName = sanitizeGuestNameForUrl(name, "Tamu Kehormatan");
+        const link = buildGuestShareLink(inv, safeName);
         const msg = `Assalamu'alaikum ${name}, kami mengundang Anda ke ${inv.title}: ${link}`;
         return `<div style="border:1px solid var(--border);border-radius:8px;padding:7px 9px;margin-bottom:6px;font-size:11.5px;">
           <strong>${escapeHtml(name)}</strong>
@@ -5057,7 +5066,7 @@
         const isGuestView = params.get("view") === "guest";
         const slugParam = (params.get("u") || "").trim().toLowerCase();
         if (!isGuestView && !invId && !slugParam) return false;
-        const guestName = params.get("to") || "";
+        const guestName = sanitizeGuestNameForUrl(params.get("to") || "", "");
         const normSlug = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
         // 1. Strict match from local STATE (NO fallback to [0])
