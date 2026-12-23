@@ -10,7 +10,7 @@
   <meta property="og:description" content="Buat undangan digital elegan siap pakai. Trial GRATIS 24 jam atau VIP 90 hari (Rp 69.900). Dilengkapi live preview, RSVP, galeri 15 foto, dan musik YouTube." />
   <meta property="og:image" content="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&amp;fit=crop&amp;w=1200&amp;q=80" />
   <meta name="twitter:card" content="summary_large_image" />
-  <title>SIMADU DIGITAL INVITATION v18.9.3-v5 (Aturan Katalog Diperbaiki) &amp; mens creative</title>
+  <title>SIMADU DIGITAL INVITATION v18.9.3-v7 (Strict Guest Link + MP3) &amp; mens creative</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -5034,19 +5034,76 @@
       showToast("CSV RSVP diunduh.");
     }
 
-    function tryRenderGuestModeFromQuery() {
+    function renderGuestNotFound(invId, slugParam) {
+      const refLabel = escapeHtml(invId || slugParam || "-");
+      const notFoundHtml = `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Undangan Tidak Ditemukan</title></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#f2fbf5;font-family:system-ui,sans-serif;color:#0f3324;padding:20px;text-align:center;"><div style="max-width:400px;background:#fff;border:1px solid #bfe8ce;border-radius:16px;padding:26px 22px;box-shadow:0 10px 30px rgba(16,185,129,0.10);"><div style="font-size:36px;margin-bottom:8px;">💌</div><h2 style="margin:0 0 8px;font-size:19px;">Undangan Tidak Ditemukan</h2><p style="margin:0 0 14px;font-size:13px;color:#476c5c;line-height:1.5;">Tautan undangan (<strong>${refLabel}</strong>) tidak ditemukan, belum dipublikasikan, atau sudah berubah. Mohon pastikan Anda membuka tautan lengkap yang dikirimkan oleh pengirim.</p><a href="./" style="display:inline-block;padding:9px 18px;border-radius:10px;background:#16a34a;color:#fff;text-decoration:none;font-weight:700;font-size:13px;">Kembali ke Beranda</a></div></body></html>`;
+      try {
+        const sf = document.getElementById("siteFooter");
+        if (sf) sf.remove();
+        const tb = document.querySelector(".topbar");
+        if (tb) tb.remove();
+        const bn = document.getElementById("bottomNav");
+        if (bn) bn.remove();
+      } catch (_) {}
+      document.open();
+      document.write(notFoundHtml);
+      document.close();
+    }
+
+    async function tryRenderGuestModeFromQuery() {
       try {
         const params = new URLSearchParams(window.location.search || "");
-        const invId = params.get("inv");
+        const invId = (params.get("inv") || "").trim();
         const isGuestView = params.get("view") === "guest";
-        if (!isGuestView && !invId) return false;
+        const slugParam = (params.get("u") || "").trim().toLowerCase();
+        if (!isGuestView && !invId && !slugParam) return false;
         const guestName = params.get("to") || "";
-        const slugParam = (params.get("u") || "").toLowerCase();
-        const found = (STATE.invitations || []).find((x) =>
-          (invId && (x.id === invId || String(x.id).toLowerCase() === String(invId).toLowerCase())) ||
-          (slugParam && String(x.slug || x.title || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") === slugParam)
-        ) || (STATE.invitations || [])[0];
-        if (!found) return false;
+        const normSlug = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+        // 1. Strict match from local STATE (NO fallback to [0])
+        let found = (STATE.invitations || []).find((x) => {
+          const matchId = invId && (String(x.id) === invId || String(x.id).toLowerCase() === invId.toLowerCase());
+          const matchSlug = slugParam && (normSlug(x.slug) === slugParam || normSlug(x.title) === slugParam);
+          return invId ? matchId : matchSlug;
+        }) || null;
+
+        // 2. If not found locally, fetch specific record directly from Supabase
+        if (!found && typeof SimaduCloud !== "undefined" && SimaduCloud.isReady()) {
+          const sbUrl = String((STATE.supabase && STATE.supabase.url) || "").replace(/\/+$/, "");
+          const sbAnon = String((STATE.supabase && STATE.supabase.anonKey) || "").trim();
+          const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(invId);
+          if (sbUrl && sbAnon && isUuid) {
+            try {
+              const res = await fetch(`${sbUrl}/rest/v1/invitations?id=eq.${encodeURIComponent(invId)}&select=*&limit=1`, {
+                headers: { apikey: sbAnon, Authorization: "Bearer " + sbAnon }
+              });
+              if (res.ok) {
+                const rows = await res.json();
+                if (Array.isArray(rows) && rows[0]) {
+                  const row = rows[0];
+                  const p = row.payload && typeof row.payload === "object" ? row.payload : {};
+                  found = {
+                    ...p,
+                    id: row.id,
+                    title: p.title || row.title || "Undangan",
+                    category: p.category || row.category || "Pernikahan",
+                    themeId: p.themeId || row.theme_id || (STATE.themes[0] && STATE.themes[0].id),
+                    status: p.status || row.status || "Terbit"
+                  };
+                }
+              }
+            } catch (_) {}
+          }
+          // Also ensure public theme catalog is up to date for guest rendering
+          try { await pullPublicConfigFallback(); } catch (_) {}
+        }
+
+        // 3. If still not found, show 404 screen (never leak another invitation)
+        if (!found) {
+          renderGuestNotFound(invId, slugParam);
+          return true;
+        }
+
         const clone = JSON.parse(JSON.stringify(found));
         clone.data = clone.data || {};
         if (guestName) clone.data.guest_name = guestName;
@@ -5118,7 +5175,7 @@
     }
 
     (async () => {
-      if (!tryRenderGuestModeFromQuery()) {
+      if (!(await tryRenderGuestModeFromQuery())) {
         renderApp();
         if (typeof SimaduCloud !== "undefined" && SimaduCloud.isReady()) {
           const hasLocalDirty = localStorage.getItem("SIMADU_DIRTY") === "1";
