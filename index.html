@@ -1280,19 +1280,6 @@
             <a href="${escapeHtml(navLink)}" target="_blank" rel="noopener" style="display:inline-block;padding:7px 12px;border-radius:8px;background:#0f172a;color:#fff;font-size:11.5px;font-weight:700;text-decoration:none;">Navigasi HP</a>
           </div>
         `;
-      } else if (doc.body && (rawMap || d.venue_address)) {
-        const fbSec = doc.createElement("section");
-        fbSec.setAttribute("data-page", "map");
-        fbSec.style.cssText = "padding:18px;border-top:1px solid #e2e8f0;font-family:system-ui,sans-serif;";
-        fbSec.innerHTML = `
-          <div style="font-size:12px;font-weight:700;margin-bottom:6px;">Lokasi &amp; Peta HP</div>
-          <div style="font-size:12px;margin-bottom:8px;">${escapeHtml(addrText)}</div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <a href="${escapeHtml(gmapsLink)}" target="_blank" rel="noopener" style="display:inline-block;padding:7px 12px;border-radius:8px;background:#10b981;color:#fff;font-size:11.5px;font-weight:700;text-decoration:none;">Buka di Google Maps</a>
-            <a href="${escapeHtml(navLink)}" target="_blank" rel="noopener" style="display:inline-block;padding:7px 12px;border-radius:8px;background:#0f172a;color:#fff;font-size:11.5px;font-weight:700;text-decoration:none;">Navigasi HP</a>
-          </div>
-        `;
-        doc.body.appendChild(fbSec);
       }
 
       const gift = doc.getElementById("giftSlot");
