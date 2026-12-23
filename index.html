@@ -10,7 +10,7 @@
   <meta property="og:description" content="Buat undangan digital elegan siap pakai. Trial GRATIS 24 jam atau VIP 90 hari (Rp 69.900). Dilengkapi live preview, RSVP, galeri 15 foto, dan musik YouTube." />
   <meta property="og:image" content="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&amp;fit=crop&amp;w=1200&amp;q=80" />
   <meta name="twitter:card" content="summary_large_image" />
-  <title>SIMADU DIGITAL INVITATION v18.9.3 (Luxury Emerald White &amp; Strict Admin Guard) &amp; mens creative</title>
+  <title>SIMADU DIGITAL INVITATION v18.9.3-v5 (Aturan Katalog Diperbaiki) &amp; mens creative</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -2060,10 +2060,13 @@
           <input id="editThemeName" value="${escapeHtml(theme.name)}" />
         </div>
         <div class="field">
-          <label>Kategori Utama</label>
-          <select id="editThemeCat">
-            ${CATEGORIES.map((c) => `<option ${((theme.categoryFit && theme.categoryFit[0]) === c) ? "selected" : ""}>${c}</option>`).join("")}
-          </select>
+          <label>Kategori yang Cocok (Bisa pilih lebih dari 1)</label>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;max-height:170px;overflow:auto;padding:8px;border:1px solid var(--border);border-radius:10px;background:#f7fdf9;">
+            ${CATEGORIES.map((c) => {
+              const checked = Array.isArray(theme.categoryFit) && theme.categoryFit.includes(c);
+              return `<label style="display:flex;align-items:center;gap:6px;margin:0;font-weight:600;font-size:11.5px;color:var(--text);cursor:pointer;"><input type="checkbox" class="editThemeCatChk" value="${escapeHtml(c)}" ${checked ? "checked" : ""} style="width:auto;" /> ${escapeHtml(c)}</label>`;
+            }).join("")}
+          </div>
         </div>
         <div class="field">
           <label>Kode HTML Tema (Edit Langsung)</label>
@@ -2080,10 +2083,10 @@
       const theme = STATE.themes.find((t) => t.id === themeId);
       if (!theme) return;
       const newName = (document.getElementById("editThemeName").value || "").trim();
-      const newCat = document.getElementById("editThemeCat").value;
+      const checkedCats = Array.from(document.querySelectorAll(".editThemeCatChk:checked")).map((el) => el.value);
       const newHtmlEl = document.getElementById("editThemeHtml");
       if (newName) theme.name = newName;
-      theme.categoryFit = [newCat];
+      theme.categoryFit = checkedCats.length ? checkedCats : ["Pernikahan"];
       if (newHtmlEl && newHtmlEl.value.trim()) theme.html = newHtmlEl.value;
       saveState();
       pushLog(`Tema "${theme.name}" diperbarui oleh Admin.`);
@@ -2235,12 +2238,6 @@
 
     function selectBerandaCategory(cat) {
       BERANDA_CATEGORY = cat;
-      const inv = getEditingInv();
-      if (inv && cat !== "Semua") {
-        applyCategoryPresetToInv(inv, cat);
-        inv.updatedAt = Date.now();
-        saveState();
-      }
       renderApp();
     }
 
@@ -2251,14 +2248,14 @@
       const q = (BERANDA_SEARCH || "").trim().toLowerCase();
       let filteredThemes = BERANDA_CATEGORY === "Semua"
         ? STATE.themes
-        : STATE.themes.filter((t) => !(t.categoryFit && t.categoryFit.length) || t.categoryFit.includes(BERANDA_CATEGORY));
+        : STATE.themes.filter((t) => Array.isArray(t.categoryFit) && t.categoryFit.includes(BERANDA_CATEGORY));
       if (q) {
         filteredThemes = filteredThemes.filter((t) =>
           (t.name || "").toLowerCase().includes(q) ||
           ((t.categoryFit || []).join(" ").toLowerCase().includes(q))
         );
       }
-      const catalogList = filteredThemes.length ? filteredThemes : (q ? [] : STATE.themes);
+      const catalogList = filteredThemes;
 
       return `
         <div class="card hero-promo-card" style="text-align:center;padding:28px 18px;">
@@ -2331,7 +2328,10 @@
           <input type="search" placeholder="Cari tema undangan..." value="${escapeHtml(BERANDA_SEARCH)}" oninput="BERANDA_SEARCH=this.value;renderApp();" style="width:100%;max-width:420px;margin:0 0 10px;display:block;border-radius:999px;padding:8px 14px;" />
           ${catalogList.length
             ? `<div class="grid-3">${catalogList.map(renderCatalogCard).join("")}</div>`
-            : `<div class="muted" style="text-align:center;padding:16px;">Tema tidak ditemukan untuk kata kunci "${escapeHtml(BERANDA_SEARCH)}".</div>`
+            : `<div class="muted" style="text-align:center;padding:18px;">
+                <div style="margin-bottom:8px;">Belum ada tema yang cocok${BERANDA_CATEGORY !== "Semua" ? ` untuk kategori <strong>${escapeHtml(BERANDA_CATEGORY)}</strong>` : ""}${BERANDA_SEARCH ? ` dengan kata kunci "<strong>${escapeHtml(BERANDA_SEARCH)}</strong>"` : ""}.</div>
+                <button class="btn btn-sm btn-primary" type="button" onclick="BERANDA_CATEGORY='Semua';BERANDA_SEARCH='';renderApp();">Tampilkan Semua Tema</button>
+              </div>`
           }
         </div>
 
