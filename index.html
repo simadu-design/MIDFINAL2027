@@ -472,14 +472,14 @@
 
     /* Professional Compact Corporate Footer */
     .site-footer {
-      background: linear-gradient(135deg, #047857 0%, #10b981 55%, #22c55e 100%);
-      border-top: 2px solid #bbf7d0;
+      background: #ffffff;
+      border-top: 1px solid #e2e8f0;
       padding: 12px 12px 76px;
       margin-top: 12px;
-      color: #dcfce7;
+      color: #334155;
       font-size: 10px;
       line-height: 1.35;
-      box-shadow: 0 -6px 20px rgba(16, 185, 129, 0.12);
+      box-shadow: 0 -4px 14px rgba(15, 23, 42, 0.05);
     }
     .footer-inner {
       max-width: 1280px;
@@ -488,8 +488,8 @@
       grid-template-columns: 1fr;
       gap: 16px;
     }
-    .footer-inner div[style*="color:#0f172a"] { color: #ffffff !important; }
-    .footer-inner div[style*="color:#047857"] { color: #bbf7d0 !important; }
+    .footer-inner div[style*="color:#0f172a"] { color: #0f172a !important; }
+    .footer-inner div[style*="color:#047857"] { color: #475569 !important; }
     .footer-inner code {
       background: rgba(255, 255, 255, 0.18);
       color: #ffffff;
@@ -544,22 +544,22 @@
 
     .footer-links { display: flex; flex-direction: column; gap: 6px; }
     .footer-link {
-      color: #ffffff;
+      color: #0f172a;
       text-decoration: none;
       font-weight: 600;
       font-size: 12px;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
       padding: 6px 10px;
       border-radius: 9px;
       transition: background 0.18s ease;
       cursor: pointer;
       text-align: left;
     }
-    .footer-link:hover { background: rgba(255, 255, 255, 0.24); }
+    .footer-link:hover { background: #e2e8f0; }
 
     /* Mobile-first compact polish */
     @media (max-width: 767px) {
@@ -4279,13 +4279,13 @@
       el.innerHTML = `
         <div class="footer-inner" style="gap:8px !important;">
           <div>
-            <div style="font-weight:800;color:#ffffff;font-size:12px;margin-bottom:1px;">${escapeHtml(f.brand)}</div>
-            <div style="font-weight:600;color:#bbf7d0;font-size:10px;margin-bottom:3px;">${escapeHtml(f.tagline)}</div>
+            <div style="font-weight:800;color:#0f172a;font-size:12px;margin-bottom:1px;">${escapeHtml(f.brand)}</div>
+            <div style="font-weight:600;color:#475569;font-size:10px;margin-bottom:3px;">${escapeHtml(f.tagline)}</div>
             <div style="line-height:1.35;font-size:9.5px;opacity:0.95;">${escapeHtml(f.desc)}</div>
-            <div style="margin-top:4px;font-size:9px;color:#dcfce7;">${escapeHtml(f.promoNote)}</div>
+            <div style="margin-top:4px;font-size:9px;color:#334155;">${escapeHtml(f.promoNote)}</div>
           </div>
           <div>
-            <div style="font-weight:700;color:#ffffff;font-size:10.5px;margin-bottom:4px;">Kontak &amp; Sosial</div>
+            <div style="font-weight:700;color:#0f172a;font-size:10.5px;margin-bottom:4px;">Kontak &amp; Sosial</div>
             <div class="footer-links">
               <a class="footer-link" href="${waHref}" target="_blank" rel="noopener">WA: ${escapeHtml(f.wa)}</a>
               <a class="footer-link" href="https://instagram.com/${escapeHtml(String(f.ig||'').replace(/^@/,''))}" target="_blank" rel="noopener">IG: ${escapeHtml(f.ig)}</a>
@@ -4295,20 +4295,20 @@
             </div>
           </div>
           <div>
-            <div style="font-weight:700;color:#ffffff;font-size:10.5px;margin-bottom:4px;">Undangan Fisik</div>
-            <div style="font-weight:700;color:#dcfce7;font-size:10.5px;margin-bottom:2px;">${escapeHtml(physBrand)}</div>
+            <div style="font-weight:700;color:#0f172a;font-size:10.5px;margin-bottom:4px;">Undangan Fisik</div>
+            <div style="font-weight:700;color:#334155;font-size:10.5px;margin-bottom:2px;">${escapeHtml(physBrand)}</div>
             <div style="font-size:9.5px;opacity:0.92;margin-bottom:5px;">${escapeHtml(physNote)}</div>
             <div class="footer-links">
               <a class="footer-link" href="${physWaHref}" target="_blank" rel="noopener">Contact: ${escapeHtml(physContact)}</a>
             </div>
           </div>
           <div>
-            <div style="font-weight:700;color:#ffffff;font-size:10.5px;margin-bottom:4px;">Informasi &amp; Legal</div>
+            <div style="font-weight:700;color:#0f172a;font-size:10.5px;margin-bottom:4px;">Informasi &amp; Legal</div>
             <div class="footer-links">
               <button class="footer-link" type="button" onclick="openInfoModal('privacy')">Kebijakan Privasi</button>
               <button class="footer-link" type="button" onclick="openInfoModal('about')">Tentang Aplikasi</button>
             </div>
-            <div style="margin-top:5px;font-size:9px;color:#bbf7d0;">${escapeHtml(f.copyright)}</div>
+            <div style="margin-top:5px;font-size:9px;color:#475569;">${escapeHtml(f.copyright)}</div>
           </div>
         </div>
       `;
@@ -4961,6 +4961,14 @@
         if (guestName) clone.data.guest_name = guestName;
         const theme = (STATE.themes || []).find((t) => t.id === clone.themeId) || STATE.themes[0];
         const html = renderInvitationHtml(clone, theme, { guestLocked: true });
+        try {
+          const sf = document.getElementById("siteFooter");
+          if (sf) sf.remove();
+          const tb = document.querySelector(".topbar");
+          if (tb) tb.remove();
+          const bn = document.getElementById("bottomNav");
+          if (bn) bn.remove();
+        } catch (_) {}
         document.open();
         document.write(html);
         document.close();
