@@ -2468,8 +2468,8 @@
       reader.onload = function(ev) {
         if (typeof ev.target.result === "string") {
           updateInvField("musicMp3Url", ev.target.result);
-          if (typeof toast === "function") toast("MP3 berhasil dimuat (" + (file.size / 1024).toFixed(0) + " KB)");
-          if (typeof render === "function") render();
+          if (typeof showToast === "function") showToast("MP3 berhasil dimuat (" + (file.size / 1024).toFixed(0) + " KB)");
+          if (typeof renderApp === "function") renderApp();
         }
       };
       reader.readAsDataURL(file);
