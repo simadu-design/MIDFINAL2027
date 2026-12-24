@@ -10,7 +10,7 @@
   <meta property="og:description" content="Buat undangan digital elegan siap pakai. Trial GRATIS 24 jam atau VIP 90 hari (Rp 69.900). Dilengkapi live preview, RSVP, galeri 15 foto, dan musik YouTube." />
   <meta property="og:image" content="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&amp;fit=crop&amp;w=1200&amp;q=80" />
   <meta name="twitter:card" content="summary_large_image" />
-  <title>SIMADU DIGITAL INVITATION v18.9.7 (Fixed Single-File) &amp; mens creative</title>
+  <title>SIMADU DIGITAL INVITATION v18.9.8 (Fixed Single-File) &amp; mens creative</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -1567,6 +1567,21 @@
             Array.from(sec.children).forEach((ch) => { if (ch !== layer && ch.style) ch.style.position = ch.style.position || "relative"; });
           }
         }
+      });
+
+      // Otomatis sembunyikan section opsional jika isinya dikosongkan
+      const autoHideIfEmpty = [
+        { page: "cerita", check: () => Boolean((d.story || "").trim() || (d.storyPhotos || []).length) },
+        { page: "turut",  check: () => Boolean((d.cohosts || "").trim()) },
+        { page: "galeri", check: () => Boolean((d.gallery || []).length) },
+        { page: "hadiah", check: () => Boolean((d.accounts || []).some(a => (a.number || "").trim()) || (d.qrisNote || "").trim()) },
+        { page: "susunan", check: () => Boolean((d.dress_code || "").trim()) },
+        { page: "faq",    check: () => Boolean((d.whatsapp_contact || "").trim()) }
+      ];
+
+      autoHideIfEmpty.forEach(({ page, check }) => {
+        const sec = doc.querySelector(`[data-page="${page}"]`);
+        if (sec && !check()) sec.remove();
       });
 
       const gal = doc.getElementById("gallerySlot");
@@ -3272,16 +3287,37 @@
     }
 
 
-    function scanThemeAllFields(theme, inv) {
+    // Daftar putih (whitelist) field inti yang boleh muncul di form editor
+    const CORE_EDITABLE_WHITELIST = new Set([
+      // Identitas
+      "title", "category_label", "host_1", "host_2",
+      "groom_nick", "bride_nick", "groom_full", "bride_full",
+      "groom_parents", "bride_parents",
+      // Jadwal & Lokasi
+      "event_date", "akad_date", "akad_time", "akad_place",
+      "resepsi_date", "resepsi_time", "resepsi_place",
+      "venue_name", "venue_address", "maps_url", "maps_note",
+      // Kontak & Tamu
+      "guest_name", "whatsapp_contact",
+      // Foto Inti
+      "cover_photo", "groom_photo", "bride_photo", "photo_1", "photo_2"
+    ]);
+
+    function scanThemeAllFields(theme, inv, showAll = false) {
       const html = (theme && theme.html) || "";
       const parser = new DOMParser();
       const doc = parser.parseFromString(html, "text/html");
       const fields = [];
       const seen = new Set();
 
+      const shouldInclude = (key) => {
+        if (showAll) return true; // mode penuh (opsional)
+        return CORE_EDITABLE_WHITELIST.has(key);
+      };
+
       doc.querySelectorAll("[data-edit], [data-bind]").forEach((el) => {
         const key = (el.getAttribute("data-edit") || el.getAttribute("data-bind") || "").trim();
-        if (!key || seen.has(key)) return;
+        if (!key || seen.has(key) || !shouldInclude(key)) return;
         seen.add(key);
         const rawText = (el.tagName === "IMG") ? (el.getAttribute("src") || "") : (el.textContent || "").trim();
         const isLong = el.tagName === "TEXTAREA" || rawText.length > 90;
@@ -3298,7 +3334,7 @@
       const phMatches = html.matchAll(/\{\{([a-zA-Z0-9_]+)\}\}/g);
       for (const m of phMatches) {
         const key = m[1];
-        if (!key || key === "bg" || seen.has(key)) continue;
+        if (!key || key === "bg" || seen.has(key) || !shouldInclude(key)) continue;
         seen.add(key);
         fields.push({
           key,
