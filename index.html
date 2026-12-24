@@ -844,7 +844,16 @@
           </section>
           <section class="sec" data-page="profil">
             <div class="tag">Profil</div>
-            <div class="box"><strong data-edit="host_1" data-label="Pihak 1 / Mempelai Pria">{{host_1}}</strong> &amp; <strong data-edit="host_2" data-label="Pihak 2 / Mempelai Wanita">{{host_2}}</strong></div>
+            <div class="box" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center;">
+              <div>
+                <div style="font-size:11px;color:#b45309;font-style:italic;">The Bride</div>
+                <strong data-edit="host_2" data-label="Pihak 2 / Mempelai Wanita" style="font-size:16px;display:block;margin-top:4px;">{{host_2}}</strong>
+              </div>
+              <div>
+                <div style="font-size:11px;color:#b45309;font-style:italic;">The Groom</div>
+                <strong data-edit="host_1" data-label="Pihak 1 / Mempelai Pria" style="font-size:16px;display:block;margin-top:4px;">{{host_1}}</strong>
+              </div>
+            </div>
           </section>
           <section class="sec" data-page="detail">
             <div class="tag">Detail Acara</div>
@@ -1083,7 +1092,14 @@
             ...(parsed.supabase || {}),
             url: String((parsed.supabase && parsed.supabase.url) || def.supabase.url || DEFAULT_SUPABASE_URL).trim(),
             anonKey: String((parsed.supabase && parsed.supabase.anonKey) || DEFAULT_SUPABASE_ANON_KEY || "").trim()
-          }
+          },
+          themes: Array.isArray(parsed.themes) && parsed.themes.length
+            ? parsed.themes.map((th) => {
+                const fallback = def.themes.find((dt) => dt.id === th.id);
+                const hasBind = th && typeof th.html === "string" && /data-edit=["']host_1["']/.test(th.html);
+                return (!hasBind && fallback) ? { ...th, html: fallback.html } : th;
+              })
+            : def.themes
         };
       } catch (e) {
         return createDefaultState();
@@ -1264,15 +1280,50 @@
       };
     }
 
+
+    function formatIndonesianEventDate(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return '-';
+      const dt = new Date(s);
+      if (isNaN(dt.getTime())) return s;
+      try {
+        return dt.toLocaleDateString('id-ID', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        }).toUpperCase();
+      } catch (_) {
+        return s;
+      }
+    }
+
+    function computeCoupleInitials(d, title) {
+      const h1 = String((d && d.host_1) || '').trim();
+      const h2 = String((d && d.host_2) || '').trim();
+      const i1 = h1 ? h1[0].toUpperCase() : '';
+      const i2 = h2 ? h2[0].toUpperCase() : '';
+      if (i1 && i2) return `${i1} & ${i2}`;
+      if (i1) return i1;
+      const parts = String(title || '').split(/&|dan/i).map(p => p.trim()).filter(Boolean);
+      if (parts.length >= 2) return `${parts[0][0].toUpperCase()} & ${parts[1][0].toUpperCase()}`;
+      return (title || 'S').slice(0, 2).toUpperCase();
+    }
+
     function renderInvitationHtml(inv, theme, opts = {}) {
       const t = theme || STATE.themes[0];
       const d = inv.data || {};
       let html = t.html || "<div>Tema kosong</div>";
       html = html.replace(/\{\{bg\}\}/g, t.bg || "#ffffff");
+      const rawEventDate = d.event_date || "-";
+      const formattedEventDate = formatIndonesianEventDate(rawEventDate);
+      const coupleInitials = d.initials || computeCoupleInitials(d, inv.title || d.title);
       const map = {
         title: inv.title || d.title || "Judul Acara",
         category_label: d.category_label || inv.category,
-        event_date: d.event_date || "-",
+        event_date: formattedEventDate,
+        event_date_raw: rawEventDate,
+        initials: coupleInitials,
         guest_name: d.guest_name || "Tamu Undangan",
         greeting: d.greeting || "",
         host_1: d.host_1 || "",
@@ -1295,9 +1346,16 @@
       const parser = new DOMParser();
       const doc = parser.parseFromString(html, "text/html");
 
-      doc.querySelectorAll("[data-edit]").forEach((el) => {
-        const k = el.getAttribute("data-edit");
-        if (k in map) el.textContent = map[k];
+      doc.querySelectorAll("[data-edit], [data-bind]").forEach((el) => {
+        const k = el.getAttribute("data-edit") || el.getAttribute("data-bind");
+        if (!k) return;
+        if (k === "photo_1" && d.gallery && d.gallery[0] && el.tagName === "IMG") {
+          el.src = d.gallery[0];
+        } else if (k === "photo_2" && d.gallery && d.gallery[1] && el.tagName === "IMG") {
+          el.src = d.gallery[1];
+        } else if (k in map) {
+          el.textContent = map[k];
+        }
       });
 
       doc.querySelectorAll("[data-page]").forEach((sec) => {
