@@ -10,7 +10,7 @@
   <meta property="og:description" content="Buat undangan digital elegan siap pakai. Trial GRATIS 24 jam atau VIP 90 hari (Rp 69.900). Dilengkapi live preview, RSVP, galeri 15 foto, dan musik YouTube." />
   <meta property="og:image" content="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&amp;fit=crop&amp;w=1200&amp;q=80" />
   <meta name="twitter:card" content="summary_large_image" />
-  <title>SIMADU DIGITAL INVITATION v18.9.4 (Form Ringkas Otomatis) &amp; mens creative</title>
+  <title>SIMADU DIGITAL INVITATION v18.9.5 (Foto Preview + Upload + Reset) &amp; mens creative</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -1437,20 +1437,47 @@
     }
 
 
+    function normalizeTextSpacing(str) {
+      return String(str || "")
+        .replace(/[\u00A0\t]+/g, " ")
+        .replace(/\s{2,}/g, " ")
+        .replace(/\s+([,.;:!?])/g, "$1")
+        .replace(/([,;:])([^\s0-9])/g, "$1 $2")
+        .trim();
+    }
+
+    function formatIndonesianEventTime(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      const m = s.match(/T(\d{2}:\d{2})/);
+      if (m) return m[1] + " WIB";
+      const dt = new Date(s);
+      if (isNaN(dt.getTime())) return "";
+      try {
+        const hh = String(dt.getHours()).padStart(2, "0");
+        const mm = String(dt.getMinutes()).padStart(2, "0");
+        return hh + ":" + mm + " WIB";
+      } catch (_) {
+        return "";
+      }
+    }
+
     function formatIndonesianEventDate(raw) {
       const s = String(raw || '').trim();
       if (!s) return '-';
       const dt = new Date(s);
-      if (isNaN(dt.getTime())) return s;
+      if (isNaN(dt.getTime())) return normalizeTextSpacing(s);
       try {
-        return dt.toLocaleDateString('id-ID', {
+        const datePart = dt.toLocaleDateString('id-ID', {
           weekday: 'long',
           day: 'numeric',
           month: 'long',
           year: 'numeric'
         }).toUpperCase();
+        const timePart = formatIndonesianEventTime(s);
+        return timePart ? (datePart + " • " + timePart) : datePart;
       } catch (_) {
-        return s;
+        return normalizeTextSpacing(s);
       }
     }
 
@@ -2796,6 +2823,116 @@
       return Array.from(map.values());
     }
 
+    function isPhotoFieldObj(f) {
+      if (!f) return false;
+      const k = String(f.key || "").toLowerCase();
+      const l = String(f.label || "").toLowerCase();
+      const s = String(f.sample || "").trim();
+      if (f.tagName === "IMG" || f.type === "image" || f.isImage) return true;
+      if (/^(photo|foto|img|image|gallery|galeri|cover|sampul|avatar|bride|groom|mempelai)/.test(k)) return true;
+      if (/(foto|photo|gambar|sampul|galeri)/.test(l)) return true;
+      if (/^https?:\/\/.+\.(jpg|jpeg|png|webp|gif)(\?.*)?$/i.test(s) || /^data:image\//i.test(s)) return true;
+      return false;
+    }
+
+    function compressImageFileToDataUrl(file, maxWidth = 1000, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Gagal membaca file gambar"));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => resolve(String(reader.result || ""));
+          img.onload = () => {
+            try {
+              const scale = img.width > maxWidth ? (maxWidth / img.width) : 1;
+              const canvas = document.createElement("canvas");
+              canvas.width = Math.max(1, Math.round(img.width * scale));
+              canvas.height = Math.max(1, Math.round(img.height * scale));
+              const ctx = canvas.getContext("2d");
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              resolve(canvas.toDataURL("image/jpeg", quality));
+            } catch (_) {
+              resolve(String(reader.result || ""));
+            }
+          };
+          img.src = String(reader.result || "");
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleExtraPhotoUpload(input, key) {
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      try {
+        const dataUrl = await compressImageFileToDataUrl(file, 960, 0.76);
+        updateThemeExtraField(key, dataUrl);
+        renderApp();
+        showToast("Foto berhasil diunggah & dikompres.");
+      } catch (e) {
+        showToast("Gagal mengunggah foto: " + (e.message || e));
+      }
+    }
+
+    function resetThemeExtraPhoto(key, defaultSrc) {
+      const inv = getEditingInv();
+      if (!inv || !key) return;
+      inv.data = inv.data || {};
+      inv.data.extraFields = inv.data.extraFields || {};
+      if (defaultSrc) {
+        inv.data.extraFields[key] = defaultSrc;
+      } else {
+        delete inv.data.extraFields[key];
+      }
+      inv.updatedAt = Date.now();
+      saveState();
+      renderApp();
+      scheduleEditorPreview();
+      showToast("Foto dikembalikan ke foto bawaan tema.");
+    }
+
+    function handleCorePhotoSlotUpload(input, slotKey, galIdx) {
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      compressImageFileToDataUrl(file, 960, 0.76).then((dataUrl) => {
+        const inv = getEditingInv();
+        if (!inv) return;
+        inv.data = inv.data || {};
+        inv.data.extraFields = inv.data.extraFields || {};
+        if (typeof galIdx === "number") {
+          inv.data.gallery = inv.data.gallery || [];
+          inv.data.gallery[galIdx] = dataUrl;
+        } else {
+          inv.data.extraFields[slotKey] = dataUrl;
+        }
+        inv.updatedAt = Date.now();
+        saveState();
+        renderApp();
+        scheduleEditorPreview();
+        showToast("Foto slot berhasil diunggah dari galeri HP.");
+      }).catch((e) => {
+        showToast("Gagal unggah foto: " + (e.message || e));
+      });
+    }
+
+    function resetCorePhotoSlot(slotKey, galIdx) {
+      const inv = getEditingInv();
+      if (!inv) return;
+      inv.data = inv.data || {};
+      inv.data.extraFields = inv.data.extraFields || {};
+      if (typeof galIdx === "number") {
+        inv.data.gallery = inv.data.gallery || [];
+        inv.data.gallery[galIdx] = SAMPLE_PHOTOS[galIdx % SAMPLE_PHOTOS.length];
+      } else {
+        delete inv.data.extraFields[slotKey];
+      }
+      inv.updatedAt = Date.now();
+      saveState();
+      renderApp();
+      scheduleEditorPreview();
+      showToast("Slot foto direset ke bawaan tema.");
+    }
+
     function updateThemeExtraField(key, value) {
       const inv = getEditingInv();
       if (!inv || !key) return;
@@ -3157,7 +3294,8 @@
           label: el.getAttribute("data-label") || key.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
           source: el.hasAttribute("data-edit") ? "data-edit" : "data-bind",
           sample: rawText,
-          multiline: isLong
+          multiline: isLong,
+          isImage: el.tagName === "IMG"
         });
       });
 
@@ -3213,7 +3351,7 @@
       doc.querySelectorAll("[data-edit], [data-bind]").forEach((el) => {
         const key = (el.getAttribute("data-edit") || el.getAttribute("data-bind") || "").trim();
         if (!key) return;
-        const txt = (el.textContent || "").trim();
+        const txt = normalizeTextSpacing(el.textContent || "");
         if (!txt || /^\{\{.+\}\}$/.test(txt)) return;
         if (standardKeys.includes(key)) {
           d[key] = txt;
@@ -3302,6 +3440,21 @@
             <div class="ed-field-grid">
               ${extraFields.map((f) => {
                 const val = Object.prototype.hasOwnProperty.call(extraVals, f.key) ? extraVals[f.key] : f.sample;
+                const isPhoto = isPhotoFieldObj(f);
+                if (isPhoto) {
+                  const previewSrc = val || f.sample || "";
+                  return `
+                    <div class="field" style="background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:10px;">
+                      <label>${escapeHtml(f.label)} <span class="muted" style="font-weight:500;">(${escapeHtml(f.source)} • foto)</span></label>
+                      <input value="${escapeHtml(val || "")}" oninput="updateThemeExtraField('${escapeHtml(f.key)}', this.value)" placeholder="URL foto atau klik Pilih File..." />
+                      ${previewSrc ? `<div style="margin-top:8px;border-radius:10px;overflow:hidden;border:1px solid var(--border);background:#fff;height:120px;display:flex;align-items:center;justify-content:center;"><img src="${escapeHtml(previewSrc)}" alt="${escapeHtml(f.label)}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'" /></div>` : `<div class="muted" style="margin-top:6px;font-size:11px;">Belum ada preview foto</div>`}
+                      <div class="row" style="margin-top:8px;gap:6px;">
+                        <label class="btn btn-sm btn-primary" style="margin:0;cursor:pointer;">📁 Upload / Pilih File<input type="file" accept="image/*" style="display:none;" onchange="handleExtraPhotoUpload(this, '${escapeHtml(f.key)}')" /></label>
+                        <button class="btn btn-sm" type="button" onclick="resetThemeExtraPhoto('${escapeHtml(f.key)}', '${escapeHtml((f.sample || "").replace(/'/g, "\'"))}')">↺ Reset ke Foto Tema</button>
+                      </div>
+                    </div>
+                  `;
+                }
                 return `
                   <div class="field">
                     <label>${escapeHtml(f.label)} <span class="muted" style="font-weight:500;">(${escapeHtml(f.source)})</span></label>
