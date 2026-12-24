@@ -10,7 +10,7 @@
   <meta property="og:description" content="Buat undangan digital elegan siap pakai. Trial GRATIS 24 jam atau VIP 90 hari (Rp 69.900). Dilengkapi live preview, RSVP, galeri 15 foto, dan musik YouTube." />
   <meta property="og:image" content="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&amp;fit=crop&amp;w=1200&amp;q=80" />
   <meta name="twitter:card" content="summary_large_image" />
-  <title>SIMADU DIGITAL INVITATION v18.9.5 (Foto Preview + Upload + Reset) &amp; mens creative</title>
+  <title>SIMADU DIGITAL INVITATION v18.9.5 (Fixed Single-File) &amp; mens creative</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -3112,7 +3112,8 @@
     }
 
     function applyDataToDoc(doc, inv, theme) {
-      const d = (inv && inv.data) || {};
+      if (!doc || !inv) return;
+      const d = inv.data || {};
       const t = theme || (STATE.themes && STATE.themes[0]) || {};
       const rawEventDate = d.event_date || "-";
       const formattedEventDate = formatIndonesianEventDate(rawEventDate);
@@ -3450,7 +3451,7 @@
                       ${previewSrc ? `<div style="margin-top:8px;border-radius:10px;overflow:hidden;border:1px solid var(--border);background:#fff;height:120px;display:flex;align-items:center;justify-content:center;"><img src="${escapeHtml(previewSrc)}" alt="${escapeHtml(f.label)}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'" /></div>` : `<div class="muted" style="margin-top:6px;font-size:11px;">Belum ada preview foto</div>`}
                       <div class="row" style="margin-top:8px;gap:6px;">
                         <label class="btn btn-sm btn-primary" style="margin:0;cursor:pointer;">📁 Upload / Pilih File<input type="file" accept="image/*" style="display:none;" onchange="handleExtraPhotoUpload(this, '${escapeHtml(f.key)}')" /></label>
-                        <button class="btn btn-sm" type="button" onclick="resetThemeExtraPhoto('${escapeHtml(f.key)}', '${escapeHtml((f.sample || "").replace(/'/g, "\'"))}')">↺ Reset ke Foto Tema</button>
+                        <button class="btn btn-sm" type="button" onclick="resetThemeExtraPhoto('${escapeHtml(f.key)}', decodeURIComponent('${encodeURIComponent(f.sample || '')}'))}', '${escapeHtml((f.sample || "").replace(/'/g, "\'"))}')">↺ Reset ke Foto Tema</button>
                       </div>
                     </div>
                   `;
@@ -5331,6 +5332,8 @@
         MUSIC_ON = Boolean(d.playing);
         const btn = document.getElementById("headerMusicBtn");
         if (btn) btn.textContent = MUSIC_ON ? "Musik: ON" : "Musik: OFF";
+      } else if (d && d.type === "SIMADU_RSVP") {
+        handleGuestRsvp(d.payload);
       }
     });
 
@@ -5812,11 +5815,7 @@
       } catch (_) {}
     }
 
-    window.addEventListener("message", (ev) => {
-      if (ev && ev.data && ev.data.type === "SIMADU_RSVP") {
-        handleGuestRsvp(ev.data.payload);
-      }
-    });
+
 
     if (typeof BroadcastChannel !== "undefined") {
       try {
