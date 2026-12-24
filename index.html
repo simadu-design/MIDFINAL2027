@@ -10,7 +10,7 @@
   <meta property="og:description" content="Buat undangan digital elegan siap pakai. Trial GRATIS 24 jam atau VIP 90 hari (Rp 69.900). Dilengkapi live preview, RSVP, galeri 15 foto, dan musik YouTube." />
   <meta property="og:image" content="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&amp;fit=crop&amp;w=1200&amp;q=80" />
   <meta name="twitter:card" content="summary_large_image" />
-  <title>SIMADU DIGITAL INVITATION v18.9.3-v7 (Strict Guest Link + MP3) &amp; mens creative</title>
+  <title>SIMADU DIGITAL INVITATION v18.9.4 (Form Ringkas Otomatis) &amp; mens creative</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -780,41 +780,94 @@
     .me-preview-wrap.mode-full {
       position: fixed;
       inset: 0;
-      z-index: 99990;
+      z-index: 95;
       border-radius: 0;
-      padding: 0;
-      background: #0b1120;
+      padding: 14px;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
     }
     .me-preview-wrap.mode-full iframe {
       width: 100%;
-      max-width: 100%;
-      height: 100vh;
-      border-radius: 0 !important;
+      max-width: 440px;
+      height: calc(100vh - 64px);
     }
     .me-full-close {
       display: none;
-      position: fixed;
-      top: 14px;
-      left: 14px;
-      z-index: 99999;
-      align-items: center;
-      gap: 6px;
-      padding: 10px 16px;
-      border-radius: 999px;
-      border: 1px solid rgba(255,255,255,0.28);
-      background: rgba(15, 23, 42, 0.9);
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      backdrop-filter: blur(8px);
-      box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+      margin-bottom: 8px;
     }
     .me-preview-wrap.mode-full .me-full-close {
       display: inline-flex;
+    }
+
+
+    /* Compact 3-Section Automatic Editor (replaces 12 tabs) */
+    .ed-sec-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-xs);
+    }
+    .ed-sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .ed-sec-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      margin-right: 6px;
+    }
+    .ed-acc {
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: #f8fafc;
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+    .ed-acc[open] {
+      background: #ffffff;
+      border-color: var(--border-green);
+      box-shadow: var(--shadow-xs);
+    }
+    .ed-acc summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 11px 14px;
+      font-family: var(--font-heading);
+      font-weight: 700;
+      font-size: 12.5px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+    .ed-acc summary::-webkit-details-marker { display: none; }
+    .ed-acc-body {
+      padding: 4px 14px 14px;
+      border-top: 1px solid #f1f5f9;
+    }
+    .ed-field-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .ed-field-grid { grid-template-columns: repeat(2, 1fr); }
     }
 
   </style>
@@ -1212,7 +1265,7 @@
     let STATE = loadState();
     window.STATE = STATE;
     let ADMIN_SUBTAB = localStorage.getItem(ADMIN_SUBTAB_KEY) || "dashboard";
-    let EDITOR_MOBILE_MODE = "split";
+    let EDITOR_MOBILE_MODE = "form";
     let EDITOR_PREVIEW_TIMER = null;
     let IMPORT_PREVIEW_TIMER = null;
     let IMPORT_DRAFT_HTML = DEFAULT_THEMES[0].html;
@@ -2959,6 +3012,10 @@
         } else if (Object.prototype.hasOwnProperty.call(map, k)) {
           if (el.tagName === "INPUT" || el.tagName === "TEXTAREA") el.value = map[k];
           else el.textContent = map[k];
+        } else if (d.extraFields && Object.prototype.hasOwnProperty.call(d.extraFields, k)) {
+          if (el.tagName === "IMG") el.src = d.extraFields[k];
+          else if (el.tagName === "INPUT" || el.tagName === "TEXTAREA") el.value = d.extraFields[k];
+          else el.textContent = d.extraFields[k];
         }
       });
 
@@ -3043,22 +3100,13 @@
 
     function setEditorActiveTab(tab) {
       EDITOR_ACTIVE_TAB = tab || "sampul";
-      if (EDITOR_MOBILE_MODE === "preview") {
-        EDITOR_MOBILE_MODE = "form";
-      }
       renderApp();
-      setTimeout(() => {
-        const formWrap = document.getElementById("editorFormPane");
-        if (formWrap) formWrap.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      }, 60);
     }
 
     function setEditorPreviewDevice(mode) {
       EDITOR_PREVIEW_DEVICE = mode || "mobile";
       if (mode === "full") {
         EDITOR_MOBILE_MODE = "preview";
-      } else if (EDITOR_MOBILE_MODE === "preview" && mode === "mobile") {
-        EDITOR_MOBILE_MODE = "split";
       }
       renderApp();
     }
@@ -3071,240 +3119,406 @@
       saveState();
       renderApp();
       showToast("Form direset ke data contoh kategori " + inv.category + ".");
+    }
+
+    function copyCurrentEditorLink() {
+      const inv = getEditingInv();
+      if (!inv) return;
+      const link = buildGuestShareLink(inv, (inv.data && inv.data.guest_name) || "Tamu Kehormatan");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).catch(() => {});
+      }
+      showToast("Link undangan berhasil disalin!");
+    }
+
+
+    function scanThemeAllFields(theme, inv) {
+      const html = (theme && theme.html) || "";
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(html, "text/html");
+      const fields = [];
+      const seen = new Set();
+
+      const standardKeys = new Set([
+        "category_label", "title", "event_date", "guest_name", "greeting",
+        "host_1", "host_2", "venue_name", "venue_address", "maps_note",
+        "story", "cohosts", "dress_code", "streaming_url", "whatsapp_contact",
+        "closing", "maps_embed_url", "photo_1", "photo_2"
+      ]);
+
+      doc.querySelectorAll("[data-edit], [data-bind]").forEach((el) => {
+        const key = (el.getAttribute("data-edit") || el.getAttribute("data-bind") || "").trim();
+        if (!key || seen.has(key) || standardKeys.has(key)) return;
+        seen.add(key);
+        const rawText = (el.tagName === "IMG") ? (el.getAttribute("src") || "") : (el.textContent || "").trim();
+        const isLong = el.tagName === "TEXTAREA" || rawText.length > 90;
+        fields.push({
+          key,
+          label: el.getAttribute("data-label") || key.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
+          source: el.hasAttribute("data-edit") ? "data-edit" : "data-bind",
+          sample: rawText,
+          multiline: isLong
+        });
+      });
+
+      const phMatches = html.matchAll(/\{\{([a-zA-Z0-9_]+)\}\}/g);
+      for (const m of phMatches) {
+        const key = m[1];
+        if (!key || key === "bg" || seen.has(key) || standardKeys.has(key)) continue;
+        seen.add(key);
+        fields.push({
+          key,
+          label: key.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
+          source: "{{" + key + "}}",
+          sample: "",
+          multiline: false
+        });
+      }
+
+      const extra = (inv && inv.data && inv.data.extraFields) || {};
+      Object.keys(extra).forEach((key) => {
+        if (!seen.has(key) && !standardKeys.has(key)) {
+          seen.add(key);
+          fields.push({
+            key,
+            label: key.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
+            source: "extra",
+            sample: String(extra[key] || ""),
+            multiline: String(extra[key] || "").length > 90
+          });
+        }
+      });
+
+      return fields;
+    }
+
+    function loadThemeOriginalTexts() {
+      const inv = getEditingInv();
+      if (!inv) return;
+      const theme = STATE.themes.find((t) => t.id === inv.themeId) || STATE.themes[0];
+      if (!theme || !theme.html) return;
+
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(theme.html, "text/html");
+      const d = inv.data = inv.data || {};
+      d.extraFields = d.extraFields || {};
+
+      const standardKeys = [
+        "category_label", "title", "event_date", "guest_name", "greeting",
+        "host_1", "host_2", "venue_name", "venue_address", "maps_note",
+        "story", "cohosts", "dress_code", "streaming_url", "whatsapp_contact",
+        "closing", "maps_embed_url"
+      ];
+
+      doc.querySelectorAll("[data-edit], [data-bind]").forEach((el) => {
+        const key = (el.getAttribute("data-edit") || el.getAttribute("data-bind") || "").trim();
+        if (!key) return;
+        const txt = (el.textContent || "").trim();
+        if (!txt || /^\{\{.+\}\}$/.test(txt)) return;
+        if (standardKeys.includes(key)) {
+          d[key] = txt;
+          if (key === "title") inv.title = txt;
+        } else {
+          d.extraFields[key] = txt;
+        }
+      });
+
+      inv.updatedAt = Date.now();
+      saveState();
+      renderApp();
+      scheduleEditorPreview();
+      showToast("Teks asli dari tema aktif berhasil dimuat ke form.");
+    }
+
     function renderBuatUndangan() {
       const inv = getEditingInv();
       const theme = STATE.themes.find((t) => t.id === inv.themeId) || STATE.themes[0];
       const scan = scanThemeHtml(theme.html);
+      const extraFields = scanThemeAllFields(theme, inv);
       const d = inv.data || {};
-      const showForm = EDITOR_MOBILE_MODE === "form" || EDITOR_MOBILE_MODE === "split";
-      const showPreview = EDITOR_MOBILE_MODE === "preview" || EDITOR_MOBILE_MODE === "split";
-      const tabs = [
-        ["sampul", "1. Sampul"],
-        ["identitas", "2. Identitas"],
-        ["cerita", "3. Love Story"],
-        ["acara", "4. Acara"],
-        ["turut", "5. Turut Mengundang"],
-        ["rsvp", "6. RSVP"],
-        ["galeri", "7. Galeri"],
-        ["katakata", "8. Kata-Kata"],
-        ["amplop", "9. Amplop Digital"],
-        ["musik", "10. Musik"],
-        ["tema", "11. Desain & Tema"],
-        ["halaman", "12. Atur Halaman"]
-      ];
-      const t = EDITOR_ACTIVE_TAB;
+      const extraVals = (d.extraFields && typeof d.extraFields === "object") ? d.extraFields : {};
+      const showForm = EDITOR_MOBILE_MODE === "form";
+      const showPreview = EDITOR_MOBILE_MODE === "preview";
+      const storageInfo = getStorageUsageInfo();
 
-      let tabBody = "";
-      if (t === "sampul") {
-        tabBody = `
-          <div class="card">
-            <h3>1. Sampul / Cover</h3>
-            <div class="grid-2">
-              <div class="field">
-                <label>Kategori Undangan</label>
-                <select onchange="updateInvMeta('category', this.value)">
-                  ${CATEGORIES.map((c) => `<option ${inv.category === c ? "selected" : ""}>${c}</option>`).join("")}
-                </select>
-              </div>
-              <div class="field">
-                <label>Slug Link Undangan (?u=)</label>
-                <input value="${escapeHtml(inv.slug || "")}" oninput="updateInvMeta('slug', this.value)" placeholder="contoh: simadu-vip-2027" />
+      const section1Html = `
+        <div class="ed-sec-card">
+          <div class="ed-sec-head">
+            <div style="display:flex;align-items:center;">
+              <span class="ed-sec-badge">1</span>
+              <div>
+                <h3 style="margin:0;border:0;padding:0;">Pilih Tema &amp; Kategori</h3>
+                <div class="muted" style="font-size:11px;">Ganti tema, kategori, slug link ?u=, warna aksen/latar, atau muat teks asli tema.</div>
               </div>
             </div>
-            <div class="grid-2">
-              <div class="field"><label>Judul Undangan</label><input value="${escapeHtml(inv.title || "")}" oninput="updateInvField('title', this.value)" /></div>
-              <div class="field"><label>Nama Tamu Default (?to=)</label><input value="${escapeHtml(d.guest_name || "")}" oninput="updateInvField('guest_name', this.value)" /></div>
-            </div>
-            <div class="grid-2">
-              <div class="field"><label>Label Kategori Cover</label><input value="${escapeHtml(d.category_label || "")}" oninput="updateInvField('category_label', this.value)" placeholder="The Wedding Of" /></div>
-              <div class="field"><label>Tanggal &amp; Waktu Acara</label><input type="datetime-local" value="${escapeHtml(d.event_date || "")}" oninput="updateInvField('event_date', this.value)" /></div>
-            </div>
+            <button class="btn btn-sm" type="button" onclick="loadThemeOriginalTexts()">Muat Teks Asli Tema</button>
+          </div>
+          <div class="ed-field-grid">
             <div class="field">
-              <div class="row" style="justify-content:space-between;margin-bottom:4px;">
-                <label style="margin:0;">Kalimat Pembuka</label>
-                <select style="width:auto;padding:4px 8px;font-size:11.5px;" onchange="applyWordingPreset(this.value)">
-                  <option value="">-- Pilih Template Kata --</option>
-                  ${WORDING_PRESETS.map((w, i) => `<option value="${i}">${escapeHtml(w.label)}</option>`).join("")}
-                </select>
-              </div>
-              <textarea oninput="updateInvField('greeting', this.value)">${escapeHtml(d.greeting || "")}</textarea>
-            </div>
-          </div>`;
-      } else if (t === "identitas") {
-        tabBody = `
-          <div class="card">
-            <h3>2. Identitas &amp; Penyelenggara</h3>
-            <div class="grid-2">
-              <div class="field"><label>${escapeHtml(getCategoryMeta(inv.category).host1Label)}</label><input value="${escapeHtml(d.host_1 || "")}" oninput="updateInvField('host_1', this.value)" /></div>
-              <div class="field"><label>${escapeHtml(getCategoryMeta(inv.category).host2Label)}</label><input value="${escapeHtml(d.host_2 || "")}" oninput="updateInvField('host_2', this.value)" /></div>
-            </div>
-            <div class="field"><label>Kontak WhatsApp</label><input value="${escapeHtml(d.whatsapp_contact || "")}" oninput="updateInvField('whatsapp_contact', this.value)" /></div>
-          </div>`;
-      } else if (t === "cerita") {
-        tabBody = `
-          <div class="card">
-            <h3>3. Love Story / Cerita</h3>
-            <div class="field"><label>Kisah Perjalanan</label><textarea oninput="updateInvField('story', this.value)">${escapeHtml(d.story || "")}</textarea></div>
-            <div class="row" style="margin-bottom:8px;">
-              <label class="btn btn-sm" style="margin:0;cursor:pointer;">+ Foto Story Love <input type="file" accept="image/*" style="display:none;" onchange="handlePhotoUpload(this, 'storyPhotos')" /></label>
-              <span class="muted">${(d.storyPhotos || []).length}/6 foto story</span>
-            </div>
-            <div class="row" style="margin-bottom:8px;">
-              <input id="storyPhotoUrlInput" placeholder="Atau tempel URL foto opsional..." style="flex:1;padding:6px 10px;font-size:11.5px;" />
-              <button class="btn btn-sm" type="button" onclick="addStoryPhotoUrl()">Tambah URL</button>
-            </div>
-            ${(d.storyPhotos || []).length ? `<div style="display:flex;gap:6px;flex-wrap:wrap;">${(d.storyPhotos || []).map((src, i) => `
-              <div style="position:relative;width:62px;height:62px;border-radius:8px;overflow:hidden;border:1px solid var(--border);">
-                <img src="${escapeHtml(src)}" style="width:100%;height:100%;object-fit:cover;" />
-                <button type="button" onclick="removeStoryPhoto(${i})" style="position:absolute;top:2px;right:2px;border:0;background:rgba(220,38,38,0.9);color:#fff;width:18px;height:18px;border-radius:50%;font-size:11px;line-height:1;cursor:pointer;padding:0;">×</button>
-              </div>`).join("")}</div>` : ""}
-          </div>`;
-      } else if (t === "acara") {
-        tabBody = `
-          <div class="card">
-            <h3>4. Acara &amp; Lokasi (Maps)</h3>
-            <div class="grid-2">
-              <div class="field"><label>Nama Tempat / Gedung</label><input value="${escapeHtml(d.venue_name || "")}" oninput="updateInvField('venue_name', this.value)" /></div>
-              <div class="field"><label>Dress Code / Susunan</label><input value="${escapeHtml(d.dress_code || "")}" oninput="updateInvField('dress_code', this.value)" /></div>
-            </div>
-            <div class="field"><label>Alamat Lengkap</label><input value="${escapeHtml(d.venue_address || "")}" oninput="updateInvField('venue_address', this.value)" /></div>
-            <div class="field"><label>Catatan Lokasi</label><input value="${escapeHtml(d.maps_note || "")}" oninput="updateInvField('maps_note', this.value)" /></div>
-            <div class="field"><label>Link / Embed Google Maps</label><input value="${escapeHtml(d.maps_embed_url || "")}" oninput="updateInvField('maps_embed_url', this.value)" placeholder="https://maps.google.com/..." /></div>
-          </div>`;
-      } else if (t === "turut") {
-        tabBody = `
-          <div class="card">
-            <h3>5. Turut Mengundang &amp; Live Streaming</h3>
-            <div class="field"><label>Turut Mengundang</label><textarea oninput="updateInvField('cohosts', this.value)">${escapeHtml(d.cohosts || "")}</textarea></div>
-            <div class="grid-3">
-              <div class="field"><label>YouTube Live</label><input value="${escapeHtml(d.youtube_live_url || "")}" oninput="updateInvField('youtube_live_url', this.value)" placeholder="https://youtube.com/..." /></div>
-              <div class="field"><label>TikTok Live / Akun</label><input value="${escapeHtml(d.tiktok_url || "")}" oninput="updateInvField('tiktok_url', this.value)" placeholder="https://tiktok.com/..." /></div>
-              <div class="field"><label>Instagram</label><input value="${escapeHtml(d.instagram_url || "")}" oninput="updateInvField('instagram_url', this.value)" placeholder="https://instagram.com/..." /></div>
-            </div>
-          </div>`;
-      } else if (t === "rsvp") {
-        tabBody = `
-          <div class="card">
-            <h3>6. RSVP &amp; Ucapan Tamu</h3>
-            <p class="muted">Form RSVP otomatis aktif di halaman undangan tamu. Semua data konfirmasi kehadiran masuk ke tab <strong>Master Admin → RSVP Tamu</strong> (dan Supabase bila terhubung).</p>
-            <label style="display:flex;align-items:center;gap:8px;margin-top:8px;cursor:pointer;">
-              <input type="checkbox" ${d.showGuestLockBadge === true ? "checked" : ""} onchange="updateInvField('showGuestLockBadge', this.checked);renderApp();" style="width:auto;" /> Tampilkan Label "Mode Tamu Terkunci"
-            </label>
-          </div>`;
-      } else if (t === "galeri") {
-        tabBody = `
-          <div class="card">
-            <h3>7. Galeri Foto (Maks. 15)</h3>
-            <div class="row" style="margin-bottom:8px;">
-              <label class="btn btn-sm" style="margin:0;cursor:pointer;">+ Upload Foto Galeri <input type="file" accept="image/*" style="display:none;" onchange="handlePhotoUpload(this, 'gallery')" /></label>
-              <span class="muted">${(d.gallery || []).length}/15 foto</span>
-            </div>
-            <div class="row" style="margin-bottom:8px;">
-              <input id="galleryUrlInput" placeholder="Atau tempel URL foto opsional..." style="flex:1;padding:6px 10px;font-size:11.5px;" />
-              <button class="btn btn-sm" type="button" onclick="addGalleryUrl()">Tambah URL</button>
-            </div>
-            ${(d.gallery || []).length ? `<div style="display:flex;gap:6px;flex-wrap:wrap;">${(d.gallery || []).map((src, i) => `
-              <div style="position:relative;width:62px;height:62px;border-radius:8px;overflow:hidden;border:1px solid var(--border);">
-                <img src="${escapeHtml(src)}" style="width:100%;height:100%;object-fit:cover;" />
-                <button type="button" onclick="removeGalleryPhoto(${i})" style="position:absolute;top:2px;right:2px;border:0;background:rgba(220,38,38,0.9);color:#fff;width:18px;height:18px;border-radius:50%;font-size:11px;line-height:1;cursor:pointer;padding:0;">×</button>
-              </div>`).join("")}</div>` : ""}
-          </div>`;
-      } else if (t === "katakata") {
-        tabBody = `
-          <div class="card">
-            <h3>8. Kata-Kata &amp; Penutup</h3>
-            <div class="field"><label>Salam &amp; Doa</label><textarea oninput="updateInvField('greeting', this.value)">${escapeHtml(d.greeting || "")}</textarea></div>
-            <div class="field"><label>Ucapan Penutup</label><textarea oninput="updateInvField('closing', this.value)">${escapeHtml(d.closing || "")}</textarea></div>
-          </div>`;
-      } else if (t === "amplop") {
-        tabBody = `
-          <div class="card">
-            <h3>9. Amplop Digital / Hadiah</h3>
-            <div class="field"><label>Catatan QRIS</label><input value="${escapeHtml(d.qrisNote || "")}" oninput="updateInvField('qrisNote', this.value)" /></div>
-            ${(d.accounts || []).map((a, i) => `
-              <div style="display:grid;grid-template-columns:1fr 1.2fr auto;gap:6px;margin-bottom:6px;align-items:center;">
-                <input placeholder="Bank" value="${escapeHtml(a.bank)}" oninput="updateAccountRow(${i},'bank',this.value)" />
-                <input placeholder="No. Rekening" value="${escapeHtml(a.number)}" oninput="updateAccountRow(${i},'number',this.value)" />
-                <button class="btn btn-sm btn-danger" type="button" onclick="removeAccountRow(${i})">Hapus</button>
-              </div>`).join("")}
-            <button class="btn btn-sm" type="button" onclick="addAccountRow()">+ Tambah Rekening</button>
-          </div>`;
-      } else if (t === "musik") {
-        tabBody = `
-          <div class="card">
-            <h3>10. Musik &amp; Auto Scroll</h3>
-            <div class="field"><label>Link Musik YouTube (Backsound)</label><input value="${escapeHtml(d.musicYoutubeUrl || "")}" oninput="updateInvField('musicYoutubeUrl', this.value)" placeholder="https://youtu.be/..." /></div>
-            <div class="field">
-              <label>Link MP3 / Upload MP3 (Prioritas)</label>
-              <div style="display:flex;gap:6px;align-items:center;">
-                <input value="${escapeHtml(d.musicMp3Url || "")}" oninput="updateInvField('musicMp3Url', this.value)" placeholder="https://.../lagu.mp3" style="flex:1;" />
-                <label class="btn btn-sm" style="margin:0;cursor:pointer;white-space:nowrap;">Upload MP3<input type="file" accept="audio/mpeg,audio/mp3,.mp3" style="display:none;" onchange="handleMp3FileSelect(this)" /></label>
-                ${d.musicMp3Url ? `<button type="button" class="btn btn-sm" onclick="updateInvField('musicMp3Url','');renderApp();">✕</button>` : ""}
-              </div>
-            </div>
-            <div style="display:grid;gap:8px;margin-top:8px;">
-              <label style="display:flex;align-items:center;gap:8px;margin:0;"><input type="checkbox" ${d.showMusicWidget !== false ? "checked" : ""} onchange="updateInvField('showMusicWidget', this.checked);renderApp();" style="width:auto;" /> Tampilkan Tombol Play Musik</label>
-              <label style="display:flex;align-items:center;gap:8px;margin:0;"><input type="checkbox" ${d.autoMusicOnOpen !== false ? "checked" : ""} onchange="updateInvField('autoMusicOnOpen', this.checked);renderApp();" style="width:auto;" /> Auto Play Musik Saat Buka Undangan</label>
-              <label style="display:flex;align-items:center;gap:8px;margin:0;"><input type="checkbox" ${d.showAutoScrollWidget !== false ? "checked" : ""} onchange="updateInvField('showAutoScrollWidget', this.checked);renderApp();" style="width:auto;" /> Tampilkan Tombol Auto Scroll</label>
-              <label style="display:flex;align-items:center;gap:8px;margin:0;"><input type="checkbox" ${d.autoScrollOnOpen === true ? "checked" : ""} onchange="updateInvField('autoScrollOnOpen', this.checked);renderApp();" style="width:auto;" /> Auto Scroll Saat Buka Undangan</label>
-            </div>
-            <div class="field" style="max-width:260px;margin-top:10px;">
-              <label>Kecepatan Auto Scroll (${Number(d.autoScrollSpeed || 1)} / 5)</label>
-              <input type="range" min="1" max="5" step="1" value="${Number(d.autoScrollSpeed || 1)}" oninput="updateInvField('autoScrollSpeed', Number(this.value));this.previousElementSibling.textContent='Kecepatan Auto Scroll ('+this.value+' / 5)';" style="padding:0;" />
-            </div>
-          </div>`;
-      } else if (t === "tema") {
-        tabBody = `
-          <div class="card">
-            <h3>11. Desain, Warna &amp; Field Tema</h3>
-            <div class="field">
-              <label>Pilih Tema Aktif</label>
+              <label>Tema Aktif (Termasuk Hasil Import HTML)</label>
               <select onchange="selectThemeForEditor(this.value)">
                 ${STATE.themes.map((th) => `<option value="${th.id}" ${inv.themeId === th.id ? "selected" : ""}>${escapeHtml(th.name)}</option>`).join("")}
               </select>
             </div>
-            <div class="grid-3">
-              <div class="field"><label>Nama Tema</label><input value="${escapeHtml((theme && theme.name) || "")}" oninput="updateActiveThemeStyle('name', this.value)" /></div>
-              <div class="field"><label>Warna Aksen</label><input type="color" value="${escapeHtml((theme && theme.accent) || "#10b981")}" oninput="updateActiveThemeStyle('accent', this.value)" style="height:38px;padding:4px;" /></div>
-              <div class="field"><label>Warna Latar</label><input type="color" value="${escapeHtml((theme && theme.bg) || "#ffffff")}" oninput="updateActiveThemeStyle('bg', this.value)" style="height:38px;padding:4px;" /></div>
+            <div class="field">
+              <label>Kategori Undangan</label>
+              <select onchange="updateInvMeta('category', this.value)">
+                ${CATEGORIES.map((c) => `<option ${inv.category === c ? "selected" : ""}>${c}</option>`).join("")}
+              </select>
             </div>
-            ${(() => {
-              const extraList = getThemeExtraFields(theme, inv);
-              const extraVals = (d.extraFields && typeof d.extraFields === "object") ? d.extraFields : {};
-              if (!extraList.length) return `<div class="muted">Tema ini memakai field standar.</div>`;
-              return `<div class="grid-2">${extraList.map((f) => `<div class="field"><label>${escapeHtml(f.label)} <code>${escapeHtml(f.key)}</code></label><input value="${escapeHtml(extraVals[f.key] || "")}" oninput="updateThemeExtraField('${escapeHtml(f.key)}', this.value)" /></div>`).join("")}</div>`;
-            })()}
-          </div>`;
-      } else if (t === "halaman") {
-        tabBody = `
-          <div class="card">
-            <h3>12. Atur 15 Halaman &amp; Background</h3>
-            <div class="page-toggle-list">
-              ${PAGES_DEF.map((p) => {
-                const cfg = (inv.pages && inv.pages[p.key]) || { enabled: true, bgUrl: "" };
-                return `<div class="page-toggle-item" style="align-items:flex-start;">
-                  <div style="flex:1;min-width:0;">
-                    <strong>${p.label}</strong>
-                    <input placeholder="URL BG opsional" value="${escapeHtml(cfg.bgUrl || "")}" style="margin-top:4px;padding:4px 6px;font-size:11px;" oninput="updatePageBg('${p.key}', this.value)" />
-                    <div style="display:flex;align-items:center;gap:4px;margin-top:4px;font-size:10px;color:var(--muted);">
-                      <span>Overlay:</span>
-                      <input type="range" min="0" max="0.9" step="0.05" value="${cfg.overlayOpacity ?? 0.25}" oninput="updatePageOpacity('${p.key}', this.value);this.nextElementSibling.textContent=Math.round(this.value*100)+'%'" style="padding:0;height:14px;flex:1;" />
-                      <span>${Math.round((cfg.overlayOpacity ?? 0.25) * 100)}%</span>
-                    </div>
+            <div class="field">
+              <label>Slug Link Undangan (?u=)</label>
+              <input value="${escapeHtml(inv.slug || "")}" oninput="updateInvMeta('slug', this.value)" placeholder="contoh: simadu-vip-2027" />
+            </div>
+            <div class="field">
+              <label>Nama Tamu Default (?to=)</label>
+              <input value="${escapeHtml(d.guest_name || "")}" oninput="updateInvField('guest_name', this.value)" placeholder="Bapak / Ibu / Saudara" />
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="field">
+              <label>Nama Tema</label>
+              <input value="${escapeHtml((theme && theme.name) || "")}" oninput="updateActiveThemeStyle('name', this.value)" />
+            </div>
+            <div class="field">
+              <label>Warna Aksen</label>
+              <input type="color" value="${escapeHtml((theme && theme.accent) || "#10b981")}" oninput="updateActiveThemeStyle('accent', this.value)" style="height:38px;padding:4px;" />
+            </div>
+            <div class="field">
+              <label>Warna Latar</label>
+              <input type="color" value="${escapeHtml((theme && theme.bg) || "#ffffff")}" oninput="updateActiveThemeStyle('bg', this.value)" style="height:38px;padding:4px;" />
+            </div>
+          </div>
+        </div>
+      `;
+
+      const extraFieldsHtml = extraFields.length
+        ? `
+          <div style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--border);">
+            <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+              <strong style="font-size:12px;color:var(--primary-dark);">Field Otomatis Tema (${extraFields.length} terdeteksi)</strong>
+              <span class="badge badge-ok">data-edit • data-bind • {{placeholder}}</span>
+            </div>
+            <div class="ed-field-grid">
+              ${extraFields.map((f) => {
+                const val = Object.prototype.hasOwnProperty.call(extraVals, f.key) ? extraVals[f.key] : f.sample;
+                return `
+                  <div class="field">
+                    <label>${escapeHtml(f.label)} <span class="muted" style="font-weight:500;">(${escapeHtml(f.source)})</span></label>
+                    ${f.multiline
+                      ? `<textarea oninput="updateThemeExtraField('${escapeHtml(f.key)}', this.value)">${escapeHtml(val || "")}</textarea>`
+                      : `<input value="${escapeHtml(val || "")}" oninput="updateThemeExtraField('${escapeHtml(f.key)}', this.value)" />`
+                    }
                   </div>
-                  <input type="checkbox" ${p.required || cfg.enabled !== false ? "checked" : ""} ${p.required ? "disabled" : ""} onchange="togglePage('${p.key}', this.checked)" style="width:auto;margin-left:6px;" />
-                </div>`;
+                `;
               }).join("")}
             </div>
-          </div>`;
-      }
+          </div>
+        `
+        : "";
+
+      const section2Html = `
+        <div class="ed-sec-card">
+          <div class="ed-sec-head">
+            <div style="display:flex;align-items:center;">
+              <span class="ed-sec-badge">2</span>
+              <div>
+                <h3 style="margin:0;border:0;padding:0;">Isi Undangan (Sesuai Tema Terpilih)</h3>
+                <div class="muted" style="font-size:11px;">Otomatis membaca seluruh field data-edit, data-bind, dan {{placeholder}} • Sinkron langsung ke Live Preview.</div>
+              </div>
+            </div>
+            <span class="badge badge-ok">${scan.editables.length + extraFields.length} Field</span>
+          </div>
+          <div class="ed-field-grid">
+            <div class="field">
+              <label>Judul Undangan</label>
+              <input value="${escapeHtml(inv.title || "")}" oninput="updateInvField('title', this.value)" />
+            </div>
+            <div class="field">
+              <label>Label Kategori Cover</label>
+              <input value="${escapeHtml(d.category_label || "")}" oninput="updateInvField('category_label', this.value)" />
+            </div>
+            <div class="field">
+              <label>${escapeHtml(getCategoryMeta(inv.category).host1Label)}</label>
+              <input value="${escapeHtml(d.host_1 || "")}" oninput="updateInvField('host_1', this.value)" />
+            </div>
+            <div class="field">
+              <label>${escapeHtml(getCategoryMeta(inv.category).host2Label)}</label>
+              <input value="${escapeHtml(d.host_2 || "")}" oninput="updateInvField('host_2', this.value)" />
+            </div>
+            <div class="field">
+              <label>Tanggal &amp; Waktu Acara</label>
+              <input type="datetime-local" value="${escapeHtml(d.event_date || "")}" oninput="updateInvField('event_date', this.value)" />
+            </div>
+            <div class="field">
+              <label>Kontak WhatsApp</label>
+              <input value="${escapeHtml(d.whatsapp_contact || "")}" oninput="updateInvField('whatsapp_contact', this.value)" />
+            </div>
+            <div class="field">
+              <label>Nama Tempat / Gedung</label>
+              <input value="${escapeHtml(d.venue_name || "")}" oninput="updateInvField('venue_name', this.value)" />
+            </div>
+            <div class="field">
+              <label>Dress Code / Susunan Acara</label>
+              <input value="${escapeHtml(d.dress_code || "")}" oninput="updateInvField('dress_code', this.value)" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Alamat Lengkap</label>
+            <input value="${escapeHtml(d.venue_address || "")}" oninput="updateInvField('venue_address', this.value)" />
+          </div>
+          <div class="field">
+            <div class="row" style="justify-content:space-between;margin-bottom:4px;">
+              <label style="margin:0;">Salam Pembuka &amp; Doa</label>
+              <select style="width:auto;padding:4px 8px;font-size:11.5px;" onchange="applyWordingPreset(this.value)">
+                <option value="">-- Pilih Template Kata --</option>
+                ${WORDING_PRESETS.map((w, i) => `<option value="${i}">${escapeHtml(w.label)}</option>`).join("")}
+              </select>
+            </div>
+            <textarea oninput="updateInvField('greeting', this.value)">${escapeHtml(d.greeting || "")}</textarea>
+          </div>
+          <div class="ed-field-grid">
+            <div class="field">
+              <label>Cerita / Catatan Acara</label>
+              <textarea oninput="updateInvField('story', this.value)">${escapeHtml(d.story || "")}</textarea>
+            </div>
+            <div class="field">
+              <label>Turut Mengundang</label>
+              <textarea oninput="updateInvField('cohosts', this.value)">${escapeHtml(d.cohosts || "")}</textarea>
+            </div>
+          </div>
+          <div class="field">
+            <label>Ucapan Penutup</label>
+            <textarea oninput="updateInvField('closing', this.value)">${escapeHtml(d.closing || "")}</textarea>
+          </div>
+          ${extraFieldsHtml}
+        </div>
+      `;
+
+      const section3Html = `
+        <div class="ed-sec-card">
+          <div class="ed-sec-head">
+            <div style="display:flex;align-items:center;">
+              <span class="ed-sec-badge">3</span>
+              <div>
+                <h3 style="margin:0;border:0;padding:0;">Media &amp; Fitur Undangan</h3>
+                <div class="muted" style="font-size:11px;">Panel lipat/accordion agar tetap ringkas: Galeri &amp; Story Love, Amplop Digital, Musik &amp; Auto Scroll, Maps &amp; Streaming, Toggle Halaman.</div>
+              </div>
+            </div>
+          </div>
+
+          <details class="ed-acc" open>
+            <summary><span>Galeri Foto &amp; Story Love (${(d.gallery || []).length}/15 foto • ${(d.storyPhotos || []).length}/6 story)</span><span class="muted">▾</span></summary>
+            <div class="ed-acc-body">
+              <div class="row" style="margin-bottom:8px;">
+                <label class="btn btn-sm" style="margin:0;cursor:pointer;">+ Upload Galeri <input type="file" accept="image/*" style="display:none;" onchange="handlePhotoUpload(this, 'gallery')" /></label>
+                <input id="galleryUrlInput" placeholder="URL foto galeri..." style="flex:1;min-width:140px;padding:6px 10px;font-size:11.5px;" />
+                <button class="btn btn-sm" type="button" onclick="addGalleryUrl()">Tambah</button>
+              </div>
+              ${(d.gallery || []).length ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">${(d.gallery || []).map((src, i) => `
+                <div style="position:relative;width:58px;height:58px;border-radius:8px;overflow:hidden;border:1px solid var(--border);">
+                  <img src="${escapeHtml(src)}" style="width:100%;height:100%;object-fit:cover;" />
+                  <button type="button" onclick="removeGalleryPhoto(${i})" style="position:absolute;top:2px;right:2px;border:0;background:rgba(220,38,38,0.9);color:#fff;width:17px;height:17px;border-radius:50%;font-size:11px;line-height:1;cursor:pointer;padding:0;">×</button>
+                </div>`).join("")}</div>` : ""}
+              <div class="row" style="margin-bottom:8px;">
+                <label class="btn btn-sm" style="margin:0;cursor:pointer;">+ Upload Story Love <input type="file" accept="image/*" style="display:none;" onchange="handlePhotoUpload(this, 'storyPhotos')" /></label>
+                <input id="storyPhotoUrlInput" placeholder="URL foto story love..." style="flex:1;min-width:140px;padding:6px 10px;font-size:11.5px;" />
+                <button class="btn btn-sm" type="button" onclick="addStoryPhotoUrl()">Tambah</button>
+              </div>
+              ${(d.storyPhotos || []).length ? `<div style="display:flex;gap:6px;flex-wrap:wrap;">${(d.storyPhotos || []).map((src, i) => `
+                <div style="position:relative;width:58px;height:58px;border-radius:8px;overflow:hidden;border:1px solid var(--border);">
+                  <img src="${escapeHtml(src)}" style="width:100%;height:100%;object-fit:cover;" />
+                  <button type="button" onclick="removeStoryPhoto(${i})" style="position:absolute;top:2px;right:2px;border:0;background:rgba(220,38,38,0.9);color:#fff;width:17px;height:17px;border-radius:50%;font-size:11px;line-height:1;cursor:pointer;padding:0;">×</button>
+                </div>`).join("")}</div>` : ""}
+            </div>
+          </details>
+
+          <details class="ed-acc">
+            <summary><span>Amplop Digital / Rekening (${(d.accounts || []).length} rekening)</span><span class="muted">▾</span></summary>
+            <div class="ed-acc-body">
+              <div class="field"><label>Catatan QRIS</label><input value="${escapeHtml(d.qrisNote || "")}" oninput="updateInvField('qrisNote', this.value)" /></div>
+              ${(d.accounts || []).map((a, i) => `
+                <div style="display:grid;grid-template-columns:1fr 1.2fr auto;gap:6px;margin-bottom:6px;align-items:center;">
+                  <input placeholder="Bank" value="${escapeHtml(a.bank)}" oninput="updateAccountRow(${i},'bank',this.value)" />
+                  <input placeholder="No. Rekening" value="${escapeHtml(a.number)}" oninput="updateAccountRow(${i},'number',this.value)" />
+                  <button class="btn btn-sm btn-danger" type="button" onclick="removeAccountRow(${i})">Hapus</button>
+                </div>`).join("")}
+              <button class="btn btn-sm" type="button" onclick="addAccountRow()">+ Tambah Rekening</button>
+            </div>
+          </details>
+
+          <details class="ed-acc">
+            <summary><span>Musik (YouTube / MP3) &amp; Auto Scroll</span><span class="muted">▾</span></summary>
+            <div class="ed-acc-body">
+              <div class="field"><label>Link Musik YouTube</label><input value="${escapeHtml(d.musicYoutubeUrl || "")}" oninput="updateInvField('musicYoutubeUrl', this.value)" placeholder="https://youtu.be/..." /></div>
+              <div class="field">
+                <label>Link / Upload MP3 (Prioritas)</label>
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <input value="${escapeHtml(d.musicMp3Url || "")}" oninput="updateInvField('musicMp3Url', this.value)" placeholder="https://.../lagu.mp3" style="flex:1;" />
+                  <label class="btn btn-sm" style="margin:0;cursor:pointer;white-space:nowrap;">Upload MP3<input type="file" accept="audio/mpeg,audio/mp3,.mp3" style="display:none;" onchange="handleMp3FileSelect(this)" /></label>
+                  ${d.musicMp3Url ? `<button type="button" class="btn btn-sm" onclick="updateInvField('musicMp3Url','');renderApp();">✕</button>` : ""}
+                </div>
+              </div>
+              <div class="ed-field-grid">
+                <label style="display:flex;align-items:center;gap:7px;margin:0;"><input type="checkbox" ${d.showMusicWidget !== false ? "checked" : ""} onchange="updateInvField('showMusicWidget', this.checked);renderApp();" style="width:auto;" /> Tampilkan Tombol Musik</label>
+                <label style="display:flex;align-items:center;gap:7px;margin:0;"><input type="checkbox" ${d.autoMusicOnOpen !== false ? "checked" : ""} onchange="updateInvField('autoMusicOnOpen', this.checked);renderApp();" style="width:auto;" /> Auto Play Saat Buka</label>
+                <label style="display:flex;align-items:center;gap:7px;margin:0;"><input type="checkbox" ${d.showAutoScrollWidget !== false ? "checked" : ""} onchange="updateInvField('showAutoScrollWidget', this.checked);renderApp();" style="width:auto;" /> Tampilkan Auto Scroll</label>
+                <label style="display:flex;align-items:center;gap:7px;margin:0;"><input type="checkbox" ${d.autoScrollOnOpen === true ? "checked" : ""} onchange="updateInvField('autoScrollOnOpen', this.checked);renderApp();" style="width:auto;" /> Auto Scroll Saat Buka</label>
+              </div>
+              <div class="field" style="max-width:260px;margin-top:8px;">
+                <label>Kecepatan Auto Scroll (${Number(d.autoScrollSpeed || 1)} / 5)</label>
+                <input type="range" min="1" max="5" step="1" value="${Number(d.autoScrollSpeed || 1)}" oninput="updateInvField('autoScrollSpeed', Number(this.value));this.previousElementSibling.textContent='Kecepatan Auto Scroll ('+this.value+' / 5)';" style="padding:0;" />
+              </div>
+            </div>
+          </details>
+
+          <details class="ed-acc">
+            <summary><span>Google Maps, Live Streaming &amp; Sosmed</span><span class="muted">▾</span></summary>
+            <div class="ed-acc-body">
+              <div class="field"><label>Link / Embed Google Maps</label><input value="${escapeHtml(d.maps_embed_url || "")}" oninput="updateInvField('maps_embed_url', this.value)" placeholder="https://maps.google.com/..." /></div>
+              <div class="field"><label>Catatan Lokasi</label><input value="${escapeHtml(d.maps_note || "")}" oninput="updateInvField('maps_note', this.value)" /></div>
+              <div class="grid-3">
+                <div class="field"><label>YouTube Live</label><input value="${escapeHtml(d.youtube_live_url || "")}" oninput="updateInvField('youtube_live_url', this.value)" /></div>
+                <div class="field"><label>TikTok</label><input value="${escapeHtml(d.tiktok_url || "")}" oninput="updateInvField('tiktok_url', this.value)" /></div>
+                <div class="field"><label>Instagram</label><input value="${escapeHtml(d.instagram_url || "")}" oninput="updateInvField('instagram_url', this.value)" /></div>
+              </div>
+              <label style="display:flex;align-items:center;gap:7px;margin:0;cursor:pointer;">
+                <input type="checkbox" ${d.showGuestLockBadge === true ? "checked" : ""} onchange="updateInvField('showGuestLockBadge', this.checked);renderApp();" style="width:auto;" /> Tampilkan Label "Mode Tamu Terkunci"
+              </label>
+            </div>
+          </details>
+
+          <details class="ed-acc">
+            <summary><span>Toggle Halaman &amp; Background (${PAGES_DEF.length} halaman)</span><span class="muted">▾</span></summary>
+            <div class="ed-acc-body">
+              <div class="page-toggle-list">
+                ${PAGES_DEF.map((p) => {
+                  const cfg = (inv.pages && inv.pages[p.key]) || { enabled: true, bgUrl: "" };
+                  return `<div class="page-toggle-item" style="align-items:flex-start;">
+                    <div style="flex:1;min-width:0;">
+                      <strong>${p.label}</strong>
+                      <input placeholder="URL BG opsional" value="${escapeHtml(cfg.bgUrl || "")}" style="margin-top:4px;padding:4px 6px;font-size:11px;" oninput="updatePageBg('${p.key}', this.value)" />
+                      <div style="display:flex;align-items:center;gap:4px;margin-top:4px;font-size:10px;color:var(--muted);">
+                        <span>Overlay:</span>
+                        <input type="range" min="0" max="0.9" step="0.05" value="${cfg.overlayOpacity ?? 0.25}" oninput="updatePageOpacity('${p.key}', this.value);this.nextElementSibling.textContent=Math.round(this.value*100)+'%'" style="padding:0;height:14px;flex:1;" />
+                        <span>${Math.round((cfg.overlayOpacity ?? 0.25) * 100)}%</span>
+                      </div>
+                    </div>
+                    <input type="checkbox" ${p.required || cfg.enabled !== false ? "checked" : ""} ${p.required ? "disabled" : ""} onchange="togglePage('${p.key}', this.checked)" style="width:auto;margin-left:6px;" />
+                  </div>`;
+                }).join("")}
+              </div>
+            </div>
+          </details>
+        </div>
+      `;
 
       return `
         <div class="card">
           <div class="me-toolbar">
             <div>
-              <h2 style="margin:0;">Master Editor Undangan</h2>
-              <div class="muted">${canAccessAdminPanel() ? `Deteksi: ${scan.pages.length} halaman • ${scan.editables.length} field • ` : ""}Draft tersimpan otomatis • ${getStorageUsageInfo().mb} MB (${getStorageUsageInfo().pct}%)</div>
+              <h2 style="margin:0;">Buat Undangan — Form Ringkas Otomatis</h2>
+              <div class="muted">${canAccessAdminPanel() ? `Deteksi: ${scan.pages.length} halaman • ${scan.editables.length + extraFields.length} field • ` : ""}Draft tersimpan otomatis • ${storageInfo.mb} MB (${storageInfo.pct}%)</div>
             </div>
             <div class="row">
               <button class="btn btn-sm ${EDITOR_PREVIEW_DEVICE==='mobile'?'btn-primary':''}" type="button" onclick="setEditorPreviewDevice('mobile')">Preview HP</button>
@@ -3316,19 +3530,17 @@
               <button class="btn btn-sm btn-primary" type="button" onclick="publishInvitation()">Simpan &amp; Terbitkan</button>
             </div>
           </div>
-          <div class="me-tabs-grid">
-            ${tabs.map(([id, label]) => `<button type="button" class="me-tab-btn ${EDITOR_ACTIVE_TAB===id?'active':''}" onclick="setEditorActiveTab('${id}')">${label}</button>`).join("")}
-          </div>
-          <div class="row" style="margin-top:6px;">
-            <button class="btn btn-sm ${EDITOR_MOBILE_MODE === 'form' ? "btn-primary" : ""}" type="button" onclick="setEditorMobileMode('form')">Form Edit</button>
-            <button class="btn btn-sm ${EDITOR_MOBILE_MODE === 'split' ? "btn-primary" : ""}" type="button" onclick="setEditorMobileMode('split')">Split (Form + Preview)</button>
-            <button class="btn btn-sm ${EDITOR_MOBILE_MODE === 'preview' ? "btn-primary" : ""}" type="button" onclick="setEditorMobileMode('preview')">Live Preview</button>
+          <div class="row" style="margin-top:4px;">
+            <button class="btn btn-sm ${showForm ? "btn-primary" : ""}" type="button" onclick="setEditorMobileMode('form')">Form Edit (3 Bagian)</button>
+            <button class="btn btn-sm ${showPreview ? "btn-primary" : ""}" type="button" onclick="setEditorMobileMode('preview')">Live Preview</button>
           </div>
         </div>
 
         <div class="grid-2">
-          <div id="editorFormPane" style="${showForm ? "" : "display:none;"}">
-            ${tabBody}
+          <div style="${showForm ? "" : "display:none;"}">
+            ${section1Html}
+            ${section2Html}
+            ${section3Html}
           </div>
           <div style="${showPreview ? "" : "display:none;"}">
             <div class="card" style="position:sticky;top:72px;">
@@ -3345,17 +3557,6 @@
         </div>
       `;
     }
-
-
-    nclick="setEditorPreviewDevice('mobile')">✕ Tutup Full Layar</button>
-                <iframe id="editorLiveIframe" style="border:0;border-radius:12px;background:#fff;" sandbox="allow-same-origin allow-scripts allow-downloads allow-modals" srcdoc="${escapeHtml(renderInvitationHtml(inv, theme))}"></iframe>
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
 
     function sanitizeGuestNameForUrl(guestName, fallback = "Tamu Kehormatan") {
       const cleaned = String(guestName || "")
