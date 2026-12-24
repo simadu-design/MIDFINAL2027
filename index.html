@@ -1212,7 +1212,7 @@
     let STATE = loadState();
     window.STATE = STATE;
     let ADMIN_SUBTAB = localStorage.getItem(ADMIN_SUBTAB_KEY) || "dashboard";
-    let EDITOR_MOBILE_MODE = "form";
+    let EDITOR_MOBILE_MODE = "split";
     let EDITOR_PREVIEW_TIMER = null;
     let IMPORT_PREVIEW_TIMER = null;
     let IMPORT_DRAFT_HTML = DEFAULT_THEMES[0].html;
@@ -3043,13 +3043,22 @@
 
     function setEditorActiveTab(tab) {
       EDITOR_ACTIVE_TAB = tab || "sampul";
+      if (EDITOR_MOBILE_MODE === "preview") {
+        EDITOR_MOBILE_MODE = "form";
+      }
       renderApp();
+      setTimeout(() => {
+        const formWrap = document.getElementById("editorFormPane");
+        if (formWrap) formWrap.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }, 60);
     }
 
     function setEditorPreviewDevice(mode) {
       EDITOR_PREVIEW_DEVICE = mode || "mobile";
       if (mode === "full") {
         EDITOR_MOBILE_MODE = "preview";
+      } else if (EDITOR_MOBILE_MODE === "preview" && mode === "mobile") {
+        EDITOR_MOBILE_MODE = "split";
       }
       renderApp();
     }
@@ -3062,25 +3071,13 @@
       saveState();
       renderApp();
       showToast("Form direset ke data contoh kategori " + inv.category + ".");
-    }
-
-    function copyCurrentEditorLink() {
-      const inv = getEditingInv();
-      if (!inv) return;
-      const link = buildGuestShareLink(inv, (inv.data && inv.data.guest_name) || "Tamu Kehormatan");
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(link).catch(() => {});
-      }
-      showToast("Link undangan berhasil disalin!");
-    }
-
     function renderBuatUndangan() {
       const inv = getEditingInv();
       const theme = STATE.themes.find((t) => t.id === inv.themeId) || STATE.themes[0];
       const scan = scanThemeHtml(theme.html);
       const d = inv.data || {};
-      const showForm = EDITOR_MOBILE_MODE === "form";
-      const showPreview = EDITOR_MOBILE_MODE === "preview";
+      const showForm = EDITOR_MOBILE_MODE === "form" || EDITOR_MOBILE_MODE === "split";
+      const showPreview = EDITOR_MOBILE_MODE === "preview" || EDITOR_MOBILE_MODE === "split";
       const tabs = [
         ["sampul", "1. Sampul"],
         ["identitas", "2. Identitas"],
@@ -3323,13 +3320,14 @@
             ${tabs.map(([id, label]) => `<button type="button" class="me-tab-btn ${EDITOR_ACTIVE_TAB===id?'active':''}" onclick="setEditorActiveTab('${id}')">${label}</button>`).join("")}
           </div>
           <div class="row" style="margin-top:6px;">
-            <button class="btn btn-sm ${showForm ? "btn-primary" : ""}" type="button" onclick="setEditorMobileMode('form')">Form Edit</button>
-            <button class="btn btn-sm ${showPreview ? "btn-primary" : ""}" type="button" onclick="setEditorMobileMode('preview')">Live Preview</button>
+            <button class="btn btn-sm ${EDITOR_MOBILE_MODE === 'form' ? "btn-primary" : ""}" type="button" onclick="setEditorMobileMode('form')">Form Edit</button>
+            <button class="btn btn-sm ${EDITOR_MOBILE_MODE === 'split' ? "btn-primary" : ""}" type="button" onclick="setEditorMobileMode('split')">Split (Form + Preview)</button>
+            <button class="btn btn-sm ${EDITOR_MOBILE_MODE === 'preview' ? "btn-primary" : ""}" type="button" onclick="setEditorMobileMode('preview')">Live Preview</button>
           </div>
         </div>
 
         <div class="grid-2">
-          <div style="${showForm ? "" : "display:none;"}">
+          <div id="editorFormPane" style="${showForm ? "" : "display:none;"}">
             ${tabBody}
           </div>
           <div style="${showPreview ? "" : "display:none;"}">
@@ -3340,6 +3338,16 @@
               </div>
               <div class="me-preview-wrap mode-${EDITOR_PREVIEW_DEVICE}">
                 <button class="btn btn-sm btn-danger me-full-close" type="button" onclick="setEditorPreviewDevice('mobile')">✕ Tutup Full Layar</button>
+                <iframe id="editorLiveIframe" style="border:0;border-radius:12px;background:#fff;" sandbox="allow-same-origin allow-scripts allow-downloads allow-modals" srcdoc="${escapeHtml(renderInvitationHtml(inv, theme))}"></iframe>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+
+    nclick="setEditorPreviewDevice('mobile')">✕ Tutup Full Layar</button>
                 <iframe id="editorLiveIframe" style="border:0;border-radius:12px;background:#fff;" sandbox="allow-same-origin allow-scripts allow-downloads allow-modals" srcdoc="${escapeHtml(renderInvitationHtml(inv, theme))}"></iframe>
               </div>
             </div>
