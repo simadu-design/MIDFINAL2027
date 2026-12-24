@@ -10,7 +10,7 @@
   <meta property="og:description" content="Buat undangan digital elegan siap pakai. Trial GRATIS 24 jam atau VIP 90 hari (Rp 69.900). Dilengkapi live preview, RSVP, galeri 15 foto, dan musik YouTube." />
   <meta property="og:image" content="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&amp;fit=crop&amp;w=1200&amp;q=80" />
   <meta name="twitter:card" content="summary_large_image" />
-  <title>SIMADU DIGITAL INVITATION v18.9.6 (Fixed Single-File) &amp; mens creative</title>
+  <title>SIMADU DIGITAL INVITATION v18.9.7 (Fixed Single-File) &amp; mens creative</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -2481,10 +2481,12 @@
       const theme = STATE.themes.find((t) => t.id === themeId);
       if (!inv || !theme) return;
       inv.themeId = theme.id;
+      inv.data = inv.data || {};
+      inv.data.extraFields = {}; // bersihkan sisa field extra tema sebelumnya
       inv.updatedAt = Date.now();
       saveState();
       syncInvitationThemeToCloud(inv);
-      pushLog(`Tema diganti ke "${theme.name}" (data kompatibel dipertahankan).`);
+      pushLog(`Tema diganti ke "${theme.name}" (form otomatis menyesuaikan tema baru).`);
       STATE.activeMenu = "buat";
       renderApp();
       showToast(`Tema "${theme.name}" diterapkan.`);
@@ -3277,16 +3279,9 @@
       const fields = [];
       const seen = new Set();
 
-      const standardKeys = new Set([
-        "category_label", "title", "event_date", "guest_name", "greeting",
-        "host_1", "host_2", "venue_name", "venue_address", "maps_note",
-        "story", "cohosts", "dress_code", "streaming_url", "whatsapp_contact",
-        "closing", "maps_embed_url", "photo_1", "photo_2"
-      ]);
-
       doc.querySelectorAll("[data-edit], [data-bind]").forEach((el) => {
         const key = (el.getAttribute("data-edit") || el.getAttribute("data-bind") || "").trim();
-        if (!key || seen.has(key) || standardKeys.has(key)) return;
+        if (!key || seen.has(key)) return;
         seen.add(key);
         const rawText = (el.tagName === "IMG") ? (el.getAttribute("src") || "") : (el.textContent || "").trim();
         const isLong = el.tagName === "TEXTAREA" || rawText.length > 90;
@@ -3303,7 +3298,7 @@
       const phMatches = html.matchAll(/\{\{([a-zA-Z0-9_]+)\}\}/g);
       for (const m of phMatches) {
         const key = m[1];
-        if (!key || key === "bg" || seen.has(key) || standardKeys.has(key)) continue;
+        if (!key || key === "bg" || seen.has(key)) continue;
         seen.add(key);
         fields.push({
           key,
@@ -3313,20 +3308,6 @@
           multiline: false
         });
       }
-
-      const extra = (inv && inv.data && inv.data.extraFields) || {};
-      Object.keys(extra).forEach((key) => {
-        if (!seen.has(key) && !standardKeys.has(key)) {
-          seen.add(key);
-          fields.push({
-            key,
-            label: key.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
-            source: "extra",
-            sample: String(extra[key] || ""),
-            multiline: String(extra[key] || "").length > 90
-          });
-        }
-      });
 
       return fields;
     }
@@ -3471,18 +3452,9 @@
         `
         : "";
 
-      const section2Html = `
-        <div class="ed-sec-card">
-          <div class="ed-sec-head">
-            <div style="display:flex;align-items:center;">
-              <span class="ed-sec-badge">2</span>
-              <div>
-                <h3 style="margin:0;border:0;padding:0;">Isi Undangan (Sesuai Tema Terpilih)</h3>
-                <div class="muted" style="font-size:11px;">Otomatis membaca seluruh field data-edit, data-bind, dan {{placeholder}} • Sinkron langsung ke Live Preview.</div>
-              </div>
-            </div>
-            <span class="badge badge-ok">${scan.editables.length + extraFields.length} Field</span>
-          </div>
+      const hasThemeFields = extraFields.length > 0;
+
+      const staticFieldsHtml = `
           <div class="ed-field-grid">
             <div class="field">
               <label>Judul Undangan</label>
@@ -3545,7 +3517,21 @@
             <label>Ucapan Penutup</label>
             <textarea oninput="updateInvField('closing', this.value)">${escapeHtml(d.closing || "")}</textarea>
           </div>
-          ${extraFieldsHtml}
+      `;
+
+      const section2Html = `
+        <div class="ed-sec-card">
+          <div class="ed-sec-head">
+            <div style="display:flex;align-items:center;">
+              <span class="ed-sec-badge">2</span>
+              <div>
+                <h3 style="margin:0;border:0;padding:0;">Isi Undangan (${escapeHtml((theme && theme.name) || "Tema Terpilih")})</h3>
+                <div class="muted" style="font-size:11px;">${hasThemeFields ? "Menampilkan murni field dari tema aktif." : "Menggunakan form standar kategori."}</div>
+              </div>
+            </div>
+            <span class="badge badge-ok">${hasThemeFields ? extraFields.length : scan.editables.length} Field</span>
+          </div>
+          ${hasThemeFields ? extraFieldsHtml : staticFieldsHtml}
         </div>
       `;
 
