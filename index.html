@@ -2756,11 +2756,70 @@
       reader.readAsDataURL(file);
     }
 
+    function applyDataToDoc(doc, inv, theme) {
+      const d = (inv && inv.data) || {};
+      const t = theme || (STATE.themes && STATE.themes[0]) || {};
+      const rawEventDate = d.event_date || "-";
+      const formattedEventDate = formatIndonesianEventDate(rawEventDate);
+      const coupleInitials = d.initials || computeCoupleInitials(d, inv.title || d.title);
+      const map = {
+        title: inv.title || d.title || "Judul Acara",
+        category_label: d.category_label || inv.category || "",
+        event_date: formattedEventDate,
+        event_date_raw: rawEventDate,
+        initials: coupleInitials,
+        guest_name: d.guest_name || "Tamu Undangan",
+        greeting: d.greeting || "",
+        host_1: d.host_1 || "",
+        host_2: d.host_2 || "",
+        venue_name: d.venue_name || "",
+        venue_address: d.venue_address || "",
+        maps_note: d.maps_note || "",
+        story: d.story || "",
+        cohosts: d.cohosts || "",
+        dress_code: d.dress_code || "",
+        streaming_url: d.streaming_url || "",
+        whatsapp_contact: d.whatsapp_contact || "",
+        closing: d.closing || "",
+        maps_embed_url: d.maps_embed_url || ""
+      };
+
+      doc.querySelectorAll("[data-edit], [data-bind]").forEach((el) => {
+        const k = (el.getAttribute("data-edit") || el.getAttribute("data-bind") || "").trim();
+        if (!k) return;
+        if (k === "photo_1" && d.gallery && d.gallery[0] && el.tagName === "IMG") {
+          el.src = d.gallery[0];
+        } else if (k === "photo_2" && d.gallery && d.gallery[1] && el.tagName === "IMG") {
+          el.src = d.gallery[1];
+        } else if (Object.prototype.hasOwnProperty.call(map, k)) {
+          if (el.tagName === "INPUT" || el.tagName === "TEXTAREA") el.value = map[k];
+          else el.textContent = map[k];
+        }
+      });
+
+      if (t.bg && doc.body) {
+        doc.body.style.setProperty("--bg", t.bg);
+      }
+    }
+
     function refreshEditorPreview() {
       const inv = getEditingInv();
       const theme = STATE.themes.find((t) => t.id === inv.themeId) || STATE.themes[0];
       const iframe = document.getElementById("editorLiveIframe");
-      if (iframe) iframe.srcdoc = renderInvitationHtml(inv, theme);
+      if (!iframe) return;
+
+      // Update DOM iframe langsung agar semua teks acara sinkron tanpa kedip/macet
+      try {
+        const doc = iframe.contentDocument;
+        if (doc && doc.body && iframe.dataset.themeId === String(theme.id) && iframe.dataset.invId === String(inv.id)) {
+          applyDataToDoc(doc, inv, theme);
+          return;
+        }
+      } catch (_) {}
+
+      iframe.dataset.themeId = String(theme.id);
+      iframe.dataset.invId = String(inv.id);
+      iframe.srcdoc = renderInvitationHtml(inv, theme);
     }
 
     function scheduleEditorPreview() {
