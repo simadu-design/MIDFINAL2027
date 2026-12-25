@@ -1268,6 +1268,7 @@
     let EDITOR_MOBILE_MODE = "form";
     let EDITOR_PREVIEW_TIMER = null;
     let IMPORT_PREVIEW_TIMER = null;
+    let IMPORT_ALLOW_SCRIPTS = false;
     let IMPORT_DRAFT_HTML = DEFAULT_THEMES[0].html;
     let IMPORT_DRAFT_NAME = "";
     let IMPORT_DRAFT_CAT = "Pernikahan";
@@ -4946,12 +4947,49 @@
       r.readAsText(f);
     }
 
+    function sanitizeImportPreviewHtml(rawHtml) {
+      try {
+        const doc = new DOMParser().parseFromString(String(rawHtml || ""), "text/html");
+        doc.querySelectorAll("script, iframe, object, embed").forEach((el) => el.remove());
+        doc.querySelectorAll("*").forEach((el) => {
+          Array.from(el.attributes).forEach((attr) => {
+            if (/^on/i.test(attr.name)) el.removeAttribute(attr.name);
+          });
+        });
+        return "<!DOCTYPE html>\n" + doc.documentElement.outerHTML;
+      } catch (_) {
+        return String(rawHtml || "").replace(/<script\b[\s\S]*?<\/script>/gi, "");
+      }
+    }
+
     function scheduleImportPreview() {
       clearTimeout(IMPORT_PREVIEW_TIMER);
       IMPORT_PREVIEW_TIMER = setTimeout(() => {
         SCANNED_IMPORT_RESULT = scanThemeHtml(IMPORT_DRAFT_HTML);
         const frame = document.getElementById("importSandboxIframe");
-        if (frame) frame.srcdoc = IMPORT_DRAFT_HTML;
+        const badge = document.getElementById("importScriptModeBadge");
+        if (frame) {
+          try {
+            if (IMPORT_ALLOW_SCRIPTS) {
+              frame.setAttribute("sandbox", "allow-scripts allow-forms allow-popups");
+              frame.srcdoc = String(IMPORT_DRAFT_HTML || "");
+              if (badge) {
+                badge.className = "badge badge-warn";
+                badge.textContent = "Script Tema Aktif (Terisolasi)";
+              }
+            } else {
+              frame.setAttribute("sandbox", "allow-forms allow-popups");
+              frame.srcdoc = sanitizeImportPreviewHtml(IMPORT_DRAFT_HTML);
+              if (badge) {
+                badge.className = "badge badge-ok";
+                badge.textContent = "Mode Aman (Tanpa Script)";
+              }
+            }
+          } catch (_) {
+            frame.setAttribute("sandbox", "allow-forms");
+            frame.srcdoc = sanitizeImportPreviewHtml(IMPORT_DRAFT_HTML);
+          }
+        }
         const meta = document.getElementById("importScanMeta");
         if (meta && SCANNED_IMPORT_RESULT) {
           meta.innerHTML = `
@@ -5092,8 +5130,17 @@
                 <span class="badge ${scan.compatible ? "badge-ok" : "badge-warn"}">${scan.compatible ? "Kompatibel" : "Perlu Mapping"}</span>
                 <span class="muted">Halaman: ${scan.pages.length} • Field: ${scan.editables.length} • Placeholder: ${scan.placeholders.length} • Gambar: ${scan.images}</span>
               </div>
-              <label>Live Sandbox Preview</label>
-              <iframe id="importSandboxIframe" class="preview-frame" style="height:430px;" sandbox="allow-same-origin allow-scripts allow-downloads allow-modals" srcdoc="${escapeHtml(IMPORT_DRAFT_HTML)}"></iframe>
+              <div class="row" style="justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                <label style="margin:0;">Live Sandbox Preview</label>
+                <label style="display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;cursor:pointer;margin:0;">
+                  <input type="checkbox" ${IMPORT_ALLOW_SCRIPTS ? "checked" : ""} onchange="IMPORT_ALLOW_SCRIPTS=this.checked;scheduleImportPreview()" />
+                  <span>Jalankan Script Tema (Manual)</span>
+                </label>
+              </div>
+              <div style="margin-bottom:6px;">
+                <span id="importScriptModeBadge" class="badge ${IMPORT_ALLOW_SCRIPTS ? "badge-warn" : "badge-ok"}">${IMPORT_ALLOW_SCRIPTS ? "Script Tema Aktif (Terisolasi)" : "Mode Aman (Tanpa Script)"}</span>
+              </div>
+              <iframe id="importSandboxIframe" class="preview-frame" style="height:430px;" sandbox="${IMPORT_ALLOW_SCRIPTS ? "allow-scripts allow-forms allow-popups" : "allow-forms allow-popups"}" referrerpolicy="no-referrer" srcdoc="${escapeHtml(IMPORT_ALLOW_SCRIPTS ? IMPORT_DRAFT_HTML : sanitizeImportPreviewHtml(IMPORT_DRAFT_HTML))}"></iframe>
             </div>
           </div>
         `;
