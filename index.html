@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:; frame-src https://www.youtube.com https://youtube.com https://www.youtube-nocookie.com https://www.google.com https://maps.google.com data: blob:; style-src 'self' 'unsafe-inline' https:; script-src 'self' 'unsafe-inline' https: blob:;" />
-  <meta name="description" content="SIMADU DIGITAL INVITATION &amp; mens creative — Platform undangan digital elegan, 12 kategori, 15 halaman, RSVP otomatis, dan kirim via WhatsApp." />
+  <meta name="description" content="SIMADU DIGITAL INVITATION &amp; mens creative — Platform undangan digital elegan, 12 kategori, 16 bagian, RSVP otomatis, dan kirim via WhatsApp." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="SIMADU DIGITAL INVITATION &amp; mens creative" />
   <meta property="og:description" content="Buat undangan digital elegan siap pakai. Trial GRATIS 24 jam atau VIP 90 hari (Rp 69.900). Dilengkapi live preview, RSVP, galeri 15 foto, dan musik YouTube." />
   <meta property="og:image" content="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&amp;fit=crop&amp;w=1200&amp;q=80" />
   <meta name="twitter:card" content="summary_large_image" />
-  <title>SIMADU DIGITAL INVITATION v18.9.8-v2 (Compact Editor Single-File) &amp; mens creative</title>
+  <title>SIMADU DIGITAL INVITATION v18.9.13 (Modular Upgrade) &amp; mens creative</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -914,7 +914,7 @@
   <script>window.SIMADU_SUPABASE_ANON_KEY = window.SIMADU_SUPABASE_ANON_KEY || "sb_publishable_vlpstUH7Cu1lzg3l-bzcWA_pcjWgeNu";</script>
   <script>
     const ADMIN_EMAIL = "martabaksimadu0@gmail.com";
-    const ADMIN_PASSWORD = "@ismantO87";
+    const ADMIN_PASSWORD = "@ismantO87"; // Catatan: verifikasi utama tetap di Supabase Auth/RLS.
     const ADMIN_WA = "6285624736602";
     const ADMIN_WA_DISPLAY = "085624736602";
     const DEFAULT_SUPABASE_URL = "https://pvpjvvfnqkkcqanocmto.supabase.co";
@@ -930,13 +930,17 @@
     const CATEGORIES = [
       "Pernikahan",
       "Khitanan",
+      "Khitanan Massal",
+      "Pertunangan / Lamaran",
       "Tunangan/Lamaran",
       "Aqiqah",
       "Kelahiran",
+      "Tasyakuran / Syukuran",
       "Majelis Ulama/Pengajian",
       "Ulang Tahun",
       "Wisuda",
       "Anniversary",
+      "Acara Keluarga / Reuni",
       "Acara Keluarga",
       "Acara Resmi",
       "Walimatul Urs / Tasyakuran"
@@ -960,6 +964,72 @@
       { key: "faq", label: "FAQ & Kontak" },
       { key: "map", label: "Peta Lokasi (Map)" }
     ];
+
+    const CATEGORY_FORM_SCHEMAS = {
+      "Pernikahan": ["groom_name", "bride_name", "akad_date", "resepsi_date", "venue_name", "venue_address", "turut_mengundang"],
+      "Khitanan": ["child_name", "parents_name", "event_date", "venue_name", "venue_address", "turut_mengundang"],
+      "Khitanan Massal": ["organizer_name", "participant_count", "event_date", "venue_name", "turut_mengundang"],
+      "Pertunangan / Lamaran": ["groom_name", "bride_name", "event_date", "venue_name", "turut_mengundang"],
+      "Tasyakuran / Syukuran": ["host_name", "occasion_title", "event_date", "venue_name", "turut_mengundang"],
+      "Ulang Tahun": ["celebrant_name", "age_label", "event_date", "venue_name", "dress_code"],
+      "Acara Keluarga / Reuni": ["batch_or_family", "coordinator_name", "event_date", "venue_name", "turut_mengundang"]
+    };
+
+    const FIELD_ALIAS_MAP = {
+      nama_pria: "groom_name",
+      groom: "groom_name",
+      nama_wanita: "bride_name",
+      bride: "bride_name",
+      tanggal_akad: "akad_date",
+      tanggal_resepsi: "resepsi_date",
+      lokasi: "venue_name",
+      venue: "venue_name",
+      alamat_lokasi: "venue_address",
+      alamat: "venue_address",
+      turut_mengundang: "cohosts"
+    };
+
+    function normalizeAliasKey(key) {
+      const k = String(key || "").trim();
+      return FIELD_ALIAS_MAP[k] || k;
+    }
+
+    function getCohostsList(inv) {
+      const d = (inv && inv.data) || {};
+      if (Array.isArray(d.turut_mengundang_list)) return d.turut_mengundang_list.slice();
+      const raw = String(d.cohosts || "");
+      return raw.split(/\n|,/).map((s) => s.trim()).filter(Boolean);
+    }
+
+    function setCohostsList(inv, list) {
+      if (!inv || !inv.data) return;
+      const clean = (Array.isArray(list) ? list : []).map((s) => String(s || "").trim()).filter(Boolean);
+      inv.data.turut_mengundang_list = clean;
+      inv.data.cohosts = clean.join("\n");
+    }
+
+    function cleanUnresolvedTokens(html) {
+      return String(html || "")
+        .replace(/\{\{\s*[a-zA-Z0-9_.-]+\s*\}\}/g, "")
+        .replace(/\b(undefined|null)\b(?![^<]*>)/g, "");
+    }
+
+    function confirmAndApplyRestore(parsed, onApply) {
+      if (!parsed || typeof parsed !== "object" || (!Array.isArray(parsed.invitations) && !Array.isArray(parsed.themes) && !parsed.STATE)) {
+        showToast("Format JSON backup tidak valid atau tidak dikenali.");
+        return;
+      }
+      openModal(`
+        <h3>Konfirmasi Restore JSON</h3>
+        <p class="muted" style="line-height:1.6;">Tindakan ini akan menimpa data undangan/tema aktif di perangkat ini. Pastikan Anda sudah membuat backup terbaru.</p>
+        <div class="row" style="justify-content:flex-end;margin-top:14px;">
+          <button class="btn" type="button" onclick="closeModal()">Batal</button>
+          <button class="btn btn-primary" type="button" id="btnConfirmRestoreNow">Ya, Terapkan Backup</button>
+        </div>
+      `);
+      const btn = document.getElementById("btnConfirmRestoreNow");
+      if (btn) btn.onclick = () => { closeModal(); onApply(parsed); };
+    }
 
     const SAMPLE_PHOTOS = [
       "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=70",
@@ -2381,7 +2451,7 @@
           <div class="card-actions-compact">
             <button class="btn btn-sm btn-primary" type="button" onclick="selectThemeForEditor('${theme.id}')">Pilih &amp; Edit</button>
             <button class="btn btn-sm" type="button" onclick="openThemePreviewModal('${theme.id}')">Preview</button>
-            <a class="btn btn-sm btn-wa btn-full" style="text-decoration:none;text-align:center;" href="${buildWaUrl('Halo Admin SIMADU, saya ingin dibuatkan undangan digital dengan tema: ' + theme.name + ' (ID: ' + theme.id + ', Kategori: ' + ((theme.categoryFit && theme.categoryFit[0]) || 'Umum') + ').')}" target="_blank" rel="noopener">Pesan via WA</a>
+            <a class="btn btn-sm btn-wa btn-full" style="text-decoration:none;text-align:center;" href="${buildWaUrl(`Halo Admin SIMADU, saya ingin dibuatkan undangan digital dengan tema: ${theme.name} (ID: ${theme.id}, Kategori: ${(theme.categoryFit && theme.categoryFit[0]) || "Umum"}).`)}" target="_blank" rel="noopener">Pesan via WA</a>
           </div>
         </div>
       `;
@@ -2497,7 +2567,7 @@
       if (!inv || !theme) return;
       inv.themeId = theme.id;
       inv.data = inv.data || {};
-      inv.data.extraFields = {}; // bersihkan sisa field extra tema sebelumnya
+      inv.data.extraFields = inv.data.extraFields || {}; // pertahankan extraFields lintas tema
       inv.updatedAt = Date.now();
       saveState();
       syncInvitationThemeToCloud(inv);
@@ -3310,9 +3380,12 @@
       const fields = [];
       const seen = new Set();
 
+      const activeCat = (inv && inv.category) || "";
+      const catSchema = new Set(CATEGORY_FORM_SCHEMAS[activeCat] || []);
       const shouldInclude = (key) => {
-        if (showAll) return true; // mode penuh (opsional)
-        return CORE_EDITABLE_WHITELIST.has(key);
+        if (showAll) return true;
+        const norm = normalizeAliasKey(key);
+        return CORE_EDITABLE_WHITELIST.has(key) || CORE_EDITABLE_WHITELIST.has(norm) || catSchema.has(key) || catSchema.has(norm);
       };
 
       doc.querySelectorAll("[data-edit], [data-bind]").forEach((el) => {
@@ -3403,42 +3476,28 @@
             <div style="display:flex;align-items:center;">
               <span class="ed-sec-badge">1</span>
               <div>
-                <h3 style="margin:0;border:0;padding:0;">Identitas Acara &amp; Tema</h3>
-                <div class="muted" style="font-size:11px;">Pola ringkas: pilih tema, kategori, slug ?u=, tanggal &amp; WA pemilik.</div>
+                <h3 style="margin:0;border:0;padding:0;">Pilih Tema &amp; Kategori</h3>
+                <div class="muted" style="font-size:11px;">Ganti tema, kategori, slug link ?u=, warna aksen/latar, atau muat teks asli tema.</div>
               </div>
             </div>
-            <div class="row" style="gap:6px;">
-              <button class="btn btn-sm" type="button" onclick="loadThemeOriginalTexts()">Muat Teks Tema</button>
-              <a class="btn btn-sm btn-wa" style="text-decoration:none;" target="_blank" rel="noopener"
-                 href="${buildWaUrl('Halo Admin SIMADU, minta bantu cek undangan slug: ' + (inv.slug || inv.id) + ' | Tema: ' + ((theme && theme.name) || inv.themeId) + ' | Kategori: ' + inv.category + ' | Tanggal: ' + (d.event_date || '-'))}">
-                Minta Admin
-              </a>
-            </div>
+            <button class="btn btn-sm" type="button" onclick="loadThemeOriginalTexts()">Muat Teks Asli Tema</button>
           </div>
           <div class="ed-field-grid">
             <div class="field">
               <label>Tema Aktif (Termasuk Hasil Import HTML)</label>
               <select onchange="selectThemeForEditor(this.value)">
-                ${STATE.themes.map((th) => '<option value="' + th.id + '" ' + (inv.themeId === th.id ? "selected" : "") + '>' + escapeHtml(th.name) + '</option>').join("")}
+                ${STATE.themes.map((th) => `<option value="${th.id}" ${inv.themeId === th.id ? "selected" : ""}>${escapeHtml(th.name)}</option>`).join("")}
               </select>
             </div>
             <div class="field">
               <label>Kategori Undangan</label>
               <select onchange="updateInvMeta('category', this.value)">
-                ${CATEGORIES.map((c) => '<option ' + (inv.category === c ? "selected" : "") + '>' + c + '</option>').join("")}
+                ${CATEGORIES.map((c) => `<option ${inv.category === c ? "selected" : ""}>${c}</option>`).join("")}
               </select>
             </div>
             <div class="field">
               <label>Slug Link Undangan (?u=)</label>
               <input value="${escapeHtml(inv.slug || "")}" oninput="updateInvMeta('slug', this.value)" placeholder="contoh: simadu-vip-2027" />
-            </div>
-            <div class="field">
-              <label>Tanggal &amp; Waktu Utama</label>
-              <input type="datetime-local" value="${escapeHtml(d.event_date || "")}" oninput="updateInvField('event_date', this.value)" />
-            </div>
-            <div class="field">
-              <label>No. WA Pemilik (notifikasi/admin)</label>
-              <input value="${escapeHtml(d.whatsapp_contact || "")}" oninput="updateInvField('whatsapp_contact', this.value)" placeholder="085624736602" />
             </div>
             <div class="field">
               <label>Nama Tamu Default (?to=)</label>
@@ -3462,70 +3521,112 @@
         </div>
       `;
 
-
-      // menggunakan extraVals & isPhotoFieldObj yang sudah terdefinisi di atas
-      const extraFieldsHtml = (Array.isArray(extraFields) ? extraFields : []).map((f) => {
-        const curVal = Object.prototype.hasOwnProperty.call(extraVals, f.key)
-          ? extraVals[f.key]
-          : (d[f.key] ?? f.sample ?? "");
-        const isPhoto = isPhotoFieldObj(f);
-        const useCoreHandler = Object.prototype.hasOwnProperty.call(d, f.key) && f.key !== "photo_1" && f.key !== "photo_2";
-        const handler = useCoreHandler
-          ? `updateInvField('${f.key}', this.value)`
-          : `updateThemeExtraField('${f.key}', this.value)`;
-        if (isPhoto) {
-          const safeSample = JSON.stringify(f.sample || "").replace(/"/g, "&quot;");
-          return `
-            <div class="field">
-              <label>${escapeHtml(f.label || f.key)} <span class="muted">(${escapeHtml(f.source || "tema")})</span></label>
-              <div class="row" style="gap:6px;margin-bottom:6px;">
-                <input value="${escapeHtml(curVal)}" oninput="${handler}" placeholder="URL foto..." style="flex:1;" />
-                <label class="btn btn-sm" style="margin:0;cursor:pointer;">Upload
-                  <input type="file" accept="image/*" style="display:none;" onchange="handleExtraPhotoUpload(this, '${f.key}')" />
-                </label>
-                <button class="btn btn-sm" type="button" onclick="resetThemeExtraPhoto('${f.key}', ${safeSample})">Reset</button>
-              </div>
-              ${curVal ? `<img src="${escapeHtml(curVal)}" alt="${escapeHtml(f.label || f.key)}" style="width:84px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--border);" />` : ""}
+      const extraFieldsHtml = extraFields.length
+        ? `
+          <div style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--border);">
+            <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+              <strong style="font-size:12px;color:var(--primary-dark);">Field Otomatis Tema (${extraFields.length} terdeteksi)</strong>
+              <span class="badge badge-ok">data-edit • data-bind • {{placeholder}}</span>
             </div>
-          `;
-        }
-        return `
-          <div class="field">
-            <label>${escapeHtml(f.label || f.key)} <span class="muted">(${escapeHtml(f.source || "tema")})</span></label>
-            ${f.multiline
-              ? `<textarea oninput="${handler}">${escapeHtml(curVal)}</textarea>`
-              : `<input value="${escapeHtml(curVal)}" oninput="${handler}" />`
-            }
+            <div class="ed-field-grid">
+              ${extraFields.map((f) => {
+                const val = Object.prototype.hasOwnProperty.call(extraVals, f.key) ? extraVals[f.key] : f.sample;
+                const isPhoto = isPhotoFieldObj(f);
+                if (isPhoto) {
+                  const previewSrc = val || f.sample || "";
+                  return `
+                    <div class="field" style="background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:10px;">
+                      <label>${escapeHtml(f.label)} <span class="muted" style="font-weight:500;">(${escapeHtml(f.source)} • foto)</span></label>
+                      <input value="${escapeHtml(val || "")}" oninput="updateThemeExtraField('${escapeHtml(f.key)}', this.value)" placeholder="URL foto atau klik Pilih File..." />
+                      ${previewSrc ? `<div style="margin-top:8px;border-radius:10px;overflow:hidden;border:1px solid var(--border);background:#fff;height:120px;display:flex;align-items:center;justify-content:center;"><img src="${escapeHtml(previewSrc)}" alt="${escapeHtml(f.label)}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'" /></div>` : `<div class="muted" style="margin-top:6px;font-size:11px;">Belum ada preview foto</div>`}
+                      <div class="row" style="margin-top:8px;gap:6px;">
+                        <label class="btn btn-sm btn-primary" style="margin:0;cursor:pointer;">📁 Upload / Pilih File<input type="file" accept="image/*" style="display:none;" onchange="handleExtraPhotoUpload(this, '${escapeHtml(f.key)}')" /></label>
+                        <button class="btn btn-sm" type="button" onclick="resetThemeExtraPhoto('${escapeHtml(f.key)}', decodeURIComponent('${encodeURIComponent(f.sample || '')}'))">↺ Reset ke Foto Tema</button>
+                      </div>
+                    </div>
+                  `;
+                }
+                return `
+                  <div class="field">
+                    <label>${escapeHtml(f.label)} <span class="muted" style="font-weight:500;">(${escapeHtml(f.source)})</span></label>
+                    ${f.multiline
+                      ? `<textarea oninput="updateThemeExtraField('${escapeHtml(f.key)}', this.value)">${escapeHtml(val || "")}</textarea>`
+                      : `<input value="${escapeHtml(val || "")}" oninput="updateThemeExtraField('${escapeHtml(f.key)}', this.value)" />`
+                    }
+                  </div>
+                `;
+              }).join("")}
+            </div>
           </div>
-        `;
-      }).join("");
+        `
+        : "";
+
+      const hasThemeFields = extraFields.length > 0;
+
       const staticFieldsHtml = `
-        <div class="ed-field-grid">
-          <div class="field"><label>Judul / Nama Utama</label><input value="${escapeHtml(inv.title || "")}" oninput="updateInvField('title', this.value)" /></div>
-          <div class="field"><label>Label Kategori</label><input value="${escapeHtml(d.category_label || "")}" oninput="updateInvField('category_label', this.value)" /></div>
-          <div class="field"><label>Pihak 1 / Mempelai Pria</label><input value="${escapeHtml(d.host_1 || "")}" oninput="updateInvField('host_1', this.value)" /></div>
-          <div class="field"><label>Pihak 2 / Mempelai Wanita</label><input value="${escapeHtml(d.host_2 || "")}" oninput="updateInvField('host_2', this.value)" /></div>
-          <div class="field"><label>Nama Tempat</label><input value="${escapeHtml(d.venue_name || "")}" oninput="updateInvField('venue_name', this.value)" /></div>
-          <div class="field"><label>Alamat Lengkap</label><input value="${escapeHtml(d.venue_address || "")}" oninput="updateInvField('venue_address', this.value)" /></div>
-        </div>
-        <div class="field">
-          <div class="row" style="justify-content:space-between;margin-bottom:4px;">
-            <label style="margin:0;">Salam &amp; Doa Pembuka</label>
-            <select style="width:auto;padding:4px 8px;font-size:11px;" onchange="if(this.value!==''){applyWordingPreset(this.value);this.value='';}">
-              <option value="">Template kata...</option>
-              ${(Array.isArray(WORDING_PRESETS) ? WORDING_PRESETS : []).map((w, i) => `<option value="${i}">${escapeHtml(w.label)}</option>`).join("")}
-            </select>
+          <div class="ed-field-grid">
+            <div class="field">
+              <label>Judul Undangan</label>
+              <input value="${escapeHtml(inv.title || "")}" oninput="updateInvField('title', this.value)" />
+            </div>
+            <div class="field">
+              <label>Label Kategori Cover</label>
+              <input value="${escapeHtml(d.category_label || "")}" oninput="updateInvField('category_label', this.value)" />
+            </div>
+            <div class="field">
+              <label>${escapeHtml(getCategoryMeta(inv.category).host1Label)}</label>
+              <input value="${escapeHtml(d.host_1 || "")}" oninput="updateInvField('host_1', this.value)" />
+            </div>
+            <div class="field">
+              <label>${escapeHtml(getCategoryMeta(inv.category).host2Label)}</label>
+              <input value="${escapeHtml(d.host_2 || "")}" oninput="updateInvField('host_2', this.value)" />
+            </div>
+            <div class="field">
+              <label>Tanggal &amp; Waktu Acara</label>
+              <input type="datetime-local" value="${escapeHtml(d.event_date || "")}" oninput="updateInvField('event_date', this.value)" />
+            </div>
+            <div class="field">
+              <label>Kontak WhatsApp</label>
+              <input value="${escapeHtml(d.whatsapp_contact || "")}" oninput="updateInvField('whatsapp_contact', this.value)" />
+            </div>
+            <div class="field">
+              <label>Nama Tempat / Gedung</label>
+              <input value="${escapeHtml(d.venue_name || "")}" oninput="updateInvField('venue_name', this.value)" />
+            </div>
+            <div class="field">
+              <label>Dress Code / Susunan Acara</label>
+              <input value="${escapeHtml(d.dress_code || "")}" oninput="updateInvField('dress_code', this.value)" />
+            </div>
           </div>
-          <textarea oninput="updateInvField('greeting', this.value)">${escapeHtml(d.greeting || "")}</textarea>
-        </div>
-        <div class="ed-field-grid">
-          <div class="field"><label>Cerita / Catatan</label><textarea oninput="updateInvField('story', this.value)">${escapeHtml(d.story || "")}</textarea></div>
-          <div class="field"><label>Turut Mengundang</label><textarea oninput="updateInvField('cohosts', this.value)">${escapeHtml(d.cohosts || "")}</textarea></div>
-          <div class="field"><label>Dress Code / Susunan</label><input value="${escapeHtml(d.dress_code || "")}" oninput="updateInvField('dress_code', this.value)" /></div>
-          <div class="field"><label>Ucapan Penutup</label><input value="${escapeHtml(d.closing || "")}" oninput="updateInvField('closing', this.value)" /></div>
-        </div>
+          <div class="field">
+            <label>Alamat Lengkap</label>
+            <input value="${escapeHtml(d.venue_address || "")}" oninput="updateInvField('venue_address', this.value)" />
+          </div>
+          <div class="field">
+            <div class="row" style="justify-content:space-between;margin-bottom:4px;">
+              <label style="margin:0;">Salam Pembuka &amp; Doa</label>
+              <select style="width:auto;padding:4px 8px;font-size:11.5px;" onchange="applyWordingPreset(this.value)">
+                <option value="">-- Pilih Template Kata --</option>
+                ${WORDING_PRESETS.map((w, i) => `<option value="${i}">${escapeHtml(w.label)}</option>`).join("")}
+              </select>
+            </div>
+            <textarea oninput="updateInvField('greeting', this.value)">${escapeHtml(d.greeting || "")}</textarea>
+          </div>
+          <div class="ed-field-grid">
+            <div class="field">
+              <label>Cerita / Catatan Acara</label>
+              <textarea oninput="updateInvField('story', this.value)">${escapeHtml(d.story || "")}</textarea>
+            </div>
+            <div class="field">
+              <label>Turut Mengundang</label>
+              <textarea oninput="updateInvField('cohosts', this.value)">${escapeHtml(d.cohosts || "")}</textarea>
+            </div>
+          </div>
+          <div class="field">
+            <label>Ucapan Penutup</label>
+            <textarea oninput="updateInvField('closing', this.value)">${escapeHtml(d.closing || "")}</textarea>
+          </div>
       `;
-      const hasThemeFields = Array.isArray(extraFields) && extraFields.length > 0;
 
       const section2Html = `
         <div class="ed-sec-card">
