@@ -1144,6 +1144,43 @@
 
 <script>
 const STORAGE_KEY = 'simadu_indoinvite_v2';
+const SESSION_STORAGE_KEY = 'simadu_indoinvite_session_v1';
+
+function normalizeSessionObj(raw) {
+  if (!raw || typeof raw !== 'object') return { role: 'consumer', phone: '', loggedIn: false };
+  const phone = String(raw.phone || '').trim();
+  const norm = phone.replace(/[^0-9]/g, '');
+  if (raw.loggedIn && raw.role === 'admin' && norm === '085624736602') {
+    return { role: 'admin', phone: '085624736602', loggedIn: true, updatedAt: raw.updatedAt || Date.now() };
+  }
+  if (raw.loggedIn && norm) {
+    return { role: 'consumer', phone: phone, loggedIn: true, updatedAt: raw.updatedAt || Date.now() };
+  }
+  return { role: 'consumer', phone: '', loggedIn: false };
+}
+
+function readPersistedSession() {
+  try {
+    const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+    if (raw) {
+      const parsed = normalizeSessionObj(JSON.parse(raw));
+      if (parsed.loggedIn) return parsed;
+    }
+  } catch (e) {}
+  return { role: 'consumer', phone: '', loggedIn: false };
+}
+
+function writePersistedSession(sess) {
+  const norm = normalizeSessionObj(sess);
+  try {
+    if (norm.loggedIn) {
+      localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(norm));
+    } else {
+      localStorage.removeItem(SESSION_STORAGE_KEY);
+    }
+  } catch (e) {}
+  return norm;
+}
 const WA_ADMIN = '6285624736602';
 
 const CATEGORIES_12 = [
@@ -1288,7 +1325,8 @@ function loadState() {
           privacyText: 'Kebijakan Privasi',
           aboutText: 'Tentang Aplikasi',
           copyright: '© 2026 SIMADU DIGITAL INVITATION & mens creative'
-        }, p.footer || {})
+        }, p.footer || {}),
+        session: readPersistedSession().loggedIn ? readPersistedSession() : normalizeSessionObj(p.session)
       };
     }
   } catch (e) {}
@@ -1333,13 +1371,23 @@ function loadState() {
       privacyText: 'Kebijakan Privasi',
       aboutText: 'Tentang Aplikasi',
       copyright: '© 2026 SIMADU DIGITAL INVITATION & mens creative'
-    }
+    },
+    session: readPersistedSession()
   };
 }
 
 function saveState() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-  catch (e) { toast('Penyimpanan penuh (gunakan URL foto atau kompres ukuran gambar).'); } updateStorageMeter();
+  try {
+    const activeSess = readPersistedSession();
+    if (activeSess.loggedIn) {
+      state.session = activeSess;
+    } else if (state.session && state.session.loggedIn) {
+      writePersistedSession(state.session);
+    }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+  catch (e) { toast('Penyimpanan penuh (gunakan URL foto atau kompres ukuran gambar).'); }
+  updateStorageMeter();
 }
 
 function toast(msg) {
@@ -2271,8 +2319,8 @@ function renderPayments() {
 const ADMIN_PHONE = '085624736602';
 function normalizePhone(p) { return String(p || '').replace(/[^0-9]/g, ''); }
 function isAdminSession() {
-  const s = state.session || {};
-  return s.role === 'admin' && normalizePhone(s.phone) === ADMIN_PHONE;
+  const s = readPersistedSession();
+  return !!(s.loggedIn && s.role === 'admin' && normalizePhone(s.phone) === ADMIN_PHONE);
 }
 function applyRoleVisibility() {
   const isAdm = isAdminSession();
@@ -2285,13 +2333,14 @@ function applyRoleVisibility() {
       el.style.display = isAdm ? 'inline-flex' : 'none';
     }
   });
+  const sess = readPersistedSession();
   const badge = document.getElementById('sessionRoleBadge');
   const authBtn = document.getElementById('authBtn');
   if (badge) {
-    badge.textContent = isAdm ? 'Admin (085624736602)' : (state.session?.phone ? `Konsumen (${state.session.phone})` : 'Mode Konsumen');
+    badge.textContent = isAdm ? 'Admin (085624736602)' : (sess.loggedIn && sess.phone ? `Konsumen (${sess.phone})` : 'Mode Konsumen');
   }
   if (authBtn) {
-    authBtn.textContent = state.session?.phone ? 'Keluar' : 'Masuk';
+    authBtn.textContent = sess.loggedIn ? 'Keluar' : 'Masuk';
   }
   if (!isAdm) {
     adminUnlocked = false;
@@ -2338,12 +2387,29 @@ function requestResetPasswordWA(source) {
 }
 
 function openAuthModal() {
-  if (state.session?.phone) {
-    state.session = { role: 'consumer', phone: '' };
+  const sess = readPersistedSession();
+  if (sess.loggedIn) {
+    if (!confirm('Yakin ingin keluar (logout) dari akun ini?')) return;
+    state.session = writePersistedSession({ role: 'consumer', phone: '', loggedIn: false });
     adminUnlocked = false;
     saveState();
-    applyRoleVisibility();
-    toast('Anda telah keluar ke Mode Konsumen.');
+    const persistedSess = readPersistedSession();
+  if (persistedSess.loggedIn) {
+    state.session = persistedSess;
+    if (persistedSess.role === 'admin' && normalizePhone(persistedSess.phone) === ADMIN_PHONE) {
+      adminUnlocked = true;
+      const lockCard = document.getElementById('adminLockCard');
+      const panel = document.getElementById('adminPanelContent');
+      if (lockCard) lockCard.style.display = 'none';
+      if (panel) panel.style.display = 'block';
+      const sbUrlEl = document.getElementById('sb_url');
+      const sbKeyEl = document.getElementById('sb_key');
+      if (sbUrlEl) sbUrlEl.value = state.supabase.url || '';
+      if (sbKeyEl) sbKeyEl.value = state.supabase.key || '';
+    }
+  }
+  applyRoleVisibility();
+    toast('Anda telah keluar dari akun.');
     return;
   }
   const inp = document.getElementById('authPhoneInput');
@@ -2367,7 +2433,7 @@ function submitAuthLogin() {
   if (norm === ADMIN_PHONE) {
     const pin = document.getElementById('authPinInput').value.trim();
     if (pin !== (state.adminPin || '1234')) return toast('PIN Master Admin salah!');
-    state.session = { role: 'admin', phone: ADMIN_PHONE };
+    state.session = writePersistedSession({ role: 'admin', phone: ADMIN_PHONE, loggedIn: true, updatedAt: Date.now() });
     adminUnlocked = true;
     saveState();
     closeAuthModal();
@@ -2378,7 +2444,7 @@ function submitAuthLogin() {
     const pass = (document.getElementById('authPassInput')?.value || '').trim();
     const expected = state.consumerPassword || '1234';
     if (pass !== expected) return toast('Password akun salah! Gunakan Lupa Password jika lupa.');
-    state.session = { role: 'consumer', phone: rawPhone };
+    state.session = writePersistedSession({ role: 'consumer', phone: rawPhone, loggedIn: true, updatedAt: Date.now() });
     adminUnlocked = false;
     if (!state.profile.ownerPhone) state.profile.ownerPhone = rawPhone;
     saveState();
@@ -2628,9 +2694,15 @@ async function supabaseSync(dir) {
       if (!res.ok) throw new Error('HTTP ' + res.status + ' (pastikan tabel simadu_state tersedia & RLS mengizinkan select)');
       const rows = await res.json();
       if (rows && rows[0] && rows[0].data) {
+        const keepSession = readPersistedSession();
         state = Object.assign(state, rows[0].data);
         state.supabase = { url, key };
-        saveState(); populateProfileForm(); renderLivePreview(); renderPayments(); updateHomeSummary(); refreshAdminAll();
+        if (keepSession.loggedIn) {
+          state.session = writePersistedSession(keepSession);
+          if (isAdminSession()) adminUnlocked = true;
+        }
+        saveState();
+        applyRoleVisibility(); populateProfileForm(); renderLivePreview(); renderPayments(); updateHomeSummary(); refreshAdminAll();
         box.textContent = `Tarik data berhasil dari Cloud pada ${new Date().toLocaleTimeString('id-ID')}.`;
         toast('Tarik data Cloud → lokal berhasil!');
       } else {
@@ -2657,7 +2729,19 @@ function importBackupJSON(event) {
   r.onload = function(e) {
     try {
       const parsed = JSON.parse(e.target.result);
-      if (parsed.profile) { state = Object.assign(state, parsed); saveState(); populateProfileForm(); updateHomeSummary(); toast('Backup JSON dipulihkan!'); }
+      if (parsed.profile) {
+        const keepSession = readPersistedSession();
+        state = Object.assign(state, parsed);
+        if (keepSession.loggedIn) {
+          state.session = writePersistedSession(keepSession);
+          if (isAdminSession()) adminUnlocked = true;
+        }
+        saveState();
+        applyRoleVisibility();
+        populateProfileForm();
+        updateHomeSummary();
+        toast('Backup JSON dipulihkan!');
+      }
     } catch (err) { toast('File JSON tidak valid.'); }
   };
   r.readAsText(file);
