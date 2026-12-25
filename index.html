@@ -2686,8 +2686,28 @@ async function supabaseSync5Tables(dir) {
   const upsertHdr = { Prefer: 'resolution=merge-duplicates,return=minimal' };
   const nowIso = new Date().toISOString();
 
+  async function tryPushTable(label, path, rows, fallbackFn) {
+    if (!rows || !rows.length) return `${label}:0`;
+    try {
+      await sbRest(url, key, path, 'POST', rows, upsertHdr);
+      return `${label}:OK(${rows.length})`;
+    } catch (err) {
+      if (fallbackFn) {
+        try {
+          await fallbackFn();
+          return `${label}:FB(${rows.length})`;
+        } catch (err2) {
+          return `${label}:ERR(${err2.message.slice(0, 45)})`;
+        }
+      }
+      return `${label}:ERR(${err.message.slice(0, 45)})`;
+    }
+  }
+
   try {
     if (dir === 'push') {
+      const results = [];
+
       const customThemesRows = (state.customThemes || []).map(t => ({
         id: t.id,
         name: t.name || 'Tema Kustom',
@@ -2696,9 +2716,7 @@ async function supabaseSync5Tables(dir) {
         payload: t,
         updated_at: nowIso
       }));
-      if (customThemesRows.length) {
-        await sbRest(url, key, 'themes?on_conflict=id', 'POST', customThemesRows, upsertHdr);
-      }
+      results.push(await tryPushTable('themes', 'themes?on_conflict=id', customThemesRows));
 
       const invRows = (state.invitations || []).map(inv => ({
         slug: inv.slug,
@@ -2712,22 +2730,22 @@ async function supabaseSync5Tables(dir) {
         data: inv.data || {},
         updated_at: nowIso
       }));
-      if (invRows.length) {
-        await sbRest(url, key, 'invitations?on_conflict=slug', 'POST', invRows, upsertHdr);
-      }
+      results.push(await tryPushTable('invitations', 'invitations?on_conflict=slug', invRows));
 
-      const rsvpRows = (state.rsvps || []).map((r, i) => ({
-        id: r.id || `rsvp_${(state.draft?.slug || 'simadu')}_${i}_${(r.name || 'tamu').slice(0, 12)}`,
-        slug: r.slug || state.draft?.slug || 'simadu-vip-2026',
-        guest_name: r.name || 'Tamu',
-        attendance: r.status || 'Hadir',
-        message: r.msg || '',
-        hidden: !!r.hidden,
-        created_at: r.created_at || nowIso
-      }));
-      if (rsvpRows.length) {
-        await sbRest(url, key, 'rsvps?on_conflict=id', 'POST', rsvpRows, upsertHdr);
-      }
+      const rsvpRows = (state.rsvps || []).map((r, i) => {
+        const rawAtt = r.status || 'Hadir';
+        const att = rawAtt === 'Masih Ragu' ? 'Ragu' : rawAtt;
+        return {
+          id: r.id || `rsvp_${(state.draft?.slug || 'simadu')}_${i}_${(r.name || 'tamu').slice(0, 12)}`,
+          slug: r.slug || state.draft?.slug || 'simadu-vip-2026',
+          guest_name: r.name || 'Tamu',
+          attendance: att,
+          message: r.msg || '',
+          hidden: !!r.hidden,
+          created_at: r.created_at || nowIso
+        };
+      });
+      results.push(await tryPushTable('rsvps', 'rsvps?on_conflict=id', rsvpRows));
 
       const phoneKey = normalizePhone(state.profile?.ownerPhone || state.session?.phone || 'guest_default') || 'guest_default';
       const userRow = {
@@ -2742,7 +2760,7 @@ async function supabaseSync5Tables(dir) {
         password_hash: state.consumerPassword || '1234',
         updated_at: nowIso
       };
-      await sbRest(url, key, 'app_users?on_conflict=phone', 'POST', [userRow], upsertHdr);
+      results.push(await tryPushTable('app_users', 'app_users?on_conflict=phone', [userRow]));
 
       const settingsRows = [
         { key: 'pricing', value: state.pricing || {}, updated_at: nowIso },
@@ -2751,61 +2769,76 @@ async function supabaseSync5Tables(dir) {
         { key: 'payments', value: state.payments || [], updated_at: nowIso },
         { key: 'admin_pin', value: { pin: state.adminPin || '1234' }, updated_at: nowIso }
       ];
-      await sbRest(url, key, 'app_settings?on_conflict=key', 'POST', settingsRows, upsertHdr);
+      results.push(await tryPushTable('app_settings', 'app_settings?on_conflict=key', settingsRows));
 
-      // Keep legacy snapshot in sync as fallback
-      await sbRest(url, key, 'simadu_state?on_conflict=id', 'POST', {
+      const snapStatus = await tryPushTable('simadu_state', 'simadu_state?on_conflict=id', [{
         id: 'simadu_main_state',
         data: state,
         updated_at: nowIso
-      }, upsertHdr).catch(() => {});
+      }]);
+      results.push(snapStatus);
 
-      if (box) box.textContent = `Push 5 tabel berhasil (${customThemesRows.length} tema, ${invRows.length} undangan, ${rsvpRows.length} RSVP) pada ${new Date().toLocaleTimeString('id-ID')}.`;
-      toast('Push 5 tabel Supabase berhasil!');
+      const hasErr = results.some(x => x.includes(':ERR('));
+      if (box) box.textContent = `Push (${new Date().toLocaleTimeString('id-ID')}): ` + results.join(' • ');
+      toast(hasErr ? 'Push selesai dengan catatan — cek detail status.' : 'Push 5 tabel + snapshot berhasil!');
     } else {
-      const [tRows, iRows, rRows, sRows] = await Promise.all([
-        sbRest(url, key, 'themes?is_custom=eq.true&select=payload'),
-        sbRest(url, key, 'invitations?select=*&order=updated_at.desc'),
-        sbRest(url, key, 'rsvps?select=*&order=created_at.desc'),
-        sbRest(url, key, 'app_settings?select=key,value')
-      ]);
-
+      const results = [];
       const keepSession = readPersistedSession();
-      if (Array.isArray(tRows) && tRows.length) {
-        state.customThemes = tRows.map(x => x.payload).filter(Boolean);
-      }
-      if (Array.isArray(iRows) && iRows.length) {
-        state.invitations = iRows.map(x => ({
-          slug: x.slug,
-          title: x.title,
-          category: x.category,
-          themeId: x.theme_id,
-          themeName: x.theme_name,
-          eventDate: x.event_date,
-          active: !!x.active,
-          data: x.data || {}
-        }));
-      }
-      if (Array.isArray(rRows) && rRows.length) {
-        state.rsvps = rRows.map(x => ({
-          id: x.id,
-          slug: x.slug,
-          name: x.guest_name,
-          status: x.attendance,
-          msg: x.message,
-          hidden: !!x.hidden,
-          created_at: x.created_at
-        }));
-      }
-      if (Array.isArray(sRows)) {
-        sRows.forEach(row => {
-          if (row.key === 'pricing' && row.value) state.pricing = Object.assign({}, state.pricing, row.value);
-          if (row.key === 'footer' && row.value) state.footer = Object.assign({}, state.footer, row.value);
-          if (row.key === 'promo' && row.value) state.promo = row.value;
-          if (row.key === 'payments' && Array.isArray(row.value)) state.payments = row.value;
-          if (row.key === 'admin_pin' && row.value?.pin) state.adminPin = String(row.value.pin);
-        });
-      }
+
+      try {
+        const tRows = await sbRest(url, key, 'themes?is_custom=eq.true&select=payload');
+        if (Array.isArray(tRows) && tRows.length) {
+          state.customThemes = tRows.map(x => x.payload).filter(Boolean);
+        }
+        results.push('themes:OK');
+      } catch (e) { results.push('themes:SKIP'); }
+
+      try {
+        const iRows = await sbRest(url, key, 'invitations?select=*&order=updated_at.desc');
+        if (Array.isArray(iRows) && iRows.length) {
+          state.invitations = iRows.map(x => ({
+            slug: x.slug,
+            title: x.title,
+            category: x.category,
+            themeId: x.theme_id,
+            themeName: x.theme_name,
+            eventDate: x.event_date,
+            active: !!x.active,
+            data: x.data || {}
+          }));
+        }
+        results.push('invitations:OK');
+      } catch (e) { results.push('invitations:SKIP'); }
+
+      try {
+        const rRows = await sbRest(url, key, 'rsvps?select=*&order=created_at.desc');
+        if (Array.isArray(rRows) && rRows.length) {
+          state.rsvps = rRows.map(x => ({
+            id: x.id,
+            slug: x.slug,
+            name: x.guest_name,
+            status: x.attendance,
+            msg: x.message,
+            hidden: !!x.hidden,
+            created_at: x.created_at
+          }));
+        }
+        results.push('rsvps:OK');
+      } catch (e) { results.push('rsvps:SKIP'); }
+
+      try {
+        const sRows = await sbRest(url, key, 'app_settings?select=key,value');
+        if (Array.isArray(sRows)) {
+          sRows.forEach(row => {
+            if (row.key === 'pricing' && row.value) state.pricing = Object.assign({}, state.pricing, row.value);
+            if (row.key === 'footer' && row.value) state.footer = Object.assign({}, state.footer, row.value);
+            if (row.key === 'promo' && row.value) state.promo = row.value;
+            if (row.key === 'payments' && Array.isArray(row.value)) state.payments = row.value;
+            if (row.key === 'admin_pin' && row.value?.pin) state.adminPin = String(row.value.pin);
+          });
+        }
+        results.push('app_settings:OK');
+      } catch (e) { results.push('app_settings:SKIP'); }
 
       if (keepSession.loggedIn) {
         state.session = writePersistedSession(keepSession);
@@ -2818,12 +2851,12 @@ async function supabaseSync5Tables(dir) {
       renderPayments();
       updateHomeSummary();
       refreshAdminAll();
-      if (box) box.textContent = `Tarik 5 tabel berhasil pada ${new Date().toLocaleTimeString('id-ID')}.`;
-      toast('Tarik data 5 tabel Supabase berhasil!');
+      if (box) box.textContent = `Tarik (${new Date().toLocaleTimeString('id-ID')}): ` + results.join(' • ');
+      toast('Tarik data Supabase selesai!');
     }
   } catch (err) {
-    if (box) box.textContent = `Sync 5 tabel gagal: ${err.message}`;
-    toast('Sync 5 tabel gagal — cek SQL & RLS Supabase.');
+    if (box) box.textContent = `Sync gagal: ${err.message}`;
+    toast('Sync gagal — cek konfigurasi Supabase.');
   }
 }
 
