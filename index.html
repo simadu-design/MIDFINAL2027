@@ -10,7 +10,7 @@
   <meta property="og:description" content="Buat undangan digital elegan siap pakai. Trial GRATIS 24 jam atau VIP 90 hari (Rp 69.900). Dilengkapi live preview, RSVP, galeri 15 foto, dan musik YouTube." />
   <meta property="og:image" content="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&amp;fit=crop&amp;w=1200&amp;q=80" />
   <meta name="twitter:card" content="summary_large_image" />
-  <title>SIMADU DIGITAL INVITATION v18.9.8 (Fixed Single-File) &amp; mens creative</title>
+  <title>SIMADU DIGITAL INVITATION v18.9.9 (Single-Panel Checkout) &amp; mens creative</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -4431,29 +4431,45 @@
     }
 
     let CHECKOUT_PROOF_URL = "";
+    let PAY_SELECTED_KIND = "vip";
+    let PAY_LAST_RECEIPT = null;
+
+    function selectPaymentKind(kind) {
+      PAY_SELECTED_KIND = kind === "slot" ? "slot" : "vip";
+      renderApp();
+    }
+
+    function copyPaymentAccount(text) {
+      if (!text) return;
+      navigator.clipboard?.writeText(String(text)).catch(() => {});
+      showToast("Nomor rekening disalin: " + text);
+    }
+
     async function handleCheckoutProofUpload(input) {
-      const file = input.files && input.files[0];
+      const file = input && input.files && input.files[0];
       if (!file) return;
-      const sess = SimaduCloud.getSession();
       const setPrev = (url) => {
         CHECKOUT_PROOF_URL = url;
-        const el = document.getElementById("checkoutProofPreview");
-        if (el) el.innerHTML = `<img src="${escapeHtml(url)}" alt="Bukti Bayar" style="max-height:110px;border-radius:8px;border:1px solid var(--border);" />`;
+        const el = document.getElementById("checkoutProofPreview") || document.getElementById("payDirectProofPreview");
+        if (el) el.innerHTML = `<img src="${escapeHtml(url)}" alt="Bukti Bayar" style="max-height:120px;border-radius:8px;border:1px solid var(--border);" />`;
       };
       const reader = new FileReader();
-      reader.onload = () => { setPrev(reader.result); showToast("Bukti bayar (base64) dimuat."); };
+      reader.onload = () => { setPrev(reader.result); showToast("Bukti bayar dimuat."); };
       reader.readAsDataURL(file);
     }
 
     async function confirmCheckoutPayment(payId, item, amount, skipToast) {
-      const note = ((document.getElementById("checkoutSenderNote") || {}).value || "").trim();
+      const noteEl = document.getElementById("payDirectSenderNote") || document.getElementById("checkoutSenderNote");
+      const note = ((noteEl && noteEl.value) || "").trim();
       const proofUrl = CHECKOUT_PROOF_URL || "";
       const exists = STATE.payments.some((p) => p.id === payId || p.code === payId);
       let cloudSaved = false;
       let cloudErrMsg = "";
+      let statusLabel = "pending";
+
       if (!exists) {
         const activeInv = getEditingInv();
-        const sess = SimaduCloud.getSession();
+        const sess = (typeof SimaduCloud !== "undefined" && SimaduCloud.getSession) ? SimaduCloud.getSession() : null;
         const userEmail = (STATE.currentUserEmail || (STATE.user && STATE.user.email) || "tamu@simadu.id");
         const payRow = {
           id: payId,
@@ -4470,7 +4486,8 @@
         STATE.payments.unshift(payRow);
         saveState();
         pushLog(`Pengajuan ${item} (${formatRp(amount)}) dibuat.`);
-        if (SimaduCloud.isReady() && sess && sess.user) {
+
+        if (typeof SimaduCloud !== "undefined" && SimaduCloud.isReady() && sess && sess.user) {
           try {
             const payload = {
               code: payId,
@@ -4489,18 +4506,21 @@
               payRow.code = created.code || payId;
               payRow.localOnly = false;
               cloudSaved = true;
+              statusLabel = "Terkirim ke Cloud (Menunggu Verifikasi)";
               saveState(true);
               pushLog(`Pengajuan ${payRow.code} berhasil masuk ke Cloud Supabase.`);
             }
           } catch (e) {
             cloudErrMsg = (e && e.message) || String(e);
             payRow.syncError = cloudErrMsg;
+            statusLabel = "Antrean Lokal (Gagal Kirim Cloud)";
             saveState(true);
             pushLog("Gagal kirim payment ke Supabase: " + cloudErrMsg);
           }
-        } else if (SimaduCloud.isReady() && (!sess || !sess.user)) {
+        } else {
           cloudErrMsg = "Belum login sesi Supabase Auth — masuk antrean kirim otomatis.";
           payRow.syncError = cloudErrMsg;
+          statusLabel = "Antrean Lokal (Login untuk Sync Cloud)";
           try {
             const qKey = "SIMADU_PENDING_PAYMENTS";
             const q = JSON.parse(localStorage.getItem(qKey) || "[]");
@@ -4520,14 +4540,33 @@
           } catch (_) {}
           saveState(true);
         }
+
+        PAY_LAST_RECEIPT = { code: payRow.code, item, amount, statusLabel, note };
       }
+
       CHECKOUT_PROOF_URL = "";
-      closeModal();
+      const mb = document.getElementById("modalBackdrop");
+      if (mb && mb.style.display === "flex") closeModal();
       renderApp();
       if (!skipToast) {
         if (cloudSaved) showToast("✓ Permintaan aktivasi terkirim ke Admin (Cloud).");
         else if (cloudErrMsg) showToast("Tersimpan di antrean & akan otomatis dikirim saat sesi Cloud aktif.");
-        else showToast("Konfirmasi pembayaran dicatat. Silakan kirim bukti ke WA Admin.");
+        else showToast("Konfirmasi pembayaran dicatat.");
+      }
+    }
+
+    function submitDirectPayment(openWaAfter = false) {
+      const isSlot = PAY_SELECTED_KIND === "slot";
+      const label = isSlot ? "Tambah Slot Link Baru" : "Aktivasi / Upgrade VIP 90 Hari";
+      const amount = isSlot ? Number(STATE.pricing.slotPrice || 69900) : Number(STATE.pricing.vipPrice || 69900);
+      const payId = "PAY-" + Date.now().toString().slice(-4);
+      const inv = getEditingInv();
+      const note = ((document.getElementById("payDirectSenderNote") || {}).value || "").trim();
+      const waText = `Halo Admin SIMADU, saya ingin konfirmasi ${label} (${formatRp(amount)}) untuk undangan "${(inv && inv.title) || "-"}" dengan ID ${payId}${note ? ` (${note})` : ""}.`;
+
+      confirmCheckoutPayment(payId, label, amount, openWaAfter);
+      if (openWaAfter) {
+        window.open(buildWaUrl(waText), "_blank", "noopener");
       }
     }
 
@@ -4618,32 +4657,96 @@
 
     function renderPembayaran() {
       ensureAdminPayment();
-      const accList = STATE.adminPayment.accounts.map((a) =>
-        `<li><strong>${escapeHtml(a.bank)}</strong>: <code>${escapeHtml(a.number)}</code> (a.n. ${escapeHtml(a.holder)})</li>`
-      ).join("") || "<li>Belum diatur admin</li>";
+      const inv = getEditingInv();
+      const slotInfo = getEffectiveUserSlotInfo();
+      const isSlot = PAY_SELECTED_KIND === "slot";
+      const selectedLabel = isSlot ? "Tambah Slot Link Baru" : "Aktivasi / Upgrade VIP 90 Hari";
+      const selectedAmount = isSlot ? Number(STATE.pricing.slotPrice || 69900) : Number(STATE.pricing.vipPrice || 69900);
+      const sess = (typeof SimaduCloud !== "undefined" && SimaduCloud.getSession) ? SimaduCloud.getSession() : null;
+      const cloudReady = Boolean(sess && sess.user);
+
+      const accList = STATE.adminPayment.accounts.map((a) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--border);border-radius:10px;padding:8px 10px;background:#f7fdf9;margin-bottom:6px;font-size:12px;">
+          <div>
+            <strong>${escapeHtml(a.bank)}</strong> • <code>${escapeHtml(a.number)}</code>
+            <div class="muted" style="font-size:11px;">a.n. ${escapeHtml(a.holder)}</div>
+          </div>
+          <button class="btn btn-sm" type="button" onclick="copyPaymentAccount('${escapeHtml(a.number)}')">Salin</button>
+        </div>
+      `).join("") || `<div class="muted">Belum ada rekening admin. Hubungi WA ${ADMIN_WA_DISPLAY}.</div>`;
+
+      const draftWaText = `Halo Admin SIMADU, saya ingin konfirmasi ${selectedLabel} (${formatRp(selectedAmount)}) untuk undangan "${(inv && inv.title) || "-"}".`;
+
       return `
         <div class="card">
-          <h2>Pembayaran &amp; Aktivasi via WhatsApp Admin</h2>
-          <p class="muted">Semua pembelian &amp; konfirmasi pembayaran diarahkan ke WhatsApp Admin: <strong>${ADMIN_WA_DISPLAY}</strong>.</p>
+          <div class="row" style="justify-content:space-between;margin-bottom:6px;">
+            <div>
+              <h2 style="margin:0;">Pembayaran &amp; Aktivasi</h2>
+              <div class="muted">Satu panel untuk pilih paket, transfer/QRIS, upload bukti, dan konfirmasi WA Admin (<strong>${ADMIN_WA_DISPLAY}</strong>).</div>
+            </div>
+            <span class="badge ${cloudReady ? "badge-ok" : "badge-warn"}">${cloudReady ? "Sync Cloud Aktif" : "Antrean Lokal"}</span>
+          </div>
+
+          <div class="guide-box" style="margin-bottom:12px;background:#f8fafc;">
+            <div class="row" style="justify-content:space-between;">
+              <div>
+                <div style="font-size:12px;">Undangan aktif: <strong>${escapeHtml((inv && inv.title) || "-")}</strong></div>
+                <div class="muted" style="font-size:11px;">Paket saat ini: <strong>${escapeHtml(slotInfo.planLabel)}</strong> • Slot: <strong>${slotInfo.isAdmin ? "Unlimited" : `${slotInfo.invCount}/${slotInfo.activeSlots}`}</strong></div>
+              </div>
+              <div class="row">
+                <button class="btn btn-sm ${!isSlot ? "btn-primary" : ""}" type="button" onclick="selectPaymentKind('vip')">VIP 90 Hari (${formatRp(STATE.pricing.vipPrice)})</button>
+                <button class="btn btn-sm ${isSlot ? "btn-primary" : ""}" type="button" onclick="selectPaymentKind('slot')">Tambah Slot (${formatRp(STATE.pricing.slotPrice)})</button>
+              </div>
+            </div>
+          </div>
+
+          ${PAY_LAST_RECEIPT ? `
+            <div class="card" style="background:#ecfdf5;border-color:#a7f3d0;margin-bottom:12px;">
+              <div class="row" style="justify-content:space-between;">
+                <div>
+                  <strong>Order Tercatat: <code>${escapeHtml(PAY_LAST_RECEIPT.code)}</code></strong>
+                  <div class="muted">${escapeHtml(PAY_LAST_RECEIPT.item)} • <strong>${formatRp(PAY_LAST_RECEIPT.amount)}</strong></div>
+                </div>
+                <span class="badge badge-ok">${escapeHtml(PAY_LAST_RECEIPT.statusLabel)}</span>
+              </div>
+            </div>
+          ` : ""}
+
           <div class="grid-2" style="margin-bottom:12px;">
             <div class="guide-box">
-              <h4>Rekening Tujuan Admin</h4>
-              <ul style="margin:0;padding-left:16px;font-size:12px;">${accList}</ul>
+              <h4>1. Rekening &amp; QRIS Admin</h4>
+              ${accList}
+              <div style="border:1px solid var(--border);border-radius:10px;padding:8px 10px;background:#fff;">
+                <div style="font-size:11.5px;font-weight:700;">${escapeHtml(STATE.adminPayment.qrisLabel || "QRIS Admin")}</div>
+                ${STATE.adminPayment.qrisImageUrl
+                  ? `<img src="${escapeHtml(STATE.adminPayment.qrisImageUrl)}" alt="QRIS Admin" style="width:100%;max-height:150px;object-fit:contain;margin-top:6px;border-radius:8px;border:1px solid var(--border);" />`
+                  : `<div class="muted" style="font-size:11px;margin-top:4px;">Scan QRIS pada konfirmasi WA jika gambar belum diunggah.</div>`
+                }
+              </div>
             </div>
+
             <div class="guide-box">
-              <h4>QRIS Admin</h4>
-              <div class="muted" style="font-size:12px;">${escapeHtml(STATE.adminPayment.qrisLabel || "QRIS Admin")}</div>
-              ${STATE.adminPayment.qrisImageUrl ? `<img src="${escapeHtml(STATE.adminPayment.qrisImageUrl)}" alt="QRIS Admin" style="max-height:130px;margin-top:6px;border-radius:8px;border:1px solid var(--border);" />` : ""}
+              <h4>2. Konfirmasi Pembayaran (${escapeHtml(selectedLabel)})</h4>
+              <div class="muted" style="margin-bottom:8px;">Nominal: <strong style="color:var(--primary-dark);">${formatRp(selectedAmount)}</strong></div>
+              <div class="field">
+                <label>Nama Pengirim / Catatan (Opsional)</label>
+                <input id="payDirectSenderNote" placeholder="Contoh: Transfer BCA a.n. Budi" />
+              </div>
+              <div class="field">
+                <label>Bukti Transfer / QRIS (Opsional)</label>
+                <input type="file" accept="image/*" onchange="handleCheckoutProofUpload(this)" />
+                <div id="payDirectProofPreview" style="margin-top:6px;"></div>
+              </div>
+              <div class="row">
+                <button class="btn btn-primary" type="button" onclick="submitDirectPayment(false)">Catat Pembayaran</button>
+                <button class="btn btn-wa" type="button" onclick="submitDirectPayment(true)">Catat &amp; Kirim WA</button>
+                <a class="btn btn-sm" style="text-decoration:none;" target="_blank" rel="noopener" href="${buildWaUrl(draftWaText)}">Chat WA Saja</a>
+              </div>
+              ${!cloudReady ? `<div class="muted" style="margin-top:8px;font-size:11px;">Catatan: belum login Cloud. Pengajuan masuk antrean lokal dan otomatis terkirim saat login di menu <strong>Profil/Akun</strong>.</div>` : ""}
             </div>
           </div>
-          <p class="muted">
-            Harga VIP 90 Hari: <strong>${formatRp(STATE.pricing.vipPrice)}</strong> •
-            Harga Slot Link Tambahan: <strong>${formatRp(STATE.pricing.slotPrice)}</strong>
-          </p>
-          <div class="row" style="margin-bottom:12px;">
-            <button class="btn btn-primary" type="button" onclick="openCheckoutModal('vip')">Aktivasi VIP 90 Hari (${formatRp(STATE.pricing.vipPrice)})</button>
-            <button class="btn btn-wa" type="button" onclick="openCheckoutModal('slot')">Tambah Slot Link Baru (${formatRp(STATE.pricing.slotPrice)})</button>
-          </div>
+
+          <h3 style="margin-top:4px;">Riwayat Pembayaran</h3>
           <div class="table-wrap">
             <table>
               <thead><tr><th>ID</th><th>Paket</th><th>Nominal</th><th>Status</th><th>Aksi</th></tr></thead>
