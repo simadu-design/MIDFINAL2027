@@ -2877,7 +2877,7 @@
       const l = String(f.label || "").toLowerCase();
       const s = String(f.sample || "").trim();
       if (f.tagName === "IMG" || f.type === "image" || f.isImage) return true;
-      if (/^(photo|foto|img|image|gallery|galeri|cover|sampul|avatar|bride|groom|mempelai)/.test(k)) return true;
+      if (/(^|_)(photo|foto|img|image|gallery|galeri|cover|sampul|avatar)(_|$)/.test(k)) return true;
       if (/(foto|photo|gambar|sampul|galeri)/.test(l)) return true;
       if (/^https?:\/\/.+\.(jpg|jpeg|png|webp|gif)(\?.*)?$/i.test(s) || /^data:image\//i.test(s)) return true;
       return false;
@@ -3250,6 +3250,9 @@
     function setEditorMobileMode(mode) {
       EDITOR_MOBILE_MODE = mode;
       renderApp();
+      if (mode === "preview") {
+        setTimeout(refreshEditorPreview, 60);
+      }
     }
 
     async function publishInvitation() {
@@ -3345,6 +3348,29 @@
       // Foto Inti
       "cover_photo", "groom_photo", "bride_photo", "photo_1", "photo_2"
     ]);
+
+    let SHOW_ADVANCED_THEME_FIELDS = false;
+
+    function isTechnicalOrNoiseField(key, label) {
+      const k = String(key || "").trim().toLowerCase();
+      const l = String(label || "").trim().toLowerCase();
+      if (!k) return true;
+      if (/^pagestyles\./.test(k) || /(bgcolor|opacity|dateiso|timezone|countdownenabled|^enabled$)/.test(k)) return true;
+      if (/^(media\.)?gallery[._-]?\d+$/.test(k)) return true;
+      if (/(warna latar|transparansi latar|date iso|timezone|countdown enabled)/.test(l)) return true;
+      return false;
+    }
+
+    function getConsumerThemeFields(theme, inv) {
+      const all = scanThemeAllFields(theme, inv, false);
+      const existing = (inv && inv.data && inv.data.extraFields) || {};
+      return all.filter((f) => {
+        if (isTechnicalOrNoiseField(f.key, f.label)) return false;
+        if (CORE_EDITABLE_WHITELIST.has(f.key)) return true;
+        const hasValue = Object.prototype.hasOwnProperty.call(existing, f.key) && String(existing[f.key] || "").trim() !== "";
+        return hasValue || f.required;
+      });
+    }
 
 
     // Skema form universal per kategori. Field ini menjadi form dasar meskipun
@@ -3612,7 +3638,10 @@
       const inv = getEditingInv();
       const theme = STATE.themes.find((t) => t.id === inv.themeId) || STATE.themes[0];
       const scan = scanThemeHtml(theme.html);
-      const extraFields = scanThemeAllFields(theme, inv, true);
+      const isAdminMode = canAccessAdminPanel();
+      const extraFields = (isAdminMode && SHOW_ADVANCED_THEME_FIELDS)
+        ? scanThemeAllFields(theme, inv, true).filter((f) => !isTechnicalOrNoiseField(f.key, f.label))
+        : getConsumerThemeFields(theme, inv);
       const d = inv.data || {};
       const extraVals = (d.extraFields && typeof d.extraFields === "object") ? d.extraFields : {};
       const showForm = EDITOR_MOBILE_MODE === "form";
@@ -3791,7 +3820,10 @@
                 <div class="muted" style="font-size:11px;">${hasThemeFields ? "Menampilkan murni field dari tema aktif." : "Menggunakan form standar kategori."}</div>
               </div>
             </div>
-            <span class="badge badge-ok">${hasThemeFields ? extraFields.length : scan.editables.length} Field</span>
+            <div class="row" style="gap:6px;">
+              ${isAdminMode ? `<button class="btn btn-sm" type="button" onclick="SHOW_ADVANCED_THEME_FIELDS=!SHOW_ADVANCED_THEME_FIELDS;renderApp();">${SHOW_ADVANCED_THEME_FIELDS ? "Sembunyikan Field Teknis" : "Field Teknis Tema"}</button>` : ""}
+              <span class="badge badge-ok">${hasThemeFields ? extraFields.length : scan.editables.length} Field</span>
+            </div>
           </div>
           ${hasThemeFields ? extraFieldsHtml : staticFieldsHtml}
         </div>
@@ -3952,7 +3984,7 @@
               </div>
               <div class="me-preview-wrap mode-${EDITOR_PREVIEW_DEVICE}">
                 <button class="btn btn-sm btn-danger me-full-close" type="button" onclick="setEditorPreviewDevice('mobile')">✕ Tutup Full Layar</button>
-                <iframe id="editorLiveIframe" style="border:0;border-radius:12px;background:#fff;" sandbox="allow-same-origin allow-scripts allow-downloads allow-modals" srcdoc="${escapeHtml(renderInvitationHtml(inv, theme))}"></iframe>
+                <iframe id="editorLiveIframe" style="border:0;border-radius:12px;background:#fff;" sandbox="allow-same-origin allow-scripts allow-downloads allow-modals"></iframe>
               </div>
             </div>
           </div>
@@ -5522,7 +5554,10 @@
         const root = document.getElementById("appRoot");
         if (!root) return;
         if (STATE.activeMenu === "beranda") root.innerHTML = renderBeranda();
-        else if (STATE.activeMenu === "buat") root.innerHTML = renderBuatUndangan();
+        else if (STATE.activeMenu === "buat") {
+          root.innerHTML = renderBuatUndangan();
+          if (EDITOR_MOBILE_MODE === "preview") setTimeout(refreshEditorPreview, 60);
+        }
         else if (STATE.activeMenu === "undanganku") root.innerHTML = renderUndanganku();
         else if (STATE.activeMenu === "profil") root.innerHTML = renderProfil();
         else if (STATE.activeMenu === "pembayaran") root.innerHTML = renderPembayaran();
