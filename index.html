@@ -925,8 +925,8 @@
           </div>
           <div class="pill-row" style="margin-bottom:10px;">
             <button class="btn btn-primary btn-sm" onclick="saveAndTestSupabase()">Periksa Koneksi</button>
-            <button class="btn btn-sm" onclick="supabaseSync('push')">⬆️ Push Data (Lokal → Cloud)</button>
-            <button class="btn btn-sm" onclick="supabaseSync('pull')">⬇️ Tarik Data (Cloud → Lokal)</button>
+            <button class="btn btn-sm" onclick="supabaseSync5Tables('push')">⬆️ Push Data (Lokal → Cloud)</button>
+            <button class="btn btn-sm" onclick="supabaseSync5Tables('pull')">⬇️ Tarik Data (Cloud → Lokal)</button>
           </div>
           <div class="info-box" id="sbStatusBox">Status: Menunggu pengecekan koneksi Supabase.</div>
         </div>
@@ -2393,22 +2393,7 @@ function openAuthModal() {
     state.session = writePersistedSession({ role: 'consumer', phone: '', loggedIn: false });
     adminUnlocked = false;
     saveState();
-    const persistedSess = readPersistedSession();
-  if (persistedSess.loggedIn) {
-    state.session = persistedSess;
-    if (persistedSess.role === 'admin' && normalizePhone(persistedSess.phone) === ADMIN_PHONE) {
-      adminUnlocked = true;
-      const lockCard = document.getElementById('adminLockCard');
-      const panel = document.getElementById('adminPanelContent');
-      if (lockCard) lockCard.style.display = 'none';
-      if (panel) panel.style.display = 'block';
-      const sbUrlEl = document.getElementById('sb_url');
-      const sbKeyEl = document.getElementById('sb_key');
-      if (sbUrlEl) sbUrlEl.value = state.supabase.url || '';
-      if (sbKeyEl) sbKeyEl.value = state.supabase.key || '';
-    }
-  }
-  applyRoleVisibility();
+applyRoleVisibility();
     toast('Anda telah keluar dari akun.');
     return;
   }
@@ -2652,22 +2637,193 @@ async function saveAndTestSupabase() {
   }
   badge.textContent = 'Mengecek...'; badge.className = 'badge badge-warn';
   try {
-    const res = await fetch(`${state.supabase.url}/rest/v1/`, {
+    const res = await fetch(`${state.supabase.url}/rest/v1/simadu_state?select=id&limit=1`, {
       headers: buildSupabaseHeaders(state.supabase.key)
     });
-    if (res.ok || res.status === 200) {
+    if (res.ok) {
       badge.textContent = 'Terhubung'; badge.className = 'badge';
       box.textContent = `Status: Terhubung ke Supabase (${state.supabase.url}) • Cek: ${new Date().toLocaleTimeString('id-ID')} • Lokal: ${state.invitations.length} undangan, ${state.payments.length} pembayaran, ${state.rsvps.length} RSVP.`;
       toast('Koneksi Supabase berhasil!');
-    } else {
+    } else if (res.status === 401 || res.status === 403) {
       badge.textContent = 'Perlu Cek RLS'; badge.className = 'badge badge-warn';
-      box.textContent = `Respons HTTP ${res.status} dari Supabase. Pastikan URL, Publishable Key, dan tabel/RLS sudah aktif.`;
+      box.textContent = `Respons HTTP ${res.status} pada simadu_state. Periksa Key/Publishable Key dan policy RLS untuk role anon.`;
+      toast('Perlu cek Key/RLS (HTTP ' + res.status + ').');
+    } else {
+      badge.textContent = 'Perlu Cek Tabel'; badge.className = 'badge badge-warn';
+      box.textContent = `Respons HTTP ${res.status} dari Supabase. Pastikan tabel simadu_state sudah ada.`;
       toast('Konfigurasi tersimpan (HTTP ' + res.status + ').');
     }
   } catch (err) {
     badge.textContent = 'Offline / Error'; badge.className = 'badge badge-danger';
     box.textContent = `Gagal menghubungi Supabase: ${err.message}. Konfigurasi tetap tersimpan di perangkat.`;
     toast('Gagal menghubungi server Supabase.');
+  }
+}
+
+async function sbRest(url, key, path, method = 'GET', body = null, extraHeaders = {}) {
+  const headers = buildSupabaseHeaders(key, Object.assign({
+    'Content-Type': 'application/json'
+  }, extraHeaders));
+  const res = await fetch(`${url}/rest/v1/${path}`, {
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : undefined
+  });
+  if (!res.ok) {
+    const txt = await res.text().catch(() => '');
+    throw new Error(`${path} -> HTTP ${res.status} ${txt.slice(0, 120)}`);
+  }
+  if (res.status === 204) return null;
+  const ct = res.headers.get('content-type') || '';
+  return ct.includes('application/json') ? res.json() : null;
+}
+
+async function supabaseSync5Tables(dir) {
+  const url = (state.supabase?.url || '').replace(/\/$/, '');
+  const key = state.supabase?.key || '';
+  if (!url || !key) return toast('Isi Supabase URL & Key dulu.');
+  const box = document.getElementById('sbStatusBox');
+  const upsertHdr = { Prefer: 'resolution=merge-duplicates,return=minimal' };
+  const nowIso = new Date().toISOString();
+
+  try {
+    if (dir === 'push') {
+      const customThemesRows = (state.customThemes || []).map(t => ({
+        id: t.id,
+        name: t.name || 'Tema Kustom',
+        category: t.category || 'Pernikahan',
+        is_custom: true,
+        payload: t,
+        updated_at: nowIso
+      }));
+      if (customThemesRows.length) {
+        await sbRest(url, key, 'themes?on_conflict=id', 'POST', customThemesRows, upsertHdr);
+      }
+
+      const invRows = (state.invitations || []).map(inv => ({
+        slug: inv.slug,
+        owner_phone: (inv.data?.ownerPhone || state.profile?.ownerPhone || '').trim(),
+        title: inv.title || '',
+        category: inv.category || state.profile?.category || 'Pernikahan',
+        theme_id: inv.themeId || state.draft?.themeId || 'royal-ivory-gold',
+        theme_name: inv.themeName || '',
+        event_date: inv.eventDate || '',
+        active: !!inv.active,
+        data: inv.data || {},
+        updated_at: nowIso
+      }));
+      if (invRows.length) {
+        await sbRest(url, key, 'invitations?on_conflict=slug', 'POST', invRows, upsertHdr);
+      }
+
+      const rsvpRows = (state.rsvps || []).map((r, i) => ({
+        id: r.id || `rsvp_${(state.draft?.slug || 'simadu')}_${i}_${(r.name || 'tamu').slice(0, 12)}`,
+        slug: r.slug || state.draft?.slug || 'simadu-vip-2026',
+        guest_name: r.name || 'Tamu',
+        attendance: r.status || 'Hadir',
+        message: r.msg || '',
+        hidden: !!r.hidden,
+        created_at: r.created_at || nowIso
+      }));
+      if (rsvpRows.length) {
+        await sbRest(url, key, 'rsvps?on_conflict=id', 'POST', rsvpRows, upsertHdr);
+      }
+
+      const phoneKey = normalizePhone(state.profile?.ownerPhone || state.session?.phone || 'guest_default') || 'guest_default';
+      const userRow = {
+        phone: phoneKey,
+        role: isAdminSession() ? 'admin' : 'consumer',
+        owner_name: state.profile?.ownerName || '',
+        owner_email: state.profile?.ownerEmail || '',
+        license_plan: state.license?.plan || 'Trial 24 Jam',
+        license_active: !!state.license?.active,
+        slot_limit: Number(state.license?.slotLimit || 1),
+        vip_expires_at: state.license?.vipExpiresAt || null,
+        password_hash: state.consumerPassword || '1234',
+        updated_at: nowIso
+      };
+      await sbRest(url, key, 'app_users?on_conflict=phone', 'POST', [userRow], upsertHdr);
+
+      const settingsRows = [
+        { key: 'pricing', value: state.pricing || {}, updated_at: nowIso },
+        { key: 'footer', value: state.footer || {}, updated_at: nowIso },
+        { key: 'promo', value: state.promo || {}, updated_at: nowIso },
+        { key: 'payments', value: state.payments || [], updated_at: nowIso },
+        { key: 'admin_pin', value: { pin: state.adminPin || '1234' }, updated_at: nowIso }
+      ];
+      await sbRest(url, key, 'app_settings?on_conflict=key', 'POST', settingsRows, upsertHdr);
+
+      // Keep legacy snapshot in sync as fallback
+      await sbRest(url, key, 'simadu_state?on_conflict=id', 'POST', {
+        id: 'simadu_main_state',
+        data: state,
+        updated_at: nowIso
+      }, upsertHdr).catch(() => {});
+
+      if (box) box.textContent = `Push 5 tabel berhasil (${customThemesRows.length} tema, ${invRows.length} undangan, ${rsvpRows.length} RSVP) pada ${new Date().toLocaleTimeString('id-ID')}.`;
+      toast('Push 5 tabel Supabase berhasil!');
+    } else {
+      const [tRows, iRows, rRows, sRows] = await Promise.all([
+        sbRest(url, key, 'themes?is_custom=eq.true&select=payload'),
+        sbRest(url, key, 'invitations?select=*&order=updated_at.desc'),
+        sbRest(url, key, 'rsvps?select=*&order=created_at.desc'),
+        sbRest(url, key, 'app_settings?select=key,value')
+      ]);
+
+      const keepSession = readPersistedSession();
+      if (Array.isArray(tRows) && tRows.length) {
+        state.customThemes = tRows.map(x => x.payload).filter(Boolean);
+      }
+      if (Array.isArray(iRows) && iRows.length) {
+        state.invitations = iRows.map(x => ({
+          slug: x.slug,
+          title: x.title,
+          category: x.category,
+          themeId: x.theme_id,
+          themeName: x.theme_name,
+          eventDate: x.event_date,
+          active: !!x.active,
+          data: x.data || {}
+        }));
+      }
+      if (Array.isArray(rRows) && rRows.length) {
+        state.rsvps = rRows.map(x => ({
+          id: x.id,
+          slug: x.slug,
+          name: x.guest_name,
+          status: x.attendance,
+          msg: x.message,
+          hidden: !!x.hidden,
+          created_at: x.created_at
+        }));
+      }
+      if (Array.isArray(sRows)) {
+        sRows.forEach(row => {
+          if (row.key === 'pricing' && row.value) state.pricing = Object.assign({}, state.pricing, row.value);
+          if (row.key === 'footer' && row.value) state.footer = Object.assign({}, state.footer, row.value);
+          if (row.key === 'promo' && row.value) state.promo = row.value;
+          if (row.key === 'payments' && Array.isArray(row.value)) state.payments = row.value;
+          if (row.key === 'admin_pin' && row.value?.pin) state.adminPin = String(row.value.pin);
+        });
+      }
+
+      if (keepSession.loggedIn) {
+        state.session = writePersistedSession(keepSession);
+        if (isAdminSession()) adminUnlocked = true;
+      }
+      saveState();
+      applyRoleVisibility();
+      populateProfileForm();
+      renderLivePreview();
+      renderPayments();
+      updateHomeSummary();
+      refreshAdminAll();
+      if (box) box.textContent = `Tarik 5 tabel berhasil pada ${new Date().toLocaleTimeString('id-ID')}.`;
+      toast('Tarik data 5 tabel Supabase berhasil!');
+    }
+  } catch (err) {
+    if (box) box.textContent = `Sync 5 tabel gagal: ${err.message}`;
+    toast('Sync 5 tabel gagal — cek SQL & RLS Supabase.');
   }
 }
 
