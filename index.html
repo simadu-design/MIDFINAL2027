@@ -10,7 +10,7 @@
   <meta property="og:description" content="Buat undangan digital elegan siap pakai. Trial GRATIS 24 jam atau VIP 90 hari (Rp 69.900). Dilengkapi live preview, RSVP, galeri 15 foto, dan musik YouTube." />
   <meta property="og:image" content="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&amp;fit=crop&amp;w=1200&amp;q=80" />
   <meta name="twitter:card" content="summary_large_image" />
-  <title>SIMADU DIGITAL INVITATION v18.9.9 (Single-Panel Checkout) &amp; mens creative</title>
+  <title>SIMADU DIGITAL INVITATION v18.9.8-v2 (Compact Editor Single-File) &amp; mens creative</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -2381,7 +2381,7 @@
           <div class="card-actions-compact">
             <button class="btn btn-sm btn-primary" type="button" onclick="selectThemeForEditor('${theme.id}')">Pilih &amp; Edit</button>
             <button class="btn btn-sm" type="button" onclick="openThemePreviewModal('${theme.id}')">Preview</button>
-            <a class="btn btn-sm btn-wa btn-full" style="text-decoration:none;text-align:center;" href="${buildWaUrl(`Halo Admin SIMADU, saya ingin dibuatkan undangan digital dengan tema: ${theme.name} (ID: ${theme.id}, Kategori: ${(theme.categoryFit && theme.categoryFit[0]) || "Umum"}).`)}" target="_blank" rel="noopener">Pesan via WA</a>
+            <a class="btn btn-sm btn-wa btn-full" style="text-decoration:none;text-align:center;" href="${buildWaUrl('Halo Admin SIMADU, saya ingin dibuatkan undangan digital dengan tema: ' + theme.name + ' (ID: ' + theme.id + ', Kategori: ' + ((theme.categoryFit && theme.categoryFit[0]) || 'Umum') + ').')}" target="_blank" rel="noopener">Pesan via WA</a>
           </div>
         </div>
       `;
@@ -3403,28 +3403,42 @@
             <div style="display:flex;align-items:center;">
               <span class="ed-sec-badge">1</span>
               <div>
-                <h3 style="margin:0;border:0;padding:0;">Pilih Tema &amp; Kategori</h3>
-                <div class="muted" style="font-size:11px;">Ganti tema, kategori, slug link ?u=, warna aksen/latar, atau muat teks asli tema.</div>
+                <h3 style="margin:0;border:0;padding:0;">Identitas Acara &amp; Tema</h3>
+                <div class="muted" style="font-size:11px;">Pola ringkas: pilih tema, kategori, slug ?u=, tanggal &amp; WA pemilik.</div>
               </div>
             </div>
-            <button class="btn btn-sm" type="button" onclick="loadThemeOriginalTexts()">Muat Teks Asli Tema</button>
+            <div class="row" style="gap:6px;">
+              <button class="btn btn-sm" type="button" onclick="loadThemeOriginalTexts()">Muat Teks Tema</button>
+              <a class="btn btn-sm btn-wa" style="text-decoration:none;" target="_blank" rel="noopener"
+                 href="${buildWaUrl('Halo Admin SIMADU, minta bantu cek undangan slug: ' + (inv.slug || inv.id) + ' | Tema: ' + ((theme && theme.name) || inv.themeId) + ' | Kategori: ' + inv.category + ' | Tanggal: ' + (d.event_date || '-'))}">
+                Minta Admin
+              </a>
+            </div>
           </div>
           <div class="ed-field-grid">
             <div class="field">
               <label>Tema Aktif (Termasuk Hasil Import HTML)</label>
               <select onchange="selectThemeForEditor(this.value)">
-                ${STATE.themes.map((th) => `<option value="${th.id}" ${inv.themeId === th.id ? "selected" : ""}>${escapeHtml(th.name)}</option>`).join("")}
+                ${STATE.themes.map((th) => '<option value="' + th.id + '" ' + (inv.themeId === th.id ? "selected" : "") + '>' + escapeHtml(th.name) + '</option>').join("")}
               </select>
             </div>
             <div class="field">
               <label>Kategori Undangan</label>
               <select onchange="updateInvMeta('category', this.value)">
-                ${CATEGORIES.map((c) => `<option ${inv.category === c ? "selected" : ""}>${c}</option>`).join("")}
+                ${CATEGORIES.map((c) => '<option ' + (inv.category === c ? "selected" : "") + '>' + c + '</option>').join("")}
               </select>
             </div>
             <div class="field">
               <label>Slug Link Undangan (?u=)</label>
               <input value="${escapeHtml(inv.slug || "")}" oninput="updateInvMeta('slug', this.value)" placeholder="contoh: simadu-vip-2027" />
+            </div>
+            <div class="field">
+              <label>Tanggal &amp; Waktu Utama</label>
+              <input type="datetime-local" value="${escapeHtml(d.event_date || "")}" oninput="updateInvField('event_date', this.value)" />
+            </div>
+            <div class="field">
+              <label>No. WA Pemilik (notifikasi/admin)</label>
+              <input value="${escapeHtml(d.whatsapp_contact || "")}" oninput="updateInvField('whatsapp_contact', this.value)" placeholder="085624736602" />
             </div>
             <div class="field">
               <label>Nama Tamu Default (?to=)</label>
@@ -3448,112 +3462,70 @@
         </div>
       `;
 
-      const extraFieldsHtml = extraFields.length
-        ? `
-          <div style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--border);">
-            <div class="row" style="justify-content:space-between;margin-bottom:8px;">
-              <strong style="font-size:12px;color:var(--primary-dark);">Field Otomatis Tema (${extraFields.length} terdeteksi)</strong>
-              <span class="badge badge-ok">data-edit • data-bind • {{placeholder}}</span>
+
+      // menggunakan extraVals & isPhotoFieldObj yang sudah terdefinisi di atas
+      const extraFieldsHtml = (Array.isArray(extraFields) ? extraFields : []).map((f) => {
+        const curVal = Object.prototype.hasOwnProperty.call(extraVals, f.key)
+          ? extraVals[f.key]
+          : (d[f.key] ?? f.sample ?? "");
+        const isPhoto = isPhotoFieldObj(f);
+        const useCoreHandler = Object.prototype.hasOwnProperty.call(d, f.key) && f.key !== "photo_1" && f.key !== "photo_2";
+        const handler = useCoreHandler
+          ? `updateInvField('${f.key}', this.value)`
+          : `updateThemeExtraField('${f.key}', this.value)`;
+        if (isPhoto) {
+          const safeSample = JSON.stringify(f.sample || "").replace(/"/g, "&quot;");
+          return `
+            <div class="field">
+              <label>${escapeHtml(f.label || f.key)} <span class="muted">(${escapeHtml(f.source || "tema")})</span></label>
+              <div class="row" style="gap:6px;margin-bottom:6px;">
+                <input value="${escapeHtml(curVal)}" oninput="${handler}" placeholder="URL foto..." style="flex:1;" />
+                <label class="btn btn-sm" style="margin:0;cursor:pointer;">Upload
+                  <input type="file" accept="image/*" style="display:none;" onchange="handleExtraPhotoUpload(this, '${f.key}')" />
+                </label>
+                <button class="btn btn-sm" type="button" onclick="resetThemeExtraPhoto('${f.key}', ${safeSample})">Reset</button>
+              </div>
+              ${curVal ? `<img src="${escapeHtml(curVal)}" alt="${escapeHtml(f.label || f.key)}" style="width:84px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--border);" />` : ""}
             </div>
-            <div class="ed-field-grid">
-              ${extraFields.map((f) => {
-                const val = Object.prototype.hasOwnProperty.call(extraVals, f.key) ? extraVals[f.key] : f.sample;
-                const isPhoto = isPhotoFieldObj(f);
-                if (isPhoto) {
-                  const previewSrc = val || f.sample || "";
-                  return `
-                    <div class="field" style="background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:10px;">
-                      <label>${escapeHtml(f.label)} <span class="muted" style="font-weight:500;">(${escapeHtml(f.source)} • foto)</span></label>
-                      <input value="${escapeHtml(val || "")}" oninput="updateThemeExtraField('${escapeHtml(f.key)}', this.value)" placeholder="URL foto atau klik Pilih File..." />
-                      ${previewSrc ? `<div style="margin-top:8px;border-radius:10px;overflow:hidden;border:1px solid var(--border);background:#fff;height:120px;display:flex;align-items:center;justify-content:center;"><img src="${escapeHtml(previewSrc)}" alt="${escapeHtml(f.label)}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'" /></div>` : `<div class="muted" style="margin-top:6px;font-size:11px;">Belum ada preview foto</div>`}
-                      <div class="row" style="margin-top:8px;gap:6px;">
-                        <label class="btn btn-sm btn-primary" style="margin:0;cursor:pointer;">📁 Upload / Pilih File<input type="file" accept="image/*" style="display:none;" onchange="handleExtraPhotoUpload(this, '${escapeHtml(f.key)}')" /></label>
-                        <button class="btn btn-sm" type="button" onclick="resetThemeExtraPhoto('${escapeHtml(f.key)}', decodeURIComponent('${encodeURIComponent(f.sample || '')}'))">↺ Reset ke Foto Tema</button>
-                      </div>
-                    </div>
-                  `;
-                }
-                return `
-                  <div class="field">
-                    <label>${escapeHtml(f.label)} <span class="muted" style="font-weight:500;">(${escapeHtml(f.source)})</span></label>
-                    ${f.multiline
-                      ? `<textarea oninput="updateThemeExtraField('${escapeHtml(f.key)}', this.value)">${escapeHtml(val || "")}</textarea>`
-                      : `<input value="${escapeHtml(val || "")}" oninput="updateThemeExtraField('${escapeHtml(f.key)}', this.value)" />`
-                    }
-                  </div>
-                `;
-              }).join("")}
-            </div>
+          `;
+        }
+        return `
+          <div class="field">
+            <label>${escapeHtml(f.label || f.key)} <span class="muted">(${escapeHtml(f.source || "tema")})</span></label>
+            ${f.multiline
+              ? `<textarea oninput="${handler}">${escapeHtml(curVal)}</textarea>`
+              : `<input value="${escapeHtml(curVal)}" oninput="${handler}" />`
+            }
           </div>
-        `
-        : "";
-
-      const hasThemeFields = extraFields.length > 0;
-
+        `;
+      }).join("");
       const staticFieldsHtml = `
-          <div class="ed-field-grid">
-            <div class="field">
-              <label>Judul Undangan</label>
-              <input value="${escapeHtml(inv.title || "")}" oninput="updateInvField('title', this.value)" />
-            </div>
-            <div class="field">
-              <label>Label Kategori Cover</label>
-              <input value="${escapeHtml(d.category_label || "")}" oninput="updateInvField('category_label', this.value)" />
-            </div>
-            <div class="field">
-              <label>${escapeHtml(getCategoryMeta(inv.category).host1Label)}</label>
-              <input value="${escapeHtml(d.host_1 || "")}" oninput="updateInvField('host_1', this.value)" />
-            </div>
-            <div class="field">
-              <label>${escapeHtml(getCategoryMeta(inv.category).host2Label)}</label>
-              <input value="${escapeHtml(d.host_2 || "")}" oninput="updateInvField('host_2', this.value)" />
-            </div>
-            <div class="field">
-              <label>Tanggal &amp; Waktu Acara</label>
-              <input type="datetime-local" value="${escapeHtml(d.event_date || "")}" oninput="updateInvField('event_date', this.value)" />
-            </div>
-            <div class="field">
-              <label>Kontak WhatsApp</label>
-              <input value="${escapeHtml(d.whatsapp_contact || "")}" oninput="updateInvField('whatsapp_contact', this.value)" />
-            </div>
-            <div class="field">
-              <label>Nama Tempat / Gedung</label>
-              <input value="${escapeHtml(d.venue_name || "")}" oninput="updateInvField('venue_name', this.value)" />
-            </div>
-            <div class="field">
-              <label>Dress Code / Susunan Acara</label>
-              <input value="${escapeHtml(d.dress_code || "")}" oninput="updateInvField('dress_code', this.value)" />
-            </div>
+        <div class="ed-field-grid">
+          <div class="field"><label>Judul / Nama Utama</label><input value="${escapeHtml(inv.title || "")}" oninput="updateInvField('title', this.value)" /></div>
+          <div class="field"><label>Label Kategori</label><input value="${escapeHtml(d.category_label || "")}" oninput="updateInvField('category_label', this.value)" /></div>
+          <div class="field"><label>Pihak 1 / Mempelai Pria</label><input value="${escapeHtml(d.host_1 || "")}" oninput="updateInvField('host_1', this.value)" /></div>
+          <div class="field"><label>Pihak 2 / Mempelai Wanita</label><input value="${escapeHtml(d.host_2 || "")}" oninput="updateInvField('host_2', this.value)" /></div>
+          <div class="field"><label>Nama Tempat</label><input value="${escapeHtml(d.venue_name || "")}" oninput="updateInvField('venue_name', this.value)" /></div>
+          <div class="field"><label>Alamat Lengkap</label><input value="${escapeHtml(d.venue_address || "")}" oninput="updateInvField('venue_address', this.value)" /></div>
+        </div>
+        <div class="field">
+          <div class="row" style="justify-content:space-between;margin-bottom:4px;">
+            <label style="margin:0;">Salam &amp; Doa Pembuka</label>
+            <select style="width:auto;padding:4px 8px;font-size:11px;" onchange="if(this.value!==''){applyWordingPreset(this.value);this.value='';}">
+              <option value="">Template kata...</option>
+              ${(Array.isArray(WORDING_PRESETS) ? WORDING_PRESETS : []).map((w, i) => `<option value="${i}">${escapeHtml(w.label)}</option>`).join("")}
+            </select>
           </div>
-          <div class="field">
-            <label>Alamat Lengkap</label>
-            <input value="${escapeHtml(d.venue_address || "")}" oninput="updateInvField('venue_address', this.value)" />
-          </div>
-          <div class="field">
-            <div class="row" style="justify-content:space-between;margin-bottom:4px;">
-              <label style="margin:0;">Salam Pembuka &amp; Doa</label>
-              <select style="width:auto;padding:4px 8px;font-size:11.5px;" onchange="applyWordingPreset(this.value)">
-                <option value="">-- Pilih Template Kata --</option>
-                ${WORDING_PRESETS.map((w, i) => `<option value="${i}">${escapeHtml(w.label)}</option>`).join("")}
-              </select>
-            </div>
-            <textarea oninput="updateInvField('greeting', this.value)">${escapeHtml(d.greeting || "")}</textarea>
-          </div>
-          <div class="ed-field-grid">
-            <div class="field">
-              <label>Cerita / Catatan Acara</label>
-              <textarea oninput="updateInvField('story', this.value)">${escapeHtml(d.story || "")}</textarea>
-            </div>
-            <div class="field">
-              <label>Turut Mengundang</label>
-              <textarea oninput="updateInvField('cohosts', this.value)">${escapeHtml(d.cohosts || "")}</textarea>
-            </div>
-          </div>
-          <div class="field">
-            <label>Ucapan Penutup</label>
-            <textarea oninput="updateInvField('closing', this.value)">${escapeHtml(d.closing || "")}</textarea>
-          </div>
+          <textarea oninput="updateInvField('greeting', this.value)">${escapeHtml(d.greeting || "")}</textarea>
+        </div>
+        <div class="ed-field-grid">
+          <div class="field"><label>Cerita / Catatan</label><textarea oninput="updateInvField('story', this.value)">${escapeHtml(d.story || "")}</textarea></div>
+          <div class="field"><label>Turut Mengundang</label><textarea oninput="updateInvField('cohosts', this.value)">${escapeHtml(d.cohosts || "")}</textarea></div>
+          <div class="field"><label>Dress Code / Susunan</label><input value="${escapeHtml(d.dress_code || "")}" oninput="updateInvField('dress_code', this.value)" /></div>
+          <div class="field"><label>Ucapan Penutup</label><input value="${escapeHtml(d.closing || "")}" oninput="updateInvField('closing', this.value)" /></div>
+        </div>
       `;
+      const hasThemeFields = Array.isArray(extraFields) && extraFields.length > 0;
 
       const section2Html = `
         <div class="ed-sec-card">
@@ -4431,45 +4403,29 @@
     }
 
     let CHECKOUT_PROOF_URL = "";
-    let PAY_SELECTED_KIND = "vip";
-    let PAY_LAST_RECEIPT = null;
-
-    function selectPaymentKind(kind) {
-      PAY_SELECTED_KIND = kind === "slot" ? "slot" : "vip";
-      renderApp();
-    }
-
-    function copyPaymentAccount(text) {
-      if (!text) return;
-      navigator.clipboard?.writeText(String(text)).catch(() => {});
-      showToast("Nomor rekening disalin: " + text);
-    }
-
     async function handleCheckoutProofUpload(input) {
-      const file = input && input.files && input.files[0];
+      const file = input.files && input.files[0];
       if (!file) return;
+      const sess = SimaduCloud.getSession();
       const setPrev = (url) => {
         CHECKOUT_PROOF_URL = url;
-        const el = document.getElementById("checkoutProofPreview") || document.getElementById("payDirectProofPreview");
-        if (el) el.innerHTML = `<img src="${escapeHtml(url)}" alt="Bukti Bayar" style="max-height:120px;border-radius:8px;border:1px solid var(--border);" />`;
+        const el = document.getElementById("checkoutProofPreview");
+        if (el) el.innerHTML = `<img src="${escapeHtml(url)}" alt="Bukti Bayar" style="max-height:110px;border-radius:8px;border:1px solid var(--border);" />`;
       };
       const reader = new FileReader();
-      reader.onload = () => { setPrev(reader.result); showToast("Bukti bayar dimuat."); };
+      reader.onload = () => { setPrev(reader.result); showToast("Bukti bayar (base64) dimuat."); };
       reader.readAsDataURL(file);
     }
 
     async function confirmCheckoutPayment(payId, item, amount, skipToast) {
-      const noteEl = document.getElementById("payDirectSenderNote") || document.getElementById("checkoutSenderNote");
-      const note = ((noteEl && noteEl.value) || "").trim();
+      const note = ((document.getElementById("checkoutSenderNote") || {}).value || "").trim();
       const proofUrl = CHECKOUT_PROOF_URL || "";
       const exists = STATE.payments.some((p) => p.id === payId || p.code === payId);
       let cloudSaved = false;
       let cloudErrMsg = "";
-      let statusLabel = "pending";
-
       if (!exists) {
         const activeInv = getEditingInv();
-        const sess = (typeof SimaduCloud !== "undefined" && SimaduCloud.getSession) ? SimaduCloud.getSession() : null;
+        const sess = SimaduCloud.getSession();
         const userEmail = (STATE.currentUserEmail || (STATE.user && STATE.user.email) || "tamu@simadu.id");
         const payRow = {
           id: payId,
@@ -4486,8 +4442,7 @@
         STATE.payments.unshift(payRow);
         saveState();
         pushLog(`Pengajuan ${item} (${formatRp(amount)}) dibuat.`);
-
-        if (typeof SimaduCloud !== "undefined" && SimaduCloud.isReady() && sess && sess.user) {
+        if (SimaduCloud.isReady() && sess && sess.user) {
           try {
             const payload = {
               code: payId,
@@ -4506,21 +4461,18 @@
               payRow.code = created.code || payId;
               payRow.localOnly = false;
               cloudSaved = true;
-              statusLabel = "Terkirim ke Cloud (Menunggu Verifikasi)";
               saveState(true);
               pushLog(`Pengajuan ${payRow.code} berhasil masuk ke Cloud Supabase.`);
             }
           } catch (e) {
             cloudErrMsg = (e && e.message) || String(e);
             payRow.syncError = cloudErrMsg;
-            statusLabel = "Antrean Lokal (Gagal Kirim Cloud)";
             saveState(true);
             pushLog("Gagal kirim payment ke Supabase: " + cloudErrMsg);
           }
-        } else {
+        } else if (SimaduCloud.isReady() && (!sess || !sess.user)) {
           cloudErrMsg = "Belum login sesi Supabase Auth — masuk antrean kirim otomatis.";
           payRow.syncError = cloudErrMsg;
-          statusLabel = "Antrean Lokal (Login untuk Sync Cloud)";
           try {
             const qKey = "SIMADU_PENDING_PAYMENTS";
             const q = JSON.parse(localStorage.getItem(qKey) || "[]");
@@ -4540,33 +4492,14 @@
           } catch (_) {}
           saveState(true);
         }
-
-        PAY_LAST_RECEIPT = { code: payRow.code, item, amount, statusLabel, note };
       }
-
       CHECKOUT_PROOF_URL = "";
-      const mb = document.getElementById("modalBackdrop");
-      if (mb && mb.style.display === "flex") closeModal();
+      closeModal();
       renderApp();
       if (!skipToast) {
         if (cloudSaved) showToast("✓ Permintaan aktivasi terkirim ke Admin (Cloud).");
         else if (cloudErrMsg) showToast("Tersimpan di antrean & akan otomatis dikirim saat sesi Cloud aktif.");
-        else showToast("Konfirmasi pembayaran dicatat.");
-      }
-    }
-
-    function submitDirectPayment(openWaAfter = false) {
-      const isSlot = PAY_SELECTED_KIND === "slot";
-      const label = isSlot ? "Tambah Slot Link Baru" : "Aktivasi / Upgrade VIP 90 Hari";
-      const amount = isSlot ? Number(STATE.pricing.slotPrice || 69900) : Number(STATE.pricing.vipPrice || 69900);
-      const payId = "PAY-" + Date.now().toString().slice(-4);
-      const inv = getEditingInv();
-      const note = ((document.getElementById("payDirectSenderNote") || {}).value || "").trim();
-      const waText = `Halo Admin SIMADU, saya ingin konfirmasi ${label} (${formatRp(amount)}) untuk undangan "${(inv && inv.title) || "-"}" dengan ID ${payId}${note ? ` (${note})` : ""}.`;
-
-      confirmCheckoutPayment(payId, label, amount, openWaAfter);
-      if (openWaAfter) {
-        window.open(buildWaUrl(waText), "_blank", "noopener");
+        else showToast("Konfirmasi pembayaran dicatat. Silakan kirim bukti ke WA Admin.");
       }
     }
 
@@ -4657,96 +4590,32 @@
 
     function renderPembayaran() {
       ensureAdminPayment();
-      const inv = getEditingInv();
-      const slotInfo = getEffectiveUserSlotInfo();
-      const isSlot = PAY_SELECTED_KIND === "slot";
-      const selectedLabel = isSlot ? "Tambah Slot Link Baru" : "Aktivasi / Upgrade VIP 90 Hari";
-      const selectedAmount = isSlot ? Number(STATE.pricing.slotPrice || 69900) : Number(STATE.pricing.vipPrice || 69900);
-      const sess = (typeof SimaduCloud !== "undefined" && SimaduCloud.getSession) ? SimaduCloud.getSession() : null;
-      const cloudReady = Boolean(sess && sess.user);
-
-      const accList = STATE.adminPayment.accounts.map((a) => `
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--border);border-radius:10px;padding:8px 10px;background:#f7fdf9;margin-bottom:6px;font-size:12px;">
-          <div>
-            <strong>${escapeHtml(a.bank)}</strong> • <code>${escapeHtml(a.number)}</code>
-            <div class="muted" style="font-size:11px;">a.n. ${escapeHtml(a.holder)}</div>
-          </div>
-          <button class="btn btn-sm" type="button" onclick="copyPaymentAccount('${escapeHtml(a.number)}')">Salin</button>
-        </div>
-      `).join("") || `<div class="muted">Belum ada rekening admin. Hubungi WA ${ADMIN_WA_DISPLAY}.</div>`;
-
-      const draftWaText = `Halo Admin SIMADU, saya ingin konfirmasi ${selectedLabel} (${formatRp(selectedAmount)}) untuk undangan "${(inv && inv.title) || "-"}".`;
-
+      const accList = STATE.adminPayment.accounts.map((a) =>
+        `<li><strong>${escapeHtml(a.bank)}</strong>: <code>${escapeHtml(a.number)}</code> (a.n. ${escapeHtml(a.holder)})</li>`
+      ).join("") || "<li>Belum diatur admin</li>";
       return `
         <div class="card">
-          <div class="row" style="justify-content:space-between;margin-bottom:6px;">
-            <div>
-              <h2 style="margin:0;">Pembayaran &amp; Aktivasi</h2>
-              <div class="muted">Satu panel untuk pilih paket, transfer/QRIS, upload bukti, dan konfirmasi WA Admin (<strong>${ADMIN_WA_DISPLAY}</strong>).</div>
-            </div>
-            <span class="badge ${cloudReady ? "badge-ok" : "badge-warn"}">${cloudReady ? "Sync Cloud Aktif" : "Antrean Lokal"}</span>
-          </div>
-
-          <div class="guide-box" style="margin-bottom:12px;background:#f8fafc;">
-            <div class="row" style="justify-content:space-between;">
-              <div>
-                <div style="font-size:12px;">Undangan aktif: <strong>${escapeHtml((inv && inv.title) || "-")}</strong></div>
-                <div class="muted" style="font-size:11px;">Paket saat ini: <strong>${escapeHtml(slotInfo.planLabel)}</strong> • Slot: <strong>${slotInfo.isAdmin ? "Unlimited" : `${slotInfo.invCount}/${slotInfo.activeSlots}`}</strong></div>
-              </div>
-              <div class="row">
-                <button class="btn btn-sm ${!isSlot ? "btn-primary" : ""}" type="button" onclick="selectPaymentKind('vip')">VIP 90 Hari (${formatRp(STATE.pricing.vipPrice)})</button>
-                <button class="btn btn-sm ${isSlot ? "btn-primary" : ""}" type="button" onclick="selectPaymentKind('slot')">Tambah Slot (${formatRp(STATE.pricing.slotPrice)})</button>
-              </div>
-            </div>
-          </div>
-
-          ${PAY_LAST_RECEIPT ? `
-            <div class="card" style="background:#ecfdf5;border-color:#a7f3d0;margin-bottom:12px;">
-              <div class="row" style="justify-content:space-between;">
-                <div>
-                  <strong>Order Tercatat: <code>${escapeHtml(PAY_LAST_RECEIPT.code)}</code></strong>
-                  <div class="muted">${escapeHtml(PAY_LAST_RECEIPT.item)} • <strong>${formatRp(PAY_LAST_RECEIPT.amount)}</strong></div>
-                </div>
-                <span class="badge badge-ok">${escapeHtml(PAY_LAST_RECEIPT.statusLabel)}</span>
-              </div>
-            </div>
-          ` : ""}
-
+          <h2>Pembayaran &amp; Aktivasi via WhatsApp Admin</h2>
+          <p class="muted">Semua pembelian &amp; konfirmasi pembayaran diarahkan ke WhatsApp Admin: <strong>${ADMIN_WA_DISPLAY}</strong>.</p>
           <div class="grid-2" style="margin-bottom:12px;">
             <div class="guide-box">
-              <h4>1. Rekening &amp; QRIS Admin</h4>
-              ${accList}
-              <div style="border:1px solid var(--border);border-radius:10px;padding:8px 10px;background:#fff;">
-                <div style="font-size:11.5px;font-weight:700;">${escapeHtml(STATE.adminPayment.qrisLabel || "QRIS Admin")}</div>
-                ${STATE.adminPayment.qrisImageUrl
-                  ? `<img src="${escapeHtml(STATE.adminPayment.qrisImageUrl)}" alt="QRIS Admin" style="width:100%;max-height:150px;object-fit:contain;margin-top:6px;border-radius:8px;border:1px solid var(--border);" />`
-                  : `<div class="muted" style="font-size:11px;margin-top:4px;">Scan QRIS pada konfirmasi WA jika gambar belum diunggah.</div>`
-                }
-              </div>
+              <h4>Rekening Tujuan Admin</h4>
+              <ul style="margin:0;padding-left:16px;font-size:12px;">${accList}</ul>
             </div>
-
             <div class="guide-box">
-              <h4>2. Konfirmasi Pembayaran (${escapeHtml(selectedLabel)})</h4>
-              <div class="muted" style="margin-bottom:8px;">Nominal: <strong style="color:var(--primary-dark);">${formatRp(selectedAmount)}</strong></div>
-              <div class="field">
-                <label>Nama Pengirim / Catatan (Opsional)</label>
-                <input id="payDirectSenderNote" placeholder="Contoh: Transfer BCA a.n. Budi" />
-              </div>
-              <div class="field">
-                <label>Bukti Transfer / QRIS (Opsional)</label>
-                <input type="file" accept="image/*" onchange="handleCheckoutProofUpload(this)" />
-                <div id="payDirectProofPreview" style="margin-top:6px;"></div>
-              </div>
-              <div class="row">
-                <button class="btn btn-primary" type="button" onclick="submitDirectPayment(false)">Catat Pembayaran</button>
-                <button class="btn btn-wa" type="button" onclick="submitDirectPayment(true)">Catat &amp; Kirim WA</button>
-                <a class="btn btn-sm" style="text-decoration:none;" target="_blank" rel="noopener" href="${buildWaUrl(draftWaText)}">Chat WA Saja</a>
-              </div>
-              ${!cloudReady ? `<div class="muted" style="margin-top:8px;font-size:11px;">Catatan: belum login Cloud. Pengajuan masuk antrean lokal dan otomatis terkirim saat login di menu <strong>Profil/Akun</strong>.</div>` : ""}
+              <h4>QRIS Admin</h4>
+              <div class="muted" style="font-size:12px;">${escapeHtml(STATE.adminPayment.qrisLabel || "QRIS Admin")}</div>
+              ${STATE.adminPayment.qrisImageUrl ? `<img src="${escapeHtml(STATE.adminPayment.qrisImageUrl)}" alt="QRIS Admin" style="max-height:130px;margin-top:6px;border-radius:8px;border:1px solid var(--border);" />` : ""}
             </div>
           </div>
-
-          <h3 style="margin-top:4px;">Riwayat Pembayaran</h3>
+          <p class="muted">
+            Harga VIP 90 Hari: <strong>${formatRp(STATE.pricing.vipPrice)}</strong> •
+            Harga Slot Link Tambahan: <strong>${formatRp(STATE.pricing.slotPrice)}</strong>
+          </p>
+          <div class="row" style="margin-bottom:12px;">
+            <button class="btn btn-primary" type="button" onclick="openCheckoutModal('vip')">Aktivasi VIP 90 Hari (${formatRp(STATE.pricing.vipPrice)})</button>
+            <button class="btn btn-wa" type="button" onclick="openCheckoutModal('slot')">Tambah Slot Link Baru (${formatRp(STATE.pricing.slotPrice)})</button>
+          </div>
           <div class="table-wrap">
             <table>
               <thead><tr><th>ID</th><th>Paket</th><th>Nominal</th><th>Status</th><th>Aksi</th></tr></thead>
