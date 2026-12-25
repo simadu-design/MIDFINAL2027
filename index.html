@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:; frame-src https://www.youtube.com https://youtube.com https://www.youtube-nocookie.com https://www.google.com https://maps.google.com data: blob:; style-src 'self' 'unsafe-inline' https:; script-src 'self' 'unsafe-inline' https: blob:;" />
-  <meta name="description" content="SIMADU DIGITAL INVITATION &amp; mens creative — Platform undangan digital elegan, 12 kategori, 15 halaman, RSVP otomatis, dan kirim via WhatsApp." />
+  <meta name="description" content="SIMADU DIGITAL INVITATION &amp; mens creative — Platform undangan digital elegan, 12 kategori, 16 halaman, RSVP otomatis, dan kirim via WhatsApp." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="SIMADU DIGITAL INVITATION &amp; mens creative" />
   <meta property="og:description" content="Buat undangan digital elegan siap pakai. Trial GRATIS 24 jam atau VIP 90 hari (Rp 69.900). Dilengkapi live preview, RSVP, galeri 15 foto, dan musik YouTube." />
@@ -5974,6 +5974,7 @@
         STATE.supabase.connected = true;
         STATE.supabase.lastCheck = new Date().toLocaleTimeString("id-ID");
         STATE.supabase.lastSyncNote = `Push selesai: ${cfgOk ? "Tema/Footer OK, " : ""}${invOk} undangan, ${rsvpOk} RSVP baru.${userId ? "" : " (Login akun agar undangan ikut ter-push)"}`;
+        if (cfgOk) { try { localStorage.removeItem("SIMADU_DIRTY"); } catch (_) {} }
         saveState(true);
         pushLog(STATE.supabase.lastSyncNote);
         if (!silent) { renderApp(); showToast(STATE.supabase.lastSyncNote); }
