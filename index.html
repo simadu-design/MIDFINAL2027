@@ -2565,6 +2565,14 @@ function deleteCustomTheme(id) {
   state.customThemes = state.customThemes.filter(t => t.id !== id);
   saveState(); refreshAdminAll(); toast('Tema dihapus.');
 }
+function buildSupabaseHeaders(key, extra) {
+  const k = String(key || '').trim();
+  const h = { apikey: k };
+  if (k && !k.startsWith('sb_publishable_') && !k.startsWith('sb_secret_')) {
+    h.Authorization = `Bearer ${k}`;
+  }
+  return Object.assign(h, extra || {});
+}
 async function saveAndTestSupabase() {
   state.supabase.url = document.getElementById('sb_url').value.trim().replace(/\/$/, '');
   state.supabase.key = document.getElementById('sb_key').value.trim();
@@ -2579,7 +2587,7 @@ async function saveAndTestSupabase() {
   badge.textContent = 'Mengecek...'; badge.className = 'badge badge-warn';
   try {
     const res = await fetch(`${state.supabase.url}/rest/v1/`, {
-      headers: { apikey: state.supabase.key, Authorization: `Bearer ${state.supabase.key}` }
+      headers: buildSupabaseHeaders(state.supabase.key)
     });
     if (res.ok || res.status === 200) {
       badge.textContent = 'Terhubung'; badge.className = 'badge';
@@ -2602,12 +2610,10 @@ async function supabaseSync(dir) {
   const key = state.supabase.key || '';
   if (!url || !key) return toast('Isi Supabase URL & Key dulu.');
   const box = document.getElementById('sbStatusBox');
-  const headers = {
-    apikey: key,
-    Authorization: `Bearer ${key}`,
+  const headers = buildSupabaseHeaders(key, {
     'Content-Type': 'application/json',
     Prefer: 'resolution=merge-duplicates,return=minimal'
-  };
+  });
   try {
     if (dir === 'push') {
       const payload = { id: 'simadu_main_state', data: state, updated_at: new Date().toISOString() };
