@@ -2084,17 +2084,57 @@ function persistActiveProfileToInvitation() {
   const idx = state.invitations.findIndex(i => i.slug === slug);
   if (idx >= 0) { state.invitations[idx].data = cloneData(state.profile); state.invitations[idx].themeId = state.draft.themeId || state.invitations[idx].themeId; }
 }
-function createNewBlankInvitation() {
-  readProfileForm(); persistActiveProfileToInvitation();
-  const baseSlug = generateUniqueSlug('acara-baru');
+// Helper: pisahkan field akun/global vs data spesifik per-undangan
+const ACCOUNT_SHARED_KEYS = [
+  'ownerName', 'ownerPhone', 'ownerEmail',
+  'bank1Name', 'bank1Number', 'bank1Holder',
+  'bank2Name', 'bank2Number', 'bank2Holder',
+  'extraBanks'
+];
+
+function buildFreshInvitationData(sourceProfile) {
+  const src = sourceProfile || {};
   const fresh = cloneData(DEFAULT_PROFILE);
-  fresh.ownerName = state.profile.ownerName || fresh.ownerName; fresh.ownerPhone = state.profile.ownerPhone || fresh.ownerPhone; fresh.ownerEmail = state.profile.ownerEmail || fresh.ownerEmail;
-  fresh.bank1Name = state.profile.bank1Name || fresh.bank1Name; fresh.bank1Number = state.profile.bank1Number || fresh.bank1Number; fresh.bank1Holder = state.profile.bank1Holder || fresh.bank1Holder;
-  fresh.bank2Name = state.profile.bank2Name || fresh.bank2Name; fresh.bank2Number = state.profile.bank2Number || fresh.bank2Number; fresh.bank2Holder = state.profile.bank2Holder || fresh.bank2Holder;
-  fresh.groomShort = 'Acara Baru'; fresh.brideShort = ''; fresh.pages = Object.assign({}, DEFAULT_PAGES);
-  state.profile = fresh; state.draft.slug = baseSlug;
-  state.invitations.unshift({ slug: baseSlug, title: 'Acara Baru', category: fresh.category, themeId: state.draft.themeId || 'royal-ivory-gold', themeName: (getAllThemes().find(t => t.id === (state.draft.themeId || 'royal-ivory-gold'))?.name) || 'Tema', eventDate: fresh.eventDate, data: cloneData(fresh) });
-  saveState(); populateProfileForm(); populateThemeSelect(); renderLivePreview(); updateActiveSlugBadges(); updateHomeSummary();
+  ACCOUNT_SHARED_KEYS.forEach((k) => {
+    if (src[k] !== undefined && src[k] !== null) {
+      fresh[k] = cloneData(src[k]);
+    }
+  });
+  fresh.pages = Object.assign({}, DEFAULT_PAGES);
+  fresh.gallery = Array(12).fill('');
+  return fresh;
+}
+
+function createNewBlankInvitation() {
+  readProfileForm();
+  persistActiveProfileToInvitation();
+
+  const baseSlug = generateUniqueSlug('acara-baru');
+  const fresh = buildFreshInvitationData(state.profile);
+  fresh.groomShort = 'Acara Baru';
+  fresh.brideShort = '';
+
+  const themeId = state.draft.themeId || 'royal-ivory-gold';
+  const theme = getAllThemes().find((t) => t.id === themeId);
+
+  state.profile = cloneData(fresh);
+  state.draft.slug = baseSlug;
+  state.invitations.unshift({
+    slug: baseSlug,
+    title: 'Acara Baru',
+    category: fresh.category,
+    themeId,
+    themeName: theme ? theme.name : themeId,
+    eventDate: fresh.eventDate,
+    data: cloneData(fresh)
+  });
+
+  saveState();
+  populateProfileForm();
+  populateThemeSelect();
+  renderLivePreview();
+  updateActiveSlugBadges();
+  updateHomeSummary();
   toast('Undangan baru dibuat: /?u=' + baseSlug);
 }
 function duplicateCurrentInvitation() {
@@ -2335,11 +2375,29 @@ function renderMyInvitations() {
   }).join('');
 }
 function editInvitation(slug) {
-  const i = state.invitations.find(x => x.slug === slug); if (!i) return;
-  readProfileForm(); persistActiveProfileToInvitation();
-  state.draft.slug = i.slug; state.draft.themeId = i.themeId;
-  if (i.data) state.profile = mergeProfileSafe(i.data);
-  saveState(); populateProfileForm(); updateActiveSlugBadges(); switchTab('builder');
+  const i = state.invitations.find((x) => x.slug === slug);
+  if (!i) return;
+
+  readProfileForm();
+  persistActiveProfileToInvitation();
+
+  const cleanBase = buildFreshInvitationData(state.profile);
+  const merged = Object.assign({}, cleanBase, cloneData(i.data || {}));
+  merged.pages = Object.assign({}, DEFAULT_PAGES, (i.data && i.data.pages) || {});
+  merged.extraBanks = Array.isArray(i.data && i.data.extraBanks)
+    ? cloneData(i.data.extraBanks)
+    : cloneData(cleanBase.extraBanks || []);
+  merged.gallery = Array(12).fill('').map((_, idx) => (i.data && i.data.gallery && i.data.gallery[idx]) || '');
+
+  state.draft.slug = i.slug;
+  state.draft.themeId = i.themeId || state.draft.themeId;
+  state.profile = merged;
+
+  saveState();
+  populateProfileForm();
+  populateThemeSelect();
+  updateActiveSlugBadges();
+  switchTab('builder');
   toast('Memuat data khusus undangan: /?u=' + i.slug);
 }
 function previewBySlug(slug) {
@@ -2905,22 +2963,37 @@ function renderThemePickerList() {
   `).join('') || '<div class="hint">Tema tidak ditemukan.</div>';
 }
 
+function renderGuestModeIsolated(uSlug, toGuest) {
+  const found = state.invitations.find((i) => i.slug === uSlug);
+  const themeId = found ? found.themeId : state.draft.themeId;
+  const guestData = (found && found.data)
+    ? Object.assign({}, buildFreshInvitationData(found.data), cloneData(found.data), {
+        pages: Object.assign({}, DEFAULT_PAGES, (found.data && found.data.pages) || {})
+      })
+    : buildFreshInvitationData(null);
+
+  const gFrame = document.getElementById('guestViewIframe');
+  gFrame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups');
+  document.getElementById('guestViewShell').style.display = 'block';
+  gFrame.srcdoc = buildInvitationHTML(themeId, toGuest || 'Bapak/Ibu/Saudara/i', guestData);
+
+  pullCloudLive(false, { guestOnly: true }).then(() => {
+    const f2 = state.invitations.find((i) => i.slug === uSlug);
+    if (f2 && f2.data) {
+      const hydrated = Object.assign({}, buildFreshInvitationData(f2.data), cloneData(f2.data), {
+        pages: Object.assign({}, DEFAULT_PAGES, (f2.data && f2.data.pages) || {})
+      });
+      gFrame.srcdoc = buildInvitationHTML(f2.themeId, toGuest || 'Bapak/Ibu/Saudara/i', hydrated);
+    }
+  });
+}
+
 (function init() {
   try {
   const params = new URLSearchParams(location.search);
   const uSlug = params.get('u'); const toGuest = params.get('to');
   if (uSlug) {
-    const found = state.invitations.find(i => i.slug === uSlug);
-    const themeId = found ? found.themeId : state.draft.themeId;
-    const guestData = (found && found.data) ? mergeProfileSafe(found.data) : mergeProfileSafe(null);
-    const gFrame = document.getElementById('guestViewIframe');
-    gFrame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups');
-    document.getElementById('guestViewShell').style.display = 'block';
-    gFrame.srcdoc = buildInvitationHTML(themeId, toGuest || 'Bapak/Ibu/Saudara/i', guestData);
-    pullCloudLive(false, { guestOnly: true }).then(() => {
-      const f2 = state.invitations.find(i => i.slug === uSlug);
-      if (f2) gFrame.srcdoc = buildInvitationHTML(f2.themeId, toGuest || 'Bapak/Ibu/Saudara/i', mergeProfileSafe(f2.data));
-    });
+    renderGuestModeIsolated(uSlug, toGuest);
     return;
   }
   applyRoleVisibility(); populateProfileForm(); populateThemeSelect(); renderThemeCatalog(); renderLivePreview();
