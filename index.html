@@ -2397,7 +2397,7 @@ function ensureInvitationLifecycleOnPublish(rec, existing) {
 }
 function renderExpiredGuestScreen(uSlug) {
   const gFrame = document.getElementById('guestViewIframe');
-  document.getElementById('guestViewShell').style.display = 'block'; if (found && found.title) document.title = found.title + ' — Undangan Digital';
+  document.getElementById('guestViewShell').style.display = 'block'; document.title = 'Masa Aktif Berakhir — SIMADU';
   const waNum = (typeof WA_ADMIN !== 'undefined' && WA_ADMIN) ? WA_ADMIN : '6285624736602';
   const waUrl = `https://wa.me/${waNum}?text=${encodeURIComponent(`Halo Admin, mohon aktifkan/perpanjang link undangan: ${uSlug}`)}`;
   gFrame.srcdoc = `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Link Tidak Aktif</title><style>body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:#0f4c3a;color:#fff;min-height:100vh;display:grid;place-items:center;padding:24px;text-align:center}.box{max-width:400px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:20px;padding:28px 22px}a{display:inline-block;margin-top:16px;padding:12px 20px;border-radius:999px;background:#d4af6e;color:#1c1917;font-weight:800;text-decoration:none}</style></head><body><div class="box"><h2 style="margin:0 0 8px;">Masa Aktif Undangan Berakhir</h2><p style="margin:0;font-size:14px;opacity:.9;">Link <b>${escapeHtml(uSlug)}</b> sudah melewati batas trial 24 jam atau masa aktif VIP. Hubungi admin untuk aktivasi ${getVipDays()} hari.</p><a href="${waUrl}" target="_blank" rel="noopener">Aktivasi via WA Admin</a></div></body></html>`;
@@ -3081,7 +3081,7 @@ function renderGuestModeIsolated(uSlug, toGuest) {
   if (found && !normalizeInvitationLifecycle(found).canShare) {
     renderExpiredGuestScreen(uSlug);
   } else {
-    gFrame.srcdoc = buildInvitationHTML(themeId, toGuest || 'Bapak/Ibu/Saudara/i', guestData);
+    if (found && found.title) document.title = found.title + ' — Undangan Digital'; gFrame.srcdoc = buildInvitationHTML(themeId, toGuest || 'Bapak/Ibu/Saudara/i', guestData);
   }
 
   pullCloudLive(false, { guestOnly: true }).then(() => {
