@@ -341,25 +341,6 @@
   <link rel="apple-touch-icon" href="/sid4.png?v=7">
   <link id="pwaManifestLink" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22SIMADU%20DIGITAL%20INVITATION%22%2C%22short_name%22%3A%22SIMADU%20Invite%22%2C%22start_url%22%3A%22%2F%3Fv%3D7%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f4c3a%22%2C%22theme_color%22%3A%22%230f4c3a%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22%2Fsid4.png%3Fv%3D7%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fpng%22%7D%2C%7B%22src%22%3A%22%2Fsid4.png%3Fv%3D7%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fpng%22%7D%5D%7D">
   <meta name="theme-color" content="#0f4c3a">
-  <script>
-    (function(){
-      try {
-        var params = new URLSearchParams(location.search);
-        if (params.get('u')) return;
-        var h = (location.hash || '').replace(/^#tab-/, '');
-        var saved = sessionStorage.getItem('simadu_active_tab_v7') || localStorage.getItem('simadu_active_tab_v7') || h || 'home';
-        var valid = ['home','builder','myinv','profile','payment','admin'];
-        if (valid.indexOf(saved) === -1) saved = 'home';
-        if (saved !== 'home') {
-          var st = document.createElement('style');
-          st.id = 'simadu-boot-style';
-          st.textContent = '#tab-home{display:none!important;}#tab-' + saved + '{display:block!important;animation:none!important;}';
-          document.head.appendChild(st);
-        }
-        document.documentElement.setAttribute('data-boot-tab', saved);
-      } catch(e){}
-    })();
-  </script>
 </head>
 <body>
 
@@ -1911,37 +1892,11 @@ function hydrateAllCatalogThumbs() {
 
 function chooseThemeToBuilder(themeId) { state.draft.themeId = themeId; saveState(); switchTab('builder'); toast('Tema dipilih — siap diedit di Buat Undangan.'); }
 
-const ACTIVE_TAB_KEY = 'simadu_active_tab_v7';
-function getSavedTab() {
-  try {
-    const boot = document.documentElement.getAttribute('data-boot-tab');
-    const h = (location.hash || '').replace(/^#tab-/, '');
-    const saved = sessionStorage.getItem(ACTIVE_TAB_KEY) || localStorage.getItem(ACTIVE_TAB_KEY) || h || boot || 'home';
-    const valid = ['home', 'builder', 'myinv', 'profile', 'payment', 'admin'];
-    if (saved === 'admin' && !isAdminSession()) return 'home';
-    return valid.includes(saved) ? saved : 'home';
-  } catch (e) {
-    return 'home';
-  }
-}
-
-function switchTab(tab, opts) {
-  opts = opts || {};
-  if (tab === 'admin' && !isAdminSession()) tab = 'home';
-  try {
-    sessionStorage.setItem(ACTIVE_TAB_KEY, tab);
-    localStorage.setItem(ACTIVE_TAB_KEY, tab);
-    if (location.hash !== '#tab-' + tab) history.replaceState(null, '', '#tab-' + tab);
-  } catch (e) {}
+function switchTab(tab) {
   document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-  const targetPane = document.getElementById('tab-' + tab);
-  if (targetPane) targetPane.classList.add('active');
+  document.getElementById('tab-' + tab)?.classList.add('active');
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-  const bootStyle = document.getElementById('simadu-boot-style');
-  if (bootStyle) bootStyle.remove();
-  if (!opts.keepScroll) {
-    window.scrollTo({ top: 0, behavior: opts.instant ? 'instant' : 'smooth' });
-  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
   const safeCall = (fn) => { try { fn(); } catch (e) { console.error(e); } };
   if (tab === 'builder') { safeCall(populateThemeSelect); safeCall(renderThemeCatalog); safeCall(renderLivePreview); }
   if (tab === 'myinv') { safeCall(renderMyInvitations); safeCall(renderGuestList); }
@@ -2976,8 +2931,6 @@ function renderThemePickerList() {
     if (c) c.value = state.promo.code || ''; if (d) d.value = state.promo.discount || 0;
   }
   updateHomeSummary();
-  const initialTab = getSavedTab();
-  switchTab(initialTab, { instant: true });
   pullCloudLive(false);
   } catch (err) {
     console.error('Init error:', err);
