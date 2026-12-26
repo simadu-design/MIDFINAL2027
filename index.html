@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIMADU DIGITAL INVITATION v5 (Single-File) — Platform Undangan Digital Profesional</title>
+  <title>SIMADU DIGITAL INVITATION v6 (Single-File) — Platform Undangan Digital Profesional</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -337,6 +337,10 @@
     }
 
   </style>
+  <link rel="icon" type="image/png" href="/sid2.png?v=6">
+  <link rel="apple-touch-icon" href="/sid2.png?v=6">
+  <link id="pwaManifestLink" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22SIMADU%20DIGITAL%20INVITATION%22%2C%22short_name%22%3A%22SIMADU%20Invite%22%2C%22start_url%22%3A%22%2F%3Fv%3D6%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f4c3a%22%2C%22theme_color%22%3A%22%230f4c3a%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22%2Fsid2.png%3Fv%3D6%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fpng%22%7D%2C%7B%22src%22%3A%22%2Fsid2.png%3Fv%3D6%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fpng%22%7D%5D%7D">
+  <meta name="theme-color" content="#0f4c3a">
 </head>
 <body>
 
@@ -348,7 +352,7 @@
 
 <header class="app-header">
   <div class="brand">
-    <div class="brand-logo">S</div>
+    <div class="brand-logo"><img src="/sid2.png?v=6" alt="SIMADU" style="width:100%;height:100%;object-fit:cover;border-radius:12px;" onerror="this.remove();this.parentNode.textContent='S';"></div>
     <div>
       <div class="brand-title">SIMADU DIGITAL INVITATION</div>
       <div class="brand-sub">&amp; mens creative • Platform Undangan Digital v5</div>
@@ -2702,7 +2706,7 @@ async function supabaseSync5Tables(dir) {
     }
   } catch (err) { if (box) box.textContent = `Sync gagal: ${err.message}`; toast('Sync gagal.'); }
 }
-function exportBackupJSON() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = 'simadu-backup-v5.json'; a.click(); URL.revokeObjectURL(a.href); toast('Backup JSON diunduh.'); }
+function exportBackupJSON() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = 'simadu-backup-v6.json'; a.click(); URL.revokeObjectURL(a.href); toast('Backup JSON diunduh.'); }
 function importBackupJSON(event) {
   const file = event.target.files[0]; if (!file) return; const r = new FileReader();
   r.onload = function(e) {
