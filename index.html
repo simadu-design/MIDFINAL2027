@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIMADU DIGITAL INVITATION v4 (v2.6) — Platform Undangan Digital Profesional</title>
+  <title>SIMADU DIGITAL INVITATION v4 (v2.7) — Platform Undangan Digital Profesional</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -1525,7 +1525,7 @@ function buildInvitationHTML(themeId, guestOverride, profileOverride) {
       + 'if(Array.isArray(d.gallery)){document.querySelectorAll("[data-gallery-index]").forEach(function(el){var idx=Number(el.getAttribute("data-gallery-index"));if(d.gallery[idx])setField(el,"gallery",d.gallery[idx]);});}'
       + 'if(d.pages&&typeof d.pages==="object"){document.querySelectorAll("[data-page]").forEach(function(el){var pk=el.getAttribute("data-page");if(pk in d.pages){el.style.display=d.pages[pk]===false?"none":"";}});}'
       + '}catch(e){}}'
-      + 'function hydrateAll(nd){applyData(nd);if(typeof window.SIMADU_HYDRATE==="function"){try{window.SIMADU_HYDRATE(d);}catch(e){}}}'
+      + 'function hydrateAll(nd){applyData(nd);if(typeof window.SIMADU_HYDRATE==="function"){try{window.SIMADU_HYDRATE(d);}catch(e){}}try{var hero=d.heroTitle||d.display_names||"";if(hero){document.querySelectorAll("h1,h2,.couple-names,.hero-name,.cover-title,.title-main,.nama-mempelai,.nama-anak").forEach(function(el){if(!el.getAttribute("data-simadu")&&!el.getAttribute("data-field")&&el.children.length<=2){var t=(el.textContent||"").trim();if(/RAKA|NADIA|ALFARIZI|WALIMATUL|CONTOH|NAMA|PUTRA/i.test(t)){el.textContent=hero;}}});}if(d.coverPhoto){document.querySelectorAll("img").forEach(function(img){var s=(img.getAttribute("src")||"");if(!img.getAttribute("data-simadu")&&!img.getAttribute("data-field")&&/cover|hero|foto|unsplash|placeholder|couple/i.test(s+(img.className||"")+(img.id||""))){img.src=d.coverPhoto;}});}}catch(e){}}'
       + 'hydrateAll(d);'
       + 'try{parent.postMessage({type:"SIMADU_THEME_READY"},"*");parent.postMessage({type:"SIMADU_REQUEST_DATA"},"*");}catch(e){}'
       + 'window.addEventListener("message",function(ev){var msg=ev&&ev.data;if(!msg||typeof msg!=="object")return;'
@@ -1817,7 +1817,7 @@ function renderHomeCatalog() {
   grid.innerHTML = list.map(t => {
     const miniHtml = buildInvitationHTML(t.id, state.draft.guestName || 'Tamu Undangan');
     return `<div class="theme-card ${t.id === selected ? 'selected' : ''}">
-      <div class="theme-mini-wrap"><span class="theme-mini-badge">${escapeHtml(t.category)}</span><div class="theme-mini-shimmer"></div><div class="theme-mini-stage"><iframe class="theme-mini-iframe" loading="lazy" sandbox="allow-same-origin" srcdoc="${escapeHtml(miniHtml)}" title="${escapeHtml(t.name)}"></iframe></div></div>
+      <div class="theme-mini-wrap"><span class="theme-mini-badge">${escapeHtml(t.category)}</span><div class="theme-mini-shimmer"></div><div class="theme-mini-stage"><iframe class="theme-mini-iframe" loading="lazy" sandbox="allow-same-origin allow-scripts" srcdoc="${escapeHtml(miniHtml)}" title="${escapeHtml(t.name)}"></iframe></div></div>
       <div class="theme-body">
         <div class="theme-name">${escapeHtml(t.name)}</div>
         <div class="theme-price">${formatRp(getPricing().vipPrice)}</div>
@@ -2090,7 +2090,7 @@ function renderThemeCatalog() {
   grid.innerHTML = themes.map(t => {
     const miniHtml = buildInvitationHTML(t.id, state.draft.guestName || 'Tamu Undangan');
     return `<div class="theme-card ${t.id === selected ? 'selected' : ''}">
-      <div class="theme-mini-wrap"><span class="theme-mini-badge">${escapeHtml(t.category)}</span><div class="theme-mini-shimmer"></div><div class="theme-mini-stage"><iframe class="theme-mini-iframe" loading="lazy" sandbox="allow-same-origin" srcdoc="${escapeHtml(miniHtml)}" title="${escapeHtml(t.name)}"></iframe></div></div>
+      <div class="theme-mini-wrap"><span class="theme-mini-badge">${escapeHtml(t.category)}</span><div class="theme-mini-shimmer"></div><div class="theme-mini-stage"><iframe class="theme-mini-iframe" loading="lazy" sandbox="allow-same-origin allow-scripts" srcdoc="${escapeHtml(miniHtml)}" title="${escapeHtml(t.name)}"></iframe></div></div>
       <div class="theme-body">
         <div class="theme-name">${escapeHtml(t.name)}</div>
         <div class="theme-price">${formatRp(getPricing().vipPrice)}</div>
@@ -2294,7 +2294,7 @@ function refreshAdminAll() {
   const tq = (document.getElementById('admThemeSearch')?.value || '').trim().toLowerCase();
   const admThemes = getAllThemes().filter(t => !tq || t.name.toLowerCase().includes(tq) || (t.category || '').toLowerCase().includes(tq));
   const admGrid = document.getElementById('admThemeGrid');
-  if (admGrid) admGrid.innerHTML = admThemes.map(t => `<div class="theme-card ${t.id === state.draft.themeId ? 'selected' : ''}"><div class="theme-mini-wrap"><span class="theme-mini-badge">${escapeHtml(t.category)} • ${t.customHtml ? 'HTML' : 'Bawaan'}</span><iframe class="theme-mini-iframe" loading="lazy" sandbox="allow-same-origin" srcdoc="${escapeHtml(buildInvitationHTML(t.id, state.draft.guestName || 'Tamu Undangan'))}" title="${escapeHtml(t.name)}"></iframe></div><div class="theme-body"><div class="theme-name">${escapeHtml(t.name)}</div><div class="theme-actions"><button class="btn btn-soft btn-sm" onclick="previewThemeById('${t.id}')">Preview</button><button class="btn btn-primary btn-sm" onclick="chooseThemeToBuilder('${t.id}')">Pakai</button></div>${t.customHtml ? `<div class="theme-actions"><button class="btn btn-sm" onclick="editCustomTheme('${t.id}')">Edit HTML</button><button class="btn btn-danger btn-sm" onclick="deleteCustomTheme('${t.id}')">Hapus</button></div>` : `<div class="hint" style="margin:0;">Tema Bawaan Sistem</div>`}</div></div>`).join('') || '<div class="hint">Tidak ada tema yang cocok.</div>';
+  if (admGrid) admGrid.innerHTML = admThemes.map(t => `<div class="theme-card ${t.id === state.draft.themeId ? 'selected' : ''}"><div class="theme-mini-wrap"><span class="theme-mini-badge">${escapeHtml(t.category)} • ${t.customHtml ? 'HTML' : 'Bawaan'}</span><iframe class="theme-mini-iframe" loading="lazy" sandbox="allow-same-origin allow-scripts" srcdoc="${escapeHtml(buildInvitationHTML(t.id, state.draft.guestName || 'Tamu Undangan'))}" title="${escapeHtml(t.name)}"></iframe></div><div class="theme-body"><div class="theme-name">${escapeHtml(t.name)}</div><div class="theme-actions"><button class="btn btn-soft btn-sm" onclick="previewThemeById('${t.id}')">Preview</button><button class="btn btn-primary btn-sm" onclick="chooseThemeToBuilder('${t.id}')">Pakai</button></div>${t.customHtml ? `<div class="theme-actions"><button class="btn btn-sm" onclick="editCustomTheme('${t.id}')">Edit HTML</button><button class="btn btn-danger btn-sm" onclick="deleteCustomTheme('${t.id}')">Hapus</button></div>` : `<div class="hint" style="margin:0;">Tema Bawaan Sistem</div>`}</div></div>`).join('') || '<div class="hint">Tidak ada tema yang cocok.</div>';
   document.getElementById('admRsvpBody').innerHTML = state.rsvps.map((r, idx) => `<tr><td><b>${escapeHtml(r.name)}</b></td><td><span class="badge">${escapeHtml(r.status)}</span></td><td>${escapeHtml(r.msg)}</td><td><span class="badge ${r.hidden ? 'badge-warn' : ''}">${r.hidden ? 'Disembunyikan' : 'Tampil'}</span></td><td style="white-space:nowrap;"><button class="btn btn-sm" onclick="toggleRsvpHidden(${idx})">${r.hidden ? 'Tampilkan' : 'Sembunyikan'}</button> <button class="btn btn-danger btn-sm" onclick="deleteRsvp(${idx})">Hapus</button></td></tr>`).join('');
   document.getElementById('admKonsumenBody').innerHTML = `<tr><td><b>${escapeHtml(state.profile.ownerName)}</b></td><td>${escapeHtml(state.profile.ownerPhone)}</td><td>${escapeHtml(state.profile.category)}</td><td><span class="badge">${escapeHtml(state.license.plan)}</span></td></tr>`;
   hydrateAllCatalogThumbs();
