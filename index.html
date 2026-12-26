@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIMADU DIGITAL INVITATION v4 (v2.4) — Platform Undangan Digital Profesional</title>
+  <title>SIMADU DIGITAL INVITATION v4 (v2.5) — Platform Undangan Digital Profesional</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -52,7 +52,7 @@
       justify-content: space-between;
       gap: 10px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 175px; }
     .brand-logo {
       width: 42px; height: 42px; border-radius: 12px;
       background: linear-gradient(135deg, #0f4c3a 0%, #16654d 55%, #c59d5f 100%);
@@ -63,7 +63,7 @@
     .brand-title { font-weight: 800; font-size: 14px; line-height: 1.2; color: #0f4c3a; }
     .brand-sub { font-size: 11px; color: var(--primary-dark); font-weight: 600; }
 
-    .header-actions { display: flex; gap: 6px; flex-wrap: nowrap; align-items: center; justify-content: flex-end; flex-shrink: 0; } .header-actions .btn, .header-actions .badge { white-space: nowrap; flex-shrink: 0; }
+    .header-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; justify-content: flex-end; } .header-actions .btn, .header-actions .badge { white-space: nowrap; } @media (max-width: 560px) { .app-header { flex-wrap: wrap; padding: 10px 12px; } .header-actions { width: 100%; justify-content: flex-start; } }
     .btn {
       border: 1px solid #cbd5e1; background: #fff; color: var(--text);
       font-family: inherit; font-size: 12px; font-weight: 600;
@@ -175,7 +175,7 @@
     .info-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; font-size: 12px; line-height: 1.5; margin-bottom: 10px; }
 
     .stat-card { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 14px; padding: 12px; }
-    .stat-val { font-size: 20px; font-weight: 800; color: #0f4c3a; }
+    .stat-val { font-size: 20px; font-weight: 800; color: #0f4c3a; overflow-wrap: anywhere; }
     .stat-lbl { font-size: 11px; color: #475569; font-weight: 600; }
 
     .table-wrap { overflow-x: auto; }
@@ -385,7 +385,7 @@
       </div>
       <div class="pill-row" style="position:relative;z-index:1;">
         <button class="btn btn-gold" onclick="switchTab('builder')">✨ Coba Gratis Sekarang</button>
-        <button class="btn btn-outline-light" onclick="openActivationModal()">Aktivasi VIP (<span class="dyn-vip-price">Rp 69.000</span>)</button>
+        <button class="btn btn-outline-light" onclick="openActivationModal()">Aktivasi VIP <span class="dyn-vip-price">Rp 69.000</span></button>
         <button class="btn btn-outline-light" onclick="switchTab('profile')">Isi Data Profil</button>
       </div>
     </div>
@@ -801,7 +801,7 @@
       </div>
       <div id="promoAppliedInfo" class="hint" style="margin-bottom:10px;color:#0f4c3a;font-weight:700;"></div>
       <div class="pill-row">
-        <button class="btn btn-primary btn-block" onclick="createPaymentOrder('VIP ' + getPricing().vipDays + ' Hari', getPricing().vipPrice)">Aktivasi VIP (<span class="dyn-vip-price">Rp 69.000</span>)</button>
+        <button class="btn btn-primary btn-block" onclick="createPaymentOrder('VIP ' + getPricing().vipDays + ' Hari', getPricing().vipPrice)">Aktivasi VIP <span class="dyn-vip-price">Rp 69.000</span></button>
         <button class="btn btn-primary btn-block" onclick="createPaymentOrder('Tambah Slot Link Baru', getPricing().vipPrice)">Tambah Slot Link Baru (<span class="dyn-vip-price">Rp 69.000</span>)</button>
       </div>
     </div>
