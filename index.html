@@ -1391,25 +1391,52 @@ function buildBridgePayload(p, guestName) {
   const cfg = CATEGORY_LABELS[p.category] || CATEGORY_LABELS['Pernikahan'];
   const heroTitle = cfg.dual ? `${p.groomShort || ''} & ${p.brideShort || ''}`.trim() : (p.groomShort || '');
   return {
+    category: p.category || 'Pernikahan',
     heroTitle,
     groomShort: p.groomShort || '',
     brideShort: p.brideShort || '',
     groomFull: p.groomFull || '',
     brideFull: p.brideFull || '',
+    groomParents: p.groomParents || '',
+    brideParents: p.brideParents || '',
+    groomIg: p.groomIg || '',
+    brideIg: p.brideIg || '',
+    eventDate: p.eventDate || '',
     eventDateFormatted: formatDateID(p.eventDate),
+    eventTime1: p.eventTime1 || '',
+    eventTime2: p.eventTime2 || '',
+    dressCode: p.dressCode || '',
     venueName: p.venueName || '',
     venueAddress: p.venueAddress || '',
+    mapsUrl: p.mapsUrl || '',
+    liveUrl: p.liveUrl || '',
+    quote: p.quote || '',
     greeting: p.greeting || '',
     closing: p.closing || '',
+    coHosts: p.coHosts || '',
+    story1Title: p.story1Title || '',
+    story1Text: p.story1Text || '',
+    story1Photo: p.story1Photo || '',
+    story2Title: p.story2Title || '',
+    story2Text: p.story2Text || '',
+    story2Photo: p.story2Photo || '',
+    story3Title: p.story3Title || '',
+    story3Text: p.story3Text || '',
+    story3Photo: p.story3Photo || '',
+    bank1Name: p.bank1Name || '',
+    bank1Number: p.bank1Number || '',
+    bank1Holder: p.bank1Holder || '',
+    bank2Name: p.bank2Name || '',
+    bank2Number: p.bank2Number || '',
+    bank2Holder: p.bank2Holder || '',
+    giftAddress: p.giftAddress || '',
     guestName: guestName || 'Bapak/Ibu/Saudara/i',
     coverPhoto: p.coverPhoto || '',
     groomPhoto: p.groomPhoto || '',
     bridePhoto: p.bridePhoto || '',
     closingPhoto: p.closingPhoto || '',
-    story1Photo: p.story1Photo || '',
-    story2Photo: p.story2Photo || '',
-    story3Photo: p.story3Photo || '',
-    gallery: (p.gallery || []).filter(Boolean)
+    gallery: (p.gallery || []).filter(Boolean),
+    pages: Object.assign({}, DEFAULT_PAGES, p.pages || {})
   };
 }
 
@@ -1425,9 +1452,39 @@ function buildInvitationHTML(themeId, guestOverride, profileOverride) {
 
   if (theme.customHtml) {
     const map = Object.assign({}, p, { eventDateFormatted, guestName, heroTitle });
-    let out = theme.customHtml.replace(/\{\{\w+\}\}/g, (_, k) => (map[k] !== undefined && map[k] !== null) ? escapeHtml(map[k]) : '');
+    // Fix: capture group (m, k) so {{placeholder}} actually resolves to the value
+    let out = theme.customHtml.replace(/\{\{(\w+)\}\}/g, function(m, k) {
+      return (map[k] !== undefined && map[k] !== null) ? escapeHtml(map[k]) : '';
+    });
+
     const bridgePayload = JSON.stringify(buildBridgePayload(p, guestName)).replace(/<\/script>/gi, '<\\/script>');
-    const bridgeScript = '<script id="simadu-theme-bridge">(function(){var d=' + bridgePayload + ';window.__SIMADU_DATA__=d;function applyData(nd){if(!nd)return;d=Object.assign({},d,nd);window.__SIMADU_DATA__=d;try{document.querySelectorAll("[data-simadu]").forEach(function(el){var k=el.getAttribute("data-simadu");if(d[k]){if(el.tagName==="IMG")el.src=d[k];else el.textContent=d[k];}});}catch(e){}}applyData(d);try{parent.postMessage({type:"SIMADU_REQUEST_DATA"},"*");}catch(e){}window.addEventListener("message",function(ev){if(!ev.data)return;if(ev.data.type==="SIMADU_DATA"&&ev.data.payload)applyData(ev.data.payload);if(ev.data.type==="SIMADU_RSVP"){try{parent.postMessage(ev.data,"*");}catch(e){}}});})();<\/script>';
+    const safePaddingCss = '<style id="simadu-preview-safe-pad">html,body{scroll-padding-bottom:110px;}body{padding-bottom:110px !important;overflow-x:hidden;}</style>';
+    const bridgeScript = '<script id="simadu-theme-bridge">(function(){'
+      + 'var d=' + bridgePayload + ';'
+      + 'window.__SIMADU_DATA__=d;'
+      + 'function setField(el,k,val){if(val===undefined||val===null||val==="")return;'
+      + 'if(el.tagName==="IMG"){el.src=val;el.removeAttribute("srcset");}'
+      + 'else if(el.tagName==="A"){if(/url|maps|live/i.test(k))el.href=val;else el.textContent=val;}'
+      + 'else if(el.tagName==="INPUT"||el.tagName==="TEXTAREA"){el.value=val;}'
+      + 'else{el.textContent=val;}}'
+      + 'function applyData(nd){if(!nd||typeof nd!=="object")return;'
+      + 'd=Object.assign({},d,nd);window.__SIMADU_DATA__=d;'
+      + 'try{'
+      + 'document.querySelectorAll("[data-simadu]").forEach(function(el){var k=el.getAttribute("data-simadu");if(k in d)setField(el,k,d[k]);});'
+      + 'document.querySelectorAll("[data-field]").forEach(function(el){var k=el.getAttribute("data-field");if(k in d)setField(el,k,d[k]);});'
+      + 'document.querySelectorAll("[data-bind]").forEach(function(el){var k=el.getAttribute("data-bind");if(k in d)setField(el,k,d[k]);});'
+      + 'if(Array.isArray(d.gallery)){document.querySelectorAll("[data-gallery-index]").forEach(function(el){var idx=Number(el.getAttribute("data-gallery-index"));if(d.gallery[idx])setField(el,"gallery",d.gallery[idx]);});}'
+      + 'if(d.pages&&typeof d.pages==="object"){document.querySelectorAll("[data-page]").forEach(function(el){var pk=el.getAttribute("data-page");if(pk in d.pages){el.style.display=d.pages[pk]===false?"none":"";}});}'
+      + '}catch(e){}}'
+      + 'applyData(d);'
+      + 'try{parent.postMessage({type:"SIMADU_REQUEST_DATA"},"*");}catch(e){}'
+      + 'window.addEventListener("message",function(ev){var msg=ev&&ev.data;if(!msg||typeof msg!=="object")return;'
+      + 'if((msg.type==="SIMADU_DATA"||msg.type==="SIMADU_HYDRATE")&&msg.payload)applyData(msg.payload);'
+      + 'if(msg.type==="SIMADU_RSVP"){try{parent.postMessage(msg,"*");}catch(e){}}'
+      + '});})();<\/script>';
+
+    if (/<\/head>/i.test(out)) out = out.replace(/<\/head>/i, safePaddingCss + '</head>');
+    else out = safePaddingCss + out;
     if (/<\/body>/i.test(out)) out = out.replace(/<\/body>/i, bridgeScript + '</body>');
     else out += bridgeScript;
     return out;
@@ -1631,7 +1688,7 @@ window.addEventListener('message', function(e) {
     ];
     frames.forEach(frame => {
       if (frame && frame.contentWindow && frame.contentWindow === e.source) {
-        try { frame.contentWindow.postMessage({ type: 'SIMADU_DATA', payload }, '*'); } catch (err) {}
+        try { frame.contentWindow.postMessage({ type: 'SIMADU_DATA', payload }, '*'); frame.contentWindow.postMessage({ type: 'SIMADU_HYDRATE', payload }, '*'); } catch (err) {}
       }
     });
     return;
