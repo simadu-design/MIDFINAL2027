@@ -1,0 +1,2544 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIMADU DIGITAL INVITATION v4 (v2.4) — Platform Undangan Digital Profesional</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #fcfaf5;
+      --surface: #ffffff;
+      --surface-soft: #f9f6ee;
+      --primary: #0f4c3a;
+      --primary-dark: #093326;
+      --primary-light: #efe8d8;
+      --gold: #c59d5f;
+      --gold-dark: #a67c37;
+      --gold-soft: #fdf8ef;
+      --text: #1c1917;
+      --muted: #6b645c;
+      --border: #e6dcc8;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --warning: #b45309;
+      --warning-bg: #fffbeb;
+      --radius: 18px;
+      --shadow: 0 10px 28px rgba(15, 76, 58, 0.08);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      background: linear-gradient(180deg, #f5efe2 0%, #fcfaf5 35%, #f8f5ee 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 92px;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(135deg, #0f4c3a 0%, #16654d 55%, #c59d5f 100%);
+      color: #fff; font-weight: 800; font-size: 20px;
+      display: grid; place-items: center;
+      box-shadow: 0 6px 18px rgba(15,76,58,0.28); flex-shrink: 0;
+    }
+    .brand-title { font-weight: 800; font-size: 14px; line-height: 1.2; color: #0f4c3a; }
+    .brand-sub { font-size: 11px; color: var(--primary-dark); font-weight: 600; }
+
+    .header-actions { display: flex; gap: 6px; flex-wrap: nowrap; align-items: center; justify-content: flex-end; flex-shrink: 0; } .header-actions .btn, .header-actions .badge { white-space: nowrap; flex-shrink: 0; }
+    .btn {
+      border: 1px solid #cbd5e1; background: #fff; color: var(--text);
+      font-family: inherit; font-size: 12px; font-weight: 600;
+      padding: 8px 12px; border-radius: 12px; cursor: pointer;
+      transition: .15s ease; display: inline-flex; align-items: center; justify-content: center;
+      gap: 6px; text-decoration: none;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 6px 16px rgba(15,76,58,0.22); }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-soft { background: var(--primary-light); border-color: #dfd2b5; color: #0f4c3a; }
+    .btn-danger { background: var(--danger-bg); border-color: #fecaca; color: var(--danger); }
+    .btn-warn { background: var(--warning-bg); border-color: #fde68a; color: var(--warning); }
+    .btn-sm { padding: 6px 10px; font-size: 11px; border-radius: 10px; }
+    .btn-block { width: 100%; padding: 12px 14px; font-size: 13px; }
+
+    .container { max-width: 820px; margin: 0 auto; padding: 14px 14px 24px; }
+    .tab-pane { display: none; animation: fadeIn .2s ease; }
+    .tab-pane.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .card-soft { background: linear-gradient(135deg, #fdfaf2 0%, #ffffff 100%); }
+    .card-title { font-size: 16px; font-weight: 800; margin: 0 0 4px; color: #0f4c3a; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .card-desc { font-size: 12px; color: var(--muted); margin: 0 0 12px; line-height: 1.45; }
+
+    .badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 10px; font-weight: 700; background: var(--primary-light); color: #065f46; }
+    .badge-warn { background: var(--warning-bg); color: var(--warning); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger); }
+
+    .step-badge { width: 24px; height: 24px; border-radius: 999px; background: var(--primary); color: #fff; font-size: 12px; font-weight: 800; display: inline-grid; place-items: center; flex-shrink: 0; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    @media (max-width: 520px) { .grid-2 { grid-template-columns: 1fr; } .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: #1e293b; margin-bottom: 5px; }
+    .field input, .field select, .field textarea {
+      width: 100%; border: 1px solid #cbd5e1; border-radius: 12px;
+      padding: 10px 12px; font-family: inherit; font-size: 13px;
+      background: #fff; color: var(--text); outline: none; transition: border-color .15s;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(5,150,105,0.12); }
+    .field textarea { min-height: 76px; resize: vertical; }
+    .hint { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+    .pill-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .sub-tabs {
+      display: flex; gap: 6px; background: #e2e8f0; padding: 4px;
+      border-radius: 12px; margin-bottom: 14px; overflow-x: auto;
+    }
+    .sub-tab {
+      flex: 0 0 auto; white-space: nowrap; border: none; background: transparent;
+      padding: 8px 11px; border-radius: 9px; font-size: 12px; font-weight: 700;
+      color: #475569; cursor: pointer;
+    }
+    .sub-tab.active { background: #fff; color: var(--primary-dark); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+
+    .cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    @media (max-width: 520px) { .cat-grid { grid-template-columns: repeat(2, 1fr); } }
+    .cat-chip {
+      border: 1.5px solid #cbd5e1; background: #fff; border-radius: 12px;
+      padding: 10px 8px; font-size: 11px; font-weight: 700; color: #334155;
+      cursor: pointer; text-align: center; transition: .15s;
+    }
+    .cat-chip.active { background: var(--primary-light); border-color: var(--primary); color: #0f4c3a; }
+
+    .admin-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    .adm-theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 640px) { .adm-theme-grid { grid-template-columns: repeat(3, 1fr); } }
+    .adm-draft-preview { border: 1.5px solid #cbd5e1; border-radius: 14px; overflow: hidden; background: #f8fafc; margin-top: 12px; }
+    .adm-draft-head { padding: 8px 12px; background: #f0fdf4; border-bottom: 1px solid #bbf7d0; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; font-weight: 700; color: #0f4c3a; }
+    .adm-draft-iframe { width: 100%; height: 340px; border: none; background: #fff; display: block; }
+    .admin-pill {
+      border: 1px solid #cbd5e1; background: #fff; color: #334155;
+      padding: 7px 12px; border-radius: 10px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .admin-pill.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    .gallery-slot { border: 1px solid #e2e8f0; border-radius: 12px; padding: 8px; background: #f8fafc; }
+    .gallery-thumb { width: 100%; height: 90px; object-fit: cover; border-radius: 8px; background: #e2e8f0; display: block; margin-bottom: 6px; }
+
+    .theme-search { width: 100%; border: 1px solid #cbd5e1; border-radius: 12px; padding: 10px 12px; font-family: inherit; font-size: 13px; margin-bottom: 12px; background: #fff; }
+    .theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 640px) { .theme-grid { grid-template-columns: repeat(3, 1fr); } }
+    .theme-card { border: 1.5px solid #cbd5e1; border-radius: 14px; overflow: hidden; background: #fff; transition: .15s; display: flex; flex-direction: column; }
+    .theme-card.selected { border-color: var(--primary); box-shadow: 0 8px 20px rgba(5,150,105,0.18); }
+    .theme-mini-wrap { height: 196px; position: relative; overflow: hidden; background: #f8fafc; border-bottom: 1px solid #e2e8f0; }
+    .theme-mini-iframe { width: 390px; height: 680px; border: none; transform: scale(0.42); transform-origin: top left; pointer-events: none; position: absolute; top: 0; left: 0; }
+    .theme-mini-badge { position: absolute; top: 8px; left: 8px; z-index: 2; background: rgba(255,255,255,0.92); color: #0f172a; border-radius: 999px; padding: 2px 8px; font-size: 9px; font-weight: 800; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+    .theme-body { padding: 10px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .theme-name { font-weight: 800; font-size: 13px; margin: 0; color: #0f172a; }
+    .theme-price { font-size: 11px; font-weight: 700; color: var(--primary-dark); background: var(--primary-light); display: inline-block; padding: 2px 8px; border-radius: 999px; width: fit-content; }
+    .theme-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: auto; } .theme-actions .btn { width: 100%; min-width: 0; }
+
+    .preview-shell { border: 2px solid #cbd5e1; border-radius: 20px; overflow: hidden; background: #0f172a; margin: 0 auto; transition: width .2s ease, max-width .2s ease; }
+    .preview-shell.mobile { width: 100%; max-width: 390px; }
+    .preview-shell.desktop { width: 100%; max-width: 920px; }
+    .preview-iframe { width: 100%; height: min(72vh, 660px); min-height: 460px; border: none; background: #fff; display: block; }
+
+    .inv-item { border: 1px solid #e2e8f0; border-radius: 14px; padding: 12px; margin-bottom: 10px; background: #fff; }
+    .inv-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+    .info-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; font-size: 12px; line-height: 1.5; margin-bottom: 10px; }
+
+    .stat-card { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 14px; padding: 12px; }
+    .stat-val { font-size: 20px; font-weight: 800; color: #0f4c3a; }
+    .stat-lbl { font-size: 11px; color: #475569; font-weight: 600; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 9px 8px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: middle; }
+    th { font-size: 11px; text-transform: uppercase; color: var(--muted); background: #f8fafc; white-space: nowrap; }
+
+    .app-footer {
+      background: linear-gradient(135deg, #093326 0%, #0f4c3a 70%, #165944 100%);
+      color: #ecfdf5; padding: 20px 16px 28px; margin-top: 20px;
+      border-radius: 20px 20px 0 0; font-size: 11px; line-height: 1.6;
+    }
+    .footer-grid { max-width: 820px; margin: 0 auto; display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    @media (min-width: 640px) { .footer-grid { grid-template-columns: repeat(4, 1fr); } }
+    .footer-pill { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.22); padding: 5px 10px; border-radius: 8px; display: inline-block; margin-bottom: 5px; font-weight: 600; font-size: 11px; text-decoration: none; cursor: pointer; font-family: inherit; transition: .15s; }
+    .footer-pill:hover { background: rgba(255,255,255,0.26); }
+    .footer-link-btn { background: transparent; border: none; color: #ecfdf5; font-family: inherit; font-size: 11px; text-decoration: underline; cursor: pointer; padding: 0; font-weight: 600; }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+      background: rgba(255,255,255,0.96); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(6, 1fr);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.05);
+    }
+    .nav-btn {
+      border: none; background: transparent; color: #64748b; font-family: inherit;
+      font-size: 10px; font-weight: 700; padding: 6px 2px; border-radius: 12px;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; line-height: 1.1;
+    }
+    .nav-btn .ico { font-size: 16px; }
+    .nav-btn.active { background: var(--primary); color: #fff; }
+
+    .toast {
+      position: fixed; top: 76px; left: 50%; transform: translateX(-50%) translateY(-20px);
+      background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none;
+      transition: .25s ease; z-index: 100; box-shadow: 0 10px 24px rgba(0,0,0,0.2); white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.72); z-index: 90; display: none; align-items: center; justify-content: center; padding: 12px; }
+    .modal-backdrop.open { display: flex; }
+    .modal-box { width: 100%; max-width: 920px; max-height: 90vh; background: #fff; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; }
+    .modal-head { padding: 10px 14px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 13px; }
+    .modal-box iframe { width: 100%; height: min(78vh, 700px); min-height: 480px; border: none; }
+
+    #guestViewShell { display: none; position: fixed; inset: 0; z-index: 200; background: #fff; }
+    #guestViewShell iframe { width: 100%; height: 100%; border: none; display: block; }
+
+    .hero-luxury {
+      background: linear-gradient(135deg, #093326 0%, #0f4c3a 60%, #1c5e49 100%);
+      color: #fdfaf2;
+      border: 1.5px solid #c59d5f;
+      border-radius: 22px;
+      padding: 22px 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 14px 32px rgba(9, 51, 38, 0.2);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-luxury::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border: 1px solid rgba(197, 157, 95, 0.35);
+      border-radius: 17px;
+      pointer-events: none;
+    }
+    .hero-serif {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 24px;
+      line-height: 1.25;
+      margin: 6px 0 8px;
+      color: #ffffff;
+    }
+    .hero-serif span { color: #e8c98a; font-style: italic; }
+    .hero-gold-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(197, 157, 95, 0.22);
+      border: 1px solid rgba(232, 201, 138, 0.55);
+      color: #f6e3b8;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+    .promo-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 14px 0 16px;
+    }
+    .promo-chip {
+      background: rgba(255,255,255,0.09);
+      border: 1px solid rgba(232, 201, 138, 0.28);
+      border-radius: 12px;
+      padding: 8px 6px;
+      text-align: center;
+      font-size: 10.5px;
+      color: #f4ead6;
+      font-weight: 600;
+    }
+    .promo-chip b { display: block; color: #f6e3b8; font-size: 12px; margin-bottom: 1px; }
+    .btn-gold {
+      background: linear-gradient(135deg, #d4af6e 0%, #b88c46 100%);
+      border: 1px solid #e6cb94;
+      color: #1c1917;
+      font-weight: 800;
+      box-shadow: 0 6px 16px rgba(184, 140, 70, 0.35);
+    }
+    .btn-gold:hover { filter: brightness(1.05); }
+    .btn-outline-light {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(232, 201, 138, 0.55);
+      color: #fdfaf2;
+    }
+    .stat-card { background: #fdfaf2 !important; border-color: #e6dcc8 !important; }
+    .stat-val { color: #0f4c3a !important; }
+    .cat-chip.active { background: #0f4c3a !important; border-color: #c59d5f !important; color: #fdfaf2 !important; }
+    .theme-card.selected { border-color: #c59d5f !important; box-shadow: 0 10px 24px rgba(197,157,95,0.22) !important; }
+    .theme-price { background: #fdf8ef !important; color: #8a6427 !important; border: 1px solid #e6dcc8; }
+    .nav-btn.active { background: linear-gradient(135deg, #0f4c3a, #165e48) !important; color: #fdfaf2 !important; box-shadow: 0 4px 12px rgba(15,76,58,0.25); }
+
+    .faq-item { border: 1px solid #e6dcc8; border-radius: 14px; margin-bottom: 8px; background: #fff; overflow: hidden; }
+    .faq-q { width: 100%; text-align: left; background: #fdfaf2; border: none; padding: 12px 14px; font-family: inherit; font-size: 12.5px; font-weight: 700; color: #0f4c3a; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+    .faq-a { display: none; padding: 0 14px 12px; font-size: 12px; line-height: 1.55; color: #475569; background: #fff; }
+    .faq-item.open .faq-a { display: block; padding-top: 8px; }
+    .guest-row { border: 1px solid #e6dcc8; border-radius: 14px; padding: 11px 12px; margin-bottom: 8px; background: #fff; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .guest-row.sent { background: #f0fdf4; border-color: #bbf7d0; }
+    .storage-bar { height: 8px; border-radius: 999px; background: #e6dcc8; overflow: hidden; margin-top: 6px; }
+    .storage-bar-fill { height: 100%; background: linear-gradient(90deg, #0f4c3a, #c59d5f); border-radius: 999px; transition: width .25s ease; }
+    .promo-input-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .promo-input-row input { flex: 1; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; }
+  
+    .theme-mini-wrap { position: relative; overflow: hidden; }
+    .theme-mini-stage {
+      position: relative; width: 100%; height: 100%;
+      overflow: hidden; pointer-events: none;
+      animation: simaduCoverFloat 8.5s ease-in-out infinite alternate;
+    }
+    .theme-mini-shimmer {
+      position: absolute; inset: 0; z-index: 3; pointer-events: none;
+      background: linear-gradient(120deg, transparent 28%, rgba(255, 243, 196, 0.22) 50%, transparent 72%);
+      transform: translateX(-130%);
+      animation: simaduCoverShine 5s ease-in-out infinite;
+    }
+    @keyframes simaduCoverFloat {
+      0% { transform: translateY(0) scale(1); }
+      100% { transform: translateY(-6px) scale(1.03); }
+    }
+    @keyframes simaduCoverShine {
+      0%, 62% { transform: translateX(-130%); }
+      100% { transform: translateX(140%); }
+    }
+
+  </style>
+</head>
+<body>
+
+<div id="guestViewShell">
+  <iframe id="guestViewIframe" title="Undangan Digital"></iframe>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<header class="app-header">
+  <div class="brand">
+    <div class="brand-logo">S</div>
+    <div>
+      <div class="brand-title">SIMADU DIGITAL INVITATION</div>
+      <div class="brand-sub">&amp; mens creative • Platform Undangan Digital v4</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <span class="badge" id="sessionRoleBadge">Mode Konsumen</span>
+    <button class="btn btn-sm btn-soft" id="authBtn" onclick="openAuthModal()">Masuk</button>
+    <button class="btn btn-sm admin-only-ui" style="display:none;" onclick="exportBackupJSON()">Backup JSON</button>
+    <label class="btn btn-sm admin-only-ui" style="display:none;cursor:pointer;">
+      Restore
+      <input type="file" accept=".json" hidden onchange="importBackupJSON(event)">
+    </label>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- TAB 1: BERANDA -->
+  <section id="tab-home" class="tab-pane active">
+    <div class="hero-luxury">
+      <div class="pill-row" style="margin-bottom:8px;position:relative;z-index:1;">
+        <span class="hero-gold-pill">✨ PROMO SPESIAL • <span class="dyn-vip-price">Rp 69.000</span> / <span class="dyn-vip-days">90</span> Hari</span>
+        <span class="hero-gold-pill" id="homeStatusBadge">Trial 24 Jam</span>
+      </div>
+      <h2 class="hero-serif" style="position:relative;z-index:1;">Wujudkan Undangan Digital <span>Mewah &amp; Berkesan</span> dalam Hitungan Menit</h2>
+      <p style="font-size:12.5px;line-height:1.6;color:#eae2d2;margin:0;position:relative;z-index:1;">
+        Isi data sekali saja, ganti tema sepuasnya tanpa ribet! Lengkap dengan <b>musik pilihan (YouTube / upload MP3)</b>, <b>RSVP &amp; ucapan tamu otomatis</b>, <b>amplop digital</b>, dan <b>link khusus nama tamu (?to=Nama)</b>.
+      </p>
+      <div class="promo-strip" style="position:relative;z-index:1;">
+        <div class="promo-chip"><b>Gratis 24 Jam</b>Coba Dulu Tanpa Bayar</div>
+        <div class="promo-chip"><b>12 Kategori</b>Nikah, Khitan, Aqiqah, dll</div>
+        <div class="promo-chip"><b>Siap Sebar</b>WA, Maps &amp; Auto-Scroll</div>
+      </div>
+      <div class="pill-row" style="position:relative;z-index:1;">
+        <button class="btn btn-gold" onclick="switchTab('builder')">✨ Coba Gratis Sekarang</button>
+        <button class="btn btn-outline-light" onclick="openActivationModal()">Aktivasi VIP (<span class="dyn-vip-price">Rp 69.000</span>)</button>
+        <button class="btn btn-outline-light" onclick="switchTab('profile')">Isi Data Profil</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title">Ringkasan Akun</h3>
+      <div class="grid-3">
+        <div class="stat-card"><div class="stat-val" id="homePkgLabel" style="font-size:14px;">Trial 24 Jam</div><div class="stat-lbl">Status Paket</div></div>
+        <div class="stat-card"><div class="stat-val" id="homeInvCount">0</div><div class="stat-lbl">Undangan Aktif</div></div>
+        <div class="stat-card"><div class="stat-val" id="homePhotoCount">0/12</div><div class="stat-lbl">Foto Galeri</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+        <h3 class="card-title" style="margin:0;">Pilih Kategori Undangan</h3>
+        <button class="btn btn-sm btn-soft" onclick="resetHomeCategoryFilter()">Semua Kategori</button>
+      </div>
+      <div class="cat-grid" id="homeCategoryGrid"></div>
+    </div>
+
+    <div class="card" id="homePackageCard">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <h3 class="card-title" style="margin:0;">Perbandingan Paket</h3>
+        <span class="badge">Harga Transparan</span>
+      </div>
+      <div class="grid-2" id="homePackageGrid"></div>
+    </div>
+
+    <div class="card" id="homeCatalogCard">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+        <div>
+          <h3 class="card-title" style="margin:0;">Katalog Tema Undangan</h3>
+          <div class="hint" id="homeCatalogSubtitle" style="margin:0;">Menampilkan semua tema • Klik kategori di atas untuk memfilter</div>
+        </div>
+        <span class="badge" id="homeCatalogCount">0 Tema</span>
+      </div>
+      <input id="homeThemeSearchInput" class="theme-search" type="text" placeholder="Cari tema di beranda..." oninput="renderHomeCatalog()">
+      <div class="theme-grid" id="homeThemeCatalogGrid"></div>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title">Pertanyaan Umum (FAQ)</h3>
+      <div class="faq-item" onclick="this.classList.toggle('open')">
+        <button type="button" class="faq-q">Apakah bisa dicoba gratis dulu sebelum bayar? <span>+</span></button>
+        <div class="faq-a">Tentu! Anda mendapat akses <b>Trial 24 Jam</b> gratis untuk mengisi data, memilih tema, dan melihat live preview sebelum aktivasi VIP 90 hari.</div>
+      </div>
+      <div class="faq-item" onclick="this.classList.toggle('open')">
+        <button type="button" class="faq-q">Bagaimana cara mengirim undangan dengan nama tamu berbeda? <span>+</span></button>
+        <div class="faq-a">Buka tab <b>Undanganku → Kelola Tamu &amp; Broadcast WA</b>. Masukkan daftar nama tamu, lalu klik <b>Kirim WA</b> atau <b>Salin Link</b>—nama tamu otomatis muncul di sampul undangan.</div>
+      </div>
+      <div class="faq-item" onclick="this.classList.toggle('open')">
+        <button type="button" class="faq-q">Apakah data &amp; foto aman jika ganti tema? <span>+</span></button>
+        <div class="faq-a">Aman! Semua data profil, tanggal, lokasi, cerita, amplop digital, dan galeri tersimpan terpisah per <b>slug</b>. Ganti tema kapan saja tanpa mengetik ulang.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: PROFIL -->
+  <section id="tab-profile" class="tab-pane">
+    <div class="card card-soft">
+      <h2 class="card-title">Panel Data Undangan Konsumen</h2>
+      <p class="card-desc">Isi data di bawah ini. Setiap undangan punya <b>data terpisah berdasarkan Slug</b> agar tidak saling tertukar saat 1 konsumen membuat banyak acara.</p>
+      <div class="info-box" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:#f0fdf4;border-color:#bbf7d0;">
+        <div><b>Sedang Mengedit:</b> <code id="activeSlugBadgeProf">simadu-vip-2026</code></div>
+        <div class="pill-row">
+          <button type="button" class="btn btn-sm btn-soft" onclick="duplicateCurrentInvitation()">Duplikat Jadi Undangan Baru</button>
+          <button type="button" class="btn btn-sm btn-primary" onclick="createNewBlankInvitation()">+ Undangan Baru</button>
+        </div>
+      </div>
+
+      <div class="sub-tabs">
+        <button class="sub-tab active" onclick="switchProfileSub('akun', this)">Akun</button>
+        <button class="sub-tab" onclick="switchProfileSub('acara', this)">Data &amp; Acara</button>
+        <button class="sub-tab" onclick="switchProfileSub('media', this)">Foto (12) &amp; Musik</button>
+        <button class="sub-tab" onclick="switchProfileSub('cerita', this)">Cerita &amp; Turut</button>
+        <button class="sub-tab" onclick="switchProfileSub('amplop', this)">Amplop Digital</button>
+        <button class="sub-tab" onclick="switchProfileSub('halaman', this)">Halaman</button>
+      </div>
+
+      <div id="prof-akun" class="prof-sub">
+        <div class="grid-2">
+          <div class="field"><label>Nama Lengkap Konsumen</label><input id="p_ownerName" type="text" oninput="saveProfileAuto()"></div>
+          <div class="field"><label>Nomor WhatsApp Aktif</label><input id="p_ownerPhone" type="tel" oninput="saveProfileAuto()"></div>
+        </div>
+        <div class="field"><label>Email</label><input id="p_ownerEmail" type="email" oninput="saveProfileAuto()"></div>
+        <div class="info-box"><b>Status Lisensi:</b> <span id="profLicenseText">Trial 24 Jam</span></div>
+        <div class="info-box" style="margin-top:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div><b>Keamanan Password Akun</b><div class="hint" style="margin:0;">Ubah password login Anda atau ajukan reset ke default via Admin.</div></div>
+            <div class="pill-row">
+              <button type="button" class="btn btn-sm btn-soft" onclick="toggleChangePasswordBox()">Ganti Password</button>
+              <button type="button" class="btn btn-sm btn-warn" onclick="requestResetPasswordWA('profil')">Lupa Password</button>
+            </div>
+          </div>
+          <div id="changePasswordBox" style="display:none;margin-top:12px;border-top:1px dashed #cbd5e1;padding-top:12px;">
+            <div class="field"><label>Password Lama</label><input id="cp_old" type="password" placeholder="Masukkan password lama (default: 1234)"></div>
+            <div class="grid-2">
+              <div class="field"><label>Password Baru</label><input id="cp_new" type="password" placeholder="Minimal 4 karakter"></div>
+              <div class="field"><label>Konfirmasi Password Baru</label><input id="cp_confirm" type="password" placeholder="Ulangi password baru"></div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="submitChangePassword()">Simpan Password Baru</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="prof-acara" class="prof-sub" style="display:none;">
+        <div class="field">
+          <label>Kategori Acara (12 Kategori)</label>
+          <select id="p_category" onchange="applyCategoryLabels(); saveProfileAuto();">
+            <option value="Pernikahan">Pernikahan</option>
+            <option value="Khitanan">Khitanan / Walimatul Khitan</option>
+            <option value="Ulang Tahun">Ulang Tahun</option>
+            <option value="Syukuran / Aqiqah">Syukuran / Aqiqah</option>
+            <option value="Lamaran / Tunangan">Lamaran / Tunangan</option>
+            <option value="Siraman / Pengajian">Siraman / Pengajian</option>
+            <option value="Wisuda / Kelulusan">Wisuda / Kelulusan</option>
+            <option value="Reuni / Gathering">Reuni / Gathering</option>
+            <option value="Tasyakuran Rumah / Kantor">Tasyakuran Rumah / Kantor</option>
+            <option value="Seminar / Workshop">Seminar / Workshop</option>
+            <option value="Perayaan Hari Besar">Perayaan Hari Besar</option>
+            <option value="Acara Komunitas / Lainnya">Acara Komunitas / Lainnya</option>
+          </select>
+        </div>
+
+        <div class="grid-2">
+          <div class="field"><label id="lbl_groomShort">Nama Panggilan Pria / Host 1</label><input id="p_groomShort" type="text" oninput="saveProfileAuto()"></div>
+          <div class="field" id="wrap_brideShort"><label id="lbl_brideShort">Nama Panggilan Wanita / Host 2</label><input id="p_brideShort" type="text" oninput="saveProfileAuto()"></div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label id="lbl_groomFull">Nama Lengkap Pria &amp; Orang Tua</label>
+            <input id="p_groomFull" type="text" oninput="saveProfileAuto()">
+            <input id="p_groomParents" type="text" style="margin-top:6px;" placeholder="Putra dari..." oninput="saveProfileAuto()">
+            <input id="p_groomIg" type="text" style="margin-top:6px;" placeholder="@instagram (opsional)" oninput="saveProfileAuto()">
+          </div>
+          <div class="field" id="wrap_brideFull">
+            <label id="lbl_brideFull">Nama Lengkap Wanita &amp; Orang Tua</label>
+            <input id="p_brideFull" type="text" oninput="saveProfileAuto()">
+            <input id="p_brideParents" type="text" style="margin-top:6px;" placeholder="Putri dari..." oninput="saveProfileAuto()">
+            <input id="p_brideIg" type="text" style="margin-top:6px;" placeholder="@instagram (opsional)" oninput="saveProfileAuto()">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label>Tanggal Acara Utama</label><input id="p_eventDate" type="date" oninput="saveProfileAuto()"></div>
+          <div class="field"><label id="lbl_eventTime1">Jam Akad / Sesi 1</label><input id="p_eventTime1" type="text" oninput="saveProfileAuto()"></div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label id="lbl_eventTime2">Jam Resepsi / Sesi 2</label><input id="p_eventTime2" type="text" oninput="saveProfileAuto()"></div>
+          <div class="field"><label>Dress Code</label><input id="p_dressCode" type="text" oninput="saveProfileAuto()"></div>
+        </div>
+        <div class="field"><label>Nama Tempat / Gedung</label><input id="p_venueName" type="text" oninput="saveProfileAuto()"></div>
+        <div class="field"><label>Alamat Lengkap Lokasi</label><textarea id="p_venueAddress" oninput="saveProfileAuto()"></textarea></div>
+        <div class="grid-2">
+          <div class="field"><label>Link Google Maps</label><input id="p_mapsUrl" type="url" oninput="saveProfileAuto()"></div>
+          <div class="field"><label>Link Live Streaming (Opsional)</label><input id="p_liveUrl" type="url" placeholder="https://youtube.com/live/..." oninput="saveProfileAuto()"></div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label>TikTok / Medsos 1 (Opsional)</label><input id="p_socialTikTok" type="text" placeholder="@username atau link TikTok" oninput="saveProfileAuto()"></div>
+          <div class="field"><label>Facebook / Medsos 2 (Opsional)</label><input id="p_socialFacebook" type="text" placeholder="Nama / link Facebook" oninput="saveProfileAuto()"></div>
+        </div>
+        <div class="field"><label>Ayat / Quote Pembuka</label><textarea id="p_quote" oninput="saveProfileAuto()"></textarea></div>
+        <div class="field">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+            <label style="margin:0;">Salam Pembuka / Kata Pengantar</label>
+            <div class="pill-row">
+              <select id="greetingPresetSelect" style="width:auto;padding:4px 8px;font-size:11px;border-radius:8px;"></select>
+              <button type="button" class="btn btn-sm btn-soft" onclick="applyGreetingPreset()">Pakai Pilihan</button>
+            </div>
+          </div>
+          <textarea id="p_greeting" oninput="saveProfileAuto()"></textarea>
+        </div>
+        <div class="field"><label>Ucapan Penutup</label><textarea id="p_closing" oninput="saveProfileAuto()"></textarea></div>
+      </div>
+
+      <div id="prof-media" class="prof-sub" style="display:none;">
+        <div class="info-box" style="margin-bottom:12px;background:#fdfaf2;border-color:#e6dcc8;">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:700;color:#0f4c3a;">
+            <span>Penggunaan Memori Browser (Foto &amp; Musik)</span>
+            <span id="storageUsageText">0%</span>
+          </div>
+          <div class="storage-bar"><div class="storage-bar-fill" id="storageUsageBar" style="width:0%;"></div></div>
+          <div class="hint" style="margin-top:4px;">Jika memori mendekati 80%, disarankan pakai URL foto/YouTube agar aplikasi tetap ringan di semua HP.</div>
+        </div>
+
+        <div class="field">
+          <label>Foto Cover / Utama (Upload atau URL)</label>
+          <input id="p_coverPhoto" type="text" placeholder="Tempel URL foto atau upload di bawah" oninput="saveProfileAuto(); updateCoverPreview();">
+          <input type="file" accept="image/*" style="margin-top:6px;" onchange="handlePhotoUpload(event, 'p_coverPhoto', 'coverPreviewImg')">
+          <img id="coverPreviewImg" alt="" style="width:100%;max-height:190px;object-fit:cover;border-radius:12px;margin-top:8px;display:none;border:1px solid #e2e8f0;">
+        </div>
+        <div class="grid-2">
+          <div class="field"><label id="lbl_groomPhoto">Foto Mempelai Pria / Utama</label><input id="p_groomPhoto" type="text" placeholder="URL foto" oninput="saveProfileAuto()"><input type="file" accept="image/*" style="margin-top:4px;" onchange="handlePhotoUpload(event, 'p_groomPhoto')"></div>
+          <div class="field" id="wrap_bridePhoto"><label id="lbl_bridePhoto">Foto Mempelai Wanita / Pendamping</label><input id="p_bridePhoto" type="text" placeholder="URL foto" oninput="saveProfileAuto()"><input type="file" accept="image/*" style="margin-top:4px;" onchange="handlePhotoUpload(event, 'p_bridePhoto')"></div>
+        </div>
+
+        <div class="field">
+          <label>Foto Penutup Undangan (Upload atau URL)</label>
+          <input id="p_closingPhoto" type="text" placeholder="Tempel URL foto penutup atau upload di bawah" oninput="saveProfileAuto(); updateClosingPreview();">
+          <input type="file" accept="image/*" style="margin-top:6px;" onchange="handlePhotoUpload(event, 'p_closingPhoto', 'closingPreviewImg')">
+          <img id="closingPreviewImg" alt="" style="width:100%;max-height:170px;object-fit:cover;border-radius:12px;margin-top:8px;display:none;border:1px solid #e2e8f0;">
+        </div>
+
+        <div class="info-box" style="margin-top:10px;background:#f0fdf4;border-color:#bbf7d0;">
+          <div style="font-weight:800;color:#065f46;margin-bottom:6px;">Background Tiap Halaman (Opsional)</div>
+          <div class="hint" style="margin-bottom:8px;">Isi URL atau upload foto untuk mengubah latar belakang setiap halaman undangan agar lebih premium. Kosongkan jika ingin memakai warna bawaan tema.</div>
+          <div class="grid-2">
+            <div class="field"><label>BG Halaman Cover</label><input id="p_bgCover" type="text" placeholder="URL foto BG Cover" oninput="saveProfileAuto()"><input type="file" accept="image/*" style="margin-top:4px;" onchange="handlePhotoUpload(event, 'p_bgCover')"></div>
+            <div class="field"><label>BG Halaman Profil / Salam</label><input id="p_bgProfile" type="text" placeholder="URL foto BG Profil" oninput="saveProfileAuto()"><input type="file" accept="image/*" style="margin-top:4px;" onchange="handlePhotoUpload(event, 'p_bgProfile')"></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>BG Halaman Jadwal &amp; Lokasi</label><input id="p_bgEvent" type="text" placeholder="URL foto BG Acara" oninput="saveProfileAuto()"><input type="file" accept="image/*" style="margin-top:4px;" onchange="handlePhotoUpload(event, 'p_bgEvent')"></div>
+            <div class="field"><label>BG Halaman Love Story</label><input id="p_bgStory" type="text" placeholder="URL foto BG Cerita" oninput="saveProfileAuto()"><input type="file" accept="image/*" style="margin-top:4px;" onchange="handlePhotoUpload(event, 'p_bgStory')"></div>
+          </div>
+          <div class="field" style="margin-bottom:0;"><label>BG Halaman Penutup</label><input id="p_bgClosing" type="text" placeholder="URL foto BG Penutup" oninput="saveProfileAuto()"><input type="file" accept="image/*" style="margin-top:4px;" onchange="handlePhotoUpload(event, 'p_bgClosing')"></div>
+        </div>
+
+        <div class="field" style="margin-top:12px;">
+          <label>Galeri Foto (12 Slot Lengkap)</label>
+          <div class="hint" style="margin-bottom:8px;">Bisa tempel URL atau upload file langsung dari HP (otomatis dikompres agar ringan).</div>
+          <div class="grid-3" id="gallery12Grid"></div>
+        </div>
+
+        <div class="field">
+          <label>Link Musik Latar (YouTube / MP3 Langsung)</label>
+          <input id="p_musicUrl" type="url" placeholder="https://youtu.be/... atau https://.../lagu.mp3" oninput="saveProfileAuto()">
+          <div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <label class="btn btn-sm btn-soft" style="cursor:pointer;">
+              📁 Upload File Musik dari Galeri/HP
+              <input type="file" accept="audio/*" hidden onchange="handleMusicUpload(event)">
+            </label>
+            <button type="button" class="btn btn-sm btn-danger" onclick="clearUploadedMusic()">Hapus File</button>
+            <span class="hint" id="musicFileNameBadge" style="margin:0;">Belum ada file upload</span>
+          </div>
+          <div class="hint">Mendukung <b>link YouTube</b>, <b>URL MP3</b>, atau <b>upload file audio dari galeri/HP</b>. Default senyap; aktif setelah tamu menekan <b>Buka Undangan</b> / tombol musik.</div>
+        </div>
+      </div>
+
+      <div id="prof-cerita" class="prof-sub" style="display:none;">
+        <div class="info-box"><b>Perjalanan Cerita / Rundown Acara</b> — Opsional, tampil otomatis bila diisi.</div>
+        <div class="info-box" style="margin-bottom:10px;">
+          <div style="font-weight:700;margin-bottom:6px;color:#065f46;">Tahap 1 (Love Story / Rundown)</div>
+          <div class="grid-2">
+            <div class="field"><label>Judul Tahap 1</label><input id="p_story1Title" type="text" placeholder="2023 • Pertama Bertemu" oninput="saveProfileAuto()"></div>
+            <div class="field"><label>Keterangan 1</label><input id="p_story1Text" type="text" placeholder="Kisah singkat..." oninput="saveProfileAuto()"></div>
+          </div>
+          <div class="field" style="margin-bottom:0;"><label>Foto Tahap 1 (Opsional)</label><input id="p_story1Photo" type="text" placeholder="URL foto tahap 1" oninput="saveProfileAuto()"><input type="file" accept="image/*" style="margin-top:4px;" onchange="handlePhotoUpload(event, 'p_story1Photo')"></div>
+        </div>
+        <div class="info-box" style="margin-bottom:10px;">
+          <div style="font-weight:700;margin-bottom:6px;color:#065f46;">Tahap 2 (Love Story / Rundown)</div>
+          <div class="grid-2">
+            <div class="field"><label>Judul Tahap 2</label><input id="p_story2Title" type="text" placeholder="2025 • Lamaran" oninput="saveProfileAuto()"></div>
+            <div class="field"><label>Keterangan 2</label><input id="p_story2Text" type="text" placeholder="Kisah singkat..." oninput="saveProfileAuto()"></div>
+          </div>
+          <div class="field" style="margin-bottom:0;"><label>Foto Tahap 2 (Opsional)</label><input id="p_story2Photo" type="text" placeholder="URL foto tahap 2" oninput="saveProfileAuto()"><input type="file" accept="image/*" style="margin-top:4px;" onchange="handlePhotoUpload(event, 'p_story2Photo')"></div>
+        </div>
+        <div class="info-box" style="margin-bottom:10px;">
+          <div style="font-weight:700;margin-bottom:6px;color:#065f46;">Tahap 3 (Love Story / Rundown)</div>
+          <div class="grid-2">
+            <div class="field"><label>Judul Tahap 3</label><input id="p_story3Title" type="text" placeholder="2026 • Hari Bahagia" oninput="saveProfileAuto()"></div>
+            <div class="field"><label>Keterangan 3</label><input id="p_story3Text" type="text" placeholder="Kisah singkat..." oninput="saveProfileAuto()"></div>
+          </div>
+          <div class="field" style="margin-bottom:0;"><label>Foto Tahap 3 (Opsional)</label><input id="p_story3Photo" type="text" placeholder="URL foto tahap 3" oninput="saveProfileAuto()"><input type="file" accept="image/*" style="margin-top:4px;" onchange="handlePhotoUpload(event, 'p_story3Photo')"></div>
+        </div>
+        <div class="field">
+          <label>Turut Mengundang (1 nama per baris)</label>
+          <textarea id="p_coHosts" placeholder="Kel. Besar Bpk. H. Ahmad&#10;Kel. Besar Bpk. Sutisna" oninput="saveProfileAuto()"></textarea>
+        </div>
+      </div>
+
+      <div id="prof-amplop" class="prof-sub" style="display:none;">
+        <div class="grid-2">
+          <div class="field"><label>Bank / E-Wallet 1</label><input id="p_bank1Name" type="text" oninput="saveProfileAuto()"></div>
+          <div class="field"><label>Nomor Rekening 1</label><input id="p_bank1Number" type="text" oninput="saveProfileAuto()"></div>
+        </div>
+        <div class="field"><label>Atas Nama Rekening 1</label><input id="p_bank1Holder" type="text" oninput="saveProfileAuto()"></div>
+        <hr style="border:none;border-top:1px dashed #cbd5e1;margin:12px 0;">
+        <div class="grid-2">
+          <div class="field"><label>Bank / E-Wallet 2</label><input id="p_bank2Name" type="text" oninput="saveProfileAuto()"></div>
+          <div class="field"><label>Nomor Rekening 2</label><input id="p_bank2Number" type="text" oninput="saveProfileAuto()"></div>
+        </div>
+        <div class="field"><label>Atas Nama Rekening 2</label><input id="p_bank2Holder" type="text" oninput="saveProfileAuto()"></div>
+        <div id="extraBanksContainer" style="margin-top:10px;"></div>
+        <button type="button" class="btn btn-sm btn-soft" style="margin-top:4px;" onclick="addExtraBank()">+ Tambah Nomor Rekening Lain</button>
+        <hr style="border:none;border-top:1px dashed #cbd5e1;margin:12px 0;">
+        <div class="field"><label>Alamat Kirim Kado Fisik (Opsional)</label><textarea id="p_giftAddress" placeholder="Nama penerima, No HP, Alamat lengkap..." oninput="saveProfileAuto()"></textarea></div>
+      </div>
+
+      <div id="prof-halaman" class="prof-sub" style="display:none;">
+        <div class="info-box" style="background:#f0fdf4;border-color:#bbf7d0;">
+          <b>Pilih Halaman / Bagian yang Ditampilkan</b>
+          <div class="hint" style="margin:2px 0 0;">Centang untuk menampilkan, hilangkan centang untuk menyembunyikan langsung di Live Preview &amp; link tamu.</div>
+        </div>
+        <div id="pageVisibilityList"></div>
+        <div class="pill-row" style="margin-top:8px;">
+          <button type="button" class="btn btn-sm btn-soft" onclick="setAllPagesVisible(true)">Tampilkan Semua</button>
+          <button type="button" class="btn btn-sm" onclick="resetPagesDefault()">Reset Default</button>
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-block" style="margin-top:12px;" onclick="saveProfileAndSync()">Simpan Profil &amp; Terapkan ke Undangan</button>
+    </div>
+  </section>
+
+  <!-- TAB 3: BUAT UNDANGAN -->
+  <section id="tab-builder" class="tab-pane">
+    <div class="card card-soft">
+      <div class="card-title">Buat Undangan — Otomatis dari Profil</div>
+      <p class="card-desc">Ganti tema sesuka hati tanpa mengetik ulang. Dilengkapi <b>Countdown</b>, <b>RSVP Tamu</b>, <b>Auto-Scroll</b>, dan <b>Musik Latar</b>.</p>
+      <div class="pill-row" style="margin-bottom:8px;">
+        <button class="btn btn-primary btn-sm" onclick="setPreviewMode('mobile')">Preview HP</button>
+        <button class="btn btn-sm" onclick="setPreviewMode('desktop')">Preview Desktop</button>
+        <button class="btn btn-sm" onclick="openFullscreenPreview()">Full Layar</button>
+        <button class="btn btn-sm" onclick="copyShareLink()">Salin Link</button>
+        <button class="btn btn-sm admin-only-ui" style="display:none;" onclick="downloadInvitationHTML()">Download HTML</button>
+      </div>
+      <div class="pill-row">
+        <button class="btn btn-soft btn-sm" onclick="duplicateCurrentInvitation()">Duplikat Undangan</button>
+        <button class="btn btn-sm" onclick="createNewBlankInvitation()">+ Undangan Baru</button>
+        <button class="btn btn-primary btn-sm" onclick="publishInvitation()">Simpan &amp; Terbitkan</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+        <span class="step-badge">1</span>
+        <div style="font-weight:800;font-size:14px;color:#064e3b;">Pilih Tema &amp; Pengaturan Link</div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Tema Aktif</label><select id="b_themeId" onchange="selectTheme(this.value)"></select></div>
+        <div class="field">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
+            <label style="margin:0;">Slug Link Undangan (?u=)</label>
+            <button type="button" class="btn btn-sm btn-soft" onclick="ensureUniqueSlugInput()">Buat Unik Otomatis</button>
+          </div>
+          <input id="b_slug" type="text" oninput="saveDraftMeta()">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Nama Tamu Default (?to=)</label><input id="b_guestName" type="text" oninput="saveDraftMeta(); renderLivePreview()"></div>
+        <div class="field" style="display:flex;align-items:flex-end;">
+          <button class="btn btn-soft btn-block" onclick="switchTab('home')">Ganti dari Katalog Beranda</button>
+        </div>
+      </div>
+      <input id="themeSearchInput" class="theme-search" type="text" placeholder="Cari tema di builder..." oninput="renderThemeCatalog()">
+      <div class="theme-grid" id="themeCatalogGrid"></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="step-badge">2</span>
+          <div style="font-weight:800;font-size:14px;color:#064e3b;">Live Preview Undangan</div>
+        </div>
+        <div class="pill-row">
+          <button class="btn btn-sm" onclick="syncFromProfileNow()">Sinkron Profil</button>
+          <button class="btn btn-soft btn-sm" onclick="switchTab('profile')">Edit Data di Profil</button>
+        </div>
+      </div>
+      <div id="previewShell" class="preview-shell mobile">
+        <iframe id="previewIframe" class="preview-iframe" title="Preview Undangan"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: UNDANGANKU -->
+  <section id="tab-myinv" class="tab-pane">
+    <div class="card card-soft">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div>
+          <h2 class="card-title" style="margin:0;">Daftar Undangan Saya</h2>
+          <p class="card-desc" style="margin:0;">Kelola link undangan, status trial 24 jam / VIP 90 hari, dan aktivasi via WhatsApp Admin.</p>
+        </div>
+        <span class="badge" id="myInvLicenseBadge">Trial 24 Jam</span>
+      </div>
+    </div>
+
+    <div id="myInvList"></div>
+
+    <div class="card card-soft" style="margin-top:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+        <div>
+          <h3 class="card-title" style="margin:0;">Kelola Tamu &amp; Broadcast WA</h3>
+          <p class="card-desc" style="margin:0;">Buat link khusus <b>?to=Nama</b> untuk banyak tamu sekaligus, tandai yang sudah terkirim, atau export CSV.</p>
+        </div>
+        <span class="badge" id="guestStatsBadge">0 Tamu • 0 Terkirim</span>
+      </div>
+      <div class="field">
+        <label>Tambah Daftar Tamu (1 nama per baris, bisa tambah kategori: Nama|VIP)</label>
+        <textarea id="bulkGuestInput" placeholder="Bpk. Budi Santoso|VIP&#10;Siti Rahma|Teman&#10;Keluarga Besar H. Ahmad"></textarea>
+      </div>
+      <div class="pill-row" style="margin-bottom:10px;">
+        <button type="button" class="btn btn-primary btn-sm" onclick="addBulkGuests()">+ Tambah ke Daftar</button>
+        <button type="button" class="btn btn-soft btn-sm" onclick="exportGuestsCSV()">Export CSV</button>
+        <button type="button" class="btn btn-danger btn-sm" onclick="clearAllGuests()">Hapus Semua</button>
+      </div>
+      <input id="guestSearchInput" class="theme-search" type="text" placeholder="Cari nama tamu..." oninput="renderGuestList()">
+      <div id="guestListContainer"></div>
+    </div>
+  </section>
+
+  <!-- TAB 5: PEMBAYARAN -->
+  <section id="tab-payment" class="tab-pane">
+    <div class="card card-soft">
+      <h2 class="card-title">Pembayaran &amp; Aktivasi via WhatsApp Admin</h2>
+      <p class="card-desc">Semua pembelian &amp; konfirmasi pembayaran diarahkan ke WhatsApp Admin: <b>085624736602</b>.</p>
+      <div class="info-box"><b style="color:#065f46;">Rekening Tujuan Admin</b><br>• BCA: <b>3390909356</b> (a.n. Pami Ismanto)</div>
+      <div class="info-box"><b style="color:#065f46;">QRIS Admin</b><br>QRIS SIMADU DIGITAL INVITATION (GoPay Merchant / BCA)</div>
+      <p style="font-size:12px;color:#334155;margin:10px 0 8px;">Harga Aktivasi 1 Link (<span class="dyn-vip-days">90</span> Hari): <b class="dyn-vip-price">Rp 69.000</b> • Harga Slot Link Tambahan: <b class="dyn-vip-price">Rp 69.000</b></p>
+      <div class="promo-input-row">
+        <input id="payPromoCode" type="text" placeholder="KODE PROMO (contoh: SIMADU10)" />
+        <button type="button" class="btn btn-soft btn-sm" onclick="applyPromoCode()">Pakai Kode</button>
+      </div>
+      <div id="promoAppliedInfo" class="hint" style="margin-bottom:10px;color:#0f4c3a;font-weight:700;"></div>
+      <div class="pill-row">
+        <button class="btn btn-primary btn-block" onclick="createPaymentOrder('VIP ' + getPricing().vipDays + ' Hari', getPricing().vipPrice)">Aktivasi VIP (<span class="dyn-vip-price">Rp 69.000</span>)</button>
+        <button class="btn btn-primary btn-block" onclick="createPaymentOrder('Tambah Slot Link Baru', getPricing().vipPrice)">Tambah Slot Link Baru (<span class="dyn-vip-price">Rp 69.000</span>)</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3 class="card-title">Riwayat Pembayaran</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Paket</th><th>Nominal</th><th>Status</th></tr></thead>
+          <tbody id="paymentHistoryBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 6: MASTER ADMIN -->
+  <section id="tab-admin" class="tab-pane">
+    <div class="card card-soft" id="adminLockCard">
+      <h2 class="card-title">Master Admin</h2>
+      <p class="card-desc">Masukkan PIN Admin untuk mengakses seluruh fitur manajemen platform.</p>
+      <div class="field">
+        <label>PIN Admin (default: 1234)</label>
+        <input id="adminPinInput" type="password" placeholder="Masukkan PIN">
+      </div>
+      <button class="btn btn-primary btn-block" onclick="unlockAdmin()">Buka Panel Admin</button>
+    </div>
+
+    <div id="adminPanelContent" style="display:none;">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h2 class="card-title" style="margin:0;">Master Admin</h2>
+          <button class="btn btn-sm btn-danger" onclick="lockAdmin()">Kunci</button>
+        </div>
+
+        <div class="admin-pills">
+          <button class="admin-pill active" onclick="switchAdminSub('dashboard', this)">Dashboard</button>
+          <button class="admin-pill" onclick="switchAdminSub('import', this)">Import HTML</button>
+          <button class="admin-pill" onclick="switchAdminSub('katalog', this)">Katalog Tema</button>
+          <button class="admin-pill" onclick="switchAdminSub('bayar', this)">Pembayaran &amp; Link</button>
+          <button class="admin-pill" onclick="switchAdminSub('supabase', this)">Cloud Supabase</button>
+          <button class="admin-pill" onclick="switchAdminSub('rsvp', this)">RSVP Tamu</button>
+          <button class="admin-pill" onclick="switchAdminSub('pin', this)">Keamanan PIN</button>
+          <button class="admin-pill" onclick="switchAdminSub('paket', this)">Paket &amp; Harga</button>
+          <button class="admin-pill" onclick="switchAdminSub('aktivasi', this)">Aktivasi</button>
+          <button class="admin-pill" onclick="switchAdminSub('konsumen', this)">Konsumen</button>
+          <button class="admin-pill" onclick="switchAdminSub('footer', this)">Footer</button>
+        </div>
+
+        <div id="adm-sub-dashboard" class="adm-sub">
+          <div class="grid-4" style="margin-bottom:12px;">
+            <div class="stat-card"><div class="stat-val" id="admStatInv">0</div><div class="stat-lbl">Total Undangan</div></div>
+            <div class="stat-card"><div class="stat-val" id="admStatPay">0</div><div class="stat-lbl">Pembayaran</div></div>
+            <div class="stat-card"><div class="stat-val" id="admStatRsvp">0</div><div class="stat-lbl">RSVP Tamu</div></div>
+            <div class="stat-card"><div class="stat-val" id="admStatThemes">6</div><div class="stat-lbl">Total Tema</div></div>
+          </div>
+          <div class="info-box">Ringkasan lokal tersimpan otomatis di browser perangkat ini dan siap disinkronkan ke Cloud Supabase.</div>
+        </div>
+
+        <div id="adm-sub-import" class="adm-sub" style="display:none;">
+          <h3 class="card-title">Import Tema HTML Kustom</h3>
+          <p class="card-desc">Placeholder otomatis: <code>{{groomShort}}</code>, <code>{{brideShort}}</code>, <code>{{eventDateFormatted}}</code>, <code>{{venueName}}</code>, <code>{{venueAddress}}</code>, <code>{{greeting}}</code>, <code>{{guestName}}</code>, <code>{{coverPhoto}}</code>.</p>
+          <div class="grid-2">
+            <div class="field"><label>Nama Tema Baru</label><input id="adm_themeName" type="text" placeholder="Contoh: Sage Botanical VIP"></div>
+            <div class="field"><label>Kategori</label>
+              <select id="adm_themeCat">
+                <option>Pernikahan</option><option>Khitanan</option><option>Ulang Tahun</option><option>Syukuran / Aqiqah</option>
+                <option>Lamaran / Tunangan</option><option>Siraman / Pengajian</option><option>Wisuda / Kelulusan</option><option>Reuni / Gathering</option>
+                <option>Tasyakuran Rumah / Kantor</option><option>Seminar / Workshop</option><option>Perayaan Hari Besar</option><option>Acara Komunitas / Lainnya</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:5px;">
+              <label style="margin:0;">Kode HTML Tema</label>
+              <div class="pill-row">
+                <label class="btn btn-sm btn-soft" style="cursor:pointer;">Upload .HTML<input type="file" accept=".html,.htm" hidden onchange="loadHtmlFileToImport(event)"></label>
+                <button class="btn btn-sm" onclick="testImportThemePreview()">Coba / Preview HTML</button>
+                <button class="btn btn-sm" onclick="openImportFullscreenTest()">Full Layar</button>
+                <button class="btn btn-sm btn-danger" onclick="clearImportDraft()">Bersihkan</button>
+              </div>
+            </div>
+            <textarea id="adm_themeHtml" style="min-height:150px;font-family:monospace;font-size:11px;" placeholder="<!DOCTYPE html>..." oninput="debouncedImportPreview()"></textarea>
+          </div>
+          <button class="btn btn-primary btn-block" onclick="addCustomTheme()">Simpan Tema ke Katalog</button>
+          <div class="adm-draft-preview">
+            <div class="adm-draft-head">
+              <span>Preview Langsung HTML Tema (Sebelum Disimpan)</span>
+              <span class="badge" id="admImportStatus">Siap Diuji</span>
+            </div>
+            <iframe id="admImportIframe" class="adm-draft-iframe" sandbox="allow-same-origin allow-scripts" title="Preview Import HTML"></iframe>
+          </div>
+        </div>
+
+        <div id="adm-sub-katalog" class="adm-sub" style="display:none;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <div>
+              <h3 class="card-title" style="margin:0;">Kelola Katalog Tema</h3>
+              <div class="hint" style="margin:0;">Tampilan miniatur tema bawaan &amp; kustom agar mudah diatur, diedit, atau dihapus.</div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="jumpToImportTab()">+ Import HTML</button>
+          </div>
+          <input id="admThemeSearch" class="theme-search" type="text" placeholder="Cari tema di katalog admin..." oninput="refreshAdminAll()">
+          <div class="adm-theme-grid" id="admThemeGrid"></div>
+        </div>
+
+        <div id="adm-sub-bayar" class="adm-sub" style="display:none;">
+          <h3 class="card-title">Konfirmasi Pembayaran &amp; Slot Link</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Paket</th><th>Nominal</th><th>Status</th><th>Aksi</th></tr></thead>
+              <tbody id="adminPaymentBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="adm-sub-supabase" class="adm-sub" style="display:none;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <div>
+              <h3 class="card-title" style="margin:0;">Konfigurasi &amp; Sinkronisasi Supabase</h3>
+              <div class="hint" style="margin:0;">Push data lokal ke Cloud atau tarik data terbaru dari Cloud ke perangkat ini.</div>
+            </div>
+            <span class="badge" id="sbStatusBadge">Belum Dicek</span>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>Supabase URL</label><input id="sb_url" type="url" placeholder="https://xxxx.supabase.co"></div>
+            <div class="field"><label>Anon Key</label><input id="sb_key" type="password" placeholder="eyJ..."></div>
+          </div>
+          <div class="pill-row" style="margin-bottom:10px;">
+            <button class="btn btn-primary btn-sm" onclick="saveAndTestSupabase()">Periksa Koneksi</button>
+            <button class="btn btn-sm" onclick="supabaseSync5Tables('push')">⬆️ Push Data (Lokal → Cloud)</button>
+            <button class="btn btn-sm" onclick="supabaseSync5Tables('pull')">⬇️ Tarik Data (Cloud → Lokal)</button>
+          </div>
+          <div class="info-box" id="sbStatusBox">Status: Menunggu pengecekan koneksi Supabase.</div>
+        </div>
+
+        <div id="adm-sub-rsvp" class="adm-sub" style="display:none;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <h3 class="card-title" style="margin:0;">Data RSVP &amp; Moderasi Ucapan</h3>
+            <button type="button" class="btn btn-soft btn-sm" onclick="exportRsvpCSV()">Export CSV</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Nama Tamu</th><th>Kehadiran</th><th>Ucapan</th><th>Status</th><th>Aksi</th></tr></thead>
+              <tbody id="admRsvpBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="adm-sub-pin" class="adm-sub" style="display:none;">
+          <h3 class="card-title">Keamanan PIN Admin</h3>
+          <div class="grid-2">
+            <div class="field"><label>PIN Baru</label><input id="adm_newPin" type="password" placeholder="Minimal 4 digit"></div>
+            <div class="field"><label>Konfirmasi PIN Baru</label><input id="adm_newPin2" type="password" placeholder="Ulangi PIN baru"></div>
+          </div>
+          <button class="btn btn-primary" onclick="updateAdminPin()">Simpan PIN Baru</button>
+        </div>
+
+        <div id="adm-sub-aktivasi" class="adm-sub" style="display:none;">
+          <h3 class="card-title">Aktivasi Manual Paket / Slot</h3>
+          <div class="info-box">Status saat ini: <b id="admLicenseInfo">Trial 24 Jam</b> • Slot Link: <b id="admSlotInfo">1</b></div>
+          <div class="pill-row">
+            <button class="btn btn-primary btn-sm" onclick="manualActivate('VIP 90 Hari (Aktif)', 0)">Aktifkan VIP 90 Hari</button>
+            <button class="btn btn-soft btn-sm" onclick="manualActivate(null, 1)">+1 Slot Link</button>
+            <button class="btn btn-warn btn-sm" onclick="manualActivate('Trial 24 Jam', 0)">Reset ke Trial</button>
+          </div>
+        </div>
+
+        <div id="adm-sub-konsumen" class="adm-sub" style="display:none;">
+          <h3 class="card-title">Data Konsumen Terdaftar</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Nama</th><th>WhatsApp</th><th>Acara</th><th>Paket</th></tr></thead>
+              <tbody id="admKonsumenBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="adm-sub-paket" class="adm-sub" style="display:none;">
+          <h3 class="card-title">Pengaturan Paket &amp; Harga Aktivasi (1 Link)</h3>
+          <p class="card-desc">Setiap perubahan harga atau durasi di sini otomatis mengubah <b>Perbandingan Paket di Beranda</b>, <b>Katalog Tema</b>, <b>Pembayaran</b>, <b>Modal Aktivasi</b>, dan <b>pesan WhatsApp</b>.</p>
+          <div class="grid-2">
+            <div class="field"><label>Harga Aktivasi VIP / 1 Link (Rp)</label><input id="ap_vipPrice" type="number" min="0" step="1000"></div>
+            <div class="field"><label>Harga Coret (Promo) (Rp)</label><input id="ap_vipStrikePrice" type="number" min="0" step="1000"></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>Masa Aktif VIP (Hari)</label><input id="ap_vipDays" type="number" min="1"></div>
+            <div class="field"><label>Masa Aktif Trial (Jam)</label><input id="ap_trialHours" type="number" min="1"></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>Judul Paket Trial</label><input id="ap_trialTitle" type="text"></div>
+            <div class="field"><label>Judul Paket VIP</label><input id="ap_vipTitle" type="text"></div>
+          </div>
+          <div class="field"><label>Badge Paket VIP (contoh: Terlaris)</label><input id="ap_vipBadge" type="text"></div>
+          <div class="grid-2">
+            <div class="field"><label>Fitur Trial (1 baris = 1 poin)</label><textarea id="ap_trialFeatures" style="min-height:92px;"></textarea></div>
+            <div class="field"><label>Fitur VIP (1 baris = 1 poin)</label><textarea id="ap_vipFeatures" style="min-height:92px;"></textarea></div>
+          </div>
+          <div class="pill-row">
+            <button type="button" class="btn btn-primary" onclick="savePricingConfig()">Simpan &amp; Terapkan ke Semua</button>
+            <button type="button" class="btn btn-soft" onclick="resetPricingConfig()">Reset Default (Rp 69.000)</button>
+          </div>
+          <hr style="border:none;border-top:1px dashed #cbd5e1;margin:14px 0;">
+          <h4 style="margin:0 0 8px;color:#0f4c3a;font-size:13px;">Kode Promo / Kupon Diskon</h4>
+          <div class="grid-2">
+            <div class="field"><label>Kode Promo</label><input id="ap_promoCode" type="text" placeholder="SIMADU10"></div>
+            <div class="field"><label>Diskon (Rp)</label><input id="ap_promoDiscount" type="number" min="0" step="1000" placeholder="10000"></div>
+          </div>
+          <button type="button" class="btn btn-soft btn-sm" onclick="savePromoConfig()">Simpan Kode Promo</button>
+        </div>
+
+        <div id="adm-sub-footer" class="adm-sub" style="display:none;">
+          <h3 class="card-title">Pengaturan Footer (Bisa Diubah Kapan Saja)</h3>
+          <p class="card-desc">Semua teks, nomor WA, sosial media, email, kontak cetak fisik, dan info legal pada footer otomatis dapat diklik oleh pengunjung.</p>
+          <div class="grid-2">
+            <div class="field"><label>Judul Brand Footer</label><textarea id="f_brandTitle" style="min-height:56px;"></textarea></div>
+            <div class="field"><label>Deskripsi Brand</label><textarea id="f_brandDesc" style="min-height:56px;"></textarea></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>Nomor WA Admin</label><input id="f_waNumber" type="text"></div>
+            <div class="field"><label>Instagram (@...)</label><input id="f_igHandle" type="text"></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>TikTok (@...)</label><input id="f_ttHandle" type="text"></div>
+            <div class="field"><label>Email Admin</label><input id="f_email" type="email"></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>Judul Cetak Fisik</label><input id="f_printTitle" type="text"></div>
+            <div class="field"><label>Nomor WA Cetak Fisik</label><input id="f_printPhone" type="text"></div>
+          </div>
+          <div class="field"><label>Deskripsi Cetak Fisik</label><input id="f_printDesc" type="text"></div>
+          <div class="grid-2">
+            <div class="field"><label>Label Kebijakan Privasi</label><input id="f_privacyText" type="text"></div>
+            <div class="field"><label>Label Tentang Aplikasi</label><input id="f_aboutText" type="text"></div>
+          </div>
+          <div class="field"><label>Copyright</label><input id="f_copyright" type="text"></div>
+          <div class="pill-row">
+            <button class="btn btn-primary" onclick="saveFooterConfig()">Simpan Footer</button>
+            <button class="btn btn-soft" onclick="resetFooterConfig()">Reset Default</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="app-footer" id="appFooter">
+  <div class="footer-grid" id="footerGrid"></div>
+</footer>
+
+<div id="previewModal" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="modal-head"><span>Full Layar Preview</span><button class="btn btn-sm" onclick="closeFullscreenPreview()">Tutup</button></div>
+    <iframe id="modalPreviewIframe" title="Full Preview"></iframe>
+  </div>
+</div>
+
+<div id="authModal" class="modal-backdrop">
+  <div class="modal-box" style="max-width:380px;padding:16px;">
+    <div class="modal-head" style="margin:-16px -16px 12px;padding:12px 16px;">
+      <span>Masuk Akun Konsumen / Admin</span>
+      <button class="btn btn-sm" onclick="closeAuthModal()">Tutup</button>
+    </div>
+    <div class="field">
+      <label>Nomor WhatsApp</label>
+      <input id="authPhoneInput" type="tel" placeholder="Contoh: 081234567890">
+      <div class="hint">Konsumen umum dapat masuk dengan nomor HP apa saja. Panel Master Admin khusus nomor <b>085624736602</b>.</div>
+    </div>
+    <div class="field" id="authPassWrap">
+      <label id="authPassLabel">Password Akun (default: 1234)</label>
+      <input id="authPassInput" type="password" placeholder="Masukkan password akun">
+    </div>
+    <div class="field" id="authPinWrap" style="display:none;">
+      <label>PIN Admin (Wajib untuk 085624736602)</label>
+      <input id="authPinInput" type="password" placeholder="Masukkan PIN Admin">
+    </div>
+    <button class="btn btn-primary btn-block" onclick="submitAuthLogin()">Masuk</button>
+    <button type="button" class="btn btn-warn btn-block" style="margin-top:8px;" onclick="requestResetPasswordWA('login')">Lupa Password (Reset ke Default via WA Admin)</button>
+  </div>
+</div>
+
+<div id="footerInfoModal" class="modal-backdrop">
+  <div class="modal-box" style="max-width:400px;padding:16px;">
+    <div class="modal-head" style="margin:-16px -16px 12px;padding:12px 16px;">
+      <span id="footerInfoTitle">Informasi</span>
+      <button type="button" class="btn btn-sm" onclick="closeFooterInfoModal()">Tutup</button>
+    </div>
+    <div id="footerInfoBody" class="info-box" style="margin-bottom:12px;"></div>
+    <button type="button" class="btn btn-primary btn-block" onclick="closeFooterInfoModal()">Mengerti</button>
+  </div>
+</div>
+
+<div id="activationModal" class="modal-backdrop">
+  <div class="modal-box" style="max-width:420px;padding:16px;overflow-y:auto;">
+    <div class="modal-head" style="margin:-16px -16px 12px;padding:12px 16px;">
+      <span>Panel Aktivasi Link &amp; Konfirmasi Admin</span>
+      <button type="button" class="btn btn-sm" onclick="closeActivationModal()">Tutup</button>
+    </div>
+    <div class="info-box" style="background:#f0fdf4;border-color:#bbf7d0;">
+      <div style="font-weight:800;color:#065f46;margin-bottom:4px;">No. Rekening Admin</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div>
+          <div style="font-size:12px;">Bank BCA</div>
+          <div style="font-size:18px;font-weight:800;letter-spacing:0.5px;">3390909356</div>
+          <div style="font-size:12px;color:#475569;">a.n. Pami Ismanto</div>
+        </div>
+        <button type="button" class="btn btn-soft btn-sm" onclick="copyAdminRek('3390909356')">Salin No. Rek</button>
+      </div>
+    </div>
+    <div class="info-box" style="text-align:center;">
+      <div style="font-weight:800;color:#065f46;margin-bottom:6px;">QRIS Pembayaran Admin</div>
+      <div style="display:inline-flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;border:2px dashed #059669;border-radius:14px;background:#fff;width:100%;max-width:210px;">
+        <div style="font-size:10px;font-weight:800;color:#064e3b;letter-spacing:1px;margin-bottom:6px;">QRIS • GOPAY MERCHANT</div>
+        <div style="width:128px;height:128px;border-radius:10px;background:repeating-conic-gradient(#0f172a 0% 25%, #fff 0% 50%) 50% / 16px 16px;border:6px solid #fff;box-shadow:0 0 0 1px #cbd5e1;margin-bottom:8px;"></div>
+        <div style="font-size:11px;font-weight:800;color:#0f172a;">SIMADU DIGITAL INVITATION</div>
+        <div style="font-size:10px;color:#64748b;">WA Admin: 085624736602</div>
+      </div>
+      <div class="hint" style="margin-top:6px;">Nominal Aktivasi 1 Link (<span class="dyn-vip-days">90</span> Hari): <b class="dyn-vip-price">Rp 69.000</b></div>
+    </div>
+    <div class="field">
+      <label>Nama Pengirim / Bukti Transfer (Opsional)</label>
+      <input id="myInvConfirmSender" type="text" placeholder="Contoh: Transfer BCA a.n. Budi (Rp 69.000)">
+    </div>
+    <div class="pill-row">
+      <button type="button" class="btn btn-primary btn-block" onclick="requestActivationWA('VIP ' + getPricing().vipDays + ' Hari', getPricing().vipPrice)">Konfirmasi &amp; Aktifkan Link via WA Admin</button>
+      <button type="button" class="btn btn-soft btn-block" onclick="closeActivationModal(); switchTab('payment');">Buka Halaman Pembayaran</button>
+    </div>
+  </div>
+</div>
+
+<nav class="bottom-nav" id="bottomNav">
+  <button class="nav-btn active" data-tab="home" onclick="switchTab('home')"><span class="ico">🏠</span>Beranda</button>
+  <button class="nav-btn" data-tab="builder" onclick="switchTab('builder')"><span class="ico">✏️</span>Buat<br>Undangan</button>
+  <button class="nav-btn" data-tab="myinv" onclick="switchTab('myinv')"><span class="ico">💌</span>Undanganku</button>
+  <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')"><span class="ico">👤</span>Profil</button>
+  <button class="nav-btn" data-tab="payment" onclick="switchTab('payment')"><span class="ico">💳</span>Pembayaran</button>
+  <button class="nav-btn admin-only-ui" id="navAdminBtn" style="display:none;" data-tab="admin" onclick="switchTab('admin')"><span class="ico">🛡️</span>Master<br>Admin</button>
+</nav>
+
+<script>
+const STORAGE_KEY = 'simadu_indoinvite_v2';
+const SESSION_STORAGE_KEY = 'simadu_indoinvite_session_v1';
+const WA_ADMIN = '6285624736602';
+const ADMIN_PHONE = '085624736602';
+
+function normalizeSessionObj(raw) {
+  if (!raw || typeof raw !== 'object') return { role: 'consumer', phone: '', loggedIn: false };
+  const phone = String(raw.phone || '').trim();
+  const norm = phone.replace(/[^0-9]/g, '');
+  if (raw.loggedIn && raw.role === 'admin' && norm === ADMIN_PHONE) {
+    return { role: 'admin', phone: ADMIN_PHONE, loggedIn: true, updatedAt: raw.updatedAt || Date.now() };
+  }
+  if (raw.loggedIn && norm) {
+    return { role: 'consumer', phone: phone, loggedIn: true, updatedAt: raw.updatedAt || Date.now() };
+  }
+  return { role: 'consumer', phone: '', loggedIn: false };
+}
+function readPersistedSession() {
+  try {
+    const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+    if (raw) {
+      const parsed = normalizeSessionObj(JSON.parse(raw));
+      if (parsed.loggedIn) return parsed;
+    }
+  } catch (e) {}
+  return { role: 'consumer', phone: '', loggedIn: false };
+}
+function writePersistedSession(sess) {
+  const norm = normalizeSessionObj(sess);
+  try {
+    if (norm.loggedIn) localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(norm));
+    else localStorage.removeItem(SESSION_STORAGE_KEY);
+  } catch (e) {}
+  return norm;
+}
+
+const CATEGORIES_12 = [
+  'Pernikahan', 'Khitanan', 'Ulang Tahun', 'Syukuran / Aqiqah', 'Lamaran / Tunangan', 'Siraman / Pengajian',
+  'Wisuda / Kelulusan', 'Reuni / Gathering', 'Tasyakuran Rumah / Kantor', 'Seminar / Workshop', 'Perayaan Hari Besar', 'Acara Komunitas / Lainnya'
+];
+
+const CATEGORY_LABELS = {
+  'Pernikahan': { dual: true, gShort: 'Nama Panggilan Pria', bShort: 'Nama Panggilan Wanita', gFull: 'Nama Lengkap Pria & Orang Tua', bFull: 'Nama Lengkap Wanita & Orang Tua', t1: 'Jam Akad Nikah', t2: 'Jam Resepsi', gPhoto: 'Foto Mempelai Pria', bPhoto: 'Foto Mempelai Wanita', secCouple: 'Mempelai', secStory: 'Kisah Cinta (Love Story)', secEvent: 'Waktu & Lokasi Acara', secRsvp: 'Konfirmasi Kehadiran & Ucapan' },
+  'Lamaran / Tunangan': { dual: true, gShort: 'Nama Panggilan Pria', bShort: 'Nama Panggilan Wanita', gFull: 'Nama Lengkap Pria & Orang Tua', bFull: 'Nama Lengkap Wanita & Orang Tua', t1: 'Jam Sesi Lamaran', t2: 'Jam Ramah Tamah', gPhoto: 'Foto Pria', bPhoto: 'Foto Wanita', secCouple: 'Calon Mempelai', secStory: 'Perjalanan Cinta', secEvent: 'Waktu & Lokasi Lamaran', secRsvp: 'Konfirmasi Kehadiran & Doa' },
+  'Khitanan': { dual: false, gShort: 'Nama Panggilan Anak', bShort: '', gFull: 'Nama Lengkap Anak & Orang Tua', bFull: '', t1: 'Jam Walimatul Khitan', t2: 'Jam Syukuran / Resepsi', gPhoto: 'Foto Anak', bPhoto: '', secCouple: 'Walimatul Khitan', secStory: 'Momen & Doa Untuk Anak', secEvent: 'Jadwal & Lokasi Khitanan', secRsvp: 'Konfirmasi Kehadiran & Doa' },
+  'Ulang Tahun': { dual: false, gShort: 'Nama Yang Berulang Tahun', bShort: '', gFull: 'Nama Lengkap & Usia Ke-', bFull: '', t1: 'Jam Acara Utama', t2: 'Jam Tiup Lilin / Ramah Tamah', gPhoto: 'Foto Utama', bPhoto: '', secCouple: 'Yang Berbahagia', secStory: 'Momen & Perjalanan Usia', secEvent: 'Waktu & Lokasi Pesta', secRsvp: 'Konfirmasi Kehadiran & Ucapan' },
+  'Syukuran / Aqiqah': { dual: false, gShort: 'Nama Panggilan Bayi / Tuan Rumah', bShort: '', gFull: 'Nama Lengkap & Orang Tua', bFull: '', t1: 'Jam Doa Bersama', t2: 'Jam Ramah Tamah', gPhoto: 'Foto Utama', bPhoto: '', secCouple: 'Syukuran & Aqiqah', secStory: 'Rangkaian Doa & Momen', secEvent: 'Waktu & Lokasi Syukuran', secRsvp: 'Konfirmasi Kehadiran & Doa' },
+  'Siraman / Pengajian': { dual: false, gShort: 'Nama Penyelenggara / Tuan Rumah', bShort: '', gFull: 'Nama Lengkap & Keluarga', bFull: '', t1: 'Jam Pengajian / Siraman', t2: 'Jam Penutup / Ramah Tamah', gPhoto: 'Foto Utama', bPhoto: '', secCouple: 'Tuan Rumah', secStory: 'Susunan Acara Pengajian', secEvent: 'Jadwal & Lokasi Pengajian', secRsvp: 'Konfirmasi Kehadiran & Doa' },
+  'Wisuda / Kelulusan': { dual: false, gShort: 'Nama Panggilan Wisudawan', bShort: '', gFull: 'Nama Lengkap & Gelar / Kampus', bFull: '', t1: 'Jam Syukuran', t2: 'Jam Ramah Tamah', gPhoto: 'Foto Wisudawan', bPhoto: '', secCouple: 'Profil Wisudawan', secStory: 'Perjalanan Akademik', secEvent: 'Jadwal & Lokasi Syukuran', secRsvp: 'Konfirmasi Kehadiran & Ucapan' },
+  'Reuni / Gathering': { dual: false, gShort: 'Nama Acara / Angkatan', bShort: '', gFull: 'Penyelenggara / Panitia', bFull: '', t1: 'Jam Registrasi & Pembukaan', t2: 'Jam Acara Inti & Ramah Tamah', gPhoto: 'Foto / Poster Utama', bPhoto: '', secCouple: 'Info Reuni / Gathering', secStory: 'Kilas Balik & Rundown', secEvent: 'Jadwal & Lokasi Acara', secRsvp: 'Konfirmasi Kehadiran Peserta' },
+  'Tasyakuran Rumah / Kantor': { dual: false, gShort: 'Nama Keluarga / Perusahaan', bShort: '', gFull: 'Keterangan Acara', bFull: '', t1: 'Jam Pembukaan & Doa', t2: 'Jam Ramah Tamah', gPhoto: 'Foto Lokasi / Utama', bPhoto: '', secCouple: 'Tasyakuran', secStory: 'Perjalanan & Harapan Baru', secEvent: 'Jadwal & Lokasi Tasyakuran', secRsvp: 'Konfirmasi Kehadiran & Doa' },
+  'Seminar / Workshop': { dual: true, gShort: 'Nama Pembicara / Narasumber', bShort: 'Nama Moderator / Host', gFull: 'Judul Seminar & Instansi', bFull: 'Moderator / Penyelenggara', t1: 'Jam Registrasi', t2: 'Jam Sesi Utama', gPhoto: 'Foto Narasumber', bPhoto: 'Foto Moderator', secCouple: 'Narasumber & Moderator', secStory: 'Topik & Rundown Sesi', secEvent: 'Jadwal & Lokasi Seminar', secRsvp: 'Konfirmasi Kehadiran Peserta' },
+  'Perayaan Hari Besar': { dual: false, gShort: 'Nama Perayaan', bShort: '', gFull: 'Penyelenggara / Panitia', bFull: '', t1: 'Jam Pembukaan', t2: 'Jam Acara Puncak', gPhoto: 'Foto / Poster Acara', bPhoto: '', secCouple: 'Perayaan Hari Besar', secStory: 'Susunan Acara Puncak', secEvent: 'Jadwal & Lokasi Perayaan', secRsvp: 'Konfirmasi Kehadiran' },
+  'Acara Komunitas / Lainnya': { dual: false, gShort: 'Nama Acara / Komunitas', bShort: '', gFull: 'Penyelenggara / Keterangan', bFull: '', t1: 'Jam Mulai', t2: 'Jam Selesai', gPhoto: 'Foto Utama', bPhoto: '', secCouple: 'Tentang Acara', secStory: 'Rundown & Sorotan', secEvent: 'Jadwal & Lokasi Acara', secRsvp: 'Konfirmasi Kehadiran' }
+};
+
+const DEFAULT_PAGES = {
+  quote: true, greeting: true, profile: true, countdown: true, event: true, story: true,
+  gallery: true, coHosts: true, gift: true, rsvp: true, closing: true, music: true, autoScroll: true
+};
+const PAGE_META = [
+  ['quote', 'Ayat / Quote Pembuka'], ['greeting', 'Salam Pembuka'], ['profile', 'Profil Mempelai / Host'],
+  ['countdown', 'Hitung Mundur Acara'], ['event', 'Jadwal & Lokasi (Maps / Live)'], ['story', 'Cerita / Rundown (Love Story)'],
+  ['gallery', 'Galeri Foto (12 Slot)'], ['coHosts', 'Turut Mengundang'], ['gift', 'Amplop Digital & Kado'],
+  ['rsvp', 'RSVP & Ucapan Tamu'], ['closing', 'Penutup Undangan'], ['music', 'Tombol Musik Latar'], ['autoScroll', 'Tombol Auto-Scroll']
+];
+
+const DEFAULT_PROFILE = {
+  ownerName: 'Tamu Konsumen', ownerPhone: '', ownerEmail: '', category: 'Pernikahan',
+  groomShort: 'Raka', brideShort: 'Alya', groomFull: 'Raka Pratama, S.Kom',
+  groomParents: 'Putra dari Bpk. Hendra Wijaya & Ibu Sari Lestari', groomIg: '@raka.pratama',
+  brideFull: 'Alya Putri, S.Pd', brideParents: 'Putri dari Bpk. Ahmad Fauzi & Ibu Dewi Rahayu', brideIg: '@alya.putri',
+  eventDate: '2026-12-28', eventTime1: '08.00 - 10.00 WIB', eventTime2: '11.00 - 14.00 WIB',
+  dressCode: 'Putih / Sage Green / Batik', venueName: 'Gedung Serbaguna Lengkong',
+  venueAddress: 'Jl. Raya Lengkong No. 12, Kecamatan Lengkong, Sukabumi, Jawa Barat',
+  mapsUrl: 'https://maps.google.com/?q=Lengkong+Sukabumi', liveUrl: '',
+  quote: 'Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu isteri-isteri dari jenismu sendiri, supaya kamu cenderung dan merasa tenteram kepadanya.',
+  greeting: "Assalamu'alaikum Wr. Wb. Dengan memohon rahmat dan ridho Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk hadir memberikan doa restu pada acara bahagia kami.",
+  closing: 'Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.',
+  coverPhoto: '', groomPhoto: '', bridePhoto: '', closingPhoto: '',
+  bgCover: '', bgProfile: '', bgEvent: '', bgStory: '', bgClosing: '',
+  gallery: Array(12).fill(''), musicUrl: '',
+  story1Title: '2023 • Pertama Bertemu', story1Text: 'Berawal dari pertemuan singkat di acara kampus hingga saling mengenal lebih dekat.', story1Photo: '',
+  story2Title: '2025 • Lamaran', story2Text: 'Dengan restu kedua keluarga, kami mengikat janji untuk melangkah ke jenjang lebih serius.', story2Photo: '',
+  story3Title: '2026 • Hari Bahagia', story3Text: 'InsyaAllah kami memulai lembaran baru sebagai keluarga kecil yang sakinah.', story3Photo: '',
+  coHosts: 'Kel. Besar Bpk. Hendra Wijaya\nKel. Besar Bpk. Ahmad Fauzi',
+  bank1Name: 'BCA', bank1Number: '3390909356', bank1Holder: 'Pami Ismanto',
+  bank2Name: 'GoPay', bank2Number: '085624736602', bank2Holder: 'Pami Ismanto',
+  extraBanks: [], musicFileData: '', musicFileName: '', socialTikTok: '', socialFacebook: '', giftAddress: '',
+  pages: Object.assign({}, DEFAULT_PAGES)
+};
+
+const BUILTIN_THEMES = [
+  { id: 'royal-ivory-gold', name: 'Royal Ivory Gold', category: 'Pernikahan', bg: 'linear-gradient(135deg,#78350f,#b45309,#f59e0b)', accent: '#b45309', pageBg: '#fffdf7', text: '#292524', cardBg: '#ffffff' },
+  { id: 'sage-emerald', name: 'Emerald Botanical', category: 'Pernikahan', bg: 'linear-gradient(135deg,#064e3b,#059669,#34d399)', accent: '#059669', pageBg: '#f0fdf4', text: '#0f172a', cardBg: '#ffffff' },
+  { id: 'midnight-navy', name: 'Midnight Sapphire', category: 'Semua Acara', bg: 'linear-gradient(135deg,#0f172a,#1e3a8a,#3b82f6)', accent: '#1d4ed8', pageBg: '#f8fafc', text: '#0f172a', cardBg: '#ffffff' },
+  { id: 'dusty-rose', name: 'Rose Velvet', category: 'Pernikahan', bg: 'linear-gradient(135deg,#881337,#be123c,#fb7185)', accent: '#be123c', pageBg: '#fff1f2', text: '#4c0519', cardBg: '#ffffff' },
+  { id: 'classic-mono', name: 'Minimalist Monochrome', category: 'Modern', bg: 'linear-gradient(135deg,#18181b,#3f3f46,#71717a)', accent: '#18181b', pageBg: '#fafafa', text: '#18181b', cardBg: '#ffffff' },
+  { id: 'warm-terracotta', name: 'Warm Terracotta', category: 'Syukuran / Rustic', bg: 'linear-gradient(135deg,#7c2d12,#c2410c,#fb923c)', accent: '#c2410c', pageBg: '#fff7ed', text: '#431407', cardBg: '#ffffff' }
+];
+
+const TRIAL_MS = 24 * 60 * 60 * 1000;
+const VIP_MS = 90 * 24 * 60 * 60 * 1000;
+
+let state = loadState();
+state.draft = Object.assign({ themeId: 'royal-ivory-gold', slug: 'simadu-vip-2026', guestName: 'Tamu Undangan', homeCategoryFilter: 'ALL' }, state.draft || {});
+state.promo = Object.assign({ code: 'SIMADU10', discount: 10000 }, state.promo || {});
+let adminUnlocked = false;
+let activePromoDiscount = 0;
+let activePromoApplied = '';
+let activeActivationSlug = '';
+let editingThemeId = null;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      const prof = Object.assign({}, DEFAULT_PROFILE, p.profile || {});
+      prof.pages = Object.assign({}, DEFAULT_PAGES, p.profile?.pages || {});
+      if (!Array.isArray(prof.gallery) || prof.gallery.length !== 12) {
+        prof.gallery = Array(12).fill('').map((v, i) => (p.profile?.gallery?.[i]) || '');
+      }
+      const pricing = Object.assign({
+        vipPrice: 69000, vipStrikePrice: 120000, vipDays: 90, trialHours: 24,
+        trialTitle: 'Trial Gratis (24 Jam)',
+        trialFeatures: '1 link uji coba aktif 24 jam\nAkses editor live preview & 12 kategori\nCocok untuk coba tampilan sebelum order',
+        vipTitle: 'VIP 90 Hari', vipBadge: 'Terlaris',
+        vipFeatures: '1 link aktif penuh selama 90 hari\nGaleri 12 foto, Story Love, & musik YouTube/Upload\nLink khusus nama tamu (?to=Nama) & RSVP'
+      }, p.pricing || {});
+      if (Number(pricing.vipPrice) === 69900) pricing.vipPrice = 69000;
+      return {
+        profile: prof,
+        customThemes: p.customThemes || [],
+        invitations: p.invitations || [],
+        guests: p.guests || [],
+        payments: p.payments || [
+          { id: 'PAY-1115', pkg: 'Tambah Slot Link Baru', amount: 69000, status: 'Menunggu' },
+          { id: 'PAY-7746', pkg: 'VIP 90 Hari', amount: 69000, status: 'Aktif' }
+        ],
+        rsvps: p.rsvps || [
+          { name: 'Bpk. Budi Santoso', status: 'Hadir', msg: 'Selamat menempuh hidup baru, semoga samawa!' },
+          { name: 'Siti Rahma', status: 'Hadir', msg: 'Barakallah, semoga lancar sampai hari H.' }
+        ],
+        draft: Object.assign({ themeId: 'royal-ivory-gold', slug: 'simadu-vip-2026', guestName: 'Tamu Undangan', homeCategoryFilter: 'ALL' }, p.draft || {}),
+        license: Object.assign({ plan: 'Trial 24 Jam', active: false, slotLimit: 1, trialStartedAt: Date.now(), vipExpiresAt: null }, p.license || {}),
+        pricing,
+        promo: Object.assign({ code: 'SIMADU10', discount: 10000 }, p.promo || {}),
+        adminPin: p.adminPin || '1234',
+        consumerPassword: p.consumerPassword || '1234',
+        supabase: (p.supabase && p.supabase.key) ? p.supabase : { url: 'https://pvpjvvfnqkkcqanocmto.supabase.co', key: 'sb_publishable_vlpstUH7Cu1lzg3l-bzcWA_pcjWgeNu' },
+        footer: Object.assign({
+          brandTitle: 'SIMADU DIGITAL INVITATION\n& MENS CREATIVE',
+          brandDesc: 'Platform undangan digital online dengan fitur lengkap, desain fleksibel, RSVP otomatis, dan kirim via WhatsApp.',
+          waNumber: '085624736602', igHandle: '@simadu.invite', ttHandle: '@simadu_shop',
+          email: 'martabaksimadu0@gmail.com', printTitle: 'mens creative',
+          printDesc: 'Layanan cetak undangan fisik & souvenir.', printPhone: '085211538525',
+          privacyText: 'Kebijakan Privasi', aboutText: 'Tentang Aplikasi',
+          copyright: '© 2026 SIMADU DIGITAL INVITATION & mens creative'
+        }, p.footer || {}),
+        session: readPersistedSession().loggedIn ? readPersistedSession() : normalizeSessionObj(p.session)
+      };
+    }
+  } catch (e) {}
+  return {
+    profile: JSON.parse(JSON.stringify(DEFAULT_PROFILE)),
+    customThemes: [], invitations: [], guests: [],
+    payments: [
+      { id: 'PAY-1115', pkg: 'Tambah Slot Link Baru', amount: 69000, status: 'Menunggu' },
+      { id: 'PAY-7746', pkg: 'VIP 90 Hari', amount: 69000, status: 'Aktif' }
+    ],
+    rsvps: [
+      { name: 'Bpk. Budi Santoso', status: 'Hadir', msg: 'Selamat menempuh hidup baru, semoga samawa!' },
+      { name: 'Siti Rahma', status: 'Hadir', msg: 'Barakallah, semoga lancar sampai hari H.' }
+    ],
+    draft: { themeId: 'royal-ivory-gold', slug: 'simadu-vip-2026', guestName: 'Tamu Undangan', homeCategoryFilter: 'ALL' },
+    license: { plan: 'Trial 24 Jam', active: false, slotLimit: 1, trialStartedAt: Date.now(), vipExpiresAt: null },
+    pricing: {
+      vipPrice: 69000, vipStrikePrice: 120000, vipDays: 90, trialHours: 24,
+      trialTitle: 'Trial Gratis (24 Jam)',
+      trialFeatures: '1 link uji coba aktif 24 jam\nAkses editor live preview & 12 kategori\nCocok untuk coba tampilan sebelum order',
+      vipTitle: 'VIP 90 Hari', vipBadge: 'Terlaris',
+      vipFeatures: '1 link aktif penuh selama 90 hari\nGaleri 12 foto, Story Love, & musik YouTube/Upload\nLink khusus nama tamu (?to=Nama) & RSVP'
+    },
+    promo: { code: 'SIMADU10', discount: 10000 },
+    adminPin: '1234', consumerPassword: '1234',
+    supabase: { url: 'https://pvpjvvfnqkkcqanocmto.supabase.co', key: 'sb_publishable_vlpstUH7Cu1lzg3l-bzcWA_pcjWgeNu' },
+    footer: {
+      brandTitle: 'SIMADU DIGITAL INVITATION\n& MENS CREATIVE',
+      brandDesc: 'Platform undangan digital online dengan fitur lengkap, desain fleksibel, RSVP otomatis, dan kirim via WhatsApp.',
+      waNumber: '085624736602', igHandle: '@simadu.invite', ttHandle: '@simadu_shop',
+      email: 'martabaksimadu0@gmail.com', printTitle: 'mens creative',
+      printDesc: 'Layanan cetak undangan fisik & souvenir.', printPhone: '085211538525',
+      privacyText: 'Kebijakan Privasi', aboutText: 'Tentang Aplikasi',
+      copyright: '© 2026 SIMADU DIGITAL INVITATION & mens creative'
+    },
+    session: readPersistedSession()
+  };
+}
+
+function saveState() {
+  try {
+    const activeSess = readPersistedSession();
+    if (activeSess.loggedIn) state.session = activeSess;
+    else if (state.session && state.session.loggedIn) writePersistedSession(state.session);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) { toast('Penyimpanan penuh (gunakan URL foto atau kompres ukuran gambar).'); }
+  updateStorageMeter();
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+function cloneData(obj) { return JSON.parse(JSON.stringify(obj || {})); }
+function escapeHtml(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function formatDateID(dateStr) {
+  if (!dateStr) return 'Minggu, 28 Desember 2026';
+  try { return new Date(dateStr + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
+  catch (e) { return dateStr; }
+}
+function extractYouTubeId(url) {
+  if (!url) return '';
+  const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/);
+  return m ? m[1] : '';
+}
+function getPricing() {
+  return Object.assign({
+    vipPrice: 69000, vipStrikePrice: 120000, vipDays: 90, trialHours: 24,
+    trialTitle: 'Trial Gratis (24 Jam)',
+    trialFeatures: '1 link uji coba aktif 24 jam\nAkses editor live preview & 12 kategori\nCocok untuk coba tampilan sebelum order',
+    vipTitle: 'VIP 90 Hari', vipBadge: 'Terlaris',
+    vipFeatures: '1 link aktif penuh selama 90 hari\nGaleri 12 foto, Story Love, & musik YouTube/Upload\nLink khusus nama tamu (?to=Nama) & RSVP'
+  }, state.pricing || {});
+}
+function formatRp(n) { return 'Rp ' + Number(n || 0).toLocaleString('id-ID'); }
+function normalizePhone(p) { return String(p || '').replace(/[^0-9]/g, ''); }
+function isAdminSession() {
+  const s = readPersistedSession();
+  return !!(s.loggedIn && s.role === 'admin' && normalizePhone(s.phone) === ADMIN_PHONE);
+}
+function getAllThemes() { return [...BUILTIN_THEMES, ...state.customThemes]; }
+
+function mergeProfileSafe(override) {
+  const base = Object.assign({}, DEFAULT_PROFILE, state.profile || {});
+  const merged = Object.assign({}, base);
+  if (override && typeof override === 'object') {
+    Object.keys(override).forEach(k => {
+      const v = override[k];
+      if (v !== undefined && v !== null && v !== '') merged[k] = v;
+    });
+  }
+  merged.pages = Object.assign({}, DEFAULT_PAGES, (state.profile && state.profile.pages) || {}, (override && override.pages) || {});
+  merged.extraBanks = Array.isArray(override && override.extraBanks)
+    ? override.extraBanks
+    : (Array.isArray(state.profile && state.profile.extraBanks) ? state.profile.extraBanks : []);
+  if (!Array.isArray(merged.gallery) || merged.gallery.length !== 12) {
+    merged.gallery = Array(12).fill('').map((x, idx) => (override?.gallery?.[idx]) || (base.gallery?.[idx]) || '');
+  }
+  return merged;
+}
+
+
+function buildHydratePayload(p, guestName) {
+  const cfg = CATEGORY_LABELS[p.category] || CATEGORY_LABELS['Pernikahan'];
+  const heroTitle = (cfg.dual && p.brideShort) ? `${p.groomShort || ''} & ${p.brideShort || ''}`.trim() : (p.groomShort || p.brideShort || 'Undangan Spesial');
+  const base = buildBridgePayload(p, guestName);
+  return Object.assign({}, base, {
+    groom_name: p.groomShort || '',
+    bride_name: p.brideShort || '',
+    groom_full: p.groomFull || '',
+    bride_full: p.brideFull || '',
+    groom_parents: p.groomParents || '',
+    bride_parents: p.brideParents || '',
+    display_names: heroTitle,
+    title: heroTitle,
+    event_date: p.eventDate || '',
+    event_date_formatted: formatDateID(p.eventDate),
+    venue_name: p.venueName || '',
+    venue_address: p.venueAddress || '',
+    guest_name: guestName || 'Bapak/Ibu/Saudara/i',
+    cover_photo: p.coverPhoto || '',
+    groom_photo: p.groomPhoto || '',
+    bride_photo: p.bridePhoto || '',
+    closing_photo: p.closingPhoto || '',
+    music_url: p.musicFileData || p.musicUrl || ''
+  });
+}
+
+function buildBridgePayload(p, guestName) {
+  const cfg = CATEGORY_LABELS[p.category] || CATEGORY_LABELS['Pernikahan'];
+  const heroTitle = (cfg.dual && p.brideShort) ? `${p.groomShort || ''} & ${p.brideShort || ''}`.trim() : (p.groomShort || p.brideShort || 'Undangan Spesial');
+  return {
+    category: p.category || 'Pernikahan',
+    heroTitle,
+    groomShort: p.groomShort || '',
+    brideShort: p.brideShort || '',
+    groomFull: p.groomFull || '',
+    brideFull: p.brideFull || '',
+    groomParents: p.groomParents || '',
+    brideParents: p.brideParents || '',
+    groomIg: p.groomIg || '',
+    brideIg: p.brideIg || '',
+    eventDate: p.eventDate || '',
+    eventDateFormatted: formatDateID(p.eventDate),
+    eventTime1: p.eventTime1 || '',
+    eventTime2: p.eventTime2 || '',
+    dressCode: p.dressCode || '',
+    venueName: p.venueName || '',
+    venueAddress: p.venueAddress || '',
+    mapsUrl: p.mapsUrl || '',
+    liveUrl: p.liveUrl || '',
+    quote: p.quote || '',
+    greeting: p.greeting || '',
+    closing: p.closing || '',
+    coHosts: p.coHosts || '',
+    story1Title: p.story1Title || '',
+    story1Text: p.story1Text || '',
+    story1Photo: p.story1Photo || '',
+    story2Title: p.story2Title || '',
+    story2Text: p.story2Text || '',
+    story2Photo: p.story2Photo || '',
+    story3Title: p.story3Title || '',
+    story3Text: p.story3Text || '',
+    story3Photo: p.story3Photo || '',
+    bank1Name: p.bank1Name || '',
+    bank1Number: p.bank1Number || '',
+    bank1Holder: p.bank1Holder || '',
+    bank2Name: p.bank2Name || '',
+    bank2Number: p.bank2Number || '',
+    bank2Holder: p.bank2Holder || '',
+    giftAddress: p.giftAddress || '',
+    guestName: guestName || 'Bapak/Ibu/Saudara/i',
+    coverPhoto: p.coverPhoto || '',
+    groomPhoto: p.groomPhoto || '',
+    bridePhoto: p.bridePhoto || '',
+    closingPhoto: p.closingPhoto || '',
+    gallery: (p.gallery || []).filter(Boolean),
+    pages: Object.assign({}, DEFAULT_PAGES, p.pages || {})
+  };
+}
+
+function buildInvitationHTML(themeId, guestOverride, profileOverride) {
+  const p = mergeProfileSafe(profileOverride || state.profile);
+  const cfg = CATEGORY_LABELS[p.category] || CATEGORY_LABELS['Pernikahan'];
+  const themes = getAllThemes();
+  const theme = themes.find(t => t.id === themeId) || themes[0];
+  const guestName = guestOverride || state.draft.guestName || 'Bapak/Ibu/Saudara/i';
+  const eventDateFormatted = formatDateID(p.eventDate);
+  const pg = Object.assign({}, DEFAULT_PAGES, p.pages || {});
+  const heroTitle = (cfg.dual && p.brideShort) ? `${p.groomShort} & ${p.brideShort}` : (p.groomShort || p.brideShort || 'Undangan Spesial');
+
+  if (theme.customHtml) {
+    const map = Object.assign({}, p, { eventDateFormatted, guestName, heroTitle });
+    // Fix: capture group (m, k) so {{placeholder}} actually resolves to the value
+    let out = theme.customHtml.replace(/\{\{(\w+)\}\}/g, function(m, k) {
+      return (map[k] !== undefined && map[k] !== null) ? escapeHtml(map[k]) : '';
+    });
+
+    const bridgePayload = JSON.stringify(buildBridgePayload(p, guestName)).replace(/<\/script>/gi, '<\\/script>');
+    const safePaddingCss = '<style id="simadu-preview-safe-pad">html,body{scroll-padding-bottom:110px;}body{padding-bottom:110px !important;overflow-x:hidden;}</style>';
+    const bridgeScript = '<script id="simadu-theme-bridge">(function(){'
+      + 'var d=' + bridgePayload + ';'
+      + 'window.__SIMADU_DATA__=d;'
+      + 'function setField(el,k,val){if(val===undefined||val===null||val==="")return;'
+      + 'if(el.tagName==="IMG"){el.src=val;el.removeAttribute("srcset");}'
+      + 'else if(el.tagName==="A"){if(/url|maps|live/i.test(k))el.href=val;else el.textContent=val;}'
+      + 'else if(el.tagName==="INPUT"||el.tagName==="TEXTAREA"){el.value=val;}'
+      + 'else{el.textContent=val;}}'
+      + 'function applyData(nd){if(!nd||typeof nd!=="object")return;'
+      + 'd=Object.assign({},d,nd);window.__SIMADU_DATA__=d;'
+      + 'try{'
+      + 'document.querySelectorAll("[data-simadu]").forEach(function(el){var k=el.getAttribute("data-simadu");if(k in d)setField(el,k,d[k]);});'
+      + 'document.querySelectorAll("[data-field]").forEach(function(el){var k=el.getAttribute("data-field");if(k in d)setField(el,k,d[k]);});'
+      + 'document.querySelectorAll("[data-bind]").forEach(function(el){var k=el.getAttribute("data-bind");if(k in d)setField(el,k,d[k]);});'
+      + 'if(Array.isArray(d.gallery)){document.querySelectorAll("[data-gallery-index]").forEach(function(el){var idx=Number(el.getAttribute("data-gallery-index"));if(d.gallery[idx])setField(el,"gallery",d.gallery[idx]);});}'
+      + 'if(d.pages&&typeof d.pages==="object"){document.querySelectorAll("[data-page]").forEach(function(el){var pk=el.getAttribute("data-page");if(pk in d.pages){el.style.display=d.pages[pk]===false?"none":"";}});}'
+      + '}catch(e){}}'
+      + 'function hydrateAll(nd){applyData(nd);if(typeof window.SIMADU_HYDRATE==="function"){try{window.SIMADU_HYDRATE(d);}catch(e){}}}'
+      + 'hydrateAll(d);'
+      + 'try{parent.postMessage({type:"SIMADU_THEME_READY"},"*");parent.postMessage({type:"SIMADU_REQUEST_DATA"},"*");}catch(e){}'
+      + 'window.addEventListener("message",function(ev){var msg=ev&&ev.data;if(!msg||typeof msg!=="object")return;'
+      + 'if((msg.type==="SIMADU_DATA"||msg.type==="SIMADU_HYDRATE")&&msg.payload)hydrateAll(msg.payload);'
+      + 'if(msg.type==="SIMADU_RSVP"){try{parent.postMessage(msg,"*");}catch(e){}}'
+      + '});})();<\/script>';
+
+    if (/<\/head>/i.test(out)) out = out.replace(/<\/head>/i, safePaddingCss + '</head>');
+    else out = safePaddingCss + out;
+    if (/<\/body>/i.test(out)) out = out.replace(/<\/body>/i, bridgeScript + '</body>');
+    else out += bridgeScript;
+    return out;
+  }
+
+  const coverBlock = p.coverPhoto
+    ? `<img src="${escapeHtml(p.coverPhoto)}" style="width:144px;height:144px;object-fit:cover;border-radius:50%;border:4px solid rgba(255,255,255,0.9);margin-bottom:14px;box-shadow:0 10px 28px rgba(0,0,0,0.28);">`
+    : `<div style="width:118px;height:118px;border-radius:50%;border:3px solid rgba(255,255,255,0.75);display:grid;place-items:center;margin:0 auto 14px;font-size:40px;background:rgba(255,255,255,0.14);">💌</div>`;
+
+  const galleryHtml = (p.gallery || []).filter(Boolean).map(u =>
+    `<img src="${escapeHtml(u)}" style="width:100%;height:130px;object-fit:cover;border-radius:12px;">`
+  ).join('');
+
+  const stories = [
+    [p.story1Title, p.story1Text, p.story1Photo],
+    [p.story2Title, p.story2Text, p.story2Photo],
+    [p.story3Title, p.story3Text, p.story3Photo]
+  ].filter(s => s[0] || s[1] || s[2]).map(s => `<div style="text-align:left;padding:12px;background:rgba(255,255,255,0.94);border-left:4px solid ${theme.accent};border-radius:12px;margin-bottom:10px;box-shadow:0 4px 12px rgba(0,0,0,0.05);">${s[2] ? `<img src="${escapeHtml(s[2])}" style="width:100%;height:160px;object-fit:cover;border-radius:10px;margin-bottom:8px;">` : ''}<b style="color:${theme.accent};">${escapeHtml(s[0])}</b><div style="font-size:12px;opacity:.85;margin-top:3px;line-height:1.5;">${escapeHtml(s[1])}</div></div>`).join('');
+
+  const bgCss = (url, fallback) => url ? `background:linear-gradient(rgba(15,23,42,0.52),rgba(15,23,42,0.58)),url('${escapeHtml(url)}') center/cover no-repeat;color:#fff;` : `background:${fallback};`;
+  const boxBgCss = (url) => url ? `background:linear-gradient(rgba(255,255,255,0.88),rgba(255,255,255,0.92)),url('${escapeHtml(url)}') center/cover no-repeat;` : '';
+
+  const effectiveMusic = p.musicFileData || p.musicUrl || '';
+  const ytId = p.musicFileData ? '' : extractYouTubeId(p.musicUrl);
+  const musicMarkup = (pg.music && effectiveMusic)
+    ? (ytId
+        ? `<div id="ytWrap" style="position:fixed;left:-9999px;width:1px;height:1px;overflow:hidden;"></div>`
+        : `<audio id="bgAudio" loop src="${escapeHtml(effectiveMusic)}"></audio>`)
+    : '';
+
+  const floatControls = `
+    <div style="position:fixed;bottom:16px;right:16px;z-index:50;display:flex;flex-direction:column;gap:8px;align-items:flex-end;">
+      ${pg.autoScroll ? `<button id="scrollToggle" onclick="toggleAutoScroll()" style="border:none;border-radius:999px;padding:9px 14px;background:rgba(15,23,42,0.85);color:#fff;font-weight:700;font-size:11px;box-shadow:0 6px 18px rgba(0,0,0,0.22);cursor:pointer;">⏬ Auto-Scroll</button>` : ''}
+      ${(pg.music && effectiveMusic) ? `<button id="musicToggle" onclick="toggleAudio()" style="border:none;border-radius:999px;padding:9px 14px;background:${theme.accent};color:#fff;font-weight:700;font-size:11px;box-shadow:0 6px 18px rgba(0,0,0,0.25);cursor:pointer;">🔇 Putar Musik</button>` : ''}
+    </div>`;
+
+  const coupleBlock = cfg.dual ? `
+      ${p.groomPhoto ? `<img src="${escapeHtml(p.groomPhoto)}" style="width:92px;height:92px;border-radius:50%;object-fit:cover;margin-bottom:8px;border:3px solid ${theme.accent}33;">` : ''}
+      <div style="font-size:17px;font-weight:800;">${escapeHtml(p.groomFull)}</div>
+      <div style="font-size:12px;opacity:.75;">${escapeHtml(p.groomParents)}</div>
+      ${p.groomIg ? `<div style="font-size:11px;color:${theme.accent};margin-top:2px;">${escapeHtml(p.groomIg)}</div>` : ''}
+      <div style="font-size:22px;font-weight:800;color:${theme.accent};margin:10px 0;">&amp;</div>
+      ${p.bridePhoto ? `<img src="${escapeHtml(p.bridePhoto)}" style="width:92px;height:92px;border-radius:50%;object-fit:cover;margin-bottom:8px;border:3px solid ${theme.accent}33;">` : ''}
+      <div style="font-size:17px;font-weight:800;">${escapeHtml(p.brideFull)}</div>
+      <div style="font-size:12px;opacity:.75;">${escapeHtml(p.brideParents)}</div>
+      ${p.brideIg ? `<div style="font-size:11px;color:${theme.accent};margin-top:2px;">${escapeHtml(p.brideIg)}</div>` : ''}
+  ` : `
+      ${p.groomPhoto ? `<img src="${escapeHtml(p.groomPhoto)}" style="width:110px;height:110px;border-radius:50%;object-fit:cover;margin-bottom:10px;border:3px solid ${theme.accent}33;">` : ''}
+      <div style="font-size:19px;font-weight:800;">${escapeHtml(p.groomFull)}</div>
+      <div style="font-size:12px;opacity:.78;margin-top:4px;">${escapeHtml(p.groomParents)}</div>
+      ${p.groomIg ? `<div style="font-size:11px;color:${theme.accent};margin-top:4px;">${escapeHtml(p.groomIg)}</div>` : ''}
+  `;
+
+  return `<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>${escapeHtml(heroTitle)} — Undangan Digital</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Plus Jakarta Sans',sans-serif;background:${theme.pageBg};color:${theme.text};}
+  .cover{min-height:100vh;${bgCss(p.bgCover, theme.bg)}color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:28px 20px;}
+  .cover.closed{display:none;}
+  .content{display:none;max-width:480px;margin:0 auto;padding:20px 16px 110px;}
+  .content.open{display:block;animation:up .35s ease;}
+  @keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+  .btn-open{background:#fff;color:${theme.accent};border:none;padding:13px 28px;border-radius:999px;font-weight:800;font-size:13px;cursor:pointer;margin-top:18px;box-shadow:0 8px 22px rgba(0,0,0,0.22);}
+  .box{background:${theme.cardBg};border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 6px 20px rgba(0,0,0,0.06);border:1px solid rgba(0,0,0,0.06);text-align:center;}
+  .ttl{font-size:15px;font-weight:800;color:${theme.accent};margin:0 0 10px;}
+  .act{display:inline-block;margin-top:10px;padding:9px 16px;border-radius:999px;background:${theme.accent};color:#fff;text-decoration:none;font-size:12px;font-weight:700;border:none;cursor:pointer;}
+  .grid-g{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px;}
+  .cd-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;}
+  .cd-item{background:#f8fafc;border-radius:12px;padding:10px 4px;border:1px solid rgba(0,0,0,0.06);}
+  .cd-num{font-size:20px;font-weight:800;color:${theme.accent};line-height:1.1;}
+  .cd-lbl{font-size:10px;opacity:.7;font-weight:600;margin-top:2px;}
+  .rsvp-input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #cbd5e1;font-family:inherit;font-size:13px;margin-bottom:8px;}
+  .wish-item{text-align:left;background:#f8fafc;border-radius:10px;padding:10px;margin-top:8px;font-size:12px;border:1px solid #e2e8f0;}
+</style></head><body>
+  <section class="cover" id="cover">
+    <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;opacity:.92;margin-bottom:10px;">Undangan ${escapeHtml(p.category)}</div>
+    ${coverBlock}
+    <h1 style="font-size:32px;margin:0 0 6px;font-weight:800;line-height:1.15;">${escapeHtml(heroTitle)}</h1>
+    <div style="font-size:14px;opacity:.95;margin-bottom:18px;">${escapeHtml(eventDateFormatted)}</div>
+    <div style="background:rgba(255,255,255,0.16);backdrop-filter:blur(6px);padding:10px 20px;border-radius:14px;">
+      <div style="font-size:11px;opacity:.85;">Kepada Yth.</div>
+      <div style="font-size:15px;font-weight:700;">${escapeHtml(guestName)}</div>
+    </div>
+    <button class="btn-open" onclick="openInvite()">Buka Undangan</button>
+  </section>
+  <main class="content" id="content">
+    ${(pg.quote && p.quote) ? `<div class="box"><p style="font-size:12px;font-style:italic;line-height:1.65;margin:0;">"${escapeHtml(p.quote)}"</p></div>` : ''}
+    ${pg.greeting ? `<div class="box"><div class="ttl">Salam Pembuka</div><p style="font-size:13px;line-height:1.65;margin:0;">${escapeHtml(p.greeting)}</p></div>` : ''}
+    ${pg.profile ? `<div class="box" style="${boxBgCss(p.bgProfile)}"><div class="ttl">${escapeHtml(cfg.secCouple || p.category)}</div>${coupleBlock}</div>` : ''}
+    ${pg.countdown ? `<div class="box">
+      <div class="ttl">Hitung Mundur Acara</div>
+      <div class="cd-grid">
+        <div class="cd-item"><div class="cd-num" id="cdD">00</div><div class="cd-lbl">Hari</div></div>
+        <div class="cd-item"><div class="cd-num" id="cdH">00</div><div class="cd-lbl">Jam</div></div>
+        <div class="cd-item"><div class="cd-num" id="cdM">00</div><div class="cd-lbl">Menit</div></div>
+        <div class="cd-item"><div class="cd-num" id="cdS">00</div><div class="cd-lbl">Detik</div></div>
+      </div>
+    </div>` : ''}
+    ${pg.event ? `<div class="box" style="${boxBgCss(p.bgEvent)}">
+      <div class="ttl">${escapeHtml(cfg.secEvent || "Waktu & Lokasi")}</div>
+      <div style="font-weight:800;font-size:14px;margin-bottom:6px;">${escapeHtml(eventDateFormatted)}</div>
+      <div style="font-size:12px;margin-bottom:4px;"><b>${escapeHtml(cfg.t1)}:</b> ${escapeHtml(p.eventTime1)}</div>
+      <div style="font-size:12px;margin-bottom:8px;"><b>${escapeHtml(cfg.t2)}:</b> ${escapeHtml(p.eventTime2)}</div>
+      ${p.dressCode ? `<div style="font-size:11px;background:#f1f5f9;display:inline-block;padding:4px 10px;border-radius:999px;margin-bottom:10px;">Dress Code: ${escapeHtml(p.dressCode)}</div>` : ''}
+      <div style="font-weight:700;font-size:13px;">${escapeHtml(p.venueName)}</div>
+      <div style="font-size:12px;opacity:.8;margin-top:4px;">${escapeHtml(p.venueAddress)}</div>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+        ${p.mapsUrl ? `<a class="act" target="_blank" href="${escapeHtml(p.mapsUrl)}">Google Maps</a>` : ''}
+        ${p.liveUrl ? `<a class="act" target="_blank" href="${escapeHtml(p.liveUrl)}">Live Streaming</a>` : ''}
+      </div>
+    </div>` : ''}
+    ${(pg.story && stories) ? `<div class="box" style="${boxBgCss(p.bgStory)}"><div class="ttl">${escapeHtml(cfg.secStory || "Kisah & Rangkaian Acara")}</div>${stories}</div>` : ''}
+    ${(pg.gallery && galleryHtml) ? `<div class="box"><div class="ttl">Galeri Foto</div><div class="grid-g">${galleryHtml}</div></div>` : ''}
+    ${(pg.coHosts && p.coHosts) ? `<div class="box"><div class="ttl">Turut Mengundang</div><div style="font-size:12px;line-height:1.75;white-space:pre-line;">${escapeHtml(p.coHosts)}</div></div>` : ''}
+    ${(pg.gift && (p.bank1Number || p.bank2Number || p.giftAddress)) ? `
+    <div class="box"><div class="ttl">Amplop Digital</div>
+      ${p.bank1Number ? `<div style="padding:10px;background:#f8fafc;border-radius:12px;margin-bottom:8px;"><b>${escapeHtml(p.bank1Name)}</b><div style="font-size:16px;font-weight:800;">${escapeHtml(p.bank1Number)}</div><div style="font-size:12px;opacity:.75;">a.n. ${escapeHtml(p.bank1Holder)}</div><button class="act" style="margin-top:6px;padding:6px 14px;" onclick="copyRek('${escapeHtml(p.bank1Number)}')">Salin Rekening</button></div>` : ''}
+      ${p.bank2Number ? `<div style="padding:10px;background:#f8fafc;border-radius:12px;margin-bottom:8px;"><b>${escapeHtml(p.bank2Name)}</b><div style="font-size:16px;font-weight:800;">${escapeHtml(p.bank2Number)}</div><div style="font-size:12px;opacity:.75;">a.n. ${escapeHtml(p.bank2Holder)}</div><button class="act" style="margin-top:6px;padding:6px 14px;" onclick="copyRek('${escapeHtml(p.bank2Number)}')">Salin Rekening</button></div>` : ''}
+      ${(Array.isArray(p.extraBanks) ? p.extraBanks : []).filter(b => b.number).map(b => `<div style="padding:10px;background:#f8fafc;border-radius:12px;margin-bottom:8px;"><b>${escapeHtml(b.name || 'Bank')}</b><div style="font-size:16px;font-weight:800;">${escapeHtml(b.number)}</div><div style="font-size:12px;opacity:.75;">a.n. ${escapeHtml(b.holder || '')}</div><button class="act" style="margin-top:6px;padding:6px 14px;" onclick="copyRek('${escapeHtml(b.number)}')">Salin Rekening</button></div>`).join('')}
+      ${p.giftAddress ? `<div style="font-size:12px;padding:10px;background:#f8fafc;border-radius:12px;"><b>Kirim Kado Fisik:</b><br>${escapeHtml(p.giftAddress)}</div>` : ''}
+    </div>` : ''}
+    ${pg.rsvp ? `<div class="box">
+      <div class="ttl">${escapeHtml(cfg.secRsvp || "Konfirmasi Kehadiran (RSVP)")}</div>
+      <form onsubmit="submitRsvp(event)" style="text-align:left;">
+        <input id="rsvpName" class="rsvp-input" placeholder="Nama Anda" value="${escapeHtml(guestName)}" required>
+        <select id="rsvpStatus" class="rsvp-input">
+          <option value="Hadir">Hadir</option>
+          <option value="Tidak Hadir">Tidak Hadir</option>
+          <option value="Masih Ragu">Masih Ragu</option>
+        </select>
+        <textarea id="rsvpMsg" class="rsvp-input" rows="3" placeholder="Tulis ucapan & doa terbaik..." required></textarea>
+        <button type="submit" class="act" style="width:100%;margin-top:2px;">Kirim Ucapan &amp; RSVP</button>
+      </form>
+      <div id="wishList"></div>
+    </div>` : ''}
+    ${(pg.closing && (p.closing || p.closingPhoto)) ? `<div class="box" style="${boxBgCss(p.bgClosing)}"><div class="ttl">Penutup</div>${p.closingPhoto ? `<img src="${escapeHtml(p.closingPhoto)}" style="width:100%;max-height:220px;object-fit:cover;border-radius:14px;margin-bottom:10px;box-shadow:0 6px 16px rgba(0,0,0,0.12);">` : ''}${p.closing ? `<p style="font-size:12px;line-height:1.65;margin:0;">${escapeHtml(p.closing)}</p>` : ''}</div>` : ''}
+    <div style="text-align:center;font-size:11px;opacity:.6;margin-top:16px;">SIMADU DIGITAL INVITATION &amp; mens creative</div>
+  </main>
+  ${musicMarkup}
+  ${floatControls}
+  <script>
+    var targetDate = new Date('${escapeHtml(p.eventDate || '2026-12-28')}T08:00:00').getTime();
+    function tick(){
+      var dEl = document.getElementById('cdD'); if (!dEl) return;
+      var diff = Math.max(0, targetDate - Date.now());
+      dEl.textContent = String(Math.floor(diff/86400000)).padStart(2,'0');
+      document.getElementById('cdH').textContent = String(Math.floor((diff%86400000)/3600000)).padStart(2,'0');
+      document.getElementById('cdM').textContent = String(Math.floor((diff%3600000)/60000)).padStart(2,'0');
+      document.getElementById('cdS').textContent = String(Math.floor((diff%60000)/1000)).padStart(2,'0');
+    }
+    tick(); setInterval(tick, 1000);
+    function openInvite(){ document.getElementById('cover').classList.add('closed'); document.getElementById('content').classList.add('open'); window.scrollTo({top:0,behavior:'smooth'}); }
+    function copyRek(num){ if(navigator.clipboard){ navigator.clipboard.writeText(num); alert('Nomor rekening disalin: ' + num); } }
+    var playing=false, ytId='${ytId}';
+    function toggleAudio(){
+      var b=document.getElementById('musicToggle');
+      if(ytId){
+        var w=document.getElementById('ytWrap');
+        if(!playing){ w.innerHTML='<iframe src="https://www.youtube.com/embed/'+ytId+'?autoplay=1&loop=1&playlist='+ytId+'" allow="autoplay"></iframe>'; playing=true; if(b) b.textContent='🔊 Musik Aktif'; }
+        else { w.innerHTML=''; playing=false; if(b) b.textContent='🔇 Putar Musik'; }
+        return;
+      }
+      var a=document.getElementById('bgAudio'); if(!a) return;
+      if(playing){ a.pause(); playing=false; if(b) b.textContent='🔇 Putar Musik'; }
+      else { a.play().catch(function(){}); playing=true; if(b) b.textContent='🔊 Musik Aktif'; }
+    }
+    var scrollTimer=null;
+    function toggleAutoScroll(){
+      var b=document.getElementById('scrollToggle');
+      if(scrollTimer){ clearInterval(scrollTimer); scrollTimer=null; if(b) b.textContent='⏬ Auto-Scroll'; }
+      else { scrollTimer=setInterval(function(){ window.scrollBy(0,1); }, 35); if(b) b.textContent='⏸ Stop Scroll'; }
+    }
+    function submitRsvp(e){
+      e.preventDefault();
+      var name=document.getElementById('rsvpName').value.trim();
+      var status=document.getElementById('rsvpStatus').value;
+      var msg=document.getElementById('rsvpMsg').value.trim();
+      if(!name||!msg) return;
+      var d=document.createElement('div'); d.className='wish-item';
+      d.innerHTML='<b>'+name.replace(/</g,'&lt;')+'</b> <span style="opacity:.7;">('+status+')</span><div style="margin-top:3px;">'+msg.replace(/</g,'&lt;')+'</div>';
+      document.getElementById('wishList').prepend(d);
+      document.getElementById('rsvpMsg').value='';
+      try { parent.postMessage({ type: 'SIMADU_RSVP', payload: { name: name, status: status, msg: msg, created_at: new Date().toISOString() } }, '*'); } catch(err){}
+    }
+  <\/script></body></html>`;
+}
+
+window.addEventListener('message', function(e) {
+  if (!e.data) return;
+  if (e.data.type === 'SIMADU_REQUEST_DATA' || e.data.type === 'SIMADU_THEME_READY') {
+    const p = mergeProfileSafe(state.profile);
+    const payload = buildHydratePayload(p, state.draft.guestName || 'Bapak/Ibu/Saudara/i');
+    const frames = [
+      document.getElementById('previewIframe'),
+      document.getElementById('modalPreviewIframe'),
+      document.getElementById('guestViewIframe'),
+      document.getElementById('admImportIframe')
+    ];
+    frames.forEach(frame => {
+      if (frame && frame.contentWindow && frame.contentWindow === e.source) {
+        try {
+          frame.contentWindow.postMessage({ type: 'SIMADU_DATA', payload }, '*');
+          frame.contentWindow.postMessage({ type: 'SIMADU_HYDRATE', payload }, '*');
+        } catch (err) {}
+      }
+    });
+    return;
+  }
+  if (e.data.type === 'SIMADU_RSVP' && e.data.payload) {
+    const params = new URLSearchParams(location.search);
+    const slug = params.get('u') || state.draft.slug || 'simadu-vip-2026';
+    const rec = Object.assign({ slug, created_at: new Date().toISOString() }, e.data.payload);
+    state.rsvps.unshift(rec);
+    saveState();
+    if (adminUnlocked) refreshAdminAll();
+    toast('RSVP baru masuk dari ' + rec.name);
+  }
+});
+
+function applyCategoryLabels() {
+  const cat = document.getElementById('p_category')?.value || state.profile.category || 'Pernikahan';
+  const cfg = CATEGORY_LABELS[cat] || CATEGORY_LABELS['Pernikahan'];
+  document.getElementById('lbl_groomShort').textContent = cfg.gShort;
+  document.getElementById('lbl_groomFull').textContent = cfg.gFull;
+  document.getElementById('lbl_eventTime1').textContent = cfg.t1;
+  document.getElementById('lbl_eventTime2').textContent = cfg.t2;
+  document.getElementById('lbl_groomPhoto').textContent = cfg.gPhoto;
+  const showDual = !!cfg.dual;
+  document.getElementById('wrap_brideShort').style.display = showDual ? '' : 'none';
+  document.getElementById('wrap_brideFull').style.display = showDual ? '' : 'none';
+  document.getElementById('wrap_bridePhoto').style.display = showDual ? '' : 'none';
+  if (showDual) {
+    document.getElementById('lbl_brideShort').textContent = cfg.bShort;
+    document.getElementById('lbl_brideFull').textContent = cfg.bFull;
+    document.getElementById('lbl_bridePhoto').textContent = cfg.bPhoto;
+  }
+  renderHomeCategories();
+}
+
+function renderHomeCategories() {
+  const grid = document.getElementById('homeCategoryGrid');
+  if (!grid) return;
+  const active = state.draft.homeCategoryFilter;
+  grid.innerHTML = CATEGORIES_12.map(cat => `<button class="cat-chip ${cat === active ? 'active' : ''}" onclick="pickHomeCategory('${cat}')">${cat}</button>`).join('');
+}
+function pickHomeCategory(cat) {
+  state.draft.homeCategoryFilter = cat;
+  state.profile.category = cat;
+  const pCat = document.getElementById('p_category');
+  if (pCat) pCat.value = cat;
+  applyCategoryLabels(); saveState(); renderHomeCatalog();
+  document.getElementById('homeCatalogCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  toast('Menampilkan katalog kategori: ' + cat);
+}
+function resetHomeCategoryFilter() {
+  state.draft.homeCategoryFilter = 'ALL';
+  saveState(); renderHomeCategories(); renderHomeCatalog();
+  toast('Menampilkan semua kategori tema.');
+}
+function renderHomeCatalog() {
+  const grid = document.getElementById('homeThemeCatalogGrid');
+  if (!grid) return;
+  const filterCat = state.draft.homeCategoryFilter || 'ALL';
+  const q = (document.getElementById('homeThemeSearchInput')?.value || '').trim().toLowerCase();
+  const selected = state.draft.themeId;
+  const all = getAllThemes();
+  const filtered = all.filter(t => {
+    const catOk = filterCat === 'ALL' || t.category === filterCat || (t.category || '').toLowerCase().includes('semua');
+    const qOk = !q || t.name.toLowerCase().includes(q) || (t.category || '').toLowerCase().includes(q);
+    return catOk && qOk;
+  });
+  const list = filtered.length ? filtered : all;
+  const sub = document.getElementById('homeCatalogSubtitle');
+  const cnt = document.getElementById('homeCatalogCount');
+  if (sub) sub.textContent = filterCat === 'ALL' ? 'Menampilkan semua tema • Klik kategori di atas untuk memfilter' : (filtered.length ? `Kategori: ${filterCat} • Klik "Gunakan" untuk masuk ke Buat Undangan` : `Belum ada tema khusus ${filterCat}, menampilkan semua tema sebagai fallback`);
+  if (cnt) cnt.textContent = `${list.length} Tema`;
+  grid.innerHTML = list.map(t => {
+    const miniHtml = buildInvitationHTML(t.id, state.draft.guestName || 'Tamu Undangan');
+    return `<div class="theme-card ${t.id === selected ? 'selected' : ''}">
+      <div class="theme-mini-wrap"><span class="theme-mini-badge">${escapeHtml(t.category)}</span><div class="theme-mini-shimmer"></div><div class="theme-mini-stage"><iframe class="theme-mini-iframe" loading="lazy" sandbox="allow-same-origin" srcdoc="${escapeHtml(miniHtml)}" title="${escapeHtml(t.name)}"></iframe></div></div>
+      <div class="theme-body">
+        <div class="theme-name">${escapeHtml(t.name)}</div>
+        <div class="theme-price">${formatRp(getPricing().vipPrice)}</div>
+        <div class="theme-actions">
+          <button class="btn ${t.id === selected ? 'btn-primary' : 'btn-soft'} btn-sm" onclick="chooseThemeToBuilder('${t.id}')">${t.id === selected ? 'Digunakan' : 'Gunakan'}</button>
+          <button class="btn btn-sm" onclick="previewThemeById('${t.id}')">Preview</button>
+        </div>
+        <button class="btn btn-primary btn-sm btn-block" onclick="orderThemeWA('${escapeHtml(t.name)}')">Pesan via WA</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function chooseThemeToBuilder(themeId) { state.draft.themeId = themeId; saveState(); switchTab('builder'); toast('Tema dipilih — siap diedit di Buat Undangan.'); }
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + tab)?.classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (tab === 'builder') { populateThemeSelect(); renderThemeCatalog(); renderLivePreview(); }
+  if (tab === 'myinv') { renderMyInvitations(); renderGuestList(); }
+  if (tab === 'payment') renderPayments();
+  if (tab === 'admin' && adminUnlocked) refreshAdminAll();
+  if (tab === 'home') { updateHomeSummary(); renderHomeCategories(); renderHomeCatalog(); }
+}
+function switchProfileSub(sub, btn) {
+  document.querySelectorAll('.prof-sub').forEach(d => d.style.display = 'none');
+  document.getElementById('prof-' + sub).style.display = 'block';
+  if (btn) { btn.parentElement.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+}
+function switchAdminSub(sub, btn) {
+  document.querySelectorAll('.adm-sub').forEach(d => d.style.display = 'none');
+  document.getElementById('adm-sub-' + sub).style.display = 'block';
+  if (btn) { btn.parentElement.querySelectorAll('.admin-pill').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+  refreshAdminAll();
+}
+
+function renderGallery12Inputs() {
+  const grid = document.getElementById('gallery12Grid');
+  grid.innerHTML = state.profile.gallery.map((val, idx) => `
+    <div class="gallery-slot">
+      <img id="gThumb_${idx}" class="gallery-thumb" src="${escapeHtml(val || '')}" style="${val ? '' : 'opacity:0.25;'}" alt="Foto ${idx + 1}">
+      <input id="p_gal_${idx}" type="text" value="${escapeHtml(val)}" placeholder="URL Foto ${idx + 1}" style="padding:6px 8px;font-size:11px;margin-bottom:4px;" oninput="updateGalleryUrl(${idx}, this.value)">
+      <div style="display:flex;gap:4px;">
+        <label class="btn btn-sm btn-soft" style="flex:1;padding:4px;font-size:10px;cursor:pointer;">Upload<input type="file" accept="image/*" hidden onchange="uploadGalleryPhoto(event, ${idx})"></label>
+        <button class="btn btn-sm btn-danger" style="padding:4px 6px;font-size:10px;" onclick="clearGalleryPhoto(${idx})">×</button>
+      </div>
+    </div>`).join('');
+}
+function updateGalleryUrl(idx, val) {
+  state.profile.gallery[idx] = val.trim();
+  const img = document.getElementById('gThumb_' + idx);
+  if (img) { img.src = val.trim(); img.style.opacity = val.trim() ? '1' : '0.25'; }
+  saveState(); updateHomeSummary();
+}
+function clearGalleryPhoto(idx) {
+  state.profile.gallery[idx] = '';
+  document.getElementById('p_gal_' + idx).value = '';
+  const img = document.getElementById('gThumb_' + idx);
+  if (img) { img.src = ''; img.style.opacity = '0.25'; }
+  saveState(); updateHomeSummary();
+}
+function uploadGalleryPhoto(event, idx) {
+  const file = event.target.files[0]; if (!file) return;
+  compressImage(file, 720, 0.72, (dataUrl) => {
+    state.profile.gallery[idx] = dataUrl;
+    document.getElementById('p_gal_' + idx).value = dataUrl;
+    const img = document.getElementById('gThumb_' + idx);
+    if (img) { img.src = dataUrl; img.style.opacity = '1'; }
+    saveState(); updateHomeSummary(); toast(`Foto Galeri ${idx + 1} berhasil dimuat!`);
+  });
+}
+function compressImage(file, maxWidth, quality, cb) {
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const ratio = Math.min(1, maxWidth / img.width);
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * ratio); canvas.height = Math.round(img.height * ratio);
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      cb(canvas.toDataURL('image/jpeg', quality));
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+function populateProfileForm() {
+  const p = state.profile;
+  Object.keys(DEFAULT_PROFILE).forEach(key => {
+    if (key === 'gallery' || key === 'pages' || key === 'extraBanks') return;
+    const el = document.getElementById('p_' + key);
+    if (el) el.value = p[key] || '';
+  });
+  updateCoverPreview(); updateClosingPreview(); renderGallery12Inputs(); renderExtraBanks();
+  const mb = document.getElementById('musicFileNameBadge');
+  if (mb) mb.textContent = state.profile.musicFileName ? ('File aktif: ' + state.profile.musicFileName) : 'Belum ada file upload';
+  applyCategoryLabels();
+  document.getElementById('profLicenseText').textContent = state.license.plan;
+}
+function updateCoverPreview() { const img = document.getElementById('coverPreviewImg'); if (!img) return; const val = state.profile.coverPhoto; if (val) { img.src = val; img.style.display = 'block'; } else img.style.display = 'none'; }
+function updateClosingPreview() { const img = document.getElementById('closingPreviewImg'); if (!img) return; const val = state.profile.closingPhoto; if (val) { img.src = val; img.style.display = 'block'; } else img.style.display = 'none'; }
+function readProfileForm() {
+  const p = state.profile;
+  Object.keys(DEFAULT_PROFILE).forEach(key => {
+    if (key === 'gallery' || key === 'pages' || key === 'extraBanks') return;
+    const el = document.getElementById('p_' + key);
+    if (el) p[key] = el.value.trim();
+  });
+}
+function updateActiveSlugBadges() { const el = document.getElementById('activeSlugBadgeProf'); if (el) el.textContent = '/?u=' + (state.draft.slug || 'simadu-vip-2026'); }
+function persistActiveProfileToInvitation() {
+  const slug = (state.draft.slug || '').trim(); if (!slug) return;
+  const idx = state.invitations.findIndex(i => i.slug === slug);
+  if (idx >= 0) { state.invitations[idx].data = cloneData(state.profile); state.invitations[idx].themeId = state.draft.themeId || state.invitations[idx].themeId; }
+}
+function createNewBlankInvitation() {
+  readProfileForm(); persistActiveProfileToInvitation();
+  const baseSlug = generateUniqueSlug('acara-baru');
+  const fresh = cloneData(DEFAULT_PROFILE);
+  fresh.ownerName = state.profile.ownerName || fresh.ownerName; fresh.ownerPhone = state.profile.ownerPhone || fresh.ownerPhone; fresh.ownerEmail = state.profile.ownerEmail || fresh.ownerEmail;
+  fresh.bank1Name = state.profile.bank1Name || fresh.bank1Name; fresh.bank1Number = state.profile.bank1Number || fresh.bank1Number; fresh.bank1Holder = state.profile.bank1Holder || fresh.bank1Holder;
+  fresh.bank2Name = state.profile.bank2Name || fresh.bank2Name; fresh.bank2Number = state.profile.bank2Number || fresh.bank2Number; fresh.bank2Holder = state.profile.bank2Holder || fresh.bank2Holder;
+  fresh.groomShort = 'Acara Baru'; fresh.brideShort = ''; fresh.pages = Object.assign({}, DEFAULT_PAGES);
+  state.profile = fresh; state.draft.slug = baseSlug;
+  state.invitations.unshift({ slug: baseSlug, title: 'Acara Baru', category: fresh.category, themeId: state.draft.themeId || 'royal-ivory-gold', themeName: (getAllThemes().find(t => t.id === (state.draft.themeId || 'royal-ivory-gold'))?.name) || 'Tema', eventDate: fresh.eventDate, data: cloneData(fresh) });
+  saveState(); populateProfileForm(); populateThemeSelect(); renderLivePreview(); updateActiveSlugBadges(); updateHomeSummary();
+  toast('Undangan baru dibuat: /?u=' + baseSlug);
+}
+function duplicateCurrentInvitation() {
+  readProfileForm(); persistActiveProfileToInvitation();
+  const cfg = CATEGORY_LABELS[state.profile.category] || CATEGORY_LABELS['Pernikahan'];
+  const newSlug = generateUniqueSlug(cfg.dual ? `${state.profile.groomShort}-${state.profile.brideShort}` : state.profile.groomShort);
+  const copy = cloneData(state.profile);
+  const themeId = state.draft.themeId || 'royal-ivory-gold';
+  const theme = getAllThemes().find(t => t.id === themeId);
+  state.invitations.unshift({ slug: newSlug, title: (cfg.dual ? `${copy.groomShort} & ${copy.brideShort}` : copy.groomShort) + ' (Salinan)', category: copy.category, themeId, themeName: theme ? theme.name : themeId, eventDate: copy.eventDate, data: copy });
+  state.draft.slug = newSlug; state.profile = cloneData(copy);
+  saveState(); populateProfileForm(); populateThemeSelect(); renderLivePreview(); updateActiveSlugBadges(); updateHomeSummary();
+  toast('Duplikat berhasil dibuat: /?u=' + newSlug);
+}
+
+function applyPricingEverywhere() {
+  const pr = getPricing();
+  document.querySelectorAll('.dyn-vip-price').forEach(el => { el.textContent = formatRp(pr.vipPrice); });
+  document.querySelectorAll('.dyn-vip-days').forEach(el => { el.textContent = pr.vipDays; });
+  renderHomePackages();
+  if (document.getElementById('homeThemeCatalogGrid')) renderHomeCatalog();
+  if (document.getElementById('themeCatalogGrid')) renderThemeCatalog();
+}
+function renderHomePackages() {
+  const grid = document.getElementById('homePackageGrid'); if (!grid) return;
+  const pr = getPricing();
+  const tFeats = (pr.trialFeatures || '').split('\n').filter(Boolean).map(f => `<li>${escapeHtml(f)}</li>`).join('');
+  const vFeats = (pr.vipFeatures || '').split('\n').filter(Boolean).map(f => `<li>${escapeHtml(f)}</li>`).join('');
+  grid.innerHTML = `
+    <div style="border:1px solid #cbd5e1;border-radius:16px;padding:14px;background:#fff;display:flex;flex-direction:column;">
+      <div style="font-weight:800;font-size:13px;color:#065f46;margin-bottom:4px;">${escapeHtml(pr.trialTitle)}</div>
+      <div style="font-size:24px;font-weight:800;color:#0f172a;margin-bottom:8px;">Rp 0 <span style="font-size:12px;font-weight:600;color:#64748b;">/ ${pr.trialHours} jam</span></div>
+      <ul style="margin:0 0 14px;padding-left:18px;font-size:12px;color:#334155;line-height:1.65;">${tFeats}</ul>
+      <button type="button" class="btn btn-soft btn-block" style="margin-top:auto;" onclick="switchTab('builder')">Coba Editor Gratis</button>
+    </div>
+    <div style="border:2px solid #059669;border-radius:16px;padding:14px;background:#f0fdf4;display:flex;flex-direction:column;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
+        <span style="font-weight:800;font-size:13px;color:#065f46;">${escapeHtml(pr.vipTitle)}</span>
+        ${pr.vipBadge ? `<span class="badge">${escapeHtml(pr.vipBadge)}</span>` : ''}
+      </div>
+      ${pr.vipStrikePrice > pr.vipPrice ? `<div style="font-size:12px;color:#64748b;text-decoration:line-through;">${formatRp(pr.vipStrikePrice)}</div>` : ''}
+      <div style="font-size:26px;font-weight:800;color:#047857;margin-bottom:8px;">${formatRp(pr.vipPrice)} <span style="font-size:12px;font-weight:600;color:#64748b;">/ ${pr.vipDays} hari</span></div>
+      <ul style="margin:0 0 14px;padding-left:18px;font-size:12px;color:#1e293b;line-height:1.65;">${vFeats}</ul>
+      <button type="button" class="btn btn-primary btn-block" style="margin-top:auto;" onclick="openActivationModal()">Aktivasi VIP Sekarang</button>
+    </div>`;
+}
+function populatePricingForm() {
+  const pr = getPricing();
+  const map = { ap_vipPrice: pr.vipPrice, ap_vipStrikePrice: pr.vipStrikePrice, ap_vipDays: pr.vipDays, ap_trialHours: pr.trialHours, ap_trialTitle: pr.trialTitle, ap_vipTitle: pr.vipTitle, ap_vipBadge: pr.vipBadge, ap_trialFeatures: pr.trialFeatures, ap_vipFeatures: pr.vipFeatures };
+  Object.keys(map).forEach(id => { const el = document.getElementById(id); if (el) el.value = map[id]; });
+}
+function savePricingConfig() {
+  state.pricing = {
+    vipPrice: Math.max(0, Number(document.getElementById('ap_vipPrice')?.value || 69000)),
+    vipStrikePrice: Math.max(0, Number(document.getElementById('ap_vipStrikePrice')?.value || 0)),
+    vipDays: Math.max(1, Number(document.getElementById('ap_vipDays')?.value || 90)),
+    trialHours: Math.max(1, Number(document.getElementById('ap_trialHours')?.value || 24)),
+    trialTitle: (document.getElementById('ap_trialTitle')?.value || 'Trial Gratis').trim(),
+    vipTitle: (document.getElementById('ap_vipTitle')?.value || 'VIP').trim(),
+    vipBadge: (document.getElementById('ap_vipBadge')?.value || '').trim(),
+    trialFeatures: document.getElementById('ap_trialFeatures')?.value || '',
+    vipFeatures: document.getElementById('ap_vipFeatures')?.value || ''
+  };
+  saveState(); applyPricingEverywhere(); toast('Harga & perbandingan paket berhasil diperbarui ke semua halaman!');
+}
+function resetPricingConfig() { state.pricing = null; saveState(); populatePricingForm(); applyPricingEverywhere(); toast('Harga direset ke default Rp 69.000 / 90 hari.'); }
+
+function renderExtraBanks() {
+  const box = document.getElementById('extraBanksContainer'); if (!box) return;
+  const list = Array.isArray(state.profile.extraBanks) ? state.profile.extraBanks : [];
+  box.innerHTML = list.map((b, idx) => `
+    <div style="border:1px solid #e2e8f0;border-radius:12px;padding:10px;margin-bottom:8px;background:#f8fafc;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><b style="font-size:12px;color:#065f46;">Rekening Tambahan ${idx + 3}</b><button type="button" class="btn btn-sm btn-danger" onclick="removeExtraBank(${idx})">Hapus</button></div>
+      <div class="grid-2">
+        <div class="field"><label>Bank / E-Wallet</label><input type="text" value="${escapeHtml(b.name || '')}" oninput="updateExtraBank(${idx},'name',this.value)"></div>
+        <div class="field"><label>Nomor Rekening</label><input type="text" value="${escapeHtml(b.number || '')}" oninput="updateExtraBank(${idx},'number',this.value)"></div>
+      </div>
+      <div class="field" style="margin-bottom:0;"><label>Atas Nama</label><input type="text" value="${escapeHtml(b.holder || '')}" oninput="updateExtraBank(${idx},'holder',this.value)"></div>
+    </div>`).join('');
+}
+function addExtraBank() { if (!Array.isArray(state.profile.extraBanks)) state.profile.extraBanks = []; state.profile.extraBanks.push({ name: '', number: '', holder: '' }); saveState(); renderExtraBanks(); }
+function updateExtraBank(idx, key, val) { if (!state.profile.extraBanks[idx]) return; state.profile.extraBanks[idx][key] = val.trim(); saveProfileAuto(); }
+function removeExtraBank(idx) { state.profile.extraBanks.splice(idx, 1); saveProfileAuto(); renderExtraBanks(); }
+
+function handleMusicUpload(event) {
+  const file = event.target.files?.[0]; if (!file) return;
+  if (file.size > 3.5 * 1024 * 1024) toast('Ukuran file musik maksimal ~3.5MB agar tersimpan ringan di browser.');
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    state.profile.musicFileData = e.target.result || ''; state.profile.musicFileName = file.name;
+    const badge = document.getElementById('musicFileNameBadge'); if (badge) badge.textContent = 'File aktif: ' + file.name;
+    saveProfileAuto(); toast('File musik berhasil dimuat: ' + file.name);
+  };
+  reader.readAsDataURL(file);
+}
+function clearUploadedMusic() {
+  state.profile.musicFileData = ''; state.profile.musicFileName = '';
+  const badge = document.getElementById('musicFileNameBadge'); if (badge) badge.textContent = 'Belum ada file upload';
+  saveProfileAuto(); toast('File musik upload dihapus.');
+}
+function saveProfileAuto() { readProfileForm(); persistActiveProfileToInvitation(); updateActiveSlugBadges(); saveState(); }
+function saveProfileAndSync() { readProfileForm(); persistActiveProfileToInvitation(); updateActiveSlugBadges(); saveState(); renderLivePreview(); updateHomeSummary(); toast('Profil lengkap tersimpan & diterapkan ke semua tema!'); }
+function handlePhotoUpload(event, inputId, previewId) {
+  const file = event.target.files[0]; if (!file) return;
+  compressImage(file, 900, 0.78, (val) => {
+    document.getElementById(inputId).value = val;
+    if (previewId) { const img = document.getElementById(previewId); img.src = val; img.style.display = 'block'; }
+    saveProfileAuto(); toast('Foto berhasil dimuat ke Profil.');
+  });
+}
+
+function populateThemeSelect() {
+  const sel = document.getElementById('b_themeId'); const themes = getAllThemes();
+  sel.innerHTML = themes.map(t => `<option value="${t.id}">${t.name} (${t.category})</option>`).join('');
+  sel.value = state.draft.themeId || themes[0].id;
+  document.getElementById('b_slug').value = state.draft.slug || '';
+  document.getElementById('b_guestName').value = state.draft.guestName || '';
+}
+function renderThemeCatalog() {
+  const grid = document.getElementById('themeCatalogGrid'); if (!grid) return;
+  const selected = document.getElementById('b_themeId')?.value || state.draft.themeId;
+  const q = (document.getElementById('themeSearchInput')?.value || '').trim().toLowerCase();
+  const themes = getAllThemes().filter(t => !q || t.name.toLowerCase().includes(q) || (t.category || '').toLowerCase().includes(q));
+  grid.innerHTML = themes.map(t => {
+    const miniHtml = buildInvitationHTML(t.id, state.draft.guestName || 'Tamu Undangan');
+    return `<div class="theme-card ${t.id === selected ? 'selected' : ''}">
+      <div class="theme-mini-wrap"><span class="theme-mini-badge">${escapeHtml(t.category)}</span><div class="theme-mini-shimmer"></div><div class="theme-mini-stage"><iframe class="theme-mini-iframe" loading="lazy" sandbox="allow-same-origin" srcdoc="${escapeHtml(miniHtml)}" title="${escapeHtml(t.name)}"></iframe></div></div>
+      <div class="theme-body">
+        <div class="theme-name">${escapeHtml(t.name)}</div>
+        <div class="theme-price">${formatRp(getPricing().vipPrice)}</div>
+        <div class="theme-actions">
+          <button class="btn ${t.id === selected ? 'btn-primary' : 'btn-soft'} btn-sm" onclick="selectTheme('${t.id}')">${t.id === selected ? 'Digunakan' : 'Gunakan'}</button>
+          <button class="btn btn-sm" onclick="previewThemeById('${t.id}')">Preview</button>
+        </div>
+        <button class="btn btn-primary btn-sm btn-block" onclick="orderThemeWA('${escapeHtml(t.name)}')">Pesan via WA</button>
+      </div>
+    </div>`;
+  }).join('') || '<div class="hint">Tema tidak ditemukan.</div>';
+}
+function previewThemeById(themeId) { document.getElementById('modalPreviewIframe').srcdoc = buildInvitationHTML(themeId, state.draft.guestName || 'Tamu Undangan'); document.getElementById('previewModal').classList.add('open'); }
+function orderThemeWA(themeName) { window.open(`https://wa.me/${WA_ADMIN}?text=${encodeURIComponent(`Halo Admin SIMADU Digital Invitation, saya ingin memesan tema *${themeName}* (${formatRp(getPricing().vipPrice)} / ${getPricing().vipDays} hari) atas nama ${state.profile.ownerName || 'Konsumen'}.`)}`, '_blank'); }
+function selectTheme(id) { state.draft.themeId = id; document.getElementById('b_themeId').value = id; saveState(); renderThemeCatalog(); renderLivePreview(); toast('Tema diganti — data Profil otomatis masuk!'); }
+function saveDraftMeta() { state.draft.slug = document.getElementById('b_slug').value.trim().toLowerCase().replace(/[^a-z0-9-]/g, '-'); state.draft.guestName = document.getElementById('b_guestName').value.trim(); saveState(); }
+function syncFromProfileNow() { populateProfileForm(); renderLivePreview(); toast('Data disinkronkan ulang dari tab Profil.'); }
+function renderLivePreview() { const iframe = document.getElementById('previewIframe'); if (!iframe) return; iframe.srcdoc = buildInvitationHTML(document.getElementById('b_themeId')?.value || state.draft.themeId); }
+function setPreviewMode(mode) { document.getElementById('previewShell').className = 'preview-shell ' + mode; }
+function openFullscreenPreview() { document.getElementById('modalPreviewIframe').srcdoc = buildInvitationHTML(document.getElementById('b_themeId').value); document.getElementById('previewModal').classList.add('open'); }
+function closeFullscreenPreview() { document.getElementById('previewModal').classList.remove('open'); }
+
+function getLicenseStatus() {
+  const lic = state.license || {}; const now = Date.now();
+  if (lic.active && (!lic.vipExpiresAt || now < lic.vipExpiresAt)) return { canShare: true, label: 'VIP 90 Hari (Aktif)', expired: false, badgeClass: '' };
+  const remaining = TRIAL_MS - (now - (lic.trialStartedAt || now));
+  if (remaining > 0) return { canShare: true, label: `Trial 24 Jam (Sisa ${Math.max(1, Math.ceil(remaining / 3600000))} jam)`, expired: false, badgeClass: 'badge-warn' };
+  return { canShare: false, label: 'Trial 24 Jam Berakhir', expired: true, badgeClass: 'badge-danger' };
+}
+function openActivationModal(slug) { activeActivationSlug = slug || state.draft.slug || (state.invitations[0]?.slug || 'simadu-vip-2026'); document.getElementById('activationModal')?.classList.add('open'); }
+function closeActivationModal() { document.getElementById('activationModal')?.classList.remove('open'); }
+function copyAdminRek(num) { if (navigator.clipboard) navigator.clipboard.writeText(num).then(() => toast('No. Rekening BCA disalin: ' + num)); else prompt('Salin No. Rekening:', num); }
+function requestActivationWA(pkg, amount) {
+  const sender = (document.getElementById('myInvConfirmSender')?.value || '').trim();
+  const slug = activeActivationSlug || state.draft.slug || (state.invitations[0]?.slug || 'simadu-vip-2026');
+  const id = 'PAY-' + slug.slice(-4).toUpperCase() + '-' + Math.floor(10 + Math.random() * 89);
+  state.payments.unshift({ id, slug, buyerName: state.profile.ownerName || '-', buyerPhone: state.profile.ownerPhone || '-', pkg: pkg + ' (Link: ' + slug + ')', amount, status: 'Menunggu' });
+  saveState(); renderPayments();
+  const msg = encodeURIComponent(`Halo Admin SIMADU Digital Invitation, mohon konfirmasi & aktifkan link undangan:\n• Kode Order: ${id}\n• Slug Link: ${slug}\n• Paket: ${pkg} (${formatRp(amount)})\n• Nama Konsumen: ${state.profile.ownerName || '-'}\n• No WA: ${state.profile.ownerPhone || '-'}\n${sender ? `• Info Bayar: ${sender}\n` : ''}• Rekening Tujuan: BCA 3390909356 a.n. Pami Ismanto`);
+  window.open(`https://wa.me/${WA_ADMIN}?text=${msg}`, '_blank');
+  toast('Konfirmasi ' + id + ' dikirim ke WhatsApp Admin.');
+}
+
+function copyShareLink(slugOverride) {
+  const st = getLicenseStatus();
+  if (!st.canShare) { switchTab('myinv'); return toast('Masa trial 24 jam berakhir. Aktifkan link via WA Admin dulu.'); }
+  saveDraftMeta();
+  const slug = slugOverride || state.draft.slug || 'simadu-vip-2026';
+  const url = `${location.href.split('?')[0]}?u=${encodeURIComponent(slug)}&to=${encodeURIComponent(state.draft.guestName || 'Tamu Undangan')}`;
+  if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast('Link undangan disalin!')); else prompt('Salin link:', url);
+}
+function shareWhatsAppGuest(slug) {
+  const st = getLicenseStatus();
+  if (!st.canShare) { switchTab('myinv'); return toast('Masa trial 24 jam berakhir. Aktifkan link via WA Admin dulu.'); }
+  window.open(`https://wa.me/?text=${encodeURIComponent(buildWaShareText(slug, state.draft.guestName || 'Tamu Undangan'))}`, '_blank');
+}
+function downloadInvitationHTML() {
+  const html = buildInvitationHTML(document.getElementById('b_themeId').value);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+  a.download = (state.draft.slug || 'undangan-simadu') + '.html';
+  a.click(); URL.revokeObjectURL(a.href); toast('File HTML undangan diunduh!');
+}
+function publishInvitation() {
+  saveDraftMeta();
+  const slug = state.draft.slug || ('undangan-' + Date.now());
+  const themeId = document.getElementById('b_themeId').value;
+  const theme = getAllThemes().find(t => t.id === themeId);
+  const cfg = CATEGORY_LABELS[state.profile.category] || CATEGORY_LABELS['Pernikahan'];
+  readProfileForm();
+  const rec = { slug, title: cfg.dual ? `${state.profile.groomShort} & ${state.profile.brideShort}` : state.profile.groomShort, category: state.profile.category, themeId, themeName: theme ? theme.name : themeId, eventDate: state.profile.eventDate, data: cloneData(state.profile) };
+  const idx = state.invitations.findIndex(i => i.slug === slug);
+  if (idx >= 0) state.invitations[idx] = Object.assign({}, state.invitations[idx], rec); else state.invitations.unshift(rec);
+  saveState(); updateHomeSummary(); toast('Undangan diterbitkan! Cek tab Undanganku.');
+}
+function renderMyInvitations() {
+  const box = document.getElementById('myInvList'); const st = getLicenseStatus();
+  const isVipActive = !!(state.license && state.license.active && (!state.license.vipExpiresAt || Date.now() < state.license.vipExpiresAt));
+  const badge = document.getElementById('myInvLicenseBadge'); if (badge) { badge.textContent = st.label; badge.className = 'badge ' + st.badgeClass; }
+  if (!state.invitations.length) { box.innerHTML = `<div class="card"><div class="hint" style="text-align:center;">Belum ada undangan tersimpan. Silakan klik <b>Simpan & Terbitkan</b> di tab Buat Undangan.</div></div>`; return; }
+  box.innerHTML = state.invitations.map(inv => {
+    const invActive = isVipActive || !!inv.active;
+    return `<div class="inv-item">
+      <div class="inv-head"><div><div style="font-weight:800;font-size:14px;">${escapeHtml(inv.title)}</div><div class="hint">${escapeHtml(inv.category)} • Tema: ${escapeHtml(inv.themeName)} • /?u=${escapeHtml(inv.slug)}</div></div><span class="badge ${invActive ? '' : (st.expired ? 'badge-danger' : 'badge-warn')}">${invActive ? 'Aktif' : (st.expired ? 'Terkunci' : 'Trial 24 Jam')}</span></div>
+      <div class="pill-row">
+        <button class="btn btn-primary btn-sm" onclick="editInvitation('${escapeHtml(inv.slug)}')">Edit &amp; Tema</button>
+        <button class="btn btn-soft btn-sm" onclick="previewBySlug('${escapeHtml(inv.slug)}')">Preview</button>
+        ${st.canShare ? `<button class="btn btn-sm" onclick="copyShareLink('${escapeHtml(inv.slug)}')">Salin Link</button><button class="btn btn-sm" onclick="shareWhatsAppGuest('${escapeHtml(inv.slug)}')">Kirim WA</button>` : ''}
+        ${!invActive ? `<button class="btn btn-warn btn-sm" onclick="openActivationModal('${escapeHtml(inv.slug)}')">Aktivasi</button>` : ''}
+        <button class="btn btn-danger btn-sm" onclick="deleteInvitation('${escapeHtml(inv.slug)}')">Hapus</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function editInvitation(slug) {
+  const i = state.invitations.find(x => x.slug === slug); if (!i) return;
+  readProfileForm(); persistActiveProfileToInvitation();
+  state.draft.slug = i.slug; state.draft.themeId = i.themeId;
+  if (i.data) state.profile = mergeProfileSafe(i.data);
+  saveState(); populateProfileForm(); updateActiveSlugBadges(); switchTab('builder');
+  toast('Memuat data khusus undangan: /?u=' + i.slug);
+}
+function previewBySlug(slug) {
+  const i = state.invitations.find(x => x.slug === slug); if (!i) return;
+  document.getElementById('modalPreviewIframe').srcdoc = buildInvitationHTML(i.themeId || state.draft.themeId, state.draft.guestName || 'Tamu Undangan', mergeProfileSafe(i.data));
+  document.getElementById('previewModal').classList.add('open');
+}
+function deleteInvitation(slug) { if (!confirm('Hapus ' + slug + '?')) return; state.invitations = state.invitations.filter(i => i.slug !== slug); saveState(); renderMyInvitations(); updateHomeSummary(); }
+
+function createPaymentOrder(pkg, amount) {
+  const baseAmt = Number(amount || getPricing().vipPrice);
+  const disc = (activePromoDiscount > 0) ? activePromoDiscount : 0;
+  const finalAmt = Math.max(0, baseAmt - disc);
+  const promoTag = (disc > 0 && activePromoApplied) ? ` [Promo ${activePromoApplied} -${formatRp(disc)}]` : '';
+  const id = 'PAY-' + Math.floor(1000 + Math.random() * 9000);
+  state.payments.unshift({ id, pkg: pkg + promoTag, amount: finalAmt, status: 'Menunggu' });
+  activePromoDiscount = 0; activePromoApplied = '';
+  const info = document.getElementById('promoAppliedInfo'); if (info) info.textContent = '';
+  const pInp = document.getElementById('payPromoCode'); if (pInp) pInp.value = '';
+  saveState(); renderPayments();
+  const msg = encodeURIComponent(`Halo Admin SIMADU Digital Invitation, konfirmasi pembayaran:\nID: ${id}\nPaket: ${pkg}${promoTag}\nNominal: ${formatRp(finalAmt)}\nNama: ${state.profile.ownerName}`);
+  window.open(`https://wa.me/${WA_ADMIN}?text=${msg}`, '_blank');
+  toast('Order ' + id + ' dibuat & diarahkan ke WhatsApp.');
+}
+function renderPayments() {
+  document.getElementById('paymentHistoryBody').innerHTML = state.payments.map(p => `<tr><td><b>${escapeHtml(p.id)}</b></td><td>${escapeHtml(p.pkg)}</td><td>${formatRp(p.amount)}</td><td><span class="badge ${p.status === 'Aktif' ? '' : 'badge-warn'}">${escapeHtml(p.status)}</span></td></tr>`).join('');
+}
+
+function applyRoleVisibility() {
+  const isAdm = isAdminSession();
+  const nav = document.getElementById('bottomNav'); if (nav) nav.style.gridTemplateColumns = isAdm ? 'repeat(6, 1fr)' : 'repeat(5, 1fr)';
+  document.querySelectorAll('.admin-only-ui').forEach(el => { el.style.display = isAdm ? (el.id === 'navAdminBtn' ? 'flex' : 'inline-flex') : 'none'; });
+  const sess = readPersistedSession();
+  const badge = document.getElementById('sessionRoleBadge'); const authBtn = document.getElementById('authBtn');
+  if (badge) badge.textContent = isAdm ? 'Admin (085624736602)' : (sess.loggedIn && sess.phone ? `Konsumen (${sess.phone})` : 'Mode Konsumen');
+  if (authBtn) authBtn.textContent = sess.loggedIn ? 'Keluar' : 'Masuk';
+  if (!isAdm) { adminUnlocked = false; const activeTab = document.querySelector('.tab-pane.active'); if (activeTab && activeTab.id === 'tab-admin') switchTab('home'); }
+}
+function toggleChangePasswordBox() { const box = document.getElementById('changePasswordBox'); if (box) box.style.display = (box.style.display === 'none' || !box.style.display) ? 'block' : 'none'; }
+function submitChangePassword() {
+  const oldP = (document.getElementById('cp_old')?.value || '').trim(); const newP = (document.getElementById('cp_new')?.value || '').trim(); const confP = (document.getElementById('cp_confirm')?.value || '').trim();
+  if (oldP !== (state.consumerPassword || '1234')) return toast('Password lama tidak sesuai!');
+  if (newP.length < 4) return toast('Password baru minimal 4 karakter.');
+  if (newP !== confP) return toast('Konfirmasi password baru tidak cocok.');
+  state.consumerPassword = newP; saveState();
+  document.getElementById('cp_old').value = ''; document.getElementById('cp_new').value = ''; document.getElementById('cp_confirm').value = '';
+  toggleChangePasswordBox(); toast('Password akun berhasil diperbarui!');
+}
+function requestResetPasswordWA(source) {
+  const phone = (document.getElementById('authPhoneInput')?.value || '').trim() || state.profile.ownerPhone || '-';
+  const isAdm = normalizePhone(phone) === ADMIN_PHONE || source === 'admin';
+  window.open(`https://wa.me/${WA_ADMIN}?text=${encodeURIComponent(`Halo Admin SIMADU Digital Invitation, saya mengajukan *Lupa Password / Reset ke Default* (${source}):\n• Nama: ${state.profile.ownerName || 'Konsumen'}\n• No WA Akun: ${phone}\n• Target Reset: ${isAdm ? 'PIN Master Admin (default: 1234)' : 'Password Akun Konsumen (default: 1234)'}`)}`, '_blank');
+  toast('Permintaan reset password ke default diarahkan ke WA Admin.');
+}
+function openAuthModal() {
+  const sess = readPersistedSession();
+  if (sess.loggedIn) {
+    if (!confirm('Yakin ingin keluar (logout) dari akun ini?')) return;
+    state.session = writePersistedSession({ role: 'consumer', phone: '', loggedIn: false });
+    adminUnlocked = false; saveState(); applyRoleVisibility(); toast('Anda telah keluar dari akun.'); return;
+  }
+  const inp = document.getElementById('authPhoneInput'); inp.value = state.profile.ownerPhone || '';
+  const syncFields = () => { const isAdminPhone = normalizePhone(inp.value) === ADMIN_PHONE; document.getElementById('authPinWrap').style.display = isAdminPhone ? 'block' : 'none'; document.getElementById('authPassWrap').style.display = isAdminPhone ? 'none' : 'block'; };
+  inp.oninput = syncFields; syncFields();
+  document.getElementById('authPassInput').value = ''; document.getElementById('authPinInput').value = '';
+  document.getElementById('authModal').classList.add('open');
+}
+function closeAuthModal() { document.getElementById('authModal').classList.remove('open'); }
+function submitAuthLogin() {
+  const rawPhone = document.getElementById('authPhoneInput').value.trim(); const norm = normalizePhone(rawPhone);
+  if (!norm) return toast('Masukkan nomor WhatsApp terlebih dahulu.');
+  if (norm === ADMIN_PHONE) {
+    if (document.getElementById('authPinInput').value.trim() !== (state.adminPin || '1234')) return toast('PIN Master Admin salah!');
+    state.session = writePersistedSession({ role: 'admin', phone: ADMIN_PHONE, loggedIn: true, updatedAt: Date.now() });
+    adminUnlocked = true; saveState(); closeAuthModal(); applyRoleVisibility(); switchTab('admin'); toast('Login Master Admin berhasil.');
+  } else {
+    if (document.getElementById('authPassInput').value.trim() !== (state.consumerPassword || '1234')) return toast('Password akun salah! Gunakan Lupa Password jika lupa.');
+    state.session = writePersistedSession({ role: 'consumer', phone: rawPhone, loggedIn: true, updatedAt: Date.now() });
+    adminUnlocked = false; if (!state.profile.ownerPhone) state.profile.ownerPhone = rawPhone;
+    saveState(); closeAuthModal(); applyRoleVisibility(); populateProfileForm(); toast('Login Konsumen berhasil.');
+  }
+}
+function unlockAdmin() {
+  if (document.getElementById('adminPinInput').value === (state.adminPin || '1234')) {
+    adminUnlocked = true; document.getElementById('adminLockCard').style.display = 'none'; document.getElementById('adminPanelContent').style.display = 'block';
+    document.getElementById('sb_url').value = state.supabase.url || ''; document.getElementById('sb_key').value = state.supabase.key || '';
+    refreshAdminAll(); toast('Panel Master Admin dibuka.');
+  } else toast('PIN Admin salah!');
+}
+function lockAdmin() { adminUnlocked = false; document.getElementById('adminLockCard').style.display = 'block'; document.getElementById('adminPanelContent').style.display = 'none'; document.getElementById('adminPinInput').value = ''; }
+function refreshAdminAll() {
+  populatePricingForm();
+  document.getElementById('admStatInv').textContent = state.invitations.length;
+  document.getElementById('admStatPay').textContent = state.payments.length;
+  document.getElementById('admStatRsvp').textContent = state.rsvps.length;
+  document.getElementById('admStatThemes').textContent = getAllThemes().length;
+  document.getElementById('admLicenseInfo').textContent = state.license.plan;
+  document.getElementById('admSlotInfo').textContent = state.license.slotLimit;
+  document.getElementById('adminPaymentBody').innerHTML = state.payments.map(p => `<tr><td><b>${escapeHtml(p.id)}</b></td><td>${escapeHtml(p.pkg)}</td><td>${formatRp(p.amount)}</td><td><span class="badge ${p.status === 'Aktif' ? '' : 'badge-warn'}">${escapeHtml(p.status)}</span></td><td>${p.status !== 'Aktif' ? `<button class="btn btn-primary btn-sm" onclick="approvePayment('${p.id}')">ACC</button>` : '<span class="hint">Selesai</span>'}</td></tr>`).join('');
+  const tq = (document.getElementById('admThemeSearch')?.value || '').trim().toLowerCase();
+  const admThemes = getAllThemes().filter(t => !tq || t.name.toLowerCase().includes(tq) || (t.category || '').toLowerCase().includes(tq));
+  const admGrid = document.getElementById('admThemeGrid');
+  if (admGrid) admGrid.innerHTML = admThemes.map(t => `<div class="theme-card ${t.id === state.draft.themeId ? 'selected' : ''}"><div class="theme-mini-wrap"><span class="theme-mini-badge">${escapeHtml(t.category)} • ${t.customHtml ? 'HTML' : 'Bawaan'}</span><iframe class="theme-mini-iframe" loading="lazy" sandbox="allow-same-origin" srcdoc="${escapeHtml(buildInvitationHTML(t.id, state.draft.guestName || 'Tamu Undangan'))}" title="${escapeHtml(t.name)}"></iframe></div><div class="theme-body"><div class="theme-name">${escapeHtml(t.name)}</div><div class="theme-actions"><button class="btn btn-soft btn-sm" onclick="previewThemeById('${t.id}')">Preview</button><button class="btn btn-primary btn-sm" onclick="chooseThemeToBuilder('${t.id}')">Pakai</button></div>${t.customHtml ? `<div class="theme-actions"><button class="btn btn-sm" onclick="editCustomTheme('${t.id}')">Edit HTML</button><button class="btn btn-danger btn-sm" onclick="deleteCustomTheme('${t.id}')">Hapus</button></div>` : `<div class="hint" style="margin:0;">Tema Bawaan Sistem</div>`}</div></div>`).join('') || '<div class="hint">Tidak ada tema yang cocok.</div>';
+  document.getElementById('admRsvpBody').innerHTML = state.rsvps.map((r, idx) => `<tr><td><b>${escapeHtml(r.name)}</b></td><td><span class="badge">${escapeHtml(r.status)}</span></td><td>${escapeHtml(r.msg)}</td><td><span class="badge ${r.hidden ? 'badge-warn' : ''}">${r.hidden ? 'Disembunyikan' : 'Tampil'}</span></td><td style="white-space:nowrap;"><button class="btn btn-sm" onclick="toggleRsvpHidden(${idx})">${r.hidden ? 'Tampilkan' : 'Sembunyikan'}</button> <button class="btn btn-danger btn-sm" onclick="deleteRsvp(${idx})">Hapus</button></td></tr>`).join('');
+  document.getElementById('admKonsumenBody').innerHTML = `<tr><td><b>${escapeHtml(state.profile.ownerName)}</b></td><td>${escapeHtml(state.profile.ownerPhone)}</td><td>${escapeHtml(state.profile.category)}</td><td><span class="badge">${escapeHtml(state.license.plan)}</span></td></tr>`;
+}
+function approvePayment(id) {
+  const item = state.payments.find(p => p.id === id); if (!item) return;
+  item.status = 'Aktif';
+  if (item.pkg.includes('VIP')) { state.license.plan = 'VIP 90 Hari (Aktif)'; state.license.active = true; state.license.vipExpiresAt = Date.now() + VIP_MS; }
+  else state.license.slotLimit += 1;
+  saveState(); refreshAdminAll(); renderPayments(); updateHomeSummary(); toast('Pembayaran ' + id + ' di-ACC!');
+}
+function manualActivate(plan, addSlot) { if (plan) state.license.plan = plan; if (addSlot) state.license.slotLimit += addSlot; saveState(); refreshAdminAll(); updateHomeSummary(); toast('Status aktivasi diperbarui!'); }
+function updateAdminPin() {
+  const p1 = document.getElementById('adm_newPin').value.trim(); const p2 = document.getElementById('adm_newPin2').value.trim();
+  if (p1.length < 4 || p1 !== p2) return toast('PIN minimal 4 digit & harus cocok.');
+  state.adminPin = p1; saveState(); document.getElementById('adm_newPin').value = ''; document.getElementById('adm_newPin2').value = ''; toast('PIN Admin berhasil diperbarui!');
+}
+function compileImportPreviewHtml(rawHtml) {
+  const p = mergeProfileSafe(state.profile); const cfg = CATEGORY_LABELS[p.category] || CATEGORY_LABELS['Pernikahan'];
+  const map = Object.assign({}, p, { eventDateFormatted: formatDateID(p.eventDate), guestName: state.draft.guestName || 'Bapak/Ibu/Saudara/i', heroTitle: cfg.dual ? `${p.groomShort} & ${p.brideShort}` : p.groomShort });
+  return rawHtml.replace(/\{\{(\w+)\}\}/g, (_, k) => map[k] !== undefined ? escapeHtml(map[k]) : '');
+}
+function testImportThemePreview() {
+  const raw = document.getElementById('adm_themeHtml')?.value || ''; const frame = document.getElementById('admImportIframe'); const status = document.getElementById('admImportStatus');
+  if (!frame) return;
+  if (!raw.trim()) { frame.srcdoc = '<body style="font-family:sans-serif;padding:24px;color:#64748b;text-align:center;">Tempel atau upload kode HTML tema di atas untuk menguji tampilannya sebelum disimpan.</body>'; if (status) status.textContent = 'Kosong'; return; }
+  frame.srcdoc = compileImportPreviewHtml(raw); if (status) status.textContent = 'Preview Aktif';
+}
+function debouncedImportPreview() { clearTimeout(window.__admImportTimer); window.__admImportTimer = setTimeout(testImportThemePreview, 250); }
+function openImportFullscreenTest() { const raw = document.getElementById('adm_themeHtml')?.value || ''; if (!raw.trim()) return toast('Isi kode HTML tema terlebih dahulu.'); document.getElementById('modalPreviewIframe').srcdoc = compileImportPreviewHtml(raw); document.getElementById('previewModal').classList.add('open'); }
+function loadHtmlFileToImport(event) {
+  const file = event.target.files?.[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) { document.getElementById('adm_themeHtml').value = e.target.result || ''; if (!document.getElementById('adm_themeName').value.trim()) document.getElementById('adm_themeName').value = file.name.replace(/\.(html|htm)$/i, ''); testImportThemePreview(); toast('File HTML dimuat — siap diuji sebelum disimpan.'); };
+  reader.readAsText(file);
+}
+function clearImportDraft() { editingThemeId = null; document.getElementById('adm_themeName').value = ''; document.getElementById('adm_themeHtml').value = ''; testImportThemePreview(); }
+function jumpToImportTab() { const pill = document.querySelectorAll('#tab-admin .admin-pill')[1]; switchAdminSub('import', pill); testImportThemePreview(); }
+function editCustomTheme(id) { const t = state.customThemes.find(x => x.id === id); if (!t) return; editingThemeId = t.id; document.getElementById('adm_themeName').value = t.name; document.getElementById('adm_themeCat').value = t.category || 'Pernikahan'; document.getElementById('adm_themeHtml').value = t.customHtml || ''; jumpToImportTab(); toast('Mode edit tema: ' + t.name); }
+function addCustomTheme() {
+  const name = document.getElementById('adm_themeName').value.trim(); const category = document.getElementById('adm_themeCat').value; const customHtml = document.getElementById('adm_themeHtml').value.trim();
+  if (!name || !customHtml) return toast('Isi nama tema & kode HTML.');
+  if (editingThemeId) { const idx = state.customThemes.findIndex(t => t.id === editingThemeId); if (idx >= 0) { state.customThemes[idx] = Object.assign({}, state.customThemes[idx], { name, category, customHtml }); toast('Tema kustom diperbarui!'); } editingThemeId = null; }
+  else { state.customThemes.push({ id: 'custom-' + Date.now(), name, category, customHtml, bg: 'linear-gradient(135deg,#065f46,#059669)' }); toast('Tema kustom ditambahkan ke katalog!'); }
+  saveState(); refreshAdminAll(); renderHomeCatalog(); populateThemeSelect(); document.getElementById('adm_themeName').value = ''; document.getElementById('adm_themeHtml').value = ''; testImportThemePreview();
+}
+function deleteCustomTheme(id) { state.customThemes = state.customThemes.filter(t => t.id !== id); saveState(); refreshAdminAll(); toast('Tema dihapus.'); }
+
+function buildSupabaseHeaders(key, extra) {
+  const k = String(key || '').trim(); const h = { apikey: k };
+  if (k && !k.startsWith('sb_publishable_') && !k.startsWith('sb_secret_')) h.Authorization = `Bearer ${k}`;
+  return Object.assign(h, extra || {});
+}
+async function saveAndTestSupabase() {
+  state.supabase.url = document.getElementById('sb_url').value.trim().replace(/\/$/, ''); state.supabase.key = document.getElementById('sb_key').value.trim(); saveState();
+  const badge = document.getElementById('sbStatusBadge'); const box = document.getElementById('sbStatusBox');
+  if (!state.supabase.url || !state.supabase.key) { badge.textContent = 'Belum Lengkap'; badge.className = 'badge badge-warn'; box.textContent = 'Isi Supabase URL dan Publishable/Anon Key terlebih dahulu.'; return; }
+  badge.textContent = 'Mengecek...'; badge.className = 'badge badge-warn';
+  try {
+    const res = await fetch(`${state.supabase.url}/rest/v1/simadu_state?select=id&limit=1`, { headers: buildSupabaseHeaders(state.supabase.key) });
+    if (res.ok) { badge.textContent = 'Terhubung'; badge.className = 'badge'; box.textContent = `Status: Terhubung ke Supabase (${state.supabase.url}) • Cek: ${new Date().toLocaleTimeString('id-ID')}`; toast('Koneksi Supabase berhasil!'); }
+    else { badge.textContent = 'Perlu Cek RLS'; badge.className = 'badge badge-warn'; box.textContent = `Respons HTTP ${res.status} dari Supabase.`; toast('Perlu cek Key/RLS (HTTP ' + res.status + ').'); }
+  } catch (err) { badge.textContent = 'Offline / Error'; badge.className = 'badge badge-danger'; box.textContent = `Gagal menghubungi Supabase: ${err.message}.`; }
+}
+async function sbRest(url, key, path, method = 'GET', body = null, extraHeaders = {}) {
+  const res = await fetch(`${url}/rest/v1/${path}`, { method, headers: buildSupabaseHeaders(key, Object.assign({ 'Content-Type': 'application/json' }, extraHeaders)), body: body ? JSON.stringify(body) : undefined });
+  if (!res.ok) throw new Error(`${path} -> HTTP ${res.status}`);
+  if (res.status === 204) return null;
+  const ct = res.headers.get('content-type') || ''; return ct.includes('application/json') ? res.json() : null;
+}
+async function supabaseSync5Tables(dir) {
+  const url = (state.supabase?.url || '').replace(/\/$/, ''); const key = state.supabase?.key || '';
+  if (!url || !key) return toast('Isi Supabase URL & Key dulu.');
+  const box = document.getElementById('sbStatusBox'); const upsertHdr = { Prefer: 'resolution=merge-duplicates,return=minimal' }; const nowIso = new Date().toISOString();
+  async function tryPushTable(label, path, rows) {
+    if (!rows || !rows.length) return `${label}:0`;
+    try { await sbRest(url, key, path, 'POST', rows, upsertHdr); return `${label}:OK(${rows.length})`; } catch (err) { return `${label}:ERR`; }
+  }
+  try {
+    if (dir === 'push') {
+      const results = [
+        await tryPushTable('themes', 'themes?on_conflict=id', (state.customThemes || []).map(t => ({ id: t.id, name: t.name, category: t.category, is_custom: true, payload: t, updated_at: nowIso }))),
+        await tryPushTable('invitations', 'invitations?on_conflict=slug', (state.invitations || []).map(inv => ({ slug: inv.slug, owner_phone: (inv.data?.ownerPhone || state.profile?.ownerPhone || '').trim(), title: inv.title || '', category: inv.category || 'Pernikahan', theme_id: inv.themeId || 'royal-ivory-gold', theme_name: inv.themeName || '', event_date: inv.eventDate || '', active: !!inv.active, data: inv.data || {}, updated_at: nowIso }))),
+        await tryPushTable('rsvps', 'rsvps?on_conflict=id', (state.rsvps || []).map((r, i) => ({ id: r.id || `rsvp_${i}`, slug: r.slug || state.draft?.slug || 'simadu-vip-2026', guest_name: r.name || 'Tamu', attendance: r.status === 'Masih Ragu' ? 'Ragu' : (r.status || 'Hadir'), message: r.msg || '', hidden: !!r.hidden, created_at: r.created_at || nowIso }))),
+        await tryPushTable('app_settings', 'app_settings?on_conflict=key', [{ key: 'pricing', value: state.pricing || {}, updated_at: nowIso }, { key: 'footer', value: state.footer || {}, updated_at: nowIso }, { key: 'promo', value: state.promo || {}, updated_at: nowIso }, { key: 'payments', value: state.payments || [], updated_at: nowIso }]),
+        await tryPushTable('simadu_state', 'simadu_state?on_conflict=id', [{ id: 'simadu_main_state', data: state, updated_at: nowIso }])
+      ];
+      if (box) box.textContent = `Push (${new Date().toLocaleTimeString('id-ID')}): ` + results.join(' • ');
+      toast('Push data Supabase selesai!');
+    } else {
+      const keepSession = readPersistedSession();
+      const sRows = await sbRest(url, key, 'simadu_state?id=eq.simadu_main_state&select=data').catch(() => []);
+      if (Array.isArray(sRows) && sRows[0]?.data) {
+        state = Object.assign(state, sRows[0].data);
+        state.supabase = { url, key };
+        if (keepSession.loggedIn) { state.session = writePersistedSession(keepSession); if (isAdminSession()) adminUnlocked = true; }
+        saveState(); applyRoleVisibility(); populateProfileForm(); renderLivePreview(); renderPayments(); updateHomeSummary(); refreshAdminAll();
+      }
+      if (box) box.textContent = `Tarik (${new Date().toLocaleTimeString('id-ID')}): OK`;
+      toast('Tarik data Supabase selesai!');
+    }
+  } catch (err) { if (box) box.textContent = `Sync gagal: ${err.message}`; toast('Sync gagal.'); }
+}
+function exportBackupJSON() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = 'simadu-backup-v4.json'; a.click(); URL.revokeObjectURL(a.href); toast('Backup JSON diunduh.'); }
+function importBackupJSON(event) {
+  const file = event.target.files[0]; if (!file) return; const r = new FileReader();
+  r.onload = function(e) {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (parsed.profile) {
+        const keepSession = readPersistedSession();
+        state = Object.assign(state, parsed);
+        if (keepSession.loggedIn) { state.session = writePersistedSession(keepSession); if (isAdminSession()) adminUnlocked = true; }
+        saveState(); applyRoleVisibility(); populateProfileForm(); updateHomeSummary(); toast('Backup JSON dipulihkan!');
+      }
+    } catch (err) { toast('File JSON tidak valid.'); }
+  };
+  r.readAsText(file);
+}
+
+const COPY_PRESETS = {
+  'Pernikahan': ["Assalamu'alaikum Wr. Wb. Dengan memohon rahmat dan ridho Allah SWT, kami mengundang {{guest}} untuk hadir memberikan doa restu pada acara pernikahan kami."],
+  'Khitanan': ["Assalamu'alaikum Wr. Wb. Kami mengundang {{guest}} untuk hadir pada acara Walimatul Khitan putra kami."],
+  'Ulang Tahun': ["Halo {{guest}}! Kami mengundang Anda untuk merayakan hari spesial pertambahan usia kami."],
+  'Syukuran / Aqiqah': ["Assalamu'alaikum Wr. Wb. Kami mengundang {{guest}} untuk menghadiri acara syukuran & aqiqah buah hati kami."],
+  'Lamaran / Tunangan': ["Assalamu'alaikum Wr. Wb. Kami mengundang {{guest}} untuk menyaksikan dan mendoakan hari lamaran kami."]
+};
+function getCategoryPresets(cat) { return COPY_PRESETS[cat] || ["Assalamu'alaikum Wr. Wb. Kami mengundang {{guest}} untuk hadir pada acara kami."]; }
+function generateUniqueSlug(baseTitle) {
+  const base = String(baseTitle || 'simadu').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 18) || 'undangan';
+  const existing = new Set((state.invitations || []).map(i => i.slug));
+  for (let i = 0; i < 20; i++) { const c = `${base}-${Math.random().toString(36).slice(2, 6)}`; if (!existing.has(c)) return c; }
+  return `${base}-${Date.now().toString(36).slice(-4)}`;
+}
+function ensureUniqueSlugInput() {
+  const inp = document.getElementById('b_slug'); if (!inp) return;
+  const val = (inp.value || '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '-');
+  if (!val || (state.invitations || []).map(i => i.slug).includes(val)) {
+    const cfg = CATEGORY_LABELS[state.profile.category] || CATEGORY_LABELS['Pernikahan'];
+    inp.value = generateUniqueSlug(cfg.dual ? `${state.profile.groomShort}-${state.profile.brideShort}` : state.profile.groomShort);
+  }
+  saveDraftMeta();
+}
+function renderCopyPresetsUI() { const sel = document.getElementById('greetingPresetSelect'); if (!sel) return; const cat = state.profile.category || 'Pernikahan'; sel.innerHTML = getCategoryPresets(cat).map((txt, idx) => `<option value="${idx}">Pilihan Kata ${idx + 1} (${cat})</option>`).join(''); }
+function applyGreetingPreset() { const sel = document.getElementById('greetingPresetSelect'); const list = getCategoryPresets(state.profile.category || 'Pernikahan'); const inp = document.getElementById('p_greeting'); if (inp) { inp.value = (list[Number(sel?.value || 0)] || list[0]).replace(/\{\{guest\}\}/g, 'Bapak/Ibu/Saudara/i'); saveProfileAuto(); renderLivePreview(); toast('Kata-kata salam diterapkan!'); } }
+function buildWaShareText(slug, guestName) {
+  const p = state.profile; const cfg = CATEGORY_LABELS[p.category] || CATEGORY_LABELS['Pernikahan'];
+  const title = cfg.dual ? `${p.groomShort} & ${p.brideShort}` : p.groomShort;
+  const url = `${location.href.split('?')[0]}?u=${encodeURIComponent(slug)}&to=${encodeURIComponent(guestName || 'Tamu Undangan')}`;
+  const opening = (getCategoryPresets(p.category)[0] || p.greeting || '').replace(/\{\{guest\}\}/g, guestName || 'Bapak/Ibu/Saudara/i');
+  return `${opening}\n\n*${title}* (${p.category})\nTanggal: ${formatDateID(p.eventDate)}\nLokasi: ${p.venueName || '-'}\n\nBuka undangan digital:\n${url}`;
+}
+function getPagesConfig() { state.profile.pages = Object.assign({}, DEFAULT_PAGES, state.profile.pages || {}); return state.profile.pages; }
+function renderPageVisibilityUI() { const box = document.getElementById('pageVisibilityList'); if (!box) return; const pages = getPagesConfig(); box.innerHTML = PAGE_META.map(([key, label]) => `<label style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:8px;background:#fff;cursor:pointer;"><span style="font-size:13px;font-weight:700;color:#0f172a;">${label}</span><input type="checkbox" ${pages[key] !== false ? 'checked' : ''} onchange="togglePageVisibility('${key}', this.checked)" style="width:18px;height:18px;accent-color:#059669;"></label>`).join(''); }
+function togglePageVisibility(key, visible) { getPagesConfig()[key] = !!visible; saveState(); renderLivePreview(); toast((visible ? 'Ditampilkan: ' : 'Disembunyikan: ') + key); }
+function setAllPagesVisible(val) { const pages = getPagesConfig(); PAGE_META.forEach(([k]) => { pages[k] = !!val; }); saveState(); renderPageVisibilityUI(); renderLivePreview(); toast('Semua halaman diaktifkan.'); }
+function resetPagesDefault() { state.profile.pages = Object.assign({}, DEFAULT_PAGES); saveState(); renderPageVisibilityUI(); renderLivePreview(); toast('Pengaturan halaman direset ke default.'); }
+
+function getFooterConfig() { return Object.assign({ brandTitle: 'SIMADU DIGITAL INVITATION\n& MENS CREATIVE', brandDesc: 'Platform undangan digital online dengan fitur lengkap, desain fleksibel, RSVP otomatis, dan kirim via WhatsApp.', waNumber: '085624736602', igHandle: '@simadu.invite', ttHandle: '@simadu_shop', email: 'martabaksimadu0@gmail.com', printTitle: 'mens creative', printDesc: 'Layanan cetak undangan fisik & souvenir.', printPhone: '085211538525', privacyText: 'Kebijakan Privasi', aboutText: 'Tentang Aplikasi', copyright: '© 2026 SIMADU DIGITAL INVITATION & mens creative' }, state.footer || {}); }
+function cleanHandle(v) { return String(v || '').replace(/^@+/, '').trim(); }
+function toWaDigits(v) { let d = String(v || '').replace(/[^0-9]/g, ''); if (d.startsWith('0')) d = '62' + d.slice(1); return d || WA_ADMIN; }
+function renderFooter() {
+  const grid = document.getElementById('footerGrid'); if (!grid) return; const f = getFooterConfig();
+  grid.innerHTML = `
+    <div><button type="button" class="footer-link-btn" style="font-weight:800;font-size:12px;text-decoration:none;text-align:left;margin-bottom:6px;display:block;" onclick="switchTab('home')">${escapeHtml(f.brandTitle).replace(/\n/g, '<br>')}</button><div>${escapeHtml(f.brandDesc)}</div></div>
+    <div><div style="font-weight:700;margin-bottom:6px;">Kontak &amp; Sosial</div><a class="footer-pill" href="https://wa.me/${toWaDigits(f.waNumber)}" target="_blank" rel="noopener">WA: ${escapeHtml(f.waNumber)}</a><br><a class="footer-pill" href="https://instagram.com/${cleanHandle(f.igHandle)}" target="_blank" rel="noopener">IG: ${escapeHtml(f.igHandle)}</a><br><a class="footer-pill" href="https://www.tiktok.com/@${cleanHandle(f.ttHandle)}" target="_blank" rel="noopener">TT: ${escapeHtml(f.ttHandle)}</a><br><a class="footer-pill" href="mailto:${encodeURIComponent(f.email || '')}">Email: ${escapeHtml(f.email)}</a></div>
+    <div><div style="font-weight:700;margin-bottom:6px;">Undangan Fisik</div><div><b>${escapeHtml(f.printTitle)}</b><br>${escapeHtml(f.printDesc)}</div><a class="footer-pill" style="margin-top:6px;" href="https://wa.me/${toWaDigits(f.printPhone)}" target="_blank" rel="noopener">Contact: ${escapeHtml(f.printPhone)}</a></div>
+    <div><div style="font-weight:700;margin-bottom:6px;">Informasi &amp; Legal</div><div><button type="button" class="footer-link-btn" onclick="openFooterInfoModal('privacy')">${escapeHtml(f.privacyText)}</button> • <button type="button" class="footer-link-btn" onclick="openFooterInfoModal('about')">${escapeHtml(f.aboutText)}</button></div><button type="button" class="footer-link-btn" style="opacity:.88;margin-top:6px;text-decoration:none;text-align:left;display:block;" onclick="openFooterInfoModal('copyright')">${escapeHtml(f.copyright)}</button></div>`;
+}
+function openFooterInfoModal(type) {
+  const f = getFooterConfig(); const titleEl = document.getElementById('footerInfoTitle'); const bodyEl = document.getElementById('footerInfoBody');
+  if (type === 'privacy') { titleEl.textContent = f.privacyText; bodyEl.innerHTML = 'Data profil, galeri, RSVP, dan pengaturan undangan disimpan di penyimpanan lokal perangkat dan opsional disinkronkan ke Cloud Supabase milik admin.'; }
+  else if (type === 'about') { titleEl.textContent = f.aboutText; bodyEl.innerHTML = `<b>${escapeHtml(f.brandTitle.replace(/\n/g, ' '))}</b><br>${escapeHtml(f.brandDesc)}`; }
+  else { titleEl.textContent = 'Hak Cipta'; bodyEl.innerHTML = `${escapeHtml(f.copyright)}<br>Kontak resmi: ${escapeHtml(f.waNumber)} • ${escapeHtml(f.email)}`; }
+  document.getElementById('footerInfoModal').classList.add('open');
+}
+function closeFooterInfoModal() { document.getElementById('footerInfoModal').classList.remove('open'); }
+function populateFooterForm() {
+  const f = getFooterConfig();
+  const map = { f_brandTitle: f.brandTitle, f_brandDesc: f.brandDesc, f_waNumber: f.waNumber, f_igHandle: f.igHandle, f_ttHandle: f.ttHandle, f_email: f.email, f_printTitle: f.printTitle, f_printPhone: f.printPhone, f_printDesc: f.printDesc, f_privacyText: f.privacyText, f_aboutText: f.aboutText, f_copyright: f.copyright };
+  Object.keys(map).forEach(id => { const el = document.getElementById(id); if (el) el.value = map[id] || ''; });
+}
+function saveFooterConfig() {
+  state.footer = { brandTitle: (document.getElementById('f_brandTitle')?.value || '').trim(), brandDesc: (document.getElementById('f_brandDesc')?.value || '').trim(), waNumber: (document.getElementById('f_waNumber')?.value || '').trim(), igHandle: (document.getElementById('f_igHandle')?.value || '').trim(), ttHandle: (document.getElementById('f_ttHandle')?.value || '').trim(), email: (document.getElementById('f_email')?.value || '').trim(), printTitle: (document.getElementById('f_printTitle')?.value || '').trim(), printPhone: (document.getElementById('f_printPhone')?.value || '').trim(), printDesc: (document.getElementById('f_printDesc')?.value || '').trim(), privacyText: (document.getElementById('f_privacyText')?.value || '').trim(), aboutText: (document.getElementById('f_aboutText')?.value || '').trim(), copyright: (document.getElementById('f_copyright')?.value || '').trim() };
+  saveState(); renderFooter(); toast('Footer berhasil disimpan & diperbarui!');
+}
+function resetFooterConfig() { state.footer = null; saveState(); populateFooterForm(); renderFooter(); toast('Footer dikembalikan ke default.'); }
+
+function ensureGuestsArray() { if (!Array.isArray(state.guests)) state.guests = []; return state.guests; }
+function addBulkGuests() {
+  const raw = (document.getElementById('bulkGuestInput')?.value || '').trim(); if (!raw) return toast('Masukkan minimal 1 nama tamu.');
+  const list = ensureGuestsArray(); let added = 0;
+  raw.split(/\n+/).forEach(line => { const clean = line.trim(); if (!clean) return; const parts = clean.split('|'); const name = (parts[0] || '').trim(); if (!name) return; list.unshift({ id: 'g_' + Date.now() + '_' + Math.random().toString(36).slice(2,6), name, tag: (parts[1] || 'Umum').trim(), sent: false }); added++; });
+  document.getElementById('bulkGuestInput').value = ''; saveState(); renderGuestList(); toast(added + ' tamu ditambahkan ke daftar!');
+}
+function renderGuestList() {
+  const box = document.getElementById('guestListContainer'); const badge = document.getElementById('guestStatsBadge'); if (!box) return;
+  const list = ensureGuestsArray(); const sentCount = list.filter(g => g.sent).length;
+  if (badge) badge.textContent = `${list.length} Tamu • ${sentCount} Terkirim`;
+  const q = (document.getElementById('guestSearchInput')?.value || '').trim().toLowerCase();
+  const filtered = list.filter(g => !q || g.name.toLowerCase().includes(q) || (g.tag || '').toLowerCase().includes(q));
+  if (!filtered.length) { box.innerHTML = '<div class="hint" style="text-align:center;padding:12px;">Belum ada tamu. Tambahkan daftar nama di atas untuk mulai broadcast WhatsApp.</div>'; return; }
+  const slug = state.draft.slug || 'simadu-vip-2026';
+  box.innerHTML = filtered.map(g => `<div class="guest-row ${g.sent ? 'sent' : ''}"><div><div style="font-weight:800;font-size:13px;color:#0f172a;">${escapeHtml(g.name)} <span class="badge" style="margin-left:4px;">${escapeHtml(g.tag || 'Umum')}</span></div><div class="hint" style="margin:2px 0 0;">Status: ${g.sent ? '✅ Sudah Dikirim' : '⏳ Belum Dikirim'}</div></div><div class="pill-row"><button type="button" class="btn btn-primary btn-sm" onclick="sendGuestWA('${g.id}', '${escapeHtml(slug)}')">Kirim WA</button><button type="button" class="btn btn-soft btn-sm" onclick="copyGuestLink('${g.id}', '${escapeHtml(slug)}')">Salin Link</button><button type="button" class="btn btn-sm" onclick="toggleGuestSent('${g.id}')">${g.sent ? 'Batal' : 'Tandai'}</button><button type="button" class="btn btn-danger btn-sm" onclick="deleteGuest('${g.id}')">×</button></div></div>`).join('');
+}
+function sendGuestWA(id, slug) { const st = getLicenseStatus(); if (!st.canShare) { switchTab('myinv'); return toast('Masa trial 24 jam berakhir. Aktifkan link via WA Admin.'); } const g = ensureGuestsArray().find(x => x.id === id); if (!g) return; g.sent = true; saveState(); renderGuestList(); window.open(`https://wa.me/?text=${encodeURIComponent(buildWaShareText(slug, g.name))}`, '_blank'); }
+function copyGuestLink(id, slug) { const g = ensureGuestsArray().find(x => x.id === id); if (!g) return; const url = `${location.href.split('?')[0]}?u=${encodeURIComponent(slug)}&to=${encodeURIComponent(g.name)}`; if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast('Link untuk ' + g.name + ' disalin!')); else prompt('Salin link:', url); }
+function toggleGuestSent(id) { const g = ensureGuestsArray().find(x => x.id === id); if (!g) return; g.sent = !g.sent; saveState(); renderGuestList(); }
+function deleteGuest(id) { state.guests = ensureGuestsArray().filter(x => x.id !== id); saveState(); renderGuestList(); }
+function clearAllGuests() { if (!confirm('Hapus semua daftar tamu?')) return; state.guests = []; saveState(); renderGuestList(); }
+function exportGuestsCSV() { const list = ensureGuestsArray(); const slug = state.draft.slug || 'simadu-vip-2026'; downloadCSV([['Nama Tamu', 'Kategori', 'Status Kirim', 'Link Undangan'], ...list.map(g => [g.name, g.tag || 'Umum', g.sent ? 'Terkirim' : 'Belum', `${location.href.split('?')[0]}?u=${encodeURIComponent(slug)}&to=${encodeURIComponent(g.name)}`])], 'daftar-tamu-' + slug + '.csv'); }
+function exportRsvpCSV() { downloadCSV([['Nama Tamu', 'Kehadiran', 'Ucapan', 'Moderasi'], ...(state.rsvps || []).map(r => [r.name || '', r.status || '', r.msg || '', r.hidden ? 'Disembunyikan' : 'Tampil'])], 'rekap-rsvp-simadu.csv'); }
+function downloadCSV(rows, filename) { const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = filename; a.click(); URL.revokeObjectURL(a.href); toast('CSV berhasil diunduh: ' + filename); }
+function toggleRsvpHidden(idx) { if (!state.rsvps[idx]) return; state.rsvps[idx].hidden = !state.rsvps[idx].hidden; saveState(); refreshAdminAll(); toast('Status moderasi RSVP diperbarui.'); }
+function deleteRsvp(idx) { if (!confirm('Hapus ucapan RSVP ini?')) return; state.rsvps.splice(idx, 1); saveState(); refreshAdminAll(); }
+function savePromoConfig() { const code = (document.getElementById('ap_promoCode')?.value || '').trim().toUpperCase(); const discount = Math.max(0, Number(document.getElementById('ap_promoDiscount')?.value || 0)); state.promo = { code, discount }; saveState(); toast('Kode promo tersimpan: ' + (code || 'Nonaktif')); }
+function applyPromoCode() {
+  const inp = (document.getElementById('payPromoCode')?.value || '').trim().toUpperCase();
+  const info = document.getElementById('promoAppliedInfo');
+  const saved = state.promo || { code: 'SIMADU10', discount: 10000 };
+  if (inp && saved.code && inp === saved.code.toUpperCase()) {
+    activePromoDiscount = Number(saved.discount || 0); activePromoApplied = inp;
+    if (info) info.textContent = `✅ Kode ${inp} aktif! Hemat ${formatRp(activePromoDiscount)} → Total bayar: ${formatRp(Math.max(0, getPricing().vipPrice - activePromoDiscount))}`;
+    toast('Kode promo berhasil diterapkan!');
+  } else {
+    activePromoDiscount = 0; activePromoApplied = '';
+    if (info) info.textContent = '❌ Kode promo tidak valid atau sudah berakhir.';
+    toast('Kode promo tidak ditemukan.');
+  }
+}
+function updateStorageMeter() {
+  const bar = document.getElementById('storageUsageBar'); const txt = document.getElementById('storageUsageText'); if (!bar || !txt) return;
+  try { const bytes = new Blob([localStorage.getItem(STORAGE_KEY) || '']).size; const pct = Math.min(100, Math.round((bytes / (4.5 * 1024 * 1024)) * 100)); bar.style.width = pct + '%'; txt.textContent = `${pct}% (~${(bytes/1024).toFixed(0)} KB)`; } catch (e) {}
+}
+function updateHomeSummary() {
+  const st = getLicenseStatus();
+  document.getElementById('homePkgLabel').textContent = st.label;
+  document.getElementById('homeStatusBadge').textContent = st.label;
+  document.getElementById('homeInvCount').textContent = state.invitations.length;
+  document.getElementById('homePhotoCount').textContent = (state.profile.gallery || []).filter(Boolean).length + '/12';
+  document.getElementById('profLicenseText').textContent = state.license.plan;
+}
+
+(function init() {
+  const params = new URLSearchParams(location.search);
+  const uSlug = params.get('u'); const toGuest = params.get('to');
+  if (uSlug) {
+    const found = state.invitations.find(i => i.slug === uSlug);
+    const themeId = found ? found.themeId : state.draft.themeId;
+    const guestData = (found && found.data) ? mergeProfileSafe(found.data) : mergeProfileSafe(null);
+    const gFrame = document.getElementById('guestViewIframe');
+    gFrame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups');
+    document.getElementById('guestViewShell').style.display = 'block';
+    gFrame.srcdoc = buildInvitationHTML(themeId, toGuest || 'Bapak/Ibu/Saudara/i', guestData);
+    return;
+  }
+  applyRoleVisibility(); populateProfileForm(); populateThemeSelect(); renderThemeCatalog(); renderLivePreview();
+  renderPayments(); renderHomeCategories(); renderHomeCatalog(); renderFooter(); populateFooterForm();
+  updateActiveSlugBadges(); applyPricingEverywhere(); renderCopyPresetsUI(); renderPageVisibilityUI(); renderGuestList(); updateStorageMeter();
+  if (state.promo) {
+    const c = document.getElementById('ap_promoCode'); const d = document.getElementById('ap_promoDiscount');
+    if (c) c.value = state.promo.code || ''; if (d) d.value = state.promo.discount || 0;
+  }
+  updateHomeSummary();
+})();
+</script>
+</body>
+</html>
