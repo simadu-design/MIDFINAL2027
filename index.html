@@ -1387,6 +1387,33 @@ function mergeProfileSafe(override) {
   return merged;
 }
 
+
+function buildHydratePayload(p, guestName) {
+  const cfg = CATEGORY_LABELS[p.category] || CATEGORY_LABELS['Pernikahan'];
+  const heroTitle = cfg.dual ? `${p.groomShort || ''} & ${p.brideShort || ''}`.trim() : (p.groomShort || '');
+  const base = buildBridgePayload(p, guestName);
+  return Object.assign({}, base, {
+    groom_name: p.groomShort || '',
+    bride_name: p.brideShort || '',
+    groom_full: p.groomFull || '',
+    bride_full: p.brideFull || '',
+    groom_parents: p.groomParents || '',
+    bride_parents: p.brideParents || '',
+    display_names: heroTitle,
+    title: heroTitle,
+    event_date: p.eventDate || '',
+    event_date_formatted: formatDateID(p.eventDate),
+    venue_name: p.venueName || '',
+    venue_address: p.venueAddress || '',
+    guest_name: guestName || 'Bapak/Ibu/Saudara/i',
+    cover_photo: p.coverPhoto || '',
+    groom_photo: p.groomPhoto || '',
+    bride_photo: p.bridePhoto || '',
+    closing_photo: p.closingPhoto || '',
+    music_url: p.musicFileData || p.musicUrl || ''
+  });
+}
+
 function buildBridgePayload(p, guestName) {
   const cfg = CATEGORY_LABELS[p.category] || CATEGORY_LABELS['Pernikahan'];
   const heroTitle = cfg.dual ? `${p.groomShort || ''} & ${p.brideShort || ''}`.trim() : (p.groomShort || '');
@@ -1476,10 +1503,11 @@ function buildInvitationHTML(themeId, guestOverride, profileOverride) {
       + 'if(Array.isArray(d.gallery)){document.querySelectorAll("[data-gallery-index]").forEach(function(el){var idx=Number(el.getAttribute("data-gallery-index"));if(d.gallery[idx])setField(el,"gallery",d.gallery[idx]);});}'
       + 'if(d.pages&&typeof d.pages==="object"){document.querySelectorAll("[data-page]").forEach(function(el){var pk=el.getAttribute("data-page");if(pk in d.pages){el.style.display=d.pages[pk]===false?"none":"";}});}'
       + '}catch(e){}}'
-      + 'applyData(d);'
-      + 'try{parent.postMessage({type:"SIMADU_REQUEST_DATA"},"*");}catch(e){}'
+      + 'function hydrateAll(nd){applyData(nd);if(typeof window.SIMADU_HYDRATE==="function"){try{window.SIMADU_HYDRATE(d);}catch(e){}}}'
+      + 'hydrateAll(d);'
+      + 'try{parent.postMessage({type:"SIMADU_THEME_READY"},"*");parent.postMessage({type:"SIMADU_REQUEST_DATA"},"*");}catch(e){}'
       + 'window.addEventListener("message",function(ev){var msg=ev&&ev.data;if(!msg||typeof msg!=="object")return;'
-      + 'if((msg.type==="SIMADU_DATA"||msg.type==="SIMADU_HYDRATE")&&msg.payload)applyData(msg.payload);'
+      + 'if((msg.type==="SIMADU_DATA"||msg.type==="SIMADU_HYDRATE")&&msg.payload)hydrateAll(msg.payload);'
       + 'if(msg.type==="SIMADU_RSVP"){try{parent.postMessage(msg,"*");}catch(e){}}'
       + '});})();<\/script>';
 
@@ -1677,9 +1705,9 @@ function buildInvitationHTML(themeId, guestOverride, profileOverride) {
 
 window.addEventListener('message', function(e) {
   if (!e.data) return;
-  if (e.data.type === 'SIMADU_REQUEST_DATA') {
+  if (e.data.type === 'SIMADU_REQUEST_DATA' || e.data.type === 'SIMADU_THEME_READY') {
     const p = mergeProfileSafe(state.profile);
-    const payload = buildBridgePayload(p, state.draft.guestName || 'Bapak/Ibu/Saudara/i');
+    const payload = buildHydratePayload(p, state.draft.guestName || 'Bapak/Ibu/Saudara/i');
     const frames = [
       document.getElementById('previewIframe'),
       document.getElementById('modalPreviewIframe'),
@@ -1688,7 +1716,10 @@ window.addEventListener('message', function(e) {
     ];
     frames.forEach(frame => {
       if (frame && frame.contentWindow && frame.contentWindow === e.source) {
-        try { frame.contentWindow.postMessage({ type: 'SIMADU_DATA', payload }, '*'); frame.contentWindow.postMessage({ type: 'SIMADU_HYDRATE', payload }, '*'); } catch (err) {}
+        try {
+          frame.contentWindow.postMessage({ type: 'SIMADU_DATA', payload }, '*');
+          frame.contentWindow.postMessage({ type: 'SIMADU_HYDRATE', payload }, '*');
+        } catch (err) {}
       }
     });
     return;
