@@ -507,7 +507,7 @@
       <div id="prof-acara" class="prof-sub" style="display:none;">
         <div class="field">
           <label>Kategori Acara (12 Kategori)</label>
-          <select id="p_category" onchange="applyCategoryLabels(); saveProfileAuto();">
+          <select id="p_category" onchange="applyCategoryLabels(); applyCategoryTextsAuto(this.value); saveProfileAuto(); renderLivePreview(); toast('Kata-kata undangan disesuaikan ke kategori: ' + this.value);">
             <option value="Pernikahan">Pernikahan</option>
             <option value="Khitanan">Khitanan / Walimatul Khitan</option>
             <option value="Ulang Tahun">Ulang Tahun</option>
@@ -1068,6 +1068,15 @@
   <div class="footer-grid" id="footerGrid"></div>
 </footer>
 
+<nav class="bottom-nav" id="bottomNav">
+  <button type="button" class="nav-btn active" data-tab="home" onclick="switchTab('home')"><span class="ico">🏠</span><span>Beranda</span></button>
+  <button type="button" class="nav-btn" data-tab="profile" onclick="switchTab('profile')"><span class="ico">👤</span><span>Profil</span></button>
+  <button type="button" class="nav-btn" data-tab="builder" onclick="switchTab('builder')"><span class="ico">✨</span><span>Buat</span></button>
+  <button type="button" class="nav-btn" data-tab="myinv" onclick="switchTab('myinv')"><span class="ico">💌</span><span>Undanganku</span></button>
+  <button type="button" class="nav-btn" data-tab="payment" onclick="switchTab('payment')"><span class="ico">💳</span><span>Bayar</span></button>
+  <button type="button" class="nav-btn admin-only-ui" id="navAdminBtn" data-tab="admin" style="display:none;" onclick="switchTab('admin')"><span class="ico">⚙️</span><span>Admin</span></button>
+</nav>
+
 <div id="previewModal" class="modal-backdrop">
   <div class="modal-box">
     <div class="modal-head"><span>Full Layar Preview</span><button class="btn btn-sm" onclick="closeFullscreenPreview()">Tutup</button></div>
@@ -1127,77 +1136,119 @@
         <button type="button" class="btn btn-soft btn-sm" onclick="copyAdminRek('3390909356')">Salin No. Rek</button>
       </div>
     </div>
-    <div class="info-box" style="text-align:center;">
-      <div style="font-weight:800;color:#065f46;margin-bottom:6px;">QRIS Pembayaran Admin</div>
-      <div style="display:inline-flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;border:2px dashed #059669;border-radius:14px;background:#fff;width:100%;max-width:210px;">
-        <div style="font-size:10px;font-weight:800;color:#064e3b;letter-spacing:1px;margin-bottom:6px;">QRIS • GOPAY MERCHANT</div>
-        <div style="width:128px;height:128px;border-radius:10px;background:repeating-conic-gradient(#0f172a 0% 25%, #fff 0% 50%) 50% / 16px 16px;border:6px solid #fff;box-shadow:0 0 0 1px #cbd5e1;margin-bottom:8px;"></div>
-        <div style="font-size:11px;font-weight:800;color:#0f172a;">SIMADU DIGITAL INVITATION</div>
-        <div style="font-size:10px;color:#64748b;">WA Admin: 085624736602</div>
-      </div>
-      <div class="hint" style="margin-top:6px;">Nominal Aktivasi 1 Link (<span class="dyn-vip-days">90</span> Hari): <b class="dyn-vip-price">Rp 69.000</b></div>
-    </div>
     <div class="field">
-      <label>Nama Pengirim / Bukti Transfer (Opsional)</label>
-      <input id="myInvConfirmSender" type="text" placeholder="Contoh: Transfer BCA a.n. Budi (Rp 69.000)">
+      <label>Nama Pengirim / Info Transfer (Opsional)</label>
+      <input id="myInvConfirmSender" type="text" placeholder="Contoh: BCA a.n. Budi Santoso">
     </div>
     <div class="pill-row">
-      <button type="button" class="btn btn-primary btn-block" onclick="requestActivationWA('VIP ' + getPricing().vipDays + ' Hari', getPricing().vipPrice)">Konfirmasi &amp; Aktifkan Link via WA Admin</button>
-      <button type="button" class="btn btn-soft btn-block" onclick="closeActivationModal(); switchTab('payment');">Buka Halaman Pembayaran</button>
+      <button type="button" class="btn btn-primary btn-block" onclick="requestActivationWA('VIP ' + getPricing().vipDays + ' Hari', getPricing().vipPrice)">Konfirmasi &amp; Aktivasi VIP (<span class="dyn-vip-price">Rp 69.000</span>)</button>
+      <button type="button" class="btn btn-soft btn-block" onclick="requestActivationWA('Tambah Slot Link Baru', getPricing().vipPrice)">Tambah Slot Link Baru (<span class="dyn-vip-price">Rp 69.000</span>)</button>
     </div>
   </div>
 </div>
 
-<nav class="bottom-nav" id="bottomNav">
-  <button class="nav-btn active" data-tab="home" onclick="switchTab('home')"><span class="ico">🏠</span>Beranda</button>
-  <button class="nav-btn" data-tab="builder" onclick="switchTab('builder')"><span class="ico">✏️</span>Buat<br>Undangan</button>
-  <button class="nav-btn" data-tab="myinv" onclick="switchTab('myinv')"><span class="ico">💌</span>Undanganku</button>
-  <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')"><span class="ico">👤</span>Profil</button>
-  <button class="nav-btn" data-tab="payment" onclick="switchTab('payment')"><span class="ico">💳</span>Pembayaran</button>
-  <button class="nav-btn admin-only-ui" id="navAdminBtn" style="display:none;" data-tab="admin" onclick="switchTab('admin')"><span class="ico">🛡️</span>Master<br>Admin</button>
-</nav>
-
 <script>
-const STORAGE_KEY = 'simadu_indoinvite_v2';
-const SESSION_STORAGE_KEY = 'simadu_indoinvite_session_v1';
-const WA_ADMIN = '6285624736602';
+const STORAGE_KEY = 'simadu_v7_state';
+const SESSION_KEY = 'simadu_v7_session';
 const ADMIN_PHONE = '085624736602';
+const WA_ADMIN = '6285624736602';
 
-function normalizeSessionObj(raw) {
-  if (!raw || typeof raw !== 'object') return { role: 'consumer', phone: '', loggedIn: false };
-  const phone = String(raw.phone || '').trim();
-  const norm = phone.replace(/[^0-9]/g, '');
-  if (raw.loggedIn && raw.role === 'admin' && norm === ADMIN_PHONE) {
-    return { role: 'admin', phone: ADMIN_PHONE, loggedIn: true, updatedAt: raw.updatedAt || Date.now() };
-  }
-  if (raw.loggedIn && norm) {
-    return { role: 'consumer', phone: phone, loggedIn: true, updatedAt: raw.updatedAt || Date.now() };
-  }
-  return { role: 'consumer', phone: '', loggedIn: false };
+function normalizeSessionObj(s) {
+  if (!s || typeof s !== 'object') return { role: 'consumer', phone: '', loggedIn: false };
+  return { role: s.role || 'consumer', phone: String(s.phone || ''), loggedIn: !!s.loggedIn, updatedAt: s.updatedAt || Date.now() };
 }
 function readPersistedSession() {
   try {
-    const raw = localStorage.getItem(SESSION_STORAGE_KEY);
-    if (raw) {
-      const parsed = normalizeSessionObj(JSON.parse(raw));
-      if (parsed.loggedIn) return parsed;
-    }
+    const raw = localStorage.getItem(SESSION_KEY);
+    if (raw) return normalizeSessionObj(JSON.parse(raw));
   } catch (e) {}
   return { role: 'consumer', phone: '', loggedIn: false };
 }
-function writePersistedSession(sess) {
-  const norm = normalizeSessionObj(sess);
-  try {
-    if (norm.loggedIn) localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(norm));
-    else localStorage.removeItem(SESSION_STORAGE_KEY);
-  } catch (e) {}
-  return norm;
+function writePersistedSession(s) {
+  const clean = normalizeSessionObj(s);
+  try { localStorage.setItem(SESSION_KEY, JSON.stringify(clean)); } catch (e) {}
+  return clean;
 }
 
 const CATEGORIES_12 = [
-  'Pernikahan', 'Khitanan', 'Ulang Tahun', 'Syukuran / Aqiqah', 'Lamaran / Tunangan', 'Siraman / Pengajian',
-  'Wisuda / Kelulusan', 'Reuni / Gathering', 'Tasyakuran Rumah / Kantor', 'Seminar / Workshop', 'Perayaan Hari Besar', 'Acara Komunitas / Lainnya'
+  'Pernikahan', 'Khitanan', 'Ulang Tahun', 'Syukuran / Aqiqah',
+  'Lamaran / Tunangan', 'Siraman / Pengajian', 'Wisuda / Kelulusan', 'Reuni / Gathering',
+  'Tasyakuran Rumah / Kantor', 'Seminar / Workshop', 'Perayaan Hari Besar', 'Acara Komunitas / Lainnya'
 ];
+
+const CATEGORY_DEFAULTS_12 = {
+  "Pernikahan": {
+    quote: "Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu isteri-isteri dari jenismu sendiri, supaya kamu cenderung dan merasa tenteram kepadanya.",
+    greeting: "Assalamu'alaikum Wr. Wb. Dengan memohon rahmat dan ridho Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk hadir memberikan doa restu pada acara pernikahan kami.",
+    closing: "Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu."
+  },
+  "Khitanan": {
+    quote: "Ya Allah, jadikanlah putra kami anak yang sholeh, berbakti kepada kedua orang tua, berguna bagi agama, nusa, dan bangsa.",
+    greeting: "Assalamu'alaikum Wr. Wb. Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud menyelenggarakan acara Walimatul Khitan putra kami.",
+    closing: "Atas kehadiran serta doa restu Bapak/Ibu/Saudara/i untuk putra kami, kami ucapkan terima kasih."
+  },
+  "Ulang Tahun": {
+    quote: "Setiap bertambahnya usia adalah alasan baru untuk bersyukur dan merayakan kebahagiaan bersama orang-orang tersayang.",
+    greeting: "Halo! Dengan penuh sukacita, kami mengundang Bapak/Ibu/Saudara/i & teman-teman untuk hadir merayakan hari ulang tahun bersama kami.",
+    closing: "Kehadiran dan doa terbaik dari Anda adalah kado terindah bagi kami. Sampai jumpa di pesta!"
+  },
+  "Syukuran / Aqiqah": {
+    quote: "Setiap anak tergadai dengan aqiqahnya, disembelihkan untuknya pada hari ketujuh, dicukur rambutnya, dan diberi nama.",
+    greeting: "Assalamu'alaikum Wr. Wb. Sebagai wujud rasa syukur atas kelahiran buah hati kami, kami mengundang Bapak/Ibu/Saudara/i untuk hadir dalam acara Syukuran & Aqiqah.",
+    closing: "Terima kasih atas kehadiran dan doa terbaik untuk buah hati kami agar tumbuh sehat dan sholeh/sholehah."
+  },
+  "Lamaran / Tunangan": {
+    quote: "Langkah awal menuju ikatan suci dimulai dengan niat baik dan restu kedua keluarga tercinta.",
+    greeting: "Assalamu'alaikum Wr. Wb. Dengan memohon ridho Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada acara Lamaran / Tunangan kami.",
+    closing: "Kehadiran dan doa restu Anda sangat berarti dalam mengawali perjalanan baru kami."
+  },
+  "Siraman / Pengajian": {
+    quote: "Tiada kata terindah selain doa dan dzikir bersama untuk memohon keberkahan dan kelancaran.",
+    greeting: "Assalamu'alaikum Wr. Wb. Kami mengundang Bapak/Ibu/Saudara/i untuk hadir bersama memanjatkan doa pada acara Siraman & Pengajian kami.",
+    closing: "Semoga Allah SWT membalas segala kebaikan dan doa Bapak/Ibu/Saudara/i. Wassalamu'alaikum Wr. Wb."
+  },
+  "Wisuda / Kelulusan": {
+    quote: "Setiap perjuangan yang tulus akan berbuah manis pada waktunya. Hari ini adalah awal dari bab baru yang lebih gemilang.",
+    greeting: "Halo! Dengan penuh rasa syukur atas selesainya masa studi, kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada acara Syukuran Wisuda / Kelulusan.",
+    closing: "Terima kasih atas segala doa, dukungan, dan kehadiran Anda dalam momen bersejarah ini."
+  },
+  "Reuni / Gathering": {
+    quote: "Waktu boleh berlalu dan jarak boleh memisahkan, namun kenangan indah dan tali persaudaraan akan selalu abadi.",
+    greeting: "Halo Sahabat & Rekan! Mari berkumpul kembali, bernostalgia, berbagi cerita, dan mempererat silaturahmi dalam acara Reuni / Gathering kita.",
+    closing: "Kehadiran Anda akan membuat reuni ini jauh lebih hangat dan berkesan. Sampai jumpa!"
+  },
+  "Tasyakuran Rumah / Kantor": {
+    quote: "Semoga tempat baru ini senantiasa dipenuhi keberkahan, ketenteraman, dan kesuksesan yang berlimpah.",
+    greeting: "Assalamu'alaikum Wr. Wb. Sebagai ungkapan rasa syukur, kami mengundang Bapak/Ibu/Saudara/i untuk hadir dalam acara Tasyakuran Rumah / Kantor baru kami.",
+    closing: "Atas kehadiran serta doa restu Bapak/Ibu/Saudara/i, kami haturkan terima kasih."
+  },
+  "Seminar / Workshop": {
+    quote: "Investasi terbaik adalah ilmu pengetahuan dan jejaring yang membuka peluang masa depan lebih baik.",
+    greeting: "Yth. Bapak/Ibu/Saudara/i, kami mengundang Anda untuk hadir dan berpartisipasi aktif dalam kegiatan Seminar / Workshop kami.",
+    closing: "Besar harapan kami atas kehadiran Anda tepat waktu. Terima kasih atas perhatian dan partisipasinya."
+  },
+  "Perayaan Hari Besar": {
+    quote: "Kebersamaan dalam merayakan hari besar adalah wujud syukur dan perekat persaudaraan di antara kita semua.",
+    greeting: "Salam hangat! Kami mengundang Bapak/Ibu/Saudara/i untuk hadir dan memeriahkan acara Perayaan Hari Besar bersama kami.",
+    closing: "Mari rayakan bersama dengan penuh kegembiraan dan kekeluargaan. Sampai jumpa di lokasi!"
+  },
+  "Acara Komunitas / Lainnya": {
+    quote: "Bersama kita kuat, bersama kita melangkah lebih jauh dalam satu semangat kebersamaan.",
+    greeting: "Halo! Kami mengundang Bapak/Ibu/Saudara/i untuk hadir dan berpartisipasi dalam acara spesial komunitas kami.",
+    closing: "Terima kasih atas partisipasi dan antusiasme Anda. Sampai bertemu di acara!"
+  }
+};
+
+function applyCategoryTextsAuto(cat) {
+  const d = CATEGORY_DEFAULTS_12[cat];
+  if (!d) return;
+  const qEl = document.getElementById('p_quote');
+  const gEl = document.getElementById('p_greeting');
+  const cEl = document.getElementById('p_closing');
+  if (qEl) { qEl.value = d.quote; state.profile.quote = d.quote; }
+  if (gEl) { gEl.value = d.greeting; state.profile.greeting = d.greeting; }
+  if (cEl) { cEl.value = d.closing; state.profile.closing = d.closing; }
+}
 
 const CATEGORY_LABELS = {
   'Pernikahan': { dual: true, gShort: 'Nama Panggilan Pria', bShort: 'Nama Panggilan Wanita', gFull: 'Nama Lengkap Pria & Orang Tua', bFull: 'Nama Lengkap Wanita & Orang Tua', gParPh: 'Putra dari Bpk. ... & Ibu ...', bParPh: 'Putri dari Bpk. ... & Ibu ...', t1: 'Jam Akad Nikah', t2: 'Jam Resepsi', gPhoto: 'Foto Mempelai Pria', bPhoto: 'Foto Mempelai Wanita', secCouple: 'Mempelai', secStory: 'Kisah Cinta (Love Story)', secEvent: 'Waktu & Lokasi Acara', secRsvp: 'Konfirmasi Kehadiran & Ucapan', storyPh1: '2023 • Pertama Bertemu', storyPh2: '2025 • Lamaran', storyPh3: '2026 • Hari Bahagia', bgStoryLbl: 'BG Halaman Love Story' },
@@ -1519,7 +1570,6 @@ function buildInvitationHTML(themeId, guestOverride, profileOverride) {
 
   if (theme.customHtml) {
     const map = Object.assign({}, p, { eventDateFormatted, guestName, heroTitle });
-    // Fix: capture group (m, k) so {{placeholder}} actually resolves to the value
     let out = theme.customHtml.replace(/\{\{(\w+)\}\}/g, function(m, k) {
       return (map[k] !== undefined && map[k] !== null) ? escapeHtml(map[k]) : '';
     });
@@ -1828,7 +1878,7 @@ function pickHomeCategory(cat) {
   state.profile.category = cat;
   const pCat = document.getElementById('p_category');
   if (pCat) pCat.value = cat;
-  applyCategoryLabels(); saveState(); renderHomeCatalog();
+  applyCategoryLabels(); applyCategoryTextsAuto(cat); saveState(); renderHomeCatalog();
   document.getElementById('homeCatalogCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   toast('Menampilkan katalog kategori: ' + cat);
 }
@@ -1855,7 +1905,6 @@ function renderHomeCatalog() {
   if (sub) sub.textContent = filterCat === 'ALL' ? 'Menampilkan semua tema • Klik kategori di atas untuk memfilter' : (filtered.length ? `Kategori: ${filterCat} • Klik "Gunakan" untuk masuk ke Buat Undangan` : `Belum ada tema khusus ${filterCat}, menampilkan semua tema sebagai fallback`);
   if (cnt) cnt.textContent = `${list.length} Tema`;
   grid.innerHTML = list.map(t => {
-    const miniHtml = buildInvitationHTML(t.id, state.draft.guestName || 'Tamu Undangan');
     return `<div class="theme-card ${t.id === selected ? 'selected' : ''}">
       <div class="theme-mini-wrap"><span class="theme-mini-badge">${escapeHtml(t.category)}</span><div class="theme-mini-shimmer"></div><div class="theme-mini-stage"><iframe class="theme-mini-iframe" loading="lazy" sandbox="allow-same-origin allow-scripts" data-theme-id="${t.id}" title="${escapeHtml(t.name)}"></iframe></div></div>
       <div class="theme-body">
@@ -2100,7 +2149,6 @@ function persistActiveProfileToInvitation() {
   const idx = state.invitations.findIndex(i => i.slug === slug);
   if (idx >= 0) { state.invitations[idx].data = cloneData(state.profile); state.invitations[idx].themeId = state.draft.themeId || state.invitations[idx].themeId; }
 }
-// Helper: pisahkan field akun/global vs data spesifik per-undangan
 const ACCOUNT_SHARED_KEYS = [
   'ownerName', 'ownerPhone', 'ownerEmail',
   'bank1Name', 'bank1Number', 'bank1Holder',
@@ -2284,7 +2332,6 @@ function renderThemeCatalog() {
   const q = (document.getElementById('themeSearchInput')?.value || '').trim().toLowerCase();
   const themes = getAllThemes().filter(t => !q || t.name.toLowerCase().includes(q) || (t.category || '').toLowerCase().includes(q));
   grid.innerHTML = themes.map(t => {
-    const miniHtml = buildInvitationHTML(t.id, state.draft.guestName || 'Tamu Undangan');
     return `<div class="theme-card ${t.id === selected ? 'selected' : ''}">
       <div class="theme-mini-wrap"><span class="theme-mini-badge">${escapeHtml(t.category)}</span><div class="theme-mini-shimmer"></div><div class="theme-mini-stage"><iframe class="theme-mini-iframe" loading="lazy" sandbox="allow-same-origin allow-scripts" data-theme-id="${t.id}" title="${escapeHtml(t.name)}"></iframe></div></div>
       <div class="theme-body">
@@ -2397,7 +2444,8 @@ function ensureInvitationLifecycleOnPublish(rec, existing) {
 }
 function renderExpiredGuestScreen(uSlug) {
   const gFrame = document.getElementById('guestViewIframe');
-  document.getElementById('guestViewShell').style.display = 'block'; document.title = 'Masa Aktif Berakhir — SIMADU';
+  document.getElementById('guestViewShell').style.display = 'block';
+  document.title = 'Masa Aktif Berakhir — SIMADU';
   const waNum = (typeof WA_ADMIN !== 'undefined' && WA_ADMIN) ? WA_ADMIN : '6285624736602';
   const waUrl = `https://wa.me/${waNum}?text=${encodeURIComponent(`Halo Admin, mohon aktifkan/perpanjang link undangan: ${uSlug}`)}`;
   gFrame.srcdoc = `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Link Tidak Aktif</title><style>body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:#0f4c3a;color:#fff;min-height:100vh;display:grid;place-items:center;padding:24px;text-align:center}.box{max-width:400px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:20px;padding:28px 22px}a{display:inline-block;margin-top:16px;padding:12px 20px;border-radius:999px;background:#d4af6e;color:#1c1917;font-weight:800;text-decoration:none}</style></head><body><div class="box"><h2 style="margin:0 0 8px;">Masa Aktif Undangan Berakhir</h2><p style="margin:0;font-size:14px;opacity:.9;">Link <b>${escapeHtml(uSlug)}</b> sudah melewati batas trial 24 jam atau masa aktif VIP. Hubungi admin untuk aktivasi ${getVipDays()} hari.</p><a href="${waUrl}" target="_blank" rel="noopener">Aktivasi via WA Admin</a></div></body></html>`;
@@ -2434,7 +2482,6 @@ function publishInvitation() {
 }
 function renderMyInvitations() {
   const box = document.getElementById('myInvList'); const st = getLicenseStatus();
-  const isVipActive = !!(state.license && state.license.active && (!state.license.vipExpiresAt || Date.now() < state.license.vipExpiresAt));
   const badge = document.getElementById('myInvLicenseBadge'); if (badge) { badge.textContent = st.label; badge.className = 'badge ' + st.badgeClass; }
   const sess = readPersistedSession();
   const myPhoneNorm = normalizePhone(sess.phone || state.profile.ownerPhone || '');
@@ -2923,219 +2970,188 @@ function togglePageVisibility(key, visible) { getPagesConfig()[key] = !!visible;
 function setAllPagesVisible(val) { const pages = getPagesConfig(); PAGE_META.forEach(([k]) => { pages[k] = !!val; }); saveState(); renderPageVisibilityUI(); renderLivePreview(); toast('Semua halaman diaktifkan.'); }
 function resetPagesDefault() { state.profile.pages = Object.assign({}, DEFAULT_PAGES); saveState(); renderPageVisibilityUI(); renderLivePreview(); toast('Pengaturan halaman direset ke default.'); }
 
-function getFooterConfig() { return Object.assign({ brandTitle: 'SIMADU DIGITAL INVITATION\n& MENS CREATIVE', brandDesc: 'Platform undangan digital online dengan fitur lengkap, desain fleksibel, RSVP otomatis, dan kirim via WhatsApp.', waNumber: '085624736602', igHandle: '@simadu.invite', ttHandle: '@simadu_shop', email: 'martabaksimadu0@gmail.com', printTitle: 'mens creative', printDesc: 'Layanan cetak undangan fisik & souvenir.', printPhone: '085211538525', privacyText: 'Kebijakan Privasi', aboutText: 'Tentang Aplikasi', copyright: '© 2026 SIMADU DIGITAL INVITATION & mens creative' }, state.footer || {}); }
-function cleanHandle(v) { return String(v || '').replace(/^@+/, '').trim(); }
-function toWaDigits(v) { let d = String(v || '').replace(/[^0-9]/g, ''); if (d.startsWith('0')) d = '62' + d.slice(1); return d || WA_ADMIN; }
-function renderFooter() {
-  const grid = document.getElementById('footerGrid'); if (!grid) return; const f = getFooterConfig();
-  grid.innerHTML = `
-    <div><button type="button" class="footer-link-btn" style="font-weight:800;font-size:12px;text-decoration:none;text-align:left;margin-bottom:6px;display:block;" onclick="switchTab('home')">${escapeHtml(f.brandTitle).replace(/\n/g, '<br>')}</button><div>${escapeHtml(f.brandDesc)}</div></div>
-    <div><div style="font-weight:700;margin-bottom:6px;">Kontak &amp; Sosial</div><a class="footer-pill" href="https://wa.me/${toWaDigits(f.waNumber)}" target="_blank" rel="noopener">WA: ${escapeHtml(f.waNumber)}</a><br><a class="footer-pill" href="https://instagram.com/${cleanHandle(f.igHandle)}" target="_blank" rel="noopener">IG: ${escapeHtml(f.igHandle)}</a><br><a class="footer-pill" href="https://www.tiktok.com/@${cleanHandle(f.ttHandle)}" target="_blank" rel="noopener">TT: ${escapeHtml(f.ttHandle)}</a><br><a class="footer-pill" href="mailto:${encodeURIComponent(f.email || '')}">Email: ${escapeHtml(f.email)}</a></div>
-    <div><div style="font-weight:700;margin-bottom:6px;">Undangan Fisik</div><div><b>${escapeHtml(f.printTitle)}</b><br>${escapeHtml(f.printDesc)}</div><a class="footer-pill" style="margin-top:6px;" href="https://wa.me/${toWaDigits(f.printPhone)}" target="_blank" rel="noopener">Contact: ${escapeHtml(f.printPhone)}</a></div>
-    <div><div style="font-weight:700;margin-bottom:6px;">Informasi &amp; Legal</div><div><button type="button" class="footer-link-btn" onclick="openFooterInfoModal('privacy')">${escapeHtml(f.privacyText)}</button> • <button type="button" class="footer-link-btn" onclick="openFooterInfoModal('about')">${escapeHtml(f.aboutText)}</button></div><button type="button" class="footer-link-btn" style="opacity:.88;margin-top:6px;text-decoration:none;text-align:left;display:block;" onclick="openFooterInfoModal('copyright')">${escapeHtml(f.copyright)}</button></div>`;
-}
 function openFooterInfoModal(type) {
-  const f = getFooterConfig(); const titleEl = document.getElementById('footerInfoTitle'); const bodyEl = document.getElementById('footerInfoBody');
-  if (type === 'privacy') { titleEl.textContent = f.privacyText; bodyEl.innerHTML = 'Data profil, galeri, RSVP, dan pengaturan undangan disimpan di penyimpanan lokal perangkat dan opsional disinkronkan ke Cloud Supabase milik admin.'; }
-  else if (type === 'about') { titleEl.textContent = f.aboutText; bodyEl.innerHTML = `<b>${escapeHtml(f.brandTitle.replace(/\n/g, ' '))}</b><br>${escapeHtml(f.brandDesc)}`; }
-  else { titleEl.textContent = 'Hak Cipta'; bodyEl.innerHTML = `${escapeHtml(f.copyright)}<br>Kontak resmi: ${escapeHtml(f.waNumber)} • ${escapeHtml(f.email)}`; }
+  const f = state.footer || {}; const t = document.getElementById('footerInfoTitle'); const b = document.getElementById('footerInfoBody');
+  if (type === 'privacy') { t.textContent = f.privacyText || 'Kebijakan Privasi'; b.innerHTML = 'Data profil, foto, dan daftar RSVP disimpan di perangkat Anda (LocalStorage) dan/atau Cloud Supabase yang Anda konfigurasi. Kami tidak membagikan data pribadi Anda ke pihak ketiga.'; }
+  else { t.textContent = f.aboutText || 'Tentang Aplikasi'; b.innerHTML = '<b>SIMADU DIGITAL INVITATION & mens creative</b> adalah platform undangan digital online siap pakai dengan 12 kategori acara, live preview instan, RSVP otomatis, amplop digital, musik latar, dan dukungan cetak undangan fisik.'; }
   document.getElementById('footerInfoModal').classList.add('open');
 }
 function closeFooterInfoModal() { document.getElementById('footerInfoModal').classList.remove('open'); }
-function populateFooterForm() {
-  const f = getFooterConfig();
-  const map = { f_brandTitle: f.brandTitle, f_brandDesc: f.brandDesc, f_waNumber: f.waNumber, f_igHandle: f.igHandle, f_ttHandle: f.ttHandle, f_email: f.email, f_printTitle: f.printTitle, f_printPhone: f.printPhone, f_printDesc: f.printDesc, f_privacyText: f.privacyText, f_aboutText: f.aboutText, f_copyright: f.copyright };
-  Object.keys(map).forEach(id => { const el = document.getElementById(id); if (el) el.value = map[id] || ''; });
+function renderFooter() {
+  const f = state.footer; const grid = document.getElementById('footerGrid'); if (!grid) return;
+  const waClean = normalizePhone(f.waNumber).replace(/^0/, '62'); const pClean = normalizePhone(f.printPhone || f.waNumber).replace(/^0/, '62');
+  const igUser = (f.igHandle || '').replace(/^@/, '').trim(); const ttUser = (f.ttHandle || '').replace(/^@/, '').trim();
+  grid.innerHTML = `<div><div style="font-weight:800;font-size:12px;margin-bottom:6px;white-space:pre-line;">${escapeHtml(f.brandTitle)}</div><div style="opacity:.85;">${escapeHtml(f.brandDesc)}</div></div>
+    <div><div style="font-weight:700;margin-bottom:6px;">Kontak &amp; Sosial</div><a class="footer-pill" target="_blank" rel="noopener" href="https://wa.me/${waClean}">WA: ${escapeHtml(f.waNumber)}</a><br><a class="footer-pill" target="_blank" rel="noopener" href="https://instagram.com/${encodeURIComponent(igUser)}">IG: ${escapeHtml(f.igHandle)}</a><br><a class="footer-pill" target="_blank" rel="noopener" href="https://www.tiktok.com/@${encodeURIComponent(ttUser)}">TikTok: ${escapeHtml(f.ttHandle)}</a><br><a class="footer-pill" href="mailto:${escapeHtml(f.email)}">${escapeHtml(f.email)}</a></div>
+    <div><div style="font-weight:700;margin-bottom:6px;">${escapeHtml(f.printTitle)}</div><div style="opacity:.85;margin-bottom:6px;">${escapeHtml(f.printDesc)}</div><a class="footer-pill" target="_blank" rel="noopener" href="https://wa.me/${pClean}">WA Cetak: ${escapeHtml(f.printPhone)}</a></div>
+    <div><div style="font-weight:700;margin-bottom:6px;">Legal</div><button type="button" class="footer-link-btn" onclick="openFooterInfoModal('privacy')">${escapeHtml(f.privacyText)}</button><br><button type="button" class="footer-link-btn" onclick="openFooterInfoModal('about')">${escapeHtml(f.aboutText)}</button><br><div style="margin-top:6px;opacity:.75;">${escapeHtml(f.copyright)}</div></div>`;
 }
-function saveFooterConfig() {
-  state.footer = { brandTitle: (document.getElementById('f_brandTitle')?.value || '').trim(), brandDesc: (document.getElementById('f_brandDesc')?.value || '').trim(), waNumber: (document.getElementById('f_waNumber')?.value || '').trim(), igHandle: (document.getElementById('f_igHandle')?.value || '').trim(), ttHandle: (document.getElementById('f_ttHandle')?.value || '').trim(), email: (document.getElementById('f_email')?.value || '').trim(), printTitle: (document.getElementById('f_printTitle')?.value || '').trim(), printPhone: (document.getElementById('f_printPhone')?.value || '').trim(), printDesc: (document.getElementById('f_printDesc')?.value || '').trim(), privacyText: (document.getElementById('f_privacyText')?.value || '').trim(), aboutText: (document.getElementById('f_aboutText')?.value || '').trim(), copyright: (document.getElementById('f_copyright')?.value || '').trim() };
-  saveState(); renderFooter(); autoPushSettingsToCloud(); toast('Footer berhasil disimpan & dikirim ke Supabase!');
+function populateFooterForm() { const f = state.footer; Object.keys(f).forEach(k => { const el = document.getElementById('f_' + k); if (el) el.value = f[k]; }); }
+function saveFooterConfig() { Object.keys(state.footer).forEach(k => { const el = document.getElementById('f_' + k); if (el) state.footer[k] = el.value.trim(); }); saveState(); renderFooter(); autoPushSettingsToCloud(); toast('Footer diperbarui & dikirim ke Supabase!'); }
+function resetFooterConfig() { state.footer = { brandTitle: 'SIMADU DIGITAL INVITATION\n& MENS CREATIVE', brandDesc: 'Platform undangan digital online dengan fitur lengkap, desain fleksibel, RSVP otomatis, dan kirim via WhatsApp.', waNumber: '085624736602', igHandle: '@simadu.invite', ttHandle: '@simadu_shop', email: 'martabaksimadu0@gmail.com', printTitle: 'mens creative', printDesc: 'Layanan cetak undangan fisik & souvenir.', printPhone: '085211538525', privacyText: 'Kebijakan Privasi', aboutText: 'Tentang Aplikasi', copyright: '© 2026 SIMADU DIGITAL INVITATION & mens creative' }; saveState(); populateFooterForm(); renderFooter(); toast('Footer direset ke default.'); }
+function updateHomeSummary() {
+  const st = getLicenseStatus();
+  document.getElementById('homeStatusBadge').textContent = st.label;
+  document.getElementById('homePkgLabel').textContent = state.license.plan;
+  document.getElementById('homeInvCount').textContent = state.invitations.length;
+  document.getElementById('homePhotoCount').textContent = `${state.profile.gallery.filter(Boolean).length}/12`;
 }
-function resetFooterConfig() { state.footer = null; saveState(); populateFooterForm(); renderFooter(); toast('Footer dikembalikan ke default.'); }
 
-function ensureGuestsArray() { if (!Array.isArray(state.guests)) state.guests = []; return state.guests; }
+function updateStorageMeter() {
+  try {
+    let bytes = 0; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); bytes += ((k || '').length + (localStorage.getItem(k) || '').length) * 2; }
+    const maxBytes = 5 * 1024 * 1024; const pct = Math.min(100, Math.round((bytes / maxBytes) * 100));
+    const txt = document.getElementById('storageUsageText'); const bar = document.getElementById('storageUsageBar');
+    if (txt) txt.textContent = `${(bytes / (1024 * 1024)).toFixed(2)} MB / 5 MB (${pct}%)`;
+    if (bar) { bar.style.width = pct + '%'; bar.style.background = pct >= 80 ? '#dc2626' : (pct >= 55 ? '#d97706' : 'linear-gradient(90deg, #0f4c3a, #c59d5f)'); }
+  } catch (e) {}
+}
+function applyPromoCode() {
+  const code = (document.getElementById('payPromoCode')?.value || '').trim().toUpperCase(); const info = document.getElementById('promoAppliedInfo'); if (!code) return toast('Masukkan kode promo dulu.');
+  const cfg = state.promo || { code: 'SIMADU10', discount: 10000 };
+  if (code === String(cfg.code || '').toUpperCase() && Number(cfg.discount) > 0) { activePromoDiscount = Number(cfg.discount); activePromoApplied = code; if (info) info.textContent = `Kode ${code} aktif! Potongan ${formatRp(activePromoDiscount)} diterapkan.`; toast('Kode promo berhasil dipakai!'); }
+  else { activePromoDiscount = 0; activePromoApplied = ''; if (info) info.textContent = 'Kode promo tidak valid atau sudah berakhir.'; toast('Kode promo tidak valid.'); }
+}
+function savePromoConfig() { state.promo = { code: (document.getElementById('ap_promoCode')?.value || 'SIMADU10').trim().toUpperCase(), discount: Math.max(0, Number(document.getElementById('ap_promoDiscount')?.value || 0)) }; saveState(); autoPushSettingsToCloud(); toast('Kode promo disimpan & dikirim ke Supabase: ' + state.promo.code); }
 function addBulkGuests() {
   const raw = (document.getElementById('bulkGuestInput')?.value || '').trim(); if (!raw) return toast('Masukkan minimal 1 nama tamu.');
-  const list = ensureGuestsArray(); let added = 0;
-  raw.split(/\n+/).forEach(line => { const clean = line.trim(); if (!clean) return; const parts = clean.split('|'); const name = (parts[0] || '').trim(); if (!name) return; list.unshift({ id: 'g_' + Date.now() + '_' + Math.random().toString(36).slice(2,6), name, tag: (parts[1] || 'Umum').trim(), sent: false }); added++; });
-  document.getElementById('bulkGuestInput').value = ''; saveState(); renderGuestList(); toast(added + ' tamu ditambahkan ke daftar!');
+  if (!Array.isArray(state.guests)) state.guests = []; let added = 0;
+  raw.split('\n').forEach(line => { const clean = line.trim(); if (!clean) return; const parts = clean.split('|'); const name = (parts[0] || '').trim(); if (!name) return; state.guests.push({ id: 'G-' + Date.now() + '-' + Math.random().toString(36).slice(2,5), name, group: (parts[1] || 'Umum').trim(), sent: false }); added++; });
+  document.getElementById('bulkGuestInput').value = ''; saveState(); renderGuestList(); toast(`${added} tamu ditambahkan ke daftar.`);
 }
 function renderGuestList() {
   const box = document.getElementById('guestListContainer'); const badge = document.getElementById('guestStatsBadge'); if (!box) return;
-  const list = ensureGuestsArray(); const sentCount = list.filter(g => g.sent).length;
-  if (badge) badge.textContent = `${list.length} Tamu • ${sentCount} Terkirim`;
+  const all = Array.isArray(state.guests) ? state.guests : []; const sentCount = all.filter(g => g.sent).length;
+  if (badge) badge.textContent = `${all.length} Tamu • ${sentCount} Terkirim`;
   const q = (document.getElementById('guestSearchInput')?.value || '').trim().toLowerCase();
-  const filtered = list.filter(g => !q || g.name.toLowerCase().includes(q) || (g.tag || '').toLowerCase().includes(q));
-  if (!filtered.length) { box.innerHTML = '<div class="hint" style="text-align:center;padding:12px;">Belum ada tamu. Tambahkan daftar nama di atas untuk mulai broadcast WhatsApp.</div>'; return; }
-  const slug = state.draft.slug || 'simadu-vip-2026';
-  box.innerHTML = filtered.map(g => `<div class="guest-row ${g.sent ? 'sent' : ''}"><div><div style="font-weight:800;font-size:13px;color:#0f172a;">${escapeHtml(g.name)} <span class="badge" style="margin-left:4px;">${escapeHtml(g.tag || 'Umum')}</span></div><div class="hint" style="margin:2px 0 0;">Status: ${g.sent ? '✅ Sudah Dikirim' : '⏳ Belum Dikirim'}</div></div><div class="pill-row"><button type="button" class="btn btn-primary btn-sm" onclick="sendGuestWA('${g.id}', '${escapeHtml(slug)}')">Kirim WA</button><button type="button" class="btn btn-soft btn-sm" onclick="copyGuestLink('${g.id}', '${escapeHtml(slug)}')">Salin Link</button><button type="button" class="btn btn-sm" onclick="toggleGuestSent('${g.id}')">${g.sent ? 'Batal' : 'Tandai'}</button><button type="button" class="btn btn-danger btn-sm" onclick="deleteGuest('${g.id}')">×</button></div></div>`).join('');
+  const list = all.filter(g => !q || g.name.toLowerCase().includes(q) || (g.group || '').toLowerCase().includes(q));
+  if (!list.length) { box.innerHTML = '<div class="hint" style="text-align:center;padding:12px;">Belum ada daftar tamu. Tambahkan di kolom atas.</div>'; return; }
+  const slug = state.draft.slug || (state.invitations[0]?.slug) || 'simadu-vip-2026';
+  box.innerHTML = list.map(g => `<div class="guest-row ${g.sent ? 'sent' : ''}"><div><div style="font-weight:800;font-size:13px;color:#0f4c3a;">${escapeHtml(g.name)} <span class="badge" style="margin-left:4px;">${escapeHtml(g.group || 'Umum')}</span></div><div class="hint" style="margin:2px 0 0;">${g.sent ? 'Sudah terkirim' : 'Belum dikirim'} • /?u=${escapeHtml(slug)}&to=${encodeURIComponent(g.name)}</div></div><div class="pill-row"><button type="button" class="btn btn-primary btn-sm" onclick="sendGuestWA('${g.id}')">Kirim WA</button><button type="button" class="btn btn-soft btn-sm" onclick="copyGuestLink('${g.id}')">Salin Link</button><button type="button" class="btn btn-sm" onclick="toggleGuestSent('${g.id}')">${g.sent ? 'Batal Tandai' : 'Tandai'}</button><button type="button" class="btn btn-danger btn-sm" onclick="deleteGuest('${g.id}')">×</button></div></div>`).join('');
 }
-function sendGuestWA(id, slug) { const st = getLicenseStatus(); if (!st.canShare) { switchTab('myinv'); return toast('Masa trial 24 jam berakhir. Aktifkan link via WA Admin.'); } const g = ensureGuestsArray().find(x => x.id === id); if (!g) return; g.sent = true; saveState(); renderGuestList(); window.open(`https://wa.me/?text=${encodeURIComponent(buildWaShareText(slug, g.name))}`, '_blank'); }
-function copyGuestLink(id, slug) { const g = ensureGuestsArray().find(x => x.id === id); if (!g) return; const url = `${location.href.split('?')[0]}?u=${encodeURIComponent(slug)}&to=${encodeURIComponent(g.name)}`; if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast('Link untuk ' + g.name + ' disalin!')); else prompt('Salin link:', url); }
-function toggleGuestSent(id) { const g = ensureGuestsArray().find(x => x.id === id); if (!g) return; g.sent = !g.sent; saveState(); renderGuestList(); }
-function deleteGuest(id) { state.guests = ensureGuestsArray().filter(x => x.id !== id); saveState(); renderGuestList(); }
+function sendGuestWA(id) {
+  const g = (state.guests || []).find(x => x.id === id); if (!g) return;
+  if (!getLicenseStatus().canShare) { openActivationModal(); return toast('Masa trial 24 jam berakhir. Aktifkan VIP dulu.'); }
+  const slug = state.draft.slug || (state.invitations[0]?.slug) || 'simadu-vip-2026'; g.sent = true; saveState(); renderGuestList();
+  window.open(`https://wa.me/?text=${encodeURIComponent(buildWaShareText(slug, g.name))}`, '_blank');
+}
+function copyGuestLink(id) {
+  const g = (state.guests || []).find(x => x.id === id); if (!g) return;
+  const slug = state.draft.slug || (state.invitations[0]?.slug) || 'simadu-vip-2026';
+  const url = `${location.href.split('?')[0]}?u=${encodeURIComponent(slug)}&to=${encodeURIComponent(g.name)}`;
+  if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast('Link untuk ' + g.name + ' disalin!')); else prompt('Salin link:', url);
+}
+function toggleGuestSent(id) { const g = (state.guests || []).find(x => x.id === id); if (!g) return; g.sent = !g.sent; saveState(); renderGuestList(); }
+function deleteGuest(id) { state.guests = (state.guests || []).filter(x => x.id !== id); saveState(); renderGuestList(); }
 function clearAllGuests() { if (!confirm('Hapus semua daftar tamu?')) return; state.guests = []; saveState(); renderGuestList(); }
-function exportGuestsCSV() { const list = ensureGuestsArray(); const slug = state.draft.slug || 'simadu-vip-2026'; downloadCSV([['Nama Tamu', 'Kategori', 'Status Kirim', 'Link Undangan'], ...list.map(g => [g.name, g.tag || 'Umum', g.sent ? 'Terkirim' : 'Belum', `${location.href.split('?')[0]}?u=${encodeURIComponent(slug)}&to=${encodeURIComponent(g.name)}`])], 'daftar-tamu-' + slug + '.csv'); }
-function exportRsvpCSV() { downloadCSV([['Nama Tamu', 'Kehadiran', 'Ucapan', 'Moderasi'], ...(state.rsvps || []).map(r => [r.name || '', r.status || '', r.msg || '', r.hidden ? 'Disembunyikan' : 'Tampil'])], 'rekap-rsvp-simadu.csv'); }
-function downloadCSV(rows, filename) { const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = filename; a.click(); URL.revokeObjectURL(a.href); toast('CSV berhasil diunduh: ' + filename); }
-function toggleRsvpHidden(idx) { if (!state.rsvps[idx]) return; state.rsvps[idx].hidden = !state.rsvps[idx].hidden; saveState(); refreshAdminAll(); toast('Status moderasi RSVP diperbarui.'); }
-function deleteRsvp(idx) { if (!confirm('Hapus ucapan RSVP ini?')) return; state.rsvps.splice(idx, 1); saveState(); refreshAdminAll(); }
-function savePromoConfig() { const code = (document.getElementById('ap_promoCode')?.value || '').trim().toUpperCase(); const discount = Math.max(0, Number(document.getElementById('ap_promoDiscount')?.value || 0)); state.promo = { code, discount }; saveState(); autoPushSettingsToCloud(); toast('Kode promo tersimpan & dikirim ke Supabase: ' + (code || 'Nonaktif')); }
-function applyPromoCode() {
-  const inp = (document.getElementById('payPromoCode')?.value || '').trim().toUpperCase();
-  const info = document.getElementById('promoAppliedInfo');
-  const saved = state.promo || { code: 'SIMADU10', discount: 10000 };
-  if (inp && saved.code && inp === saved.code.toUpperCase()) {
-    activePromoDiscount = Number(saved.discount || 0); activePromoApplied = inp;
-    if (info) info.textContent = `✅ Kode ${inp} aktif! Hemat ${formatRp(activePromoDiscount)} → Total bayar: ${formatRp(Math.max(0, getPricing().vipPrice - activePromoDiscount))}`;
-    toast('Kode promo berhasil diterapkan!');
-  } else {
-    activePromoDiscount = 0; activePromoApplied = '';
-    if (info) info.textContent = '❌ Kode promo tidak valid atau sudah berakhir.';
-    toast('Kode promo tidak ditemukan.');
-  }
+function exportGuestsCSV() {
+  const list = state.guests || []; if (!list.length) return toast('Daftar tamu kosong.');
+  const slug = state.draft.slug || 'simadu-vip-2026';
+  const rows = [['Nama','Kategori','Status','Link'], ...list.map(g => [g.name, g.group || 'Umum', g.sent ? 'Terkirim' : 'Belum', `${location.href.split('?')[0]}?u=${encodeURIComponent(slug)}&to=${encodeURIComponent(g.name)}`])];
+  const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = 'daftar-tamu-simadu.csv'; a.click(); URL.revokeObjectURL(a.href); toast('CSV daftar tamu diunduh.');
 }
-function updateStorageMeter() {
-  const bar = document.getElementById('storageUsageBar'); const txt = document.getElementById('storageUsageText'); if (!bar || !txt) return;
-  try { const bytes = new Blob([localStorage.getItem(STORAGE_KEY) || '']).size; const pct = Math.min(100, Math.round((bytes / (4.5 * 1024 * 1024)) * 100)); bar.style.width = pct + '%'; txt.textContent = `${pct}% (~${(bytes/1024).toFixed(0)} KB)`; } catch (e) {}
+function toggleRsvpHidden(idx) { if (!state.rsvps[idx]) return; state.rsvps[idx].hidden = !state.rsvps[idx].hidden; saveState(); refreshAdminAll(); toast(state.rsvps[idx].hidden ? 'Ucapan disembunyikan.' : 'Ucapan ditampilkan kembali.'); }
+function deleteRsvp(idx) { if (!confirm('Hapus ucapan RSVP ini?')) return; state.rsvps.splice(idx, 1); saveState(); refreshAdminAll(); toast('Ucapan RSVP dihapus.'); }
+function exportRsvpCSV() {
+  const list = state.rsvps || []; if (!list.length) return toast('Belum ada data RSVP.');
+  const rows = [['Nama','Kehadiran','Ucapan','Status'], ...list.map(r => [r.name, r.status, r.msg, r.hidden ? 'Disembunyikan' : 'Tampil'])];
+  const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = 'rsvp-ucapan-simadu.csv'; a.click(); URL.revokeObjectURL(a.href); toast('CSV RSVP diunduh.');
 }
-function updateHomeSummary() {
-  const st = getLicenseStatus();
-  document.getElementById('homePkgLabel').textContent = st.label;
-  document.getElementById('homeStatusBadge').textContent = st.label;
-  document.getElementById('homeInvCount').textContent = state.invitations.length;
-  document.getElementById('homePhotoCount').textContent = (state.profile.gallery || []).filter(Boolean).length + '/12';
-  document.getElementById('profLicenseText').textContent = state.license.plan;
-}
-
-
 async function autoPushRsvpToCloud(rec) {
-  const url = (state.supabase?.url || '').replace(/\/$/, '');
-  const key = (state.supabase?.key || '').trim();
-  if (!url || !key || !rec) return;
-  const row = {
-    id: rec.id || ('rsvp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
-    slug: rec.slug || state.draft?.slug || 'simadu-vip-2026',
-    guest_name: rec.name || 'Tamu',
-    attendance: rec.status === 'Masih Ragu' ? 'Ragu' : (rec.status || 'Hadir'),
-    message: rec.msg || '',
-    hidden: false,
-    created_at: rec.created_at || new Date().toISOString()
-  };
-  try {
-    await sbRest(url, key, 'rsvps?on_conflict=id', 'POST', [row], { Prefer: 'resolution=merge-duplicates,return=minimal' });
-  } catch (e) {
-    console.warn('autoPushRsvpToCloud failed:', e);
+  const url = (state.supabase?.url || '').replace(/\/$/, ''); const key = state.supabase?.key || ''; if (!url || !key) return;
+  try { await sbRest(url, key, 'rsvps', 'POST', [{ id: 'rsvp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), slug: rec.slug || state.draft?.slug || 'simadu-vip-2026', guest_name: rec.name || 'Tamu', attendance: rec.status === 'Masih Ragu' ? 'Ragu' : (rec.status || 'Hadir'), message: rec.msg || '', hidden: false, created_at: rec.created_at || new Date().toISOString() }], { Prefer: 'return=minimal' }); } catch (err) {}
+}
+
+function hydrateSessionForInit() {
+  const s = readPersistedSession();
+  if (s.loggedIn) {
+    state.session = s;
+    if (s.role === 'admin' && normalizePhone(s.phone) === ADMIN_PHONE) adminUnlocked = true;
   }
 }
+
+(function init() {
+  hydrateSessionForInit();
+  const params = new URLSearchParams(location.search);
+  const uSlug = params.get('u');
+  const toGuest = params.get('to');
+  if (uSlug) {
+    const renderGuestModeIsolated = (invList) => {
+      const found = (invList || state.invitations).find(i => i.slug === uSlug);
+      const guestData = found ? mergeProfileSafe(found.data) : mergeProfileSafe(state.profile);
+      const themeId = found ? found.themeId : (state.draft.themeId || 'royal-ivory-gold');
+      const gFrame = document.getElementById('guestViewIframe');
+      document.getElementById('guestViewShell').style.display = 'block';
+      if (found && !normalizeInvitationLifecycle(found).canShare) { renderExpiredGuestScreen(uSlug); return; }
+      if (found && found.title) document.title = found.title + ' — Undangan Digital';
+      gFrame.srcdoc = buildInvitationHTML(themeId, toGuest || 'Bapak/Ibu/Saudara/i', guestData);
+      const pushToGuest = () => postHydrateToIframe(gFrame, guestData, toGuest || 'Bapak/Ibu/Saudara/i');
+      gFrame.addEventListener('load', pushToGuest, { once: true });
+      setTimeout(pushToGuest, 300);
+      setTimeout(pushToGuest, 900);
+    };
+    renderGuestModeIsolated(state.invitations);
+    if (state.supabase?.url && state.supabase?.key) {
+      pullCloudLive(false, { guestOnly: true }).then((cloudData) => {
+        if (cloudData && Array.isArray(cloudData.invitations)) renderGuestModeIsolated(cloudData.invitations);
+      }).catch(() => {});
+    }
+    return;
+  }
+
+  applyRoleVisibility();
+  populateProfileForm();
+  populateThemeSelect();
+  renderThemeCatalog();
+  renderLivePreview();
+  renderPayments();
+  renderFooter();
+  populateFooterForm();
+  applyPricingEverywhere();
+  updateActiveSlugBadges();
+  updateHomeSummary();
+  renderHomeCategories();
+  renderHomeCatalog();
+  renderGuestList();
+  renderPageVisibilityUI();
+  updateStorageMeter();
+  if (document.getElementById('ap_promoCode')) document.getElementById('ap_promoCode').value = state.promo?.code || 'SIMADU10';
+  if (document.getElementById('ap_promoDiscount')) document.getElementById('ap_promoDiscount').value = state.promo?.discount ?? 10000;
+  setTimeout(() => pullCloudLive(false), 350);
+})();
 
 function openThemePickerModal() {
-  const el = document.getElementById('themePickerModal');
-  if (!el) return;
-  const inp = document.getElementById('pickerThemeSearch');
-  if (inp) inp.value = '';
-  renderThemePickerList();
-  el.classList.add('open');
+  let modal = document.getElementById('themePickerModal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'themePickerModal';
+    modal.className = 'modal-backdrop';
+    modal.innerHTML = `<div class="modal-box" style="max-width:720px;padding:16px;overflow-y:auto;">
+      <div class="modal-head" style="margin:-16px -16px 12px;padding:12px 16px;">
+        <span>Pilih Tema Cepat</span>
+        <button type="button" class="btn btn-sm" onclick="closeThemePickerModal()">Tutup</button>
+      </div>
+      <div id="themePickerList" class="grid-2" style="gap:10px;"></div>
+    </div>`;
+    document.body.appendChild(modal);
+  }
+  const list = document.getElementById('themePickerList');
+  const selected = state.draft.themeId;
+  list.innerHTML = getAllThemes().map(t => `
+    <div style="border:1.5px solid ${t.id === selected ? '#c59d5f' : '#e6dcc8'};border-radius:14px;padding:12px;background:#fff;display:flex;flex-direction:column;gap:8px;">
+      <div style="height:44px;border-radius:10px;background:${t.bg || 'linear-gradient(135deg,#0f4c3a,#c59d5f)'};"></div>
+      <div style="font-weight:800;font-size:13px;color:#0f4c3a;">${escapeHtml(t.name)}</div>
+      <div class="hint" style="margin:0;">${escapeHtml(t.category || 'Semua Acara')}</div>
+      <button type="button" class="btn ${t.id === selected ? 'btn-primary' : 'btn-soft'} btn-sm" onclick="selectTheme('${t.id}');closeThemePickerModal();">${t.id === selected ? 'Sedang Dipakai' : 'Gunakan Tema'}</button>
+    </div>
+  `).join('');
+  modal.classList.add('open');
 }
 function closeThemePickerModal() {
   document.getElementById('themePickerModal')?.classList.remove('open');
 }
-function renderThemePickerList() {
-  const grid = document.getElementById('themePickerGrid');
-  if (!grid) return;
-  const q = (document.getElementById('pickerThemeSearch')?.value || '').trim().toLowerCase();
-  const selected = document.getElementById('b_themeId')?.value || state.draft.themeId;
-  const themes = getAllThemes().filter(t => !q || t.name.toLowerCase().includes(q) || (t.category || '').toLowerCase().includes(q));
-  grid.innerHTML = themes.map(t => `
-    <div class="theme-card ${t.id === selected ? 'selected' : ''}">
-      <div class="theme-body">
-        <span class="badge" style="width:fit-content;">${escapeHtml(t.category || 'Umum')}</span>
-        <div class="theme-name">${escapeHtml(t.name)}</div>
-        <div class="theme-actions">
-          <button type="button" class="btn ${t.id === selected ? 'btn-primary' : 'btn-soft'} btn-sm" onclick="selectTheme('${t.id}'); closeThemePickerModal();">${t.id === selected ? 'Dipakai' : 'Gunakan'}</button>
-          <button type="button" class="btn btn-sm" onclick="previewThemeById('${t.id}')">Preview</button>
-        </div>
-      </div>
-    </div>
-  `).join('') || '<div class="hint">Tema tidak ditemukan.</div>';
-}
-
-function renderNotFoundGuestScreen(uSlug) {
-  const gFrame = document.getElementById('guestViewIframe');
-  document.getElementById('guestViewShell').style.display = 'block';
-  const homeUrl = location.href.split('?')[0];
-  gFrame.srcdoc = `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Undangan Tidak Ditemukan</title><style>body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:#0f4c3a;color:#fff;min-height:100vh;display:grid;place-items:center;padding:24px;text-align:center}.box{max-width:400px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:20px;padding:28px 22px}a{display:inline-block;margin-top:16px;padding:12px 20px;border-radius:999px;background:#d4af6e;color:#1c1917;font-weight:800;text-decoration:none}</style></head><body><div class="box"><h2 style="margin:0 0 8px;">Undangan Tidak Ditemukan</h2><p style="margin:0;font-size:14px;opacity:.9;">Link <b>${escapeHtml(uSlug)}</b> tidak tersedia atau sudah dihapus oleh pemilik.</p><a href="${escapeHtml(homeUrl)}">Kembali ke Beranda</a></div></body></html>`;
-}
-function renderGuestModeIsolated(uSlug, toGuest) {
-  const found = state.invitations.find((i) => i.slug === uSlug);
-  const themeId = found ? found.themeId : state.draft.themeId;
-  const guestData = (found && found.data)
-    ? Object.assign({}, buildFreshInvitationData(found.data), cloneData(found.data), {
-        pages: Object.assign({}, DEFAULT_PAGES, (found.data && found.data.pages) || {})
-      })
-    : buildFreshInvitationData(null);
-
-  const gFrame = document.getElementById('guestViewIframe');
-  gFrame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups');
-  document.getElementById('guestViewShell').style.display = 'block';
-  if (found && !normalizeInvitationLifecycle(found).canShare) {
-    renderExpiredGuestScreen(uSlug);
-  } else {
-    if (found && found.title) document.title = found.title + ' — Undangan Digital'; gFrame.srcdoc = buildInvitationHTML(themeId, toGuest || 'Bapak/Ibu/Saudara/i', guestData);
-  }
-
-  pullCloudLive(false, { guestOnly: true }).then(() => {
-    const f2 = state.invitations.find((i) => i.slug === uSlug);
-    if (f2) {
-      if (!normalizeInvitationLifecycle(f2).canShare) {
-        renderExpiredGuestScreen(uSlug);
-        return;
-      }
-      if (f2.data) {
-        const hydrated = Object.assign({}, buildFreshInvitationData(f2.data), cloneData(f2.data), {
-          pages: Object.assign({}, DEFAULT_PAGES, (f2.data && f2.data.pages) || {})
-        });
-        gFrame.srcdoc = buildInvitationHTML(f2.themeId, toGuest || 'Bapak/Ibu/Saudara/i', hydrated);
-      }
-    } else if (!found) {
-      renderNotFoundGuestScreen(uSlug);
-    }
-  });
-}
-
-(function init() {
-  try {
-  const params = new URLSearchParams(location.search);
-  const uSlug = params.get('u'); const toGuest = params.get('to');
-  if (uSlug) {
-    renderGuestModeIsolated(uSlug, toGuest);
-    return;
-  }
-  applyRoleVisibility(); populateProfileForm(); populateThemeSelect(); renderThemeCatalog(); renderLivePreview();
-  renderPayments(); renderHomeCategories(); renderHomeCatalog(); renderFooter(); populateFooterForm();
-  updateActiveSlugBadges(); applyPricingEverywhere(); renderCopyPresetsUI(); renderPageVisibilityUI(); renderGuestList(); updateStorageMeter();
-  if (state.promo) {
-    const c = document.getElementById('ap_promoCode'); const d = document.getElementById('ap_promoDiscount');
-    if (c) c.value = state.promo.code || ''; if (d) d.value = state.promo.discount || 0;
-  }
-  updateHomeSummary();
-  pullCloudLive(false);
-  } catch (err) {
-    console.error('Init error:', err);
-  }
-})();
 </script>
-
-<div id="themePickerModal" class="modal-backdrop">
-  <div class="modal-box" style="max-width:780px;padding:16px;overflow-y:auto;">
-    <div class="modal-head" style="margin:-16px -16px 12px;padding:12px 16px;">
-      <span>Pilih Tema Undangan</span>
-      <button type="button" class="btn btn-sm" onclick="closeThemePickerModal()">Tutup</button>
-    </div>
-    <input id="pickerThemeSearch" class="theme-search" type="text" placeholder="Cari nama atau kategori tema..." oninput="renderThemePickerList()">
-    <div class="theme-grid" id="themePickerGrid"></div>
-  </div>
-</div>
-
 </body>
 </html>
