@@ -340,6 +340,12 @@
   <link rel="icon" type="image/png" href="/sid4.png?v=7">
   <link rel="apple-touch-icon" href="/sid4.png?v=7">
   <link id="pwaManifestLink" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22SIMADU%20DIGITAL%20INVITATION%22%2C%22short_name%22%3A%22SIMADU%20Invite%22%2C%22start_url%22%3A%22%2F%3Fv%3D7%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f4c3a%22%2C%22theme_color%22%3A%22%230f4c3a%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22%2Fsid4.png%3Fv%3D7%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fpng%22%7D%2C%7B%22src%22%3A%22%2Fsid4.png%3Fv%3D7%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fpng%22%7D%5D%7D">
+    <meta name="description" content="SIMADU DIGITAL INVITATION &amp; MENS CREATIVE — Platform undangan digital mewah, cepat, dan siap pakai dengan RSVP, musik, amplop digital, &amp; link khusus tamu.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SIMADU DIGITAL INVITATION — Undangan Digital Mewah &amp; Siap Pakai">
+  <meta property="og:description" content="Buat undangan digital lengkap dengan RSVP, musik pilihan, amplop digital, galeri foto, &amp; link khusus nama tamu (?to=Nama).">
+  <meta property="og:image" content="/sid4.png?v=7">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#0f4c3a">
 </head>
 <body>
@@ -1358,7 +1364,7 @@ function saveState() {
     if (activeSess.loggedIn) state.session = activeSess;
     else if (state.session && state.session.loggedIn) writePersistedSession(state.session);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch (e) { toast('Penyimpanan penuh (gunakan URL foto atau kompres ukuran gambar).'); }
+  } catch (e) { toast('Memori browser penuh! Hapus file musik upload atau pakai URL foto agar data aman tersimpan.'); }
   updateStorageMeter();
 }
 
@@ -1759,9 +1765,18 @@ window.addEventListener('message', function(e) {
     return;
   }
   if (e.data.type === 'SIMADU_RSVP' && e.data.payload) {
+    const nowMs = Date.now();
+    if (window.__lastRsvpAt && (nowMs - window.__lastRsvpAt) < 15000) {
+      toast('Mohon tunggu beberapa detik sebelum mengirim ucapan lagi.');
+      return;
+    }
+    window.__lastRsvpAt = nowMs;
     const params = new URLSearchParams(location.search);
     const slug = params.get('u') || state.draft.slug || 'simadu-vip-2026';
-    const rec = Object.assign({ slug, created_at: new Date().toISOString() }, e.data.payload);
+    const cleanName = String(e.data.payload.name || '').trim().slice(0, 80);
+    const cleanMsg = String(e.data.payload.msg || '').trim().slice(0, 500);
+    if (!cleanName || !cleanMsg) return;
+    const rec = Object.assign({ slug, created_at: new Date().toISOString() }, e.data.payload, { name: cleanName, msg: cleanMsg });
     state.rsvps.unshift(rec);
     saveState();
     autoPushRsvpToCloud(rec);
@@ -2382,7 +2397,7 @@ function ensureInvitationLifecycleOnPublish(rec, existing) {
 }
 function renderExpiredGuestScreen(uSlug) {
   const gFrame = document.getElementById('guestViewIframe');
-  document.getElementById('guestViewShell').style.display = 'block';
+  document.getElementById('guestViewShell').style.display = 'block'; if (found && found.title) document.title = found.title + ' — Undangan Digital';
   const waNum = (typeof WA_ADMIN !== 'undefined' && WA_ADMIN) ? WA_ADMIN : '6285624736602';
   const waUrl = `https://wa.me/${waNum}?text=${encodeURIComponent(`Halo Admin, mohon aktifkan/perpanjang link undangan: ${uSlug}`)}`;
   gFrame.srcdoc = `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Link Tidak Aktif</title><style>body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:#0f4c3a;color:#fff;min-height:100vh;display:grid;place-items:center;padding:24px;text-align:center}.box{max-width:400px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:20px;padding:28px 22px}a{display:inline-block;margin-top:16px;padding:12px 20px;border-radius:999px;background:#d4af6e;color:#1c1917;font-weight:800;text-decoration:none}</style></head><body><div class="box"><h2 style="margin:0 0 8px;">Masa Aktif Undangan Berakhir</h2><p style="margin:0;font-size:14px;opacity:.9;">Link <b>${escapeHtml(uSlug)}</b> sudah melewati batas trial 24 jam atau masa aktif VIP. Hubungi admin untuk aktivasi ${getVipDays()} hari.</p><a href="${waUrl}" target="_blank" rel="noopener">Aktivasi via WA Admin</a></div></body></html>`;
@@ -2725,7 +2740,7 @@ async function pullCloudLive(showToast, opts) {
     saveState();
     if (opts && opts.guestOnly) {
       setCloudBadge('Cloud: Aktif ✓', '');
-      return;
+      return { invitations: state.invitations };
     }
     applyRoleVisibility();
     applyPricingEverywhere();
@@ -3045,6 +3060,12 @@ function renderThemePickerList() {
   `).join('') || '<div class="hint">Tema tidak ditemukan.</div>';
 }
 
+function renderNotFoundGuestScreen(uSlug) {
+  const gFrame = document.getElementById('guestViewIframe');
+  document.getElementById('guestViewShell').style.display = 'block';
+  const homeUrl = location.href.split('?')[0];
+  gFrame.srcdoc = `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Undangan Tidak Ditemukan</title><style>body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:#0f4c3a;color:#fff;min-height:100vh;display:grid;place-items:center;padding:24px;text-align:center}.box{max-width:400px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:20px;padding:28px 22px}a{display:inline-block;margin-top:16px;padding:12px 20px;border-radius:999px;background:#d4af6e;color:#1c1917;font-weight:800;text-decoration:none}</style></head><body><div class="box"><h2 style="margin:0 0 8px;">Undangan Tidak Ditemukan</h2><p style="margin:0;font-size:14px;opacity:.9;">Link <b>${escapeHtml(uSlug)}</b> tidak tersedia atau sudah dihapus oleh pemilik.</p><a href="${escapeHtml(homeUrl)}">Kembali ke Beranda</a></div></body></html>`;
+}
 function renderGuestModeIsolated(uSlug, toGuest) {
   const found = state.invitations.find((i) => i.slug === uSlug);
   const themeId = found ? found.themeId : state.draft.themeId;
@@ -3076,6 +3097,8 @@ function renderGuestModeIsolated(uSlug, toGuest) {
         });
         gFrame.srcdoc = buildInvitationHTML(f2.themeId, toGuest || 'Bapak/Ibu/Saudara/i', hydrated);
       }
+    } else if (!found) {
+      renderNotFoundGuestScreen(uSlug);
     }
   });
 }
