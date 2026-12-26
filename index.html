@@ -165,10 +165,10 @@
     .theme-price { font-size: 11px; font-weight: 700; color: var(--primary-dark); background: var(--primary-light); display: inline-block; padding: 2px 8px; border-radius: 999px; width: fit-content; }
     .theme-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: auto; }
 
-    .preview-shell { border: 2px solid #cbd5e1; border-radius: 20px; overflow: hidden; background: #0f172a; margin: 0 auto; transition: width .2s ease; }
+    .preview-shell { border: 2px solid #cbd5e1; border-radius: 20px; overflow: hidden; background: #0f172a; margin: 0 auto; transition: width .2s ease, max-width .2s ease; }
     .preview-shell.mobile { width: 100%; max-width: 390px; }
-    .preview-shell.desktop { width: 100%; max-width: 100%; }
-    .preview-iframe { width: 100%; height: 640px; border: none; background: #fff; display: block; }
+    .preview-shell.desktop { width: 100%; max-width: 920px; }
+    .preview-iframe { width: 100%; height: min(72vh, 660px); min-height: 460px; border: none; background: #fff; display: block; }
 
     .inv-item { border: 1px solid #e2e8f0; border-radius: 14px; padding: 12px; margin-bottom: 10px; background: #fff; }
     .inv-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
@@ -220,9 +220,9 @@
 
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.72); z-index: 90; display: none; align-items: center; justify-content: center; padding: 12px; }
     .modal-backdrop.open { display: flex; }
-    .modal-box { width: 100%; max-width: 440px; max-height: 92vh; background: #fff; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; }
+    .modal-box { width: 100%; max-width: 920px; max-height: 90vh; background: #fff; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; }
     .modal-head { padding: 10px 14px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 13px; }
-    .modal-box iframe { width: 100%; height: 78vh; border: none; }
+    .modal-box iframe { width: 100%; height: min(78vh, 700px); min-height: 480px; border: none; }
 
     /* Mode Tamu (?u=&to=) Fullscreen */
     #guestViewShell { display: none; position: fixed; inset: 0; z-index: 200; background: #fff; }
@@ -1943,8 +1943,31 @@ function buildInvitationHTML(themeId, guestOverride, profileOverride) {
   const heroTitle = cfg.dual ? `${p.groomShort} & ${p.brideShort}` : p.groomShort;
 
   if (theme.customHtml) {
-    const map = Object.assign({}, p, { eventDateFormatted, guestName, heroTitle });
-    return theme.customHtml.replace(/\{\{(\w+)\}\}/g, (_, k) => map[k] !== undefined ? escapeHtml(map[k]) : '');
+    const safeP = mergeProfileSafe(p);
+    const safeCfg = CATEGORY_LABELS[safeP.category] || CATEGORY_LABELS['Pernikahan'];
+    const safeHero = safeCfg.dual ? `${safeP.groomShort || 'Mempelai 1'} & ${safeP.brideShort || 'Mempelai 2'}` : (safeP.groomShort || 'Acara');
+    const safeDate = formatDateID(safeP.eventDate);
+    const map = Object.assign({}, safeP, { eventDateFormatted: safeDate, guestName, heroTitle: safeHero });
+    let out = theme.customHtml.replace(/\{\{\w+\}\}/g, (_, k) => (map[k] !== undefined && map[k] !== null) ? escapeHtml(map[k]) : '');
+    const bridgePayload = JSON.stringify({
+      heroTitle: safeHero,
+      groomShort: safeP.groomShort || '',
+      brideShort: safeP.brideShort || '',
+      groomFull: safeP.groomFull || '',
+      brideFull: safeP.brideFull || '',
+      eventDateFormatted: safeDate,
+      venueName: safeP.venueName || '',
+      venueAddress: safeP.venueAddress || '',
+      greeting: safeP.greeting || '',
+      closing: safeP.closing || '',
+      guestName: guestName,
+      coverPhoto: safeP.coverPhoto || '',
+      gallery: (safeP.gallery || []).filter(Boolean)
+    }).replace(/<\/script>/gi, '<\\/script>');
+    const bridgeScript = '<script id="simadu-theme-bridge">(function(){var d=' + bridgePayload + ';window.__SIMADU_DATA__=d;try{document.querySelectorAll("[data-simadu]").forEach(function(el){var k=el.getAttribute("data-simadu");if(d[k]){if(el.tagName==="IMG")el.src=d[k];else el.textContent=d[k];}});}catch(e){}window.addEventListener("message",function(ev){if(ev.data&&ev.data.type==="SIMADU_RSVP"){try{parent.postMessage(ev.data,"*");}catch(e){}}});})();<\/script>';
+    if (/<\/body>/i.test(out)) out = out.replace(/<\/body>/i, bridgeScript + '</body>');
+    else out += bridgeScript;
+    return out;
   }
 
   const coverBlock = p.coverPhoto
@@ -2299,7 +2322,26 @@ function editInvitation(slug) {
   switchTab('builder');
   toast('Memuat data khusus undangan: /?u=' + i.slug);
 }
-function previewBySlug(slug) { const i = state.invitations.find(x => x.slug === slug); if (!i) return; document.getElementById('modalPreviewIframe').srcdoc = buildInvitationHTML(i.themeId, state.draft.guestName || 'Tamu Undangan', i.data || null); document.getElementById('previewModal').classList.add('open'); }
+function mergeProfileSafe(override) {
+  const base = Object.assign({}, DEFAULT_PROFILE, state.profile || {});
+  if (!override || typeof override !== 'object') return base;
+  const merged = Object.assign({}, base);
+  Object.keys(override).forEach(k => {
+    const v = override[k];
+    if (v !== undefined && v !== null && v !== '') merged[k] = v;
+  });
+  if (!Array.isArray(merged.gallery) || merged.gallery.length !== 12) {
+    merged.gallery = Array(12).fill('').map((x, idx) => (override.gallery && override.gallery[idx]) || (base.gallery && base.gallery[idx]) || '');
+  }
+  return merged;
+}
+function previewBySlug(slug) {
+  const i = state.invitations.find(x => x.slug === slug);
+  if (!i) return;
+  const merged = mergeProfileSafe(i.data);
+  document.getElementById('modalPreviewIframe').srcdoc = buildInvitationHTML(i.themeId || state.draft.themeId, state.draft.guestName || 'Tamu Undangan', merged);
+  document.getElementById('previewModal').classList.add('open');
+}
 function deleteInvitation(slug) { if (!confirm('Hapus ' + slug + '?')) return; state.invitations = state.invitations.filter(i => i.slug !== slug); saveState(); renderMyInvitations(); updateHomeSummary(); }
 
 function createPaymentOrder(pkg, amount) {
@@ -3391,7 +3433,7 @@ function updateHomeSummary() {
   if (uSlug) {
     const found = state.invitations.find(i => i.slug === uSlug);
     const themeId = found ? found.themeId : state.draft.themeId;
-    const guestData = (found && found.data) ? found.data : null;
+    const guestData = (found && found.data) ? mergeProfileSafe(found.data) : mergeProfileSafe(null);
     const gFrame = document.getElementById('guestViewIframe');
     gFrame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups');
     document.getElementById('guestViewShell').style.display = 'block';
