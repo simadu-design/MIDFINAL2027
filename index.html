@@ -1489,6 +1489,7 @@ function buildBridgePayload(p, guestName) {
     bank2Name: p.bank2Name || '',
     bank2Number: p.bank2Number || '',
     bank2Holder: p.bank2Holder || '',
+    extraBanks: Array.isArray(p.extraBanks) ? p.extraBanks : [],
     giftAddress: p.giftAddress || '',
     guestName: guestName || 'Bapak/Ibu/Saudara/i',
     coverPhoto: p.coverPhoto || '',
@@ -1701,7 +1702,7 @@ function buildInvitationHTML(themeId, guestOverride, profileOverride) {
     }
     tick(); setInterval(tick, 1000);
     function openInvite(){ document.getElementById('cover').classList.add('closed'); document.getElementById('content').classList.add('open'); window.scrollTo({top:0,behavior:'smooth'}); }
-    function copyRek(num){ if(navigator.clipboard){ navigator.clipboard.writeText(num); alert('Nomor rekening disalin: ' + num); } }
+    function copyRek(num){ function done(){ var t=document.getElementById('invCopyToast'); if(!t){ t=document.createElement('div'); t.id='invCopyToast'; t.style.cssText='position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:999px;font-size:12px;font-weight:700;z-index:9999;box-shadow:0 8px 20px rgba(0,0,0,.25);'; document.body.appendChild(t); } t.textContent='Nomor rekening disalin: '+num; t.style.display='block'; clearTimeout(window.__ct); window.__ct=setTimeout(function(){ t.style.display='none'; },2200); } if(navigator.clipboard){ navigator.clipboard.writeText(num).then(done).catch(done); } else { done(); } }
     var playing=false, ytId='${ytId}';
     function toggleAudio(){
       var b=document.getElementById('musicToggle');
@@ -2221,7 +2222,7 @@ function removeExtraBank(idx) { state.profile.extraBanks.splice(idx, 1); savePro
 
 function handleMusicUpload(event) {
   const file = event.target.files?.[0]; if (!file) return;
-  if (file.size > 3.5 * 1024 * 1024) toast('Ukuran file musik maksimal ~3.5MB agar tersimpan ringan di browser.');
+  if (file.size > 3.5 * 1024 * 1024) { event.target.value = ''; return toast('File terlalu besar! Maksimal 3.5MB agar penyimpanan browser tidak penuh.'); }
   const reader = new FileReader();
   reader.onload = function(e) {
     state.profile.musicFileData = e.target.result || ''; state.profile.musicFileName = file.name;
@@ -2335,6 +2336,74 @@ function downloadInvitationHTML() {
   a.download = (state.draft.slug || 'undangan-simadu') + '.html';
   a.click(); URL.revokeObjectURL(a.href); toast('File HTML undangan diunduh!');
 }
+
+const LINK_TRIAL_MS = 24 * 60 * 60 * 1000;
+function getVipDays() {
+  const d = Number(state.pricing?.vipDays || 90);
+  return (isFinite(d) && d > 0) ? d : 90;
+}
+function normalizeInvitationLifecycle(inv, now = Date.now()) {
+  const createdAt = Number(inv?.createdAt || now);
+  const trialExpiresAt = Number(inv?.trialExpiresAt || (createdAt + LINK_TRIAL_MS));
+  const vipExpiresAt = Number(inv?.vipExpiresAt || 0);
+  const isVipActive = Boolean(inv?.active && vipExpiresAt > now);
+  const isTrialActive = !isVipActive && now < trialExpiresAt;
+
+  let stateCode = 'expired';
+  let label = 'Kedaluwarsa';
+  let badgeClass = 'badge-danger';
+  let expiresAt = vipExpiresAt || trialExpiresAt;
+
+  if (isVipActive) {
+    stateCode = 'vip';
+    const daysLeft = Math.max(1, Math.ceil((vipExpiresAt - now) / 86400000));
+    label = `VIP Aktif (${daysLeft} hr)`;
+    badgeClass = '';
+  } else if (isTrialActive) {
+    stateCode = 'trial';
+    const hoursLeft = Math.max(1, Math.ceil((trialExpiresAt - now) / 3600000));
+    label = `Trial 24 Jam (Sisa ${hoursLeft} jam)`;
+    badgeClass = 'badge-warn';
+  }
+  return { stateCode, canShare: isVipActive || isTrialActive, isVipActive, isTrialActive, createdAt, trialExpiresAt, vipExpiresAt, expiresAt, label, badgeClass };
+}
+function ensureInvitationLifecycleOnPublish(rec, existing) {
+  const now = Date.now();
+  const prevCreated = Number(existing?.createdAt || now);
+  const prevTrialExp = Number(existing?.trialExpiresAt || (prevCreated + LINK_TRIAL_MS));
+  const prevVipExp = Number(existing?.vipExpiresAt || 0);
+  const isVipActive = Boolean(existing?.active && prevVipExp > now);
+  return Object.assign({}, existing || {}, rec, {
+    createdAt: prevCreated,
+    trialExpiresAt: prevTrialExp,
+    vipExpiresAt: prevVipExp,
+    active: isVipActive
+  });
+}
+function renderExpiredGuestScreen(uSlug) {
+  const gFrame = document.getElementById('guestViewIframe');
+  document.getElementById('guestViewShell').style.display = 'block';
+  const waNum = (typeof WA_ADMIN !== 'undefined' && WA_ADMIN) ? WA_ADMIN : '6285624736602';
+  const waUrl = `https://wa.me/${waNum}?text=${encodeURIComponent(`Halo Admin, mohon aktifkan/perpanjang link undangan: ${uSlug}`)}`;
+  gFrame.srcdoc = `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Link Tidak Aktif</title><style>body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:#0f4c3a;color:#fff;min-height:100vh;display:grid;place-items:center;padding:24px;text-align:center}.box{max-width:400px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:20px;padding:28px 22px}a{display:inline-block;margin-top:16px;padding:12px 20px;border-radius:999px;background:#d4af6e;color:#1c1917;font-weight:800;text-decoration:none}</style></head><body><div class="box"><h2 style="margin:0 0 8px;">Masa Aktif Undangan Berakhir</h2><p style="margin:0;font-size:14px;opacity:.9;">Link <b>${escapeHtml(uSlug)}</b> sudah melewati batas trial 24 jam atau masa aktif VIP. Hubungi admin untuk aktivasi ${getVipDays()} hari.</p><a href="${waUrl}" target="_blank" rel="noopener">Aktivasi via WA Admin</a></div></body></html>`;
+}
+function activateSlugForOrder(slug) {
+  const item = state.invitations.find(i => i.slug === slug);
+  if (item) {
+    const now = Date.now();
+    const vipDays = getVipDays();
+    const baseTime = (item.vipExpiresAt && item.vipExpiresAt > now) ? item.vipExpiresAt : now;
+    item.active = true;
+    item.vipExpiresAt = baseTime + (vipDays * 86400000);
+    item.activatedAt = now;
+    autoPushInvitationToCloud(item);
+    saveState();
+    renderMyInvitations();
+    refreshAdminAll();
+    toast(`Link ${slug} diaktifkan (+${vipDays} hari)!`);
+  }
+}
+
 function publishInvitation() {
   saveDraftMeta();
   const slug = state.draft.slug || ('undangan-' + Date.now());
@@ -2344,8 +2413,9 @@ function publishInvitation() {
   readProfileForm();
   const rec = { slug, title: cfg.dual ? `${state.profile.groomShort} & ${state.profile.brideShort}` : state.profile.groomShort, category: state.profile.category, themeId, themeName: theme ? theme.name : themeId, eventDate: state.profile.eventDate, data: cloneData(state.profile) };
   const idx = state.invitations.findIndex(i => i.slug === slug);
-  if (idx >= 0) state.invitations[idx] = Object.assign({}, state.invitations[idx], rec); else state.invitations.unshift(rec);
-  saveState(); updateHomeSummary(); autoPushInvitationToCloud(rec); toast('Undangan diterbitkan & disinkronkan ke Supabase!');
+  const finalRec = ensureInvitationLifecycleOnPublish(rec, idx >= 0 ? state.invitations[idx] : null);
+  if (idx >= 0) state.invitations[idx] = finalRec; else state.invitations.unshift(finalRec);
+  saveState(); updateHomeSummary(); autoPushInvitationToCloud(finalRec); toast('Undangan diterbitkan (Trial 24 Jam) & disinkronkan ke Supabase!');
 }
 function renderMyInvitations() {
   const box = document.getElementById('myInvList'); const st = getLicenseStatus();
@@ -2361,14 +2431,14 @@ function renderMyInvitations() {
     : state.invitations;
   if (!visibleInvs.length) { box.innerHTML = `<div class="card"><div class="hint" style="text-align:center;">Belum ada undangan tersimpan. Silakan klik <b>Simpan & Terbitkan</b> di tab Buat Undangan.</div></div>`; return; }
   box.innerHTML = visibleInvs.map(inv => {
-    const invActive = isVipActive || !!inv.active;
+    const lc = normalizeInvitationLifecycle(inv);
     return `<div class="inv-item">
-      <div class="inv-head"><div><div style="font-weight:800;font-size:14px;">${escapeHtml(inv.title)}</div><div class="hint">${escapeHtml(inv.category)} • Tema: ${escapeHtml(inv.themeName)} • /?u=${escapeHtml(inv.slug)}</div></div><span class="badge ${invActive ? '' : (st.expired ? 'badge-danger' : 'badge-warn')}">${invActive ? 'Aktif' : (st.expired ? 'Terkunci' : 'Trial 24 Jam')}</span></div>
+      <div class="inv-head"><div><div style="font-weight:800;font-size:14px;">${escapeHtml(inv.title)}</div><div class="hint">${escapeHtml(inv.category)} • Tema: ${escapeHtml(inv.themeName)} • /?u=${escapeHtml(inv.slug)}</div></div><span class="badge ${lc.badgeClass}">${lc.label}</span></div>
       <div class="pill-row">
         <button class="btn btn-primary btn-sm" onclick="editInvitation('${escapeHtml(inv.slug)}')">Edit &amp; Tema</button>
         <button class="btn btn-soft btn-sm" onclick="previewBySlug('${escapeHtml(inv.slug)}')">Preview</button>
-        ${st.canShare ? `<button class="btn btn-sm" onclick="copyShareLink('${escapeHtml(inv.slug)}')">Salin Link</button><button class="btn btn-sm" onclick="shareWhatsAppGuest('${escapeHtml(inv.slug)}')">Kirim WA</button>` : ''}
-        ${!invActive ? `<button class="btn btn-warn btn-sm" onclick="openActivationModal('${escapeHtml(inv.slug)}')">Aktivasi</button>` : ''}
+        ${lc.canShare ? `<button class="btn btn-sm" onclick="copyShareLink('${escapeHtml(inv.slug)}')">Salin Link</button><button class="btn btn-sm" onclick="shareWhatsAppGuest('${escapeHtml(inv.slug)}')">Kirim WA</button>` : ''}
+        ${!lc.isVipActive ? `<button class="btn btn-warn btn-sm" onclick="openActivationModal('${escapeHtml(inv.slug)}')">${lc.canShare ? 'Aktivasi VIP' : 'Perpanjang VIP'}</button>` : ''}
         <button class="btn btn-danger btn-sm" onclick="deleteInvitation('${escapeHtml(inv.slug)}')">Hapus</button>
       </div>
     </div>`;
@@ -2513,9 +2583,21 @@ function refreshAdminAll() {
 function approvePayment(id) {
   const item = state.payments.find(p => p.id === id); if (!item) return;
   item.status = 'Aktif';
-  if (item.pkg.includes('VIP')) { state.license.plan = 'VIP 90 Hari (Aktif)'; state.license.active = true; state.license.vipExpiresAt = Date.now() + VIP_MS; }
+  const now = Date.now();
+  const vipDays = getVipDays();
+  const addMs = vipDays * 86400000;
+  if (item.pkg && item.pkg.includes('VIP')) { const licBase = (state.license.vipExpiresAt && state.license.vipExpiresAt > now) ? state.license.vipExpiresAt : now; state.license.plan = `VIP ${vipDays} Hari (Aktif)`; state.license.active = true; state.license.vipExpiresAt = licBase + addMs; }
   else state.license.slotLimit += 1;
-  saveState(); refreshAdminAll(); renderPayments(); updateHomeSummary(); toast('Pembayaran ' + id + ' di-ACC!');
+  const targetSlug = item.slug || (state.invitations[0] && state.invitations[0].slug);
+  const invTarget = targetSlug ? state.invitations.find(i => i.slug === targetSlug) : null;
+  if (invTarget) {
+    const baseTime = (invTarget.vipExpiresAt && invTarget.vipExpiresAt > now) ? invTarget.vipExpiresAt : now;
+    invTarget.active = true;
+    invTarget.vipExpiresAt = baseTime + addMs;
+    invTarget.activatedAt = now;
+    autoPushInvitationToCloud(invTarget);
+  }
+  saveState(); refreshAdminAll(); renderPayments(); updateHomeSummary(); toast('Pembayaran ' + id + ' di-ACC' + (invTarget ? ` — link ${invTarget.slug} aktif +${vipDays} hari!` : '!'));
 }
 function manualActivate(plan, addSlot) { if (plan) state.license.plan = plan; if (addSlot) state.license.slotLimit += addSlot; saveState(); refreshAdminAll(); updateHomeSummary(); toast('Status aktivasi diperbarui!'); }
 function updateAdminPin() {
@@ -2717,7 +2799,7 @@ async function autoPushInvitationToCloud(rec) {
       slug: rec.slug, owner_phone: (rec.data?.ownerPhone || state.profile?.ownerPhone || '').trim(),
       title: rec.title || '', category: rec.category || 'Pernikahan',
       theme_id: rec.themeId || 'royal-ivory-gold', theme_name: rec.themeName || '',
-      event_date: rec.eventDate || '', active: !!rec.active, data: sanitizeDataForCloud(rec.data || {}), updated_at: nowIso
+      event_date: rec.eventDate || '', active: !!rec.active, trial_expires_at: rec.trialExpiresAt || null, vip_expires_at: rec.vipExpiresAt || null, data: sanitizeDataForCloud(rec.data || {}), updated_at: nowIso
     }], upsertHdr);
     setCloudBadge('Cloud: Tersimpan ✓', '');
   } catch (err) {
@@ -2975,15 +3057,25 @@ function renderGuestModeIsolated(uSlug, toGuest) {
   const gFrame = document.getElementById('guestViewIframe');
   gFrame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups');
   document.getElementById('guestViewShell').style.display = 'block';
-  gFrame.srcdoc = buildInvitationHTML(themeId, toGuest || 'Bapak/Ibu/Saudara/i', guestData);
+  if (found && !normalizeInvitationLifecycle(found).canShare) {
+    renderExpiredGuestScreen(uSlug);
+  } else {
+    gFrame.srcdoc = buildInvitationHTML(themeId, toGuest || 'Bapak/Ibu/Saudara/i', guestData);
+  }
 
   pullCloudLive(false, { guestOnly: true }).then(() => {
     const f2 = state.invitations.find((i) => i.slug === uSlug);
-    if (f2 && f2.data) {
-      const hydrated = Object.assign({}, buildFreshInvitationData(f2.data), cloneData(f2.data), {
-        pages: Object.assign({}, DEFAULT_PAGES, (f2.data && f2.data.pages) || {})
-      });
-      gFrame.srcdoc = buildInvitationHTML(f2.themeId, toGuest || 'Bapak/Ibu/Saudara/i', hydrated);
+    if (f2) {
+      if (!normalizeInvitationLifecycle(f2).canShare) {
+        renderExpiredGuestScreen(uSlug);
+        return;
+      }
+      if (f2.data) {
+        const hydrated = Object.assign({}, buildFreshInvitationData(f2.data), cloneData(f2.data), {
+          pages: Object.assign({}, DEFAULT_PAGES, (f2.data && f2.data.pages) || {})
+        });
+        gFrame.srcdoc = buildInvitationHTML(f2.themeId, toGuest || 'Bapak/Ibu/Saudara/i', hydrated);
+      }
     }
   });
 }
