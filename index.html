@@ -224,7 +224,6 @@
     .modal-head { padding: 10px 14px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 13px; }
     .modal-box iframe { width: 100%; height: min(78vh, 700px); min-height: 480px; border: none; }
 
-    /* Mode Tamu (?u=&to=) Fullscreen */
     #guestViewShell { display: none; position: fixed; inset: 0; z-index: 200; background: #fff; }
     #guestViewShell iframe { width: 100%; height: 100%; border: none; display: block; }
 
@@ -423,7 +422,7 @@
     </div>
   </section>
 
-  <!-- TAB 2: PROFIL (DATA LENGKAP + LABEL DINAMIS 12 KATEGORI) -->
+  <!-- TAB 2: PROFIL -->
   <section id="tab-profile" class="tab-pane">
     <div class="card card-soft">
       <h2 class="card-title">Panel Data Undangan Konsumen</h2>
@@ -445,7 +444,6 @@
         <button class="sub-tab" onclick="switchProfileSub('halaman', this)">Halaman</button>
       </div>
 
-      <!-- SUB 1: AKUN -->
       <div id="prof-akun" class="prof-sub">
         <div class="grid-2">
           <div class="field"><label>Nama Lengkap Konsumen</label><input id="p_ownerName" type="text" oninput="saveProfileAuto()"></div>
@@ -472,7 +470,6 @@
         </div>
       </div>
 
-      <!-- SUB 2: DATA & ACARA (DINAMIS 12 KATEGORI) -->
       <div id="prof-acara" class="prof-sub" style="display:none;">
         <div class="field">
           <label>Kategori Acara (12 Kategori)</label>
@@ -542,7 +539,6 @@
         <div class="field"><label>Ucapan Penutup</label><textarea id="p_closing" oninput="saveProfileAuto()"></textarea></div>
       </div>
 
-      <!-- SUB 3: FOTO (12 SLOT GALERI) & MUSIK -->
       <div id="prof-media" class="prof-sub" style="display:none;">
         <div class="info-box" style="margin-bottom:12px;background:#fdfaf2;border-color:#e6dcc8;">
           <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:700;color:#0f4c3a;">
@@ -606,7 +602,6 @@
         </div>
       </div>
 
-      <!-- SUB 4: CERITA CINTA & TURUT MENGUNDANG -->
       <div id="prof-cerita" class="prof-sub" style="display:none;">
         <div class="info-box"><b>Perjalanan Cerita / Rundown Acara</b> — Opsional, tampil otomatis bila diisi.</div>
         <div class="info-box" style="margin-bottom:10px;">
@@ -639,7 +634,6 @@
         </div>
       </div>
 
-      <!-- SUB 5: AMPLOP DIGITAL -->
       <div id="prof-amplop" class="prof-sub" style="display:none;">
         <div class="grid-2">
           <div class="field"><label>Bank / E-Wallet 1</label><input id="p_bank1Name" type="text" oninput="saveProfileAuto()"></div>
@@ -658,7 +652,6 @@
         <div class="field"><label>Alamat Kirim Kado Fisik (Opsional)</label><textarea id="p_giftAddress" placeholder="Nama penerima, No HP, Alamat lengkap..." oninput="saveProfileAuto()"></textarea></div>
       </div>
 
-      <!-- SUB 6: KONTROL TAMPILAN HALAMAN -->
       <div id="prof-halaman" class="prof-sub" style="display:none;">
         <div class="info-box" style="background:#f0fdf4;border-color:#bbf7d0;">
           <b>Pilih Halaman / Bagian yang Ditampilkan</b>
@@ -715,6 +708,8 @@
           <button class="btn btn-soft btn-block" onclick="switchTab('home')">Ganti dari Katalog Beranda</button>
         </div>
       </div>
+      <input id="themeSearchInput" class="theme-search" type="text" placeholder="Cari tema di builder..." oninput="renderThemeCatalog()">
+      <div class="theme-grid" id="themeCatalogGrid"></div>
     </div>
 
     <div class="card">
@@ -723,7 +718,10 @@
           <span class="step-badge">2</span>
           <div style="font-weight:800;font-size:14px;color:#064e3b;">Live Preview Undangan</div>
         </div>
-        <button class="btn btn-soft btn-sm" onclick="switchTab('profile')">Edit Data di Profil</button>
+        <div class="pill-row">
+          <button class="btn btn-sm" onclick="syncFromProfileNow()">Sinkron Profil</button>
+          <button class="btn btn-soft btn-sm" onclick="switchTab('profile')">Edit Data di Profil</button>
+        </div>
       </div>
       <div id="previewShell" class="preview-shell mobile">
         <iframe id="previewIframe" class="preview-iframe" title="Preview Undangan"></iframe>
@@ -742,7 +740,6 @@
         <span class="badge" id="myInvLicenseBadge">Trial 24 Jam</span>
       </div>
     </div>
-
 
     <div id="myInvList"></div>
 
@@ -797,7 +794,7 @@
     </div>
   </section>
 
-  <!-- TAB 6: MASTER ADMIN (9 SUB-MENU) -->
+  <!-- TAB 6: MASTER ADMIN -->
   <section id="tab-admin" class="tab-pane">
     <div class="card card-soft" id="adminLockCard">
       <h2 class="card-title">Master Admin</h2>
@@ -830,7 +827,6 @@
           <button class="admin-pill" onclick="switchAdminSub('footer', this)">Footer</button>
         </div>
 
-        <!-- 1. DASHBOARD -->
         <div id="adm-sub-dashboard" class="adm-sub">
           <div class="grid-4" style="margin-bottom:12px;">
             <div class="stat-card"><div class="stat-val" id="admStatInv">0</div><div class="stat-lbl">Total Undangan</div></div>
@@ -841,7 +837,6 @@
           <div class="info-box">Ringkasan lokal tersimpan otomatis di browser perangkat ini dan siap disinkronkan ke Cloud Supabase.</div>
         </div>
 
-        <!-- 2. IMPORT HTML -->
         <div id="adm-sub-import" class="adm-sub" style="display:none;">
           <h3 class="card-title">Import Tema HTML Kustom</h3>
           <p class="card-desc">Placeholder otomatis: <code>{{groomShort}}</code>, <code>{{brideShort}}</code>, <code>{{eventDateFormatted}}</code>, <code>{{venueName}}</code>, <code>{{venueAddress}}</code>, <code>{{greeting}}</code>, <code>{{guestName}}</code>, <code>{{coverPhoto}}</code>.</p>
@@ -849,18 +844,9 @@
             <div class="field"><label>Nama Tema Baru</label><input id="adm_themeName" type="text" placeholder="Contoh: Sage Botanical VIP"></div>
             <div class="field"><label>Kategori</label>
               <select id="adm_themeCat">
-                <option>Pernikahan</option>
-                <option>Khitanan</option>
-                <option>Ulang Tahun</option>
-                <option>Syukuran / Aqiqah</option>
-                <option>Lamaran / Tunangan</option>
-                <option>Siraman / Pengajian</option>
-                <option>Wisuda / Kelulusan</option>
-                <option>Reuni / Gathering</option>
-                <option>Tasyakuran Rumah / Kantor</option>
-                <option>Seminar / Workshop</option>
-                <option>Perayaan Hari Besar</option>
-                <option>Acara Komunitas / Lainnya</option>
+                <option>Pernikahan</option><option>Khitanan</option><option>Ulang Tahun</option><option>Syukuran / Aqiqah</option>
+                <option>Lamaran / Tunangan</option><option>Siraman / Pengajian</option><option>Wisuda / Kelulusan</option><option>Reuni / Gathering</option>
+                <option>Tasyakuran Rumah / Kantor</option><option>Seminar / Workshop</option><option>Perayaan Hari Besar</option><option>Acara Komunitas / Lainnya</option>
               </select>
             </div>
           </div>
@@ -886,7 +872,6 @@
           </div>
         </div>
 
-        <!-- 3. KATALOG TEMA -->
         <div id="adm-sub-katalog" class="adm-sub" style="display:none;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
             <div>
@@ -899,7 +884,6 @@
           <div class="adm-theme-grid" id="admThemeGrid"></div>
         </div>
 
-        <!-- 4. PEMBAYARAN & LINK -->
         <div id="adm-sub-bayar" class="adm-sub" style="display:none;">
           <h3 class="card-title">Konfirmasi Pembayaran &amp; Slot Link</h3>
           <div class="table-wrap">
@@ -910,7 +894,6 @@
           </div>
         </div>
 
-        <!-- 5. CLOUD SUPABASE -->
         <div id="adm-sub-supabase" class="adm-sub" style="display:none;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
             <div>
@@ -931,7 +914,6 @@
           <div class="info-box" id="sbStatusBox">Status: Menunggu pengecekan koneksi Supabase.</div>
         </div>
 
-        <!-- 6. RSVP TAMU -->
         <div id="adm-sub-rsvp" class="adm-sub" style="display:none;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
             <h3 class="card-title" style="margin:0;">Data RSVP &amp; Moderasi Ucapan</h3>
@@ -945,7 +927,6 @@
           </div>
         </div>
 
-        <!-- 7. KEAMANAN PIN -->
         <div id="adm-sub-pin" class="adm-sub" style="display:none;">
           <h3 class="card-title">Keamanan PIN Admin</h3>
           <div class="grid-2">
@@ -955,7 +936,6 @@
           <button class="btn btn-primary" onclick="updateAdminPin()">Simpan PIN Baru</button>
         </div>
 
-        <!-- 8. AKTIVASI -->
         <div id="adm-sub-aktivasi" class="adm-sub" style="display:none;">
           <h3 class="card-title">Aktivasi Manual Paket / Slot</h3>
           <div class="info-box">Status saat ini: <b id="admLicenseInfo">Trial 24 Jam</b> • Slot Link: <b id="admSlotInfo">1</b></div>
@@ -966,7 +946,6 @@
           </div>
         </div>
 
-        <!-- 9. KONSUMEN -->
         <div id="adm-sub-konsumen" class="adm-sub" style="display:none;">
           <h3 class="card-title">Data Konsumen Terdaftar</h3>
           <div class="table-wrap">
@@ -977,7 +956,6 @@
           </div>
         </div>
 
-        <!-- 9b. PAKET & HARGA (DINAMIS) -->
         <div id="adm-sub-paket" class="adm-sub" style="display:none;">
           <h3 class="card-title">Pengaturan Paket &amp; Harga Aktivasi (1 Link)</h3>
           <p class="card-desc">Setiap perubahan harga atau durasi di sini otomatis mengubah <b>Perbandingan Paket di Beranda</b>, <b>Katalog Tema</b>, <b>Pembayaran</b>, <b>Modal Aktivasi</b>, dan <b>pesan WhatsApp</b>.</p>
@@ -1011,7 +989,6 @@
           <button type="button" class="btn btn-soft btn-sm" onclick="savePromoConfig()">Simpan Kode Promo</button>
         </div>
 
-        <!-- 10. FOOTER -->
         <div id="adm-sub-footer" class="adm-sub" style="display:none;">
           <h3 class="card-title">Pengaturan Footer (Bisa Diubah Kapan Saja)</h3>
           <p class="card-desc">Semua teks, nomor WA, sosial media, email, kontak cetak fisik, dan info legal pada footer otomatis dapat diklik oleh pengunjung.</p>
@@ -1042,7 +1019,6 @@
             <button class="btn btn-soft" onclick="resetFooterConfig()">Reset Default</button>
           </div>
         </div>
-
       </div>
     </div>
   </section>
@@ -1124,7 +1100,7 @@
     </div>
     <div class="field">
       <label>Nama Pengirim / Bukti Transfer (Opsional)</label>
-      <input id="myInvConfirmSender" type="text" placeholder="Contoh: Transfer BCA a.n. Budi (Rp 69.900)">
+      <input id="myInvConfirmSender" type="text" placeholder="Contoh: Transfer BCA a.n. Budi (Rp 69.000)">
     </div>
     <div class="pill-row">
       <button type="button" class="btn btn-primary btn-block" onclick="requestActivationWA('VIP ' + getPricing().vipDays + ' Hari', getPricing().vipPrice)">Konfirmasi &amp; Aktifkan Link via WA Admin</button>
@@ -1145,20 +1121,21 @@
 <script>
 const STORAGE_KEY = 'simadu_indoinvite_v2';
 const SESSION_STORAGE_KEY = 'simadu_indoinvite_session_v1';
+const WA_ADMIN = '6285624736602';
+const ADMIN_PHONE = '085624736602';
 
 function normalizeSessionObj(raw) {
   if (!raw || typeof raw !== 'object') return { role: 'consumer', phone: '', loggedIn: false };
   const phone = String(raw.phone || '').trim();
   const norm = phone.replace(/[^0-9]/g, '');
-  if (raw.loggedIn && raw.role === 'admin' && norm === '085624736602') {
-    return { role: 'admin', phone: '085624736602', loggedIn: true, updatedAt: raw.updatedAt || Date.now() };
+  if (raw.loggedIn && raw.role === 'admin' && norm === ADMIN_PHONE) {
+    return { role: 'admin', phone: ADMIN_PHONE, loggedIn: true, updatedAt: raw.updatedAt || Date.now() };
   }
   if (raw.loggedIn && norm) {
     return { role: 'consumer', phone: phone, loggedIn: true, updatedAt: raw.updatedAt || Date.now() };
   }
   return { role: 'consumer', phone: '', loggedIn: false };
 }
-
 function readPersistedSession() {
   try {
     const raw = localStorage.getItem(SESSION_STORAGE_KEY);
@@ -1169,33 +1146,18 @@ function readPersistedSession() {
   } catch (e) {}
   return { role: 'consumer', phone: '', loggedIn: false };
 }
-
 function writePersistedSession(sess) {
   const norm = normalizeSessionObj(sess);
   try {
-    if (norm.loggedIn) {
-      localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(norm));
-    } else {
-      localStorage.removeItem(SESSION_STORAGE_KEY);
-    }
+    if (norm.loggedIn) localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(norm));
+    else localStorage.removeItem(SESSION_STORAGE_KEY);
   } catch (e) {}
   return norm;
 }
-const WA_ADMIN = '6285624736602';
 
 const CATEGORIES_12 = [
-  'Pernikahan',
-  'Khitanan',
-  'Ulang Tahun',
-  'Syukuran / Aqiqah',
-  'Lamaran / Tunangan',
-  'Siraman / Pengajian',
-  'Wisuda / Kelulusan',
-  'Reuni / Gathering',
-  'Tasyakuran Rumah / Kantor',
-  'Seminar / Workshop',
-  'Perayaan Hari Besar',
-  'Acara Komunitas / Lainnya'
+  'Pernikahan', 'Khitanan', 'Ulang Tahun', 'Syukuran / Aqiqah', 'Lamaran / Tunangan', 'Siraman / Pengajian',
+  'Wisuda / Kelulusan', 'Reuni / Gathering', 'Tasyakuran Rumah / Kantor', 'Seminar / Workshop', 'Perayaan Hari Besar', 'Acara Komunitas / Lainnya'
 ];
 
 const CATEGORY_LABELS = {
@@ -1213,63 +1175,40 @@ const CATEGORY_LABELS = {
   'Acara Komunitas / Lainnya': { dual: false, gShort: 'Nama Acara / Komunitas', bShort: '', gFull: 'Penyelenggara / Keterangan', bFull: '', t1: 'Jam Mulai', t2: 'Jam Selesai', gPhoto: 'Foto Utama', bPhoto: '', secCouple: 'Tentang Acara', secStory: 'Rundown & Sorotan', secEvent: 'Jadwal & Lokasi Acara', secRsvp: 'Konfirmasi Kehadiran' }
 };
 
+const DEFAULT_PAGES = {
+  quote: true, greeting: true, profile: true, countdown: true, event: true, story: true,
+  gallery: true, coHosts: true, gift: true, rsvp: true, closing: true, music: true, autoScroll: true
+};
+const PAGE_META = [
+  ['quote', 'Ayat / Quote Pembuka'], ['greeting', 'Salam Pembuka'], ['profile', 'Profil Mempelai / Host'],
+  ['countdown', 'Hitung Mundur Acara'], ['event', 'Jadwal & Lokasi (Maps / Live)'], ['story', 'Cerita / Rundown (Love Story)'],
+  ['gallery', 'Galeri Foto (12 Slot)'], ['coHosts', 'Turut Mengundang'], ['gift', 'Amplop Digital & Kado'],
+  ['rsvp', 'RSVP & Ucapan Tamu'], ['closing', 'Penutup Undangan'], ['music', 'Tombol Musik Latar'], ['autoScroll', 'Tombol Auto-Scroll']
+];
+
 const DEFAULT_PROFILE = {
-  ownerName: 'Tamu Konsumen',
-  ownerPhone: '',
-  ownerEmail: '',
-  category: 'Pernikahan',
-  groomShort: 'Raka',
-  brideShort: 'Alya',
-  groomFull: 'Raka Pratama, S.Kom',
-  groomParents: 'Putra dari Bpk. Hendra Wijaya & Ibu Sari Lestari',
-  groomIg: '@raka.pratama',
-  brideFull: 'Alya Putri, S.Pd',
-  brideParents: 'Putri dari Bpk. Ahmad Fauzi & Ibu Dewi Rahayu',
-  brideIg: '@alya.putri',
-  eventDate: '2026-12-28',
-  eventTime1: '08.00 - 10.00 WIB',
-  eventTime2: '11.00 - 14.00 WIB',
-  dressCode: 'Putih / Sage Green / Batik',
-  venueName: 'Gedung Serbaguna Lengkong',
+  ownerName: 'Tamu Konsumen', ownerPhone: '', ownerEmail: '', category: 'Pernikahan',
+  groomShort: 'Raka', brideShort: 'Alya', groomFull: 'Raka Pratama, S.Kom',
+  groomParents: 'Putra dari Bpk. Hendra Wijaya & Ibu Sari Lestari', groomIg: '@raka.pratama',
+  brideFull: 'Alya Putri, S.Pd', brideParents: 'Putri dari Bpk. Ahmad Fauzi & Ibu Dewi Rahayu', brideIg: '@alya.putri',
+  eventDate: '2026-12-28', eventTime1: '08.00 - 10.00 WIB', eventTime2: '11.00 - 14.00 WIB',
+  dressCode: 'Putih / Sage Green / Batik', venueName: 'Gedung Serbaguna Lengkong',
   venueAddress: 'Jl. Raya Lengkong No. 12, Kecamatan Lengkong, Sukabumi, Jawa Barat',
-  mapsUrl: 'https://maps.google.com/?q=Lengkong+Sukabumi',
-  liveUrl: '',
+  mapsUrl: 'https://maps.google.com/?q=Lengkong+Sukabumi', liveUrl: '',
   quote: 'Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu isteri-isteri dari jenismu sendiri, supaya kamu cenderung dan merasa tenteram kepadanya.',
   greeting: "Assalamu'alaikum Wr. Wb. Dengan memohon rahmat dan ridho Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk hadir memberikan doa restu pada acara bahagia kami.",
   closing: 'Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.',
-  coverPhoto: '',
-  groomPhoto: '',
-  bridePhoto: '',
-  closingPhoto: '',
-  bgCover: '',
-  bgProfile: '',
-  bgEvent: '',
-  bgStory: '',
-  bgClosing: '',
-  gallery: Array(12).fill(''),
-  musicUrl: '',
-  story1Title: '2023 • Pertama Bertemu',
-  story1Text: 'Berawal dari pertemuan singkat di acara kampus hingga saling mengenal lebih dekat.',
-  story1Photo: '',
-  story2Title: '2025 • Lamaran',
-  story2Text: 'Dengan restu kedua keluarga, kami mengikat janji untuk melangkah ke jenjang lebih serius.',
-  story2Photo: '',
-  story3Title: '2026 • Hari Bahagia',
-  story3Text: 'InsyaAllah kami memulai lembaran baru sebagai keluarga kecil yang sakinah.',
-  story3Photo: '',
+  coverPhoto: '', groomPhoto: '', bridePhoto: '', closingPhoto: '',
+  bgCover: '', bgProfile: '', bgEvent: '', bgStory: '', bgClosing: '',
+  gallery: Array(12).fill(''), musicUrl: '',
+  story1Title: '2023 • Pertama Bertemu', story1Text: 'Berawal dari pertemuan singkat di acara kampus hingga saling mengenal lebih dekat.', story1Photo: '',
+  story2Title: '2025 • Lamaran', story2Text: 'Dengan restu kedua keluarga, kami mengikat janji untuk melangkah ke jenjang lebih serius.', story2Photo: '',
+  story3Title: '2026 • Hari Bahagia', story3Text: 'InsyaAllah kami memulai lembaran baru sebagai keluarga kecil yang sakinah.', story3Photo: '',
   coHosts: 'Kel. Besar Bpk. Hendra Wijaya\nKel. Besar Bpk. Ahmad Fauzi',
-  bank1Name: 'BCA',
-  bank1Number: '3390909356',
-  bank1Holder: 'Pami Ismanto',
-  bank2Name: 'GoPay',
-  bank2Number: '085624736602',
-  bank2Holder: 'Pami Ismanto',
-  extraBanks: [],
-  musicFileData: '',
-  musicFileName: '',
-  socialTikTok: '',
-  socialFacebook: '',
-  giftAddress: ''
+  bank1Name: 'BCA', bank1Number: '3390909356', bank1Holder: 'Pami Ismanto',
+  bank2Name: 'GoPay', bank2Number: '085624736602', bank2Holder: 'Pami Ismanto',
+  extraBanks: [], musicFileData: '', musicFileName: '', socialTikTok: '', socialFacebook: '', giftAddress: '',
+  pages: Object.assign({}, DEFAULT_PAGES)
 };
 
 const BUILTIN_THEMES = [
@@ -1281,9 +1220,17 @@ const BUILTIN_THEMES = [
   { id: 'warm-terracotta', name: 'Warm Terracotta', category: 'Syukuran / Rustic', bg: 'linear-gradient(135deg,#7c2d12,#c2410c,#fb923c)', accent: '#c2410c', pageBg: '#fff7ed', text: '#431407', cardBg: '#ffffff' }
 ];
 
+const TRIAL_MS = 24 * 60 * 60 * 1000;
+const VIP_MS = 90 * 24 * 60 * 60 * 1000;
+
 let state = loadState();
-state.draft = state.draft || {}; if (!state.draft.homeCategoryFilter) state.draft.homeCategoryFilter = 'ALL';
+state.draft = Object.assign({ themeId: 'royal-ivory-gold', slug: 'simadu-vip-2026', guestName: 'Tamu Undangan', homeCategoryFilter: 'ALL' }, state.draft || {});
+state.promo = Object.assign({ code: 'SIMADU10', discount: 10000 }, state.promo || {});
 let adminUnlocked = false;
+let activePromoDiscount = 0;
+let activePromoApplied = '';
+let activeActivationSlug = '';
+let editingThemeId = null;
 
 function loadState() {
   try {
@@ -1291,39 +1238,45 @@ function loadState() {
     if (raw) {
       const p = JSON.parse(raw);
       const prof = Object.assign({}, DEFAULT_PROFILE, p.profile || {});
+      prof.pages = Object.assign({}, DEFAULT_PAGES, p.profile?.pages || {});
       if (!Array.isArray(prof.gallery) || prof.gallery.length !== 12) {
         prof.gallery = Array(12).fill('').map((v, i) => (p.profile?.gallery?.[i]) || '');
       }
+      const pricing = Object.assign({
+        vipPrice: 69000, vipStrikePrice: 120000, vipDays: 90, trialHours: 24,
+        trialTitle: 'Trial Gratis (24 Jam)',
+        trialFeatures: '1 link uji coba aktif 24 jam\nAkses editor live preview & 12 kategori\nCocok untuk coba tampilan sebelum order',
+        vipTitle: 'VIP 90 Hari', vipBadge: 'Terlaris',
+        vipFeatures: '1 link aktif penuh selama 90 hari\nGaleri 12 foto, Story Love, & musik YouTube/Upload\nLink khusus nama tamu (?to=Nama) & RSVP'
+      }, p.pricing || {});
+      if (Number(pricing.vipPrice) === 69900) pricing.vipPrice = 69000;
       return {
         profile: prof,
         customThemes: p.customThemes || [],
         invitations: p.invitations || [],
+        guests: p.guests || [],
         payments: p.payments || [
-          { id: 'PAY-1115', pkg: 'Tambah Slot Link Baru', amount: 69900, status: 'Menunggu' },
-          { id: 'PAY-7746', pkg: 'VIP 90 Hari', amount: 69900, status: 'Aktif' }
+          { id: 'PAY-1115', pkg: 'Tambah Slot Link Baru', amount: 69000, status: 'Menunggu' },
+          { id: 'PAY-7746', pkg: 'VIP 90 Hari', amount: 69000, status: 'Aktif' }
         ],
         rsvps: p.rsvps || [
           { name: 'Bpk. Budi Santoso', status: 'Hadir', msg: 'Selamat menempuh hidup baru, semoga samawa!' },
           { name: 'Siti Rahma', status: 'Hadir', msg: 'Barakallah, semoga lancar sampai hari H.' }
         ],
-        draft: Object.assign({ themeId: 'royal-ivory-gold', slug: 'simadu-vip-2026', guestName: 'Tamu Undangan' }, p.draft || {}),
+        draft: Object.assign({ themeId: 'royal-ivory-gold', slug: 'simadu-vip-2026', guestName: 'Tamu Undangan', homeCategoryFilter: 'ALL' }, p.draft || {}),
         license: Object.assign({ plan: 'Trial 24 Jam', active: false, slotLimit: 1, trialStartedAt: Date.now(), vipExpiresAt: null }, p.license || {}),
-        pricing: Object.assign({ vipPrice: 69000, vipStrikePrice: 120000, vipDays: 90, trialHours: 24, trialTitle: 'Trial Gratis (24 Jam)', trialFeatures: '1 link uji coba aktif 24 jam\nAkses editor live preview & 12 kategori\nCocok untuk coba tampilan sebelum order', vipTitle: 'VIP 90 Hari', vipBadge: 'Terlaris', vipFeatures: '1 link aktif penuh selama 90 hari\nGaleri 12 foto, Story Love, & musik YouTube/Upload\nLink khusus nama tamu (?to=Nama) & RSVP' }, p.pricing || {}),
+        pricing,
+        promo: Object.assign({ code: 'SIMADU10', discount: 10000 }, p.promo || {}),
         adminPin: p.adminPin || '1234',
         consumerPassword: p.consumerPassword || '1234',
         supabase: (p.supabase && p.supabase.key) ? p.supabase : { url: 'https://pvpjvvfnqkkcqanocmto.supabase.co', key: 'sb_publishable_vlpstUH7Cu1lzg3l-bzcWA_pcjWgeNu' },
         footer: Object.assign({
           brandTitle: 'SIMADU DIGITAL INVITATION\n& MENS CREATIVE',
           brandDesc: 'Platform undangan digital online dengan fitur lengkap, desain fleksibel, RSVP otomatis, dan kirim via WhatsApp.',
-          waNumber: '085624736602',
-          igHandle: '@simadu.invite',
-          ttHandle: '@simadu_shop',
-          email: 'martabaksimadu0@gmail.com',
-          printTitle: 'mens creative',
-          printDesc: 'Layanan cetak undangan fisik & souvenir.',
-          printPhone: '085211538525',
-          privacyText: 'Kebijakan Privasi',
-          aboutText: 'Tentang Aplikasi',
+          waNumber: '085624736602', igHandle: '@simadu.invite', ttHandle: '@simadu_shop',
+          email: 'martabaksimadu0@gmail.com', printTitle: 'mens creative',
+          printDesc: 'Layanan cetak undangan fisik & souvenir.', printPhone: '085211538525',
+          privacyText: 'Kebijakan Privasi', aboutText: 'Tentang Aplikasi',
           copyright: '© 2026 SIMADU DIGITAL INVITATION & mens creative'
         }, p.footer || {}),
         session: readPersistedSession().loggedIn ? readPersistedSession() : normalizeSessionObj(p.session)
@@ -1332,44 +1285,34 @@ function loadState() {
   } catch (e) {}
   return {
     profile: JSON.parse(JSON.stringify(DEFAULT_PROFILE)),
-    customThemes: [],
-    invitations: [],
+    customThemes: [], invitations: [], guests: [],
     payments: [
-      { id: 'PAY-1115', pkg: 'Tambah Slot Link Baru', amount: 69900, status: 'Menunggu' },
-      { id: 'PAY-7746', pkg: 'VIP 90 Hari', amount: 69900, status: 'Aktif' }
+      { id: 'PAY-1115', pkg: 'Tambah Slot Link Baru', amount: 69000, status: 'Menunggu' },
+      { id: 'PAY-7746', pkg: 'VIP 90 Hari', amount: 69000, status: 'Aktif' }
     ],
     rsvps: [
       { name: 'Bpk. Budi Santoso', status: 'Hadir', msg: 'Selamat menempuh hidup baru, semoga samawa!' },
       { name: 'Siti Rahma', status: 'Hadir', msg: 'Barakallah, semoga lancar sampai hari H.' }
     ],
-    draft: { themeId: 'royal-ivory-gold', slug: 'simadu-vip-2026', guestName: 'Tamu Undangan' },
+    draft: { themeId: 'royal-ivory-gold', slug: 'simadu-vip-2026', guestName: 'Tamu Undangan', homeCategoryFilter: 'ALL' },
     license: { plan: 'Trial 24 Jam', active: false, slotLimit: 1, trialStartedAt: Date.now(), vipExpiresAt: null },
     pricing: {
-        vipPrice: 69000,
-        vipStrikePrice: 120000,
-        vipDays: 90,
-        trialHours: 24,
-        trialTitle: 'Trial Gratis (24 Jam)',
-        trialFeatures: '1 link uji coba aktif 24 jam\nAkses editor live preview & 12 kategori\nCocok untuk coba tampilan sebelum order',
-        vipTitle: 'VIP 90 Hari',
-        vipBadge: 'Terlaris',
-        vipFeatures: '1 link aktif penuh selama 90 hari\nGaleri 12 foto, Story Love, & musik YouTube/Upload\nLink khusus nama tamu (?to=Nama) & RSVP'
-      },
-    adminPin: '1234',
-    consumerPassword: '1234',
+      vipPrice: 69000, vipStrikePrice: 120000, vipDays: 90, trialHours: 24,
+      trialTitle: 'Trial Gratis (24 Jam)',
+      trialFeatures: '1 link uji coba aktif 24 jam\nAkses editor live preview & 12 kategori\nCocok untuk coba tampilan sebelum order',
+      vipTitle: 'VIP 90 Hari', vipBadge: 'Terlaris',
+      vipFeatures: '1 link aktif penuh selama 90 hari\nGaleri 12 foto, Story Love, & musik YouTube/Upload\nLink khusus nama tamu (?to=Nama) & RSVP'
+    },
+    promo: { code: 'SIMADU10', discount: 10000 },
+    adminPin: '1234', consumerPassword: '1234',
     supabase: { url: 'https://pvpjvvfnqkkcqanocmto.supabase.co', key: 'sb_publishable_vlpstUH7Cu1lzg3l-bzcWA_pcjWgeNu' },
     footer: {
       brandTitle: 'SIMADU DIGITAL INVITATION\n& MENS CREATIVE',
       brandDesc: 'Platform undangan digital online dengan fitur lengkap, desain fleksibel, RSVP otomatis, dan kirim via WhatsApp.',
-      waNumber: '085624736602',
-      igHandle: '@simadu.invite',
-      ttHandle: '@simadu_shop',
-      email: 'martabaksimadu0@gmail.com',
-      printTitle: 'mens creative',
-      printDesc: 'Layanan cetak undangan fisik & souvenir.',
-      printPhone: '085211538525',
-      privacyText: 'Kebijakan Privasi',
-      aboutText: 'Tentang Aplikasi',
+      waNumber: '085624736602', igHandle: '@simadu.invite', ttHandle: '@simadu_shop',
+      email: 'martabaksimadu0@gmail.com', printTitle: 'mens creative',
+      printDesc: 'Layanan cetak undangan fisik & souvenir.', printPhone: '085211538525',
+      privacyText: 'Kebijakan Privasi', aboutText: 'Tentang Aplikasi',
       copyright: '© 2026 SIMADU DIGITAL INVITATION & mens creative'
     },
     session: readPersistedSession()
@@ -1379,14 +1322,10 @@ function loadState() {
 function saveState() {
   try {
     const activeSess = readPersistedSession();
-    if (activeSess.loggedIn) {
-      state.session = activeSess;
-    } else if (state.session && state.session.loggedIn) {
-      writePersistedSession(state.session);
-    }
+    if (activeSess.loggedIn) state.session = activeSess;
+    else if (state.session && state.session.loggedIn) writePersistedSession(state.session);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  }
-  catch (e) { toast('Penyimpanan penuh (gunakan URL foto atau kompres ukuran gambar).'); }
+  } catch (e) { toast('Penyimpanan penuh (gunakan URL foto atau kompres ukuran gambar).'); }
   updateStorageMeter();
 }
 
@@ -1398,542 +1337,84 @@ function toast(msg) {
   window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
 }
 
-function applyCategoryLabels() {
-  const cat = document.getElementById('p_category')?.value || state.profile.category || 'Pernikahan';
-  const cfg = CATEGORY_LABELS[cat] || CATEGORY_LABELS['Pernikahan'];
-  document.getElementById('lbl_groomShort').textContent = cfg.gShort;
-  document.getElementById('lbl_groomFull').textContent = cfg.gFull;
-  document.getElementById('lbl_eventTime1').textContent = cfg.t1;
-  document.getElementById('lbl_eventTime2').textContent = cfg.t2;
-  document.getElementById('lbl_groomPhoto').textContent = cfg.gPhoto;
-
-  const showDual = !!cfg.dual;
-  document.getElementById('wrap_brideShort').style.display = showDual ? '' : 'none';
-  document.getElementById('wrap_brideFull').style.display = showDual ? '' : 'none';
-  document.getElementById('wrap_bridePhoto').style.display = showDual ? '' : 'none';
-  if (showDual) {
-    document.getElementById('lbl_brideShort').textContent = cfg.bShort;
-    document.getElementById('lbl_brideFull').textContent = cfg.bFull;
-    document.getElementById('lbl_bridePhoto').textContent = cfg.bPhoto;
-  }
-  renderHomeCategories();
-}
-
-function renderHomeCategories() {
-  const grid = document.getElementById('homeCategoryGrid');
-  if (!grid) return;
-  const active = state.draft.homeCategoryFilter;
-  grid.innerHTML = CATEGORIES_12.map(cat => `
-    <button class="cat-chip ${cat === active ? 'active' : ''}" onclick="pickHomeCategory('${cat}')">${cat}</button>
-  `).join('');
-}
-
-function pickHomeCategory(cat) {
-  state.draft.homeCategoryFilter = cat;
-  state.profile.category = cat;
-  const pCat = document.getElementById('p_category');
-  if (pCat) pCat.value = cat;
-  applyCategoryLabels();
-  saveState();
-  renderHomeCatalog();
-  document.getElementById('homeCatalogCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  toast('Menampilkan katalog kategori: ' + cat);
-}
-function resetHomeCategoryFilter() {
-  state.draft.homeCategoryFilter = 'ALL';
-  saveState();
-  renderHomeCategories();
-  renderHomeCatalog();
-  toast('Menampilkan semua kategori tema.');
-}
-function renderHomeCatalog() {
-  const grid = document.getElementById('homeThemeCatalogGrid');
-  if (!grid) return;
-  const filterCat = state.draft.homeCategoryFilter || 'ALL';
-  const q = (document.getElementById('homeThemeSearchInput')?.value || '').trim().toLowerCase();
-  const selected = state.draft.themeId;
-  const all = getAllThemes();
-  const filtered = all.filter(t => {
-    const catOk = filterCat === 'ALL'
-      || t.category === filterCat
-      || (t.category || '').toLowerCase().includes('semua');
-    const qOk = !q || t.name.toLowerCase().includes(q) || (t.category || '').toLowerCase().includes(q);
-    return catOk && qOk;
-  });
-  const list = filtered.length ? filtered : all;
-  const sub = document.getElementById('homeCatalogSubtitle');
-  const cnt = document.getElementById('homeCatalogCount');
-  if (sub) {
-    sub.textContent = filterCat === 'ALL'
-      ? 'Menampilkan semua tema • Klik kategori di atas untuk memfilter'
-      : (filtered.length
-          ? `Kategori: ${filterCat} • Klik "Pilih & Edit" untuk masuk ke Buat Undangan`
-          : `Belum ada tema khusus ${filterCat}, menampilkan semua tema sebagai fallback`);
-  }
-  if (cnt) cnt.textContent = `${list.length} Tema`;
-  grid.innerHTML = list.map(t => {
-    const miniHtml = buildInvitationHTML(t.id, state.draft.guestName || 'Tamu Undangan');
-    const srcdocAttr = escapeHtml(miniHtml);
-    return `
-    <div class="theme-card ${t.id === selected ? 'selected' : ''}">
-      <div class="theme-mini-wrap">
-        <span class="theme-mini-badge">${escapeHtml(t.category)}</span>
-        <iframe class="theme-mini-iframe" loading="lazy" sandbox="allow-same-origin" srcdoc="${srcdocAttr}" title="${escapeHtml(t.name)}"></iframe>
-      </div>
-      <div class="theme-body">
-        <div class="theme-name">${escapeHtml(t.name)}</div>
-        <div class="theme-price">${formatRp(getPricing().vipPrice)}</div>
-        <div class="theme-actions">
-          <button class="btn ${t.id === selected ? 'btn-primary' : 'btn-soft'} btn-sm" onclick="chooseThemeToBuilder('${t.id}')">${t.id === selected ? 'Digunakan' : 'Gunakan'}</button>
-          <button class="btn btn-sm" onclick="previewThemeById('${t.id}')">Preview</button>
-        </div>
-        <button class="btn btn-primary btn-sm btn-block" onclick="orderThemeWA('${escapeHtml(t.name)}')">Pesan via WA</button>
-      </div>
-    </div>`;
-  }).join('');
-}
-function chooseThemeToBuilder(themeId) {
-  state.draft.themeId = themeId;
-  saveState();
-  switchTab('builder');
-  toast('Tema dipilih — siap diedit di Buat Undangan.');
-}
-
-function switchTab(tab) {
-  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-  document.getElementById('tab-' + tab)?.classList.add('active');
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-  if (tab === 'builder') { populateThemeSelect(); renderThemeCatalog(); renderLivePreview(); }
-  if (tab === 'myinv') { renderMyInvitations(); renderGuestList(); }
-  if (tab === 'payment') renderPayments();
-  if (tab === 'admin' && adminUnlocked) refreshAdminAll();
-  if (tab === 'home') { updateHomeSummary(); renderHomeCategories(); renderHomeCatalog(); }
-}
-
-function switchProfileSub(sub, btn) {
-  document.querySelectorAll('.prof-sub').forEach(d => d.style.display = 'none');
-  document.getElementById('prof-' + sub).style.display = 'block';
-  if (btn) {
-    btn.parentElement.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-  }
-}
-
-function switchAdminSub(sub, btn) {
-  document.querySelectorAll('.adm-sub').forEach(d => d.style.display = 'none');
-  document.getElementById('adm-sub-' + sub).style.display = 'block';
-  if (btn) {
-    btn.parentElement.querySelectorAll('.admin-pill').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-  }
-  refreshAdminAll();
-}
-
-function renderGallery12Inputs() {
-  const grid = document.getElementById('gallery12Grid');
-  grid.innerHTML = state.profile.gallery.map((val, idx) => `
-    <div class="gallery-slot">
-      <img id="gThumb_${idx}" class="gallery-thumb" src="${val || ''}" style="${val ? '' : 'opacity:0.25;'}" alt="Foto ${idx + 1}">
-      <input id="p_gal_${idx}" type="text" value="${escapeHtml(val)}" placeholder="URL Foto ${idx + 1}" style="padding:6px 8px;font-size:11px;margin-bottom:4px;" oninput="updateGalleryUrl(${idx}, this.value)">
-      <div style="display:flex;gap:4px;">
-        <label class="btn btn-sm btn-soft" style="flex:1;padding:4px;font-size:10px;cursor:pointer;">
-          Upload
-          <input type="file" accept="image/*" hidden onchange="uploadGalleryPhoto(event, ${idx})">
-        </label>
-        <button class="btn btn-sm btn-danger" style="padding:4px 6px;font-size:10px;" onclick="clearGalleryPhoto(${idx})">×</button>
-      </div>
-    </div>
-  `).join('');
-}
-
-function updateGalleryUrl(idx, val) {
-  state.profile.gallery[idx] = val.trim();
-  const img = document.getElementById('gThumb_' + idx);
-  if (img) { img.src = val.trim(); img.style.opacity = val.trim() ? '1' : '0.25'; }
-  saveState(); updateHomeSummary();
-}
-function clearGalleryPhoto(idx) {
-  state.profile.gallery[idx] = '';
-  document.getElementById('p_gal_' + idx).value = '';
-  const img = document.getElementById('gThumb_' + idx);
-  if (img) { img.src = ''; img.style.opacity = '0.25'; }
-  saveState(); updateHomeSummary();
-}
-function uploadGalleryPhoto(event, idx) {
-  const file = event.target.files[0]; if (!file) return;
-  compressImage(file, 720, 0.72, (dataUrl) => {
-    state.profile.gallery[idx] = dataUrl;
-    document.getElementById('p_gal_' + idx).value = dataUrl;
-    const img = document.getElementById('gThumb_' + idx);
-    if (img) { img.src = dataUrl; img.style.opacity = '1'; }
-    saveState(); updateHomeSummary();
-    toast(`Foto Galeri ${idx + 1} berhasil dimuat!`);
-  });
-}
-function compressImage(file, maxWidth, quality, cb) {
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    const img = new Image();
-    img.onload = function() {
-      const ratio = Math.min(1, maxWidth / img.width);
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.round(img.width * ratio);
-      canvas.height = Math.round(img.height * ratio);
-      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-      cb(canvas.toDataURL('image/jpeg', quality));
-    };
-    img.src = e.target.result;
-  };
-  reader.readAsDataURL(file);
-}
-
-function populateProfileForm() {
-  const p = state.profile;
-  Object.keys(DEFAULT_PROFILE).forEach(key => {
-    if (key === 'gallery') return;
-    const el = document.getElementById('p_' + key);
-    if (el) el.value = p[key] || '';
-  });
-  updateCoverPreview();
-  updateClosingPreview();
-  renderGallery12Inputs();
-  renderExtraBanks();
-  const mb = document.getElementById('musicFileNameBadge'); if (mb) mb.textContent = state.profile.musicFileName ? ('File aktif: ' + state.profile.musicFileName) : 'Belum ada file upload';
-  applyCategoryLabels();
-  document.getElementById('profLicenseText').textContent = state.license.plan;
-}
-function updateCoverPreview() {
-  const img = document.getElementById('coverPreviewImg');
-  const val = state.profile.coverPhoto;
-  if (val) { img.src = val; img.style.display = 'block'; } else { img.style.display = 'none'; }
-}
-function updateClosingPreview() {
-  const img = document.getElementById('closingPreviewImg');
-  if (!img) return;
-  const val = state.profile.closingPhoto;
-  if (val) { img.src = val; img.style.display = 'block'; } else { img.style.display = 'none'; }
-}
-function readProfileForm() {
-  const p = state.profile;
-  Object.keys(DEFAULT_PROFILE).forEach(key => {
-    if (key === 'gallery') return;
-    const el = document.getElementById('p_' + key);
-    if (el) p[key] = el.value.trim();
-  });
-}
-
 function cloneData(obj) { return JSON.parse(JSON.stringify(obj || {})); }
-function updateActiveSlugBadges() {
-  const slug = state.draft.slug || 'simadu-vip-2026';
-  const el = document.getElementById('activeSlugBadgeProf');
-  if (el) el.textContent = '/?u=' + slug;
+function escapeHtml(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
-function persistActiveProfileToInvitation() {
-  const slug = (state.draft.slug || '').trim();
-  if (!slug) return;
-  const idx = state.invitations.findIndex(i => i.slug === slug);
-  if (idx >= 0) {
-    state.invitations[idx].data = cloneData(state.profile);
-    state.invitations[idx].themeId = state.draft.themeId || state.invitations[idx].themeId;
-  }
-}
-function createNewBlankInvitation() {
-  readProfileForm();
-  persistActiveProfileToInvitation();
-  const baseSlug = generateUniqueSlug('acara-baru');
-  const fresh = cloneData(DEFAULT_PROFILE);
-  // Keep account owner & default bank info from current profile
-  fresh.ownerName = state.profile.ownerName || fresh.ownerName;
-  fresh.ownerPhone = state.profile.ownerPhone || fresh.ownerPhone;
-  fresh.ownerEmail = state.profile.ownerEmail || fresh.ownerEmail;
-  fresh.bank1Name = state.profile.bank1Name || fresh.bank1Name;
-  fresh.bank1Number = state.profile.bank1Number || fresh.bank1Number;
-  fresh.bank1Holder = state.profile.bank1Holder || fresh.bank1Holder;
-  fresh.bank2Name = state.profile.bank2Name || fresh.bank2Name;
-  fresh.bank2Number = state.profile.bank2Number || fresh.bank2Number;
-  fresh.bank2Holder = state.profile.bank2Holder || fresh.bank2Holder;
-  fresh.groomShort = 'Acara Baru';
-  fresh.brideShort = '';
-  fresh.pages = Object.assign({}, DEFAULT_PAGES);
-  state.profile = fresh;
-  state.draft.slug = baseSlug;
-  const rec = {
-    slug: baseSlug,
-    title: 'Acara Baru',
-    category: fresh.category,
-    themeId: state.draft.themeId || 'royal-ivory-gold',
-    themeName: (getAllThemes().find(t => t.id === (state.draft.themeId || 'royal-ivory-gold'))?.name) || 'Tema',
-    eventDate: fresh.eventDate,
-    data: cloneData(fresh)
-  };
-  state.invitations.unshift(rec);
-  saveState();
-  populateProfileForm();
-  populateThemeSelect();
-  renderLivePreview();
-  updateActiveSlugBadges();
-  updateHomeSummary();
-  toast('Undangan baru dibuat: /?u=' + baseSlug);
-}
-function duplicateCurrentInvitation() {
-  readProfileForm();
-  persistActiveProfileToInvitation();
-  const cfg = CATEGORY_LABELS[state.profile.category] || CATEGORY_LABELS['Pernikahan'];
-  const baseTitle = cfg.dual ? `${state.profile.groomShort}-${state.profile.brideShort}` : state.profile.groomShort;
-  const newSlug = generateUniqueSlug(baseTitle);
-  const copy = cloneData(state.profile);
-  const themeId = state.draft.themeId || 'royal-ivory-gold';
-  const theme = getAllThemes().find(t => t.id === themeId);
-  const rec = {
-    slug: newSlug,
-    title: (cfg.dual ? `${copy.groomShort} & ${copy.brideShort}` : copy.groomShort) + ' (Salinan)',
-    category: copy.category,
-    themeId,
-    themeName: theme ? theme.name : themeId,
-    eventDate: copy.eventDate,
-    data: copy
-  };
-  state.invitations.unshift(rec);
-  state.draft.slug = newSlug;
-  state.profile = cloneData(copy);
-  saveState();
-  populateProfileForm();
-  populateThemeSelect();
-  renderLivePreview();
-  updateActiveSlugBadges();
-  updateHomeSummary();
-  toast('Duplikat berhasil dibuat: /?u=' + newSlug);
-}
-
-
-function getPricing() {
-  return Object.assign({
-    vipPrice: 69000,
-    vipStrikePrice: 120000,
-    vipDays: 90,
-    trialHours: 24,
-    trialTitle: 'Trial Gratis (24 Jam)',
-    trialFeatures: '1 link uji coba aktif 24 jam\nAkses editor live preview & 12 kategori\nCocok untuk coba tampilan sebelum order',
-    vipTitle: 'VIP 90 Hari',
-    vipBadge: 'Terlaris',
-    vipFeatures: '1 link aktif penuh selama 90 hari\nGaleri 12 foto, Story Love, & musik YouTube/Upload\nLink khusus nama tamu (?to=Nama) & RSVP'
-  }, state.pricing || {});
-}
-function formatRp(n) { return 'Rp ' + Number(n || 0).toLocaleString('id-ID'); }
-function applyPricingEverywhere() {
-  const pr = getPricing();
-  document.querySelectorAll('.dyn-vip-price').forEach(el => { el.textContent = formatRp(pr.vipPrice); });
-  document.querySelectorAll('.dyn-vip-days').forEach(el => { el.textContent = pr.vipDays; });
-  renderHomePackages();
-  if (document.getElementById('homeThemeCatalogGrid')) renderHomeCatalog();
-  if (document.getElementById('themeCatalogGrid')) renderThemeCatalog();
-}
-function renderHomePackages() {
-  const grid = document.getElementById('homePackageGrid');
-  if (!grid) return;
-  const pr = getPricing();
-  const tFeats = (pr.trialFeatures || '').split('\n').filter(Boolean).map(f => `<li>${escapeHtml(f)}</li>`).join('');
-  const vFeats = (pr.vipFeatures || '').split('\n').filter(Boolean).map(f => `<li>${escapeHtml(f)}</li>`).join('');
-  grid.innerHTML = `
-    <div style="border:1px solid #cbd5e1;border-radius:16px;padding:14px;background:#fff;display:flex;flex-direction:column;">
-      <div style="font-weight:800;font-size:13px;color:#065f46;margin-bottom:4px;">${escapeHtml(pr.trialTitle)}</div>
-      <div style="font-size:24px;font-weight:800;color:#0f172a;margin-bottom:8px;">Rp 0 <span style="font-size:12px;font-weight:600;color:#64748b;">/ ${pr.trialHours} jam</span></div>
-      <ul style="margin:0 0 14px;padding-left:18px;font-size:12px;color:#334155;line-height:1.65;">${tFeats}</ul>
-      <button type="button" class="btn btn-soft btn-block" style="margin-top:auto;" onclick="switchTab('builder')">Coba Editor Gratis</button>
-    </div>
-    <div style="border:2px solid #059669;border-radius:16px;padding:14px;background:#f0fdf4;display:flex;flex-direction:column;">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
-        <span style="font-weight:800;font-size:13px;color:#065f46;">${escapeHtml(pr.vipTitle)}</span>
-        ${pr.vipBadge ? `<span class="badge">${escapeHtml(pr.vipBadge)}</span>` : ''}
-      </div>
-      ${pr.vipStrikePrice > pr.vipPrice ? `<div style="font-size:12px;color:#64748b;text-decoration:line-through;">${formatRp(pr.vipStrikePrice)}</div>` : ''}
-      <div style="font-size:26px;font-weight:800;color:#047857;margin-bottom:8px;">${formatRp(pr.vipPrice)} <span style="font-size:12px;font-weight:600;color:#64748b;">/ ${pr.vipDays} hari</span></div>
-      <ul style="margin:0 0 14px;padding-left:18px;font-size:12px;color:#1e293b;line-height:1.65;">${vFeats}</ul>
-      <button type="button" class="btn btn-primary btn-block" style="margin-top:auto;" onclick="openActivationModal()">Aktivasi VIP Sekarang</button>
-    </div>
-  `;
-}
-function populatePricingForm() {
-  const pr = getPricing();
-  const map = { ap_vipPrice: pr.vipPrice, ap_vipStrikePrice: pr.vipStrikePrice, ap_vipDays: pr.vipDays, ap_trialHours: pr.trialHours, ap_trialTitle: pr.trialTitle, ap_vipTitle: pr.vipTitle, ap_vipBadge: pr.vipBadge, ap_trialFeatures: pr.trialFeatures, ap_vipFeatures: pr.vipFeatures };
-  Object.keys(map).forEach(id => { const el = document.getElementById(id); if (el) el.value = map[id]; });
-}
-function savePricingConfig() {
-  state.pricing = {
-    vipPrice: Math.max(0, Number(document.getElementById('ap_vipPrice')?.value || 69000)),
-    vipStrikePrice: Math.max(0, Number(document.getElementById('ap_vipStrikePrice')?.value || 0)),
-    vipDays: Math.max(1, Number(document.getElementById('ap_vipDays')?.value || 90)),
-    trialHours: Math.max(1, Number(document.getElementById('ap_trialHours')?.value || 24)),
-    trialTitle: (document.getElementById('ap_trialTitle')?.value || 'Trial Gratis').trim(),
-    vipTitle: (document.getElementById('ap_vipTitle')?.value || 'VIP').trim(),
-    vipBadge: (document.getElementById('ap_vipBadge')?.value || '').trim(),
-    trialFeatures: document.getElementById('ap_trialFeatures')?.value || '',
-    vipFeatures: document.getElementById('ap_vipFeatures')?.value || ''
-  };
-  saveState();
-  applyPricingEverywhere();
-  toast('Harga & perbandingan paket berhasil diperbarui ke semua halaman!');
-}
-function resetPricingConfig() {
-  state.pricing = null;
-  saveState();
-  populatePricingForm();
-  applyPricingEverywhere();
-  toast('Harga direset ke default Rp 69.000 / 90 hari.');
-}
-
-// Dynamic Extra Banks
-function renderExtraBanks() {
-  const box = document.getElementById('extraBanksContainer');
-  if (!box) return;
-  const list = Array.isArray(state.profile.extraBanks) ? state.profile.extraBanks : [];
-  box.innerHTML = list.map((b, idx) => `
-    <div style="border:1px solid #e2e8f0;border-radius:12px;padding:10px;margin-bottom:8px;background:#f8fafc;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-        <b style="font-size:12px;color:#065f46;">Rekening Tambahan ${idx + 3}</b>
-        <button type="button" class="btn btn-sm btn-danger" onclick="removeExtraBank(${idx})">Hapus</button>
-      </div>
-      <div class="grid-2">
-        <div class="field"><label>Bank / E-Wallet</label><input type="text" value="${escapeHtml(b.name || '')}" oninput="updateExtraBank(${idx},'name',this.value)" placeholder="Contoh: BRI / DANA"></div>
-        <div class="field"><label>Nomor Rekening</label><input type="text" value="${escapeHtml(b.number || '')}" oninput="updateExtraBank(${idx},'number',this.value)" placeholder="No. Rekening / HP"></div>
-      </div>
-      <div class="field" style="margin-bottom:0;"><label>Atas Nama</label><input type="text" value="${escapeHtml(b.holder || '')}" oninput="updateExtraBank(${idx},'holder',this.value)" placeholder="Nama Pemilik"></div>
-    </div>
-  `).join('');
-}
-function addExtraBank() {
-  if (!Array.isArray(state.profile.extraBanks)) state.profile.extraBanks = [];
-  state.profile.extraBanks.push({ name: '', number: '', holder: '' });
-  saveState(); renderExtraBanks();
-}
-function updateExtraBank(idx, key, val) {
-  if (!state.profile.extraBanks[idx]) return;
-  state.profile.extraBanks[idx][key] = val.trim();
-  saveProfileAuto();
-}
-function removeExtraBank(idx) {
-  state.profile.extraBanks.splice(idx, 1);
-  saveProfileAuto(); renderExtraBanks();
-}
-
-// Music file upload from device
-function handleMusicUpload(event) {
-  const file = event.target.files?.[0];
-  if (!file) return;
-  if (file.size > 3.5 * 1024 * 1024) {
-    toast('Ukuran file musik maksimal ~3.5MB agar tersimpan ringan di browser.');
-  }
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    state.profile.musicFileData = e.target.result || '';
-    state.profile.musicFileName = file.name;
-    const badge = document.getElementById('musicFileNameBadge');
-    if (badge) badge.textContent = 'File aktif: ' + file.name;
-    saveProfileAuto();
-    toast('File musik berhasil dimuat: ' + file.name);
-  };
-  reader.readAsDataURL(file);
-}
-function clearUploadedMusic() {
-  state.profile.musicFileData = '';
-  state.profile.musicFileName = '';
-  const badge = document.getElementById('musicFileNameBadge');
-  if (badge) badge.textContent = 'Belum ada file upload';
-  saveProfileAuto();
-  toast('File musik upload dihapus.');
-}
-
-function saveProfileAuto() { readProfileForm(); persistActiveProfileToInvitation(); updateActiveSlugBadges(); saveState(); }
-function saveProfileAndSync() {
-  readProfileForm(); persistActiveProfileToInvitation(); updateActiveSlugBadges(); saveState(); renderLivePreview(); updateHomeSummary();
-  toast('Profil lengkap tersimpan & diterapkan ke semua tema!');
-}
-function handlePhotoUpload(event, inputId, previewId) {
-  const file = event.target.files[0]; if (!file) return;
-  compressImage(file, 900, 0.78, (val) => {
-    document.getElementById(inputId).value = val;
-    if (previewId) { const img = document.getElementById(previewId); img.src = val; img.style.display = 'block'; }
-    saveProfileAuto();
-    toast('Foto berhasil dimuat ke Profil.');
-  });
-}
-
-function getAllThemes() { return [...BUILTIN_THEMES, ...state.customThemes]; }
-function populateThemeSelect() {
-  const sel = document.getElementById('b_themeId');
-  const themes = getAllThemes();
-  sel.innerHTML = themes.map(t => `<option value="${t.id}">${t.name} (${t.category})</option>`).join('');
-  sel.value = state.draft.themeId || themes[0].id;
-  document.getElementById('b_slug').value = state.draft.slug || '';
-  document.getElementById('b_guestName').value = state.draft.guestName || '';
-}
-function renderThemeCatalog() {
-  const grid = document.getElementById('themeCatalogGrid');
-  if (!grid) return;
-  const selected = document.getElementById('b_themeId')?.value || state.draft.themeId;
-  const q = (document.getElementById('themeSearchInput')?.value || '').trim().toLowerCase();
-  const themes = getAllThemes().filter(t =>
-    !q || t.name.toLowerCase().includes(q) || (t.category || '').toLowerCase().includes(q)
-  );
-  grid.innerHTML = themes.map(t => {
-    const miniHtml = buildInvitationHTML(t.id, state.draft.guestName || 'Tamu Undangan');
-    const srcdocAttr = escapeHtml(miniHtml);
-    return `
-    <div class="theme-card ${t.id === selected ? 'selected' : ''}">
-      <div class="theme-mini-wrap">
-        <span class="theme-mini-badge">${escapeHtml(t.category)}</span>
-        <iframe class="theme-mini-iframe" loading="lazy" sandbox="allow-same-origin" srcdoc="${srcdocAttr}" title="${escapeHtml(t.name)}"></iframe>
-      </div>
-      <div class="theme-body">
-        <div class="theme-name">${escapeHtml(t.name)}</div>
-        <div class="theme-price">${formatRp(getPricing().vipPrice)}</div>
-        <div class="theme-actions">
-          <button class="btn ${t.id === selected ? 'btn-primary' : 'btn-soft'} btn-sm" onclick="selectTheme('${t.id}')">${t.id === selected ? 'Digunakan' : 'Gunakan'}</button>
-          <button class="btn btn-sm" onclick="previewThemeById('${t.id}')">Preview</button>
-        </div>
-        <button class="btn btn-primary btn-sm btn-block" onclick="orderThemeWA('${escapeHtml(t.name)}')">Pesan via WA</button>
-      </div>
-    </div>`;
-  }).join('') || '<div class="hint">Tema tidak ditemukan.</div>';
-}
-function previewThemeById(themeId) {
-  document.getElementById('modalPreviewIframe').srcdoc = buildInvitationHTML(themeId, state.draft.guestName || 'Tamu Undangan');
-  document.getElementById('previewModal').classList.add('open');
-}
-function orderThemeWA(themeName) {
-  const msg = encodeURIComponent(`Halo Admin SIMADU Digital Invitation, saya ingin memesan tema *${themeName}* (${formatRp(getPricing().vipPrice)} / ${getPricing().vipDays} hari) atas nama ${state.profile.ownerName || 'Konsumen'}.`);
-  window.open(`https://wa.me/${WA_ADMIN}?text=${msg}`, '_blank');
-}
-function selectTheme(id) {
-  state.draft.themeId = id;
-  document.getElementById('b_themeId').value = id;
-  saveState(); renderThemeCatalog(); renderLivePreview();
-  toast('Tema diganti — data Profil otomatis masuk!');
-}
-function saveDraftMeta() {
-  state.draft.slug = document.getElementById('b_slug').value.trim().toLowerCase().replace(/[^a-z0-9-]/g, '-');
-  state.draft.guestName = document.getElementById('b_guestName').value.trim();
-  saveState();
-}
-function syncFromProfileNow() { populateProfileForm(); renderLivePreview(); toast('Data disinkronkan ulang dari tab Profil.'); }
-
 function formatDateID(dateStr) {
   if (!dateStr) return 'Minggu, 28 Desember 2026';
   try { return new Date(dateStr + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
   catch (e) { return dateStr; }
-}
-function escapeHtml(s) {
-  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
 function extractYouTubeId(url) {
   if (!url) return '';
   const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/);
   return m ? m[1] : '';
 }
+function getPricing() {
+  return Object.assign({
+    vipPrice: 69000, vipStrikePrice: 120000, vipDays: 90, trialHours: 24,
+    trialTitle: 'Trial Gratis (24 Jam)',
+    trialFeatures: '1 link uji coba aktif 24 jam\nAkses editor live preview & 12 kategori\nCocok untuk coba tampilan sebelum order',
+    vipTitle: 'VIP 90 Hari', vipBadge: 'Terlaris',
+    vipFeatures: '1 link aktif penuh selama 90 hari\nGaleri 12 foto, Story Love, & musik YouTube/Upload\nLink khusus nama tamu (?to=Nama) & RSVP'
+  }, state.pricing || {});
+}
+function formatRp(n) { return 'Rp ' + Number(n || 0).toLocaleString('id-ID'); }
+function normalizePhone(p) { return String(p || '').replace(/[^0-9]/g, ''); }
+function isAdminSession() {
+  const s = readPersistedSession();
+  return !!(s.loggedIn && s.role === 'admin' && normalizePhone(s.phone) === ADMIN_PHONE);
+}
+function getAllThemes() { return [...BUILTIN_THEMES, ...state.customThemes]; }
+
+function mergeProfileSafe(override) {
+  const base = Object.assign({}, DEFAULT_PROFILE, state.profile || {});
+  const merged = Object.assign({}, base);
+  if (override && typeof override === 'object') {
+    Object.keys(override).forEach(k => {
+      const v = override[k];
+      if (v !== undefined && v !== null && v !== '') merged[k] = v;
+    });
+  }
+  merged.pages = Object.assign({}, DEFAULT_PAGES, (state.profile && state.profile.pages) || {}, (override && override.pages) || {});
+  merged.extraBanks = Array.isArray(override && override.extraBanks)
+    ? override.extraBanks
+    : (Array.isArray(state.profile && state.profile.extraBanks) ? state.profile.extraBanks : []);
+  if (!Array.isArray(merged.gallery) || merged.gallery.length !== 12) {
+    merged.gallery = Array(12).fill('').map((x, idx) => (override?.gallery?.[idx]) || (base.gallery?.[idx]) || '');
+  }
+  return merged;
+}
+
+function buildBridgePayload(p, guestName) {
+  const cfg = CATEGORY_LABELS[p.category] || CATEGORY_LABELS['Pernikahan'];
+  const heroTitle = cfg.dual ? `${p.groomShort || ''} & ${p.brideShort || ''}`.trim() : (p.groomShort || '');
+  return {
+    heroTitle,
+    groomShort: p.groomShort || '',
+    brideShort: p.brideShort || '',
+    groomFull: p.groomFull || '',
+    brideFull: p.brideFull || '',
+    eventDateFormatted: formatDateID(p.eventDate),
+    venueName: p.venueName || '',
+    venueAddress: p.venueAddress || '',
+    greeting: p.greeting || '',
+    closing: p.closing || '',
+    guestName: guestName || 'Bapak/Ibu/Saudara/i',
+    coverPhoto: p.coverPhoto || '',
+    groomPhoto: p.groomPhoto || '',
+    bridePhoto: p.bridePhoto || '',
+    closingPhoto: p.closingPhoto || '',
+    story1Photo: p.story1Photo || '',
+    story2Photo: p.story2Photo || '',
+    story3Photo: p.story3Photo || '',
+    gallery: (p.gallery || []).filter(Boolean)
+  };
+}
 
 function buildInvitationHTML(themeId, guestOverride, profileOverride) {
-  const p = profileOverride || state.profile;
+  const p = mergeProfileSafe(profileOverride || state.profile);
   const cfg = CATEGORY_LABELS[p.category] || CATEGORY_LABELS['Pernikahan'];
   const themes = getAllThemes();
   const theme = themes.find(t => t.id === themeId) || themes[0];
@@ -1943,39 +1424,21 @@ function buildInvitationHTML(themeId, guestOverride, profileOverride) {
   const heroTitle = cfg.dual ? `${p.groomShort} & ${p.brideShort}` : p.groomShort;
 
   if (theme.customHtml) {
-    const safeP = mergeProfileSafe(p);
-    const safeCfg = CATEGORY_LABELS[safeP.category] || CATEGORY_LABELS['Pernikahan'];
-    const safeHero = safeCfg.dual ? `${safeP.groomShort || 'Mempelai 1'} & ${safeP.brideShort || 'Mempelai 2'}` : (safeP.groomShort || 'Acara');
-    const safeDate = formatDateID(safeP.eventDate);
-    const map = Object.assign({}, safeP, { eventDateFormatted: safeDate, guestName, heroTitle: safeHero });
+    const map = Object.assign({}, p, { eventDateFormatted, guestName, heroTitle });
     let out = theme.customHtml.replace(/\{\{\w+\}\}/g, (_, k) => (map[k] !== undefined && map[k] !== null) ? escapeHtml(map[k]) : '');
-    const bridgePayload = JSON.stringify({
-      heroTitle: safeHero,
-      groomShort: safeP.groomShort || '',
-      brideShort: safeP.brideShort || '',
-      groomFull: safeP.groomFull || '',
-      brideFull: safeP.brideFull || '',
-      eventDateFormatted: safeDate,
-      venueName: safeP.venueName || '',
-      venueAddress: safeP.venueAddress || '',
-      greeting: safeP.greeting || '',
-      closing: safeP.closing || '',
-      guestName: guestName,
-      coverPhoto: safeP.coverPhoto || '',
-      gallery: (safeP.gallery || []).filter(Boolean)
-    }).replace(/<\/script>/gi, '<\\/script>');
-    const bridgeScript = '<script id="simadu-theme-bridge">(function(){var d=' + bridgePayload + ';window.__SIMADU_DATA__=d;try{document.querySelectorAll("[data-simadu]").forEach(function(el){var k=el.getAttribute("data-simadu");if(d[k]){if(el.tagName==="IMG")el.src=d[k];else el.textContent=d[k];}});}catch(e){}window.addEventListener("message",function(ev){if(ev.data&&ev.data.type==="SIMADU_RSVP"){try{parent.postMessage(ev.data,"*");}catch(e){}}});})();<\/script>';
+    const bridgePayload = JSON.stringify(buildBridgePayload(p, guestName)).replace(/<\/script>/gi, '<\\/script>');
+    const bridgeScript = '<script id="simadu-theme-bridge">(function(){var d=' + bridgePayload + ';window.__SIMADU_DATA__=d;function applyData(nd){if(!nd)return;d=Object.assign({},d,nd);window.__SIMADU_DATA__=d;try{document.querySelectorAll("[data-simadu]").forEach(function(el){var k=el.getAttribute("data-simadu");if(d[k]){if(el.tagName==="IMG")el.src=d[k];else el.textContent=d[k];}});}catch(e){}}applyData(d);try{parent.postMessage({type:"SIMADU_REQUEST_DATA"},"*");}catch(e){}window.addEventListener("message",function(ev){if(!ev.data)return;if(ev.data.type==="SIMADU_DATA"&&ev.data.payload)applyData(ev.data.payload);if(ev.data.type==="SIMADU_RSVP"){try{parent.postMessage(ev.data,"*");}catch(e){}}});})();<\/script>';
     if (/<\/body>/i.test(out)) out = out.replace(/<\/body>/i, bridgeScript + '</body>');
     else out += bridgeScript;
     return out;
   }
 
   const coverBlock = p.coverPhoto
-    ? `<img src="${p.coverPhoto}" style="width:144px;height:144px;object-fit:cover;border-radius:50%;border:4px solid rgba(255,255,255,0.9);margin-bottom:14px;box-shadow:0 10px 28px rgba(0,0,0,0.28);">`
+    ? `<img src="${escapeHtml(p.coverPhoto)}" style="width:144px;height:144px;object-fit:cover;border-radius:50%;border:4px solid rgba(255,255,255,0.9);margin-bottom:14px;box-shadow:0 10px 28px rgba(0,0,0,0.28);">`
     : `<div style="width:118px;height:118px;border-radius:50%;border:3px solid rgba(255,255,255,0.75);display:grid;place-items:center;margin:0 auto 14px;font-size:40px;background:rgba(255,255,255,0.14);">💌</div>`;
 
   const galleryHtml = (p.gallery || []).filter(Boolean).map(u =>
-    `<img src="${u}" style="width:100%;height:130px;object-fit:cover;border-radius:12px;">`
+    `<img src="${escapeHtml(u)}" style="width:100%;height:130px;object-fit:cover;border-radius:12px;">`
   ).join('');
 
   const stories = [
@@ -1989,7 +1452,7 @@ function buildInvitationHTML(themeId, guestOverride, profileOverride) {
 
   const effectiveMusic = p.musicFileData || p.musicUrl || '';
   const ytId = p.musicFileData ? '' : extractYouTubeId(p.musicUrl);
-  const musicMarkup = effectiveMusic
+  const musicMarkup = (pg.music && effectiveMusic)
     ? (ytId
         ? `<div id="ytWrap" style="position:fixed;left:-9999px;width:1px;height:1px;overflow:hidden;"></div>`
         : `<audio id="bgAudio" loop src="${escapeHtml(effectiveMusic)}"></audio>`)
@@ -1997,22 +1460,22 @@ function buildInvitationHTML(themeId, guestOverride, profileOverride) {
 
   const floatControls = `
     <div style="position:fixed;bottom:16px;right:16px;z-index:50;display:flex;flex-direction:column;gap:8px;align-items:flex-end;">
-      <button id="scrollToggle" onclick="toggleAutoScroll()" style="border:none;border-radius:999px;padding:9px 14px;background:rgba(15,23,42,0.85);color:#fff;font-weight:700;font-size:11px;box-shadow:0 6px 18px rgba(0,0,0,0.22);cursor:pointer;">⏬ Auto-Scroll</button>
-      ${effectiveMusic ? `<button id="musicToggle" onclick="toggleAudio()" style="border:none;border-radius:999px;padding:9px 14px;background:${theme.accent};color:#fff;font-weight:700;font-size:11px;box-shadow:0 6px 18px rgba(0,0,0,0.25);cursor:pointer;">🔇 Putar Musik</button>` : ''}
+      ${pg.autoScroll ? `<button id="scrollToggle" onclick="toggleAutoScroll()" style="border:none;border-radius:999px;padding:9px 14px;background:rgba(15,23,42,0.85);color:#fff;font-weight:700;font-size:11px;box-shadow:0 6px 18px rgba(0,0,0,0.22);cursor:pointer;">⏬ Auto-Scroll</button>` : ''}
+      ${(pg.music && effectiveMusic) ? `<button id="musicToggle" onclick="toggleAudio()" style="border:none;border-radius:999px;padding:9px 14px;background:${theme.accent};color:#fff;font-weight:700;font-size:11px;box-shadow:0 6px 18px rgba(0,0,0,0.25);cursor:pointer;">🔇 Putar Musik</button>` : ''}
     </div>`;
 
   const coupleBlock = cfg.dual ? `
-      ${p.groomPhoto ? `<img src="${p.groomPhoto}" style="width:92px;height:92px;border-radius:50%;object-fit:cover;margin-bottom:8px;border:3px solid ${theme.accent}33;">` : ''}
+      ${p.groomPhoto ? `<img src="${escapeHtml(p.groomPhoto)}" style="width:92px;height:92px;border-radius:50%;object-fit:cover;margin-bottom:8px;border:3px solid ${theme.accent}33;">` : ''}
       <div style="font-size:17px;font-weight:800;">${escapeHtml(p.groomFull)}</div>
       <div style="font-size:12px;opacity:.75;">${escapeHtml(p.groomParents)}</div>
       ${p.groomIg ? `<div style="font-size:11px;color:${theme.accent};margin-top:2px;">${escapeHtml(p.groomIg)}</div>` : ''}
       <div style="font-size:22px;font-weight:800;color:${theme.accent};margin:10px 0;">&amp;</div>
-      ${p.bridePhoto ? `<img src="${p.bridePhoto}" style="width:92px;height:92px;border-radius:50%;object-fit:cover;margin-bottom:8px;border:3px solid ${theme.accent}33;">` : ''}
+      ${p.bridePhoto ? `<img src="${escapeHtml(p.bridePhoto)}" style="width:92px;height:92px;border-radius:50%;object-fit:cover;margin-bottom:8px;border:3px solid ${theme.accent}33;">` : ''}
       <div style="font-size:17px;font-weight:800;">${escapeHtml(p.brideFull)}</div>
       <div style="font-size:12px;opacity:.75;">${escapeHtml(p.brideParents)}</div>
       ${p.brideIg ? `<div style="font-size:11px;color:${theme.accent};margin-top:2px;">${escapeHtml(p.brideIg)}</div>` : ''}
   ` : `
-      ${p.groomPhoto ? `<img src="${p.groomPhoto}" style="width:110px;height:110px;border-radius:50%;object-fit:cover;margin-bottom:10px;border:3px solid ${theme.accent}33;">` : ''}
+      ${p.groomPhoto ? `<img src="${escapeHtml(p.groomPhoto)}" style="width:110px;height:110px;border-radius:50%;object-fit:cover;margin-bottom:10px;border:3px solid ${theme.accent}33;">` : ''}
       <div style="font-size:19px;font-weight:800;">${escapeHtml(p.groomFull)}</div>
       <div style="font-size:12px;opacity:.78;margin-top:4px;">${escapeHtml(p.groomParents)}</div>
       ${p.groomIg ? `<div style="font-size:11px;color:${theme.accent};margin-top:4px;">${escapeHtml(p.groomIg)}</div>` : ''}
@@ -2078,8 +1541,7 @@ function buildInvitationHTML(themeId, guestOverride, profileOverride) {
         ${p.mapsUrl ? `<a class="act" target="_blank" href="${escapeHtml(p.mapsUrl)}">Google Maps</a>` : ''}
         ${p.liveUrl ? `<a class="act" target="_blank" href="${escapeHtml(p.liveUrl)}">Live Streaming</a>` : ''}
       </div>
-    </div>
-    ` : ''}
+    </div>` : ''}
     ${(pg.story && stories) ? `<div class="box" style="${boxBgCss(p.bgStory)}"><div class="ttl">${escapeHtml(cfg.secStory || "Kisah & Rangkaian Acara")}</div>${stories}</div>` : ''}
     ${(pg.gallery && galleryHtml) ? `<div class="box"><div class="ttl">Galeri Foto</div><div class="grid-g">${galleryHtml}</div></div>` : ''}
     ${(pg.coHosts && p.coHosts) ? `<div class="box"><div class="ttl">Turut Mengundang</div><div style="font-size:12px;line-height:1.75;white-space:pre-line;">${escapeHtml(p.coHosts)}</div></div>` : ''}
@@ -2103,8 +1565,7 @@ function buildInvitationHTML(themeId, guestOverride, profileOverride) {
         <button type="submit" class="act" style="width:100%;margin-top:2px;">Kirim Ucapan &amp; RSVP</button>
       </form>
       <div id="wishList"></div>
-    </div>
-    ` : ''}
+    </div>` : ''}
     ${(pg.closing && (p.closing || p.closingPhoto)) ? `<div class="box" style="${boxBgCss(p.bgClosing)}"><div class="ttl">Penutup</div>${p.closingPhoto ? `<img src="${escapeHtml(p.closingPhoto)}" style="width:100%;max-height:220px;object-fit:cover;border-radius:14px;margin-bottom:10px;box-shadow:0 6px 16px rgba(0,0,0,0.12);">` : ''}${p.closing ? `<p style="font-size:12px;line-height:1.65;margin:0;">${escapeHtml(p.closing)}</p>` : ''}</div>` : ''}
     <div style="text-align:center;font-size:11px;opacity:.6;margin-top:16px;">SIMADU DIGITAL INVITATION &amp; mens creative</div>
   </main>
@@ -2113,8 +1574,9 @@ function buildInvitationHTML(themeId, guestOverride, profileOverride) {
   <script>
     var targetDate = new Date('${escapeHtml(p.eventDate || '2026-12-28')}T08:00:00').getTime();
     function tick(){
+      var dEl = document.getElementById('cdD'); if (!dEl) return;
       var diff = Math.max(0, targetDate - Date.now());
-      document.getElementById('cdD').textContent = String(Math.floor(diff/86400000)).padStart(2,'0');
+      dEl.textContent = String(Math.floor(diff/86400000)).padStart(2,'0');
       document.getElementById('cdH').textContent = String(Math.floor((diff%86400000)/3600000)).padStart(2,'0');
       document.getElementById('cdM').textContent = String(Math.floor((diff%3600000)/60000)).padStart(2,'0');
       document.getElementById('cdS').textContent = String(Math.floor((diff%60000)/1000)).padStart(2,'0');
@@ -2138,8 +1600,8 @@ function buildInvitationHTML(themeId, guestOverride, profileOverride) {
     var scrollTimer=null;
     function toggleAutoScroll(){
       var b=document.getElementById('scrollToggle');
-      if(scrollTimer){ clearInterval(scrollTimer); scrollTimer=null; b.textContent='⏬ Auto-Scroll'; }
-      else { scrollTimer=setInterval(function(){ window.scrollBy(0,1); }, 35); b.textContent='⏸ Stop Scroll'; }
+      if(scrollTimer){ clearInterval(scrollTimer); scrollTimer=null; if(b) b.textContent='⏬ Auto-Scroll'; }
+      else { scrollTimer=setInterval(function(){ window.scrollBy(0,1); }, 35); if(b) b.textContent='⏸ Stop Scroll'; }
     }
     function submitRsvp(e){
       e.preventDefault();
@@ -2151,157 +1613,443 @@ function buildInvitationHTML(themeId, guestOverride, profileOverride) {
       d.innerHTML='<b>'+name.replace(/</g,'&lt;')+'</b> <span style="opacity:.7;">('+status+')</span><div style="margin-top:3px;">'+msg.replace(/</g,'&lt;')+'</div>';
       document.getElementById('wishList').prepend(d);
       document.getElementById('rsvpMsg').value='';
-      try { parent.postMessage({ type: 'SIMADU_RSVP', payload: { name: name, status: status, msg: msg } }, '*'); } catch(err){}
+      try { parent.postMessage({ type: 'SIMADU_RSVP', payload: { name: name, status: status, msg: msg, created_at: new Date().toISOString() } }, '*'); } catch(err){}
     }
   <\/script></body></html>`;
 }
 
 window.addEventListener('message', function(e) {
-  if (e.data && e.data.type === 'SIMADU_RSVP' && e.data.payload) {
-    state.rsvps.unshift(e.data.payload);
+  if (!e.data) return;
+  if (e.data.type === 'SIMADU_REQUEST_DATA') {
+    const p = mergeProfileSafe(state.profile);
+    const payload = buildBridgePayload(p, state.draft.guestName || 'Bapak/Ibu/Saudara/i');
+    const frames = [
+      document.getElementById('previewIframe'),
+      document.getElementById('modalPreviewIframe'),
+      document.getElementById('guestViewIframe'),
+      document.getElementById('admImportIframe')
+    ];
+    frames.forEach(frame => {
+      if (frame && frame.contentWindow && frame.contentWindow === e.source) {
+        try { frame.contentWindow.postMessage({ type: 'SIMADU_DATA', payload }, '*'); } catch (err) {}
+      }
+    });
+    return;
+  }
+  if (e.data.type === 'SIMADU_RSVP' && e.data.payload) {
+    const params = new URLSearchParams(location.search);
+    const slug = params.get('u') || state.draft.slug || 'simadu-vip-2026';
+    const rec = Object.assign({ slug, created_at: new Date().toISOString() }, e.data.payload);
+    state.rsvps.unshift(rec);
     saveState();
     if (adminUnlocked) refreshAdminAll();
-    toast('RSVP baru masuk dari ' + e.data.payload.name);
+    toast('RSVP baru masuk dari ' + rec.name);
   }
 });
 
-function renderLivePreview() {
-  const iframe = document.getElementById('previewIframe');
-  if (!iframe) return;
-  iframe.srcdoc = buildInvitationHTML(document.getElementById('b_themeId')?.value || state.draft.themeId);
+function applyCategoryLabels() {
+  const cat = document.getElementById('p_category')?.value || state.profile.category || 'Pernikahan';
+  const cfg = CATEGORY_LABELS[cat] || CATEGORY_LABELS['Pernikahan'];
+  document.getElementById('lbl_groomShort').textContent = cfg.gShort;
+  document.getElementById('lbl_groomFull').textContent = cfg.gFull;
+  document.getElementById('lbl_eventTime1').textContent = cfg.t1;
+  document.getElementById('lbl_eventTime2').textContent = cfg.t2;
+  document.getElementById('lbl_groomPhoto').textContent = cfg.gPhoto;
+  const showDual = !!cfg.dual;
+  document.getElementById('wrap_brideShort').style.display = showDual ? '' : 'none';
+  document.getElementById('wrap_brideFull').style.display = showDual ? '' : 'none';
+  document.getElementById('wrap_bridePhoto').style.display = showDual ? '' : 'none';
+  if (showDual) {
+    document.getElementById('lbl_brideShort').textContent = cfg.bShort;
+    document.getElementById('lbl_brideFull').textContent = cfg.bFull;
+    document.getElementById('lbl_bridePhoto').textContent = cfg.bPhoto;
+  }
+  renderHomeCategories();
 }
+
+function renderHomeCategories() {
+  const grid = document.getElementById('homeCategoryGrid');
+  if (!grid) return;
+  const active = state.draft.homeCategoryFilter;
+  grid.innerHTML = CATEGORIES_12.map(cat => `<button class="cat-chip ${cat === active ? 'active' : ''}" onclick="pickHomeCategory('${cat}')">${cat}</button>`).join('');
+}
+function pickHomeCategory(cat) {
+  state.draft.homeCategoryFilter = cat;
+  state.profile.category = cat;
+  const pCat = document.getElementById('p_category');
+  if (pCat) pCat.value = cat;
+  applyCategoryLabels(); saveState(); renderHomeCatalog();
+  document.getElementById('homeCatalogCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  toast('Menampilkan katalog kategori: ' + cat);
+}
+function resetHomeCategoryFilter() {
+  state.draft.homeCategoryFilter = 'ALL';
+  saveState(); renderHomeCategories(); renderHomeCatalog();
+  toast('Menampilkan semua kategori tema.');
+}
+function renderHomeCatalog() {
+  const grid = document.getElementById('homeThemeCatalogGrid');
+  if (!grid) return;
+  const filterCat = state.draft.homeCategoryFilter || 'ALL';
+  const q = (document.getElementById('homeThemeSearchInput')?.value || '').trim().toLowerCase();
+  const selected = state.draft.themeId;
+  const all = getAllThemes();
+  const filtered = all.filter(t => {
+    const catOk = filterCat === 'ALL' || t.category === filterCat || (t.category || '').toLowerCase().includes('semua');
+    const qOk = !q || t.name.toLowerCase().includes(q) || (t.category || '').toLowerCase().includes(q);
+    return catOk && qOk;
+  });
+  const list = filtered.length ? filtered : all;
+  const sub = document.getElementById('homeCatalogSubtitle');
+  const cnt = document.getElementById('homeCatalogCount');
+  if (sub) sub.textContent = filterCat === 'ALL' ? 'Menampilkan semua tema • Klik kategori di atas untuk memfilter' : (filtered.length ? `Kategori: ${filterCat} • Klik "Gunakan" untuk masuk ke Buat Undangan` : `Belum ada tema khusus ${filterCat}, menampilkan semua tema sebagai fallback`);
+  if (cnt) cnt.textContent = `${list.length} Tema`;
+  grid.innerHTML = list.map(t => {
+    const miniHtml = buildInvitationHTML(t.id, state.draft.guestName || 'Tamu Undangan');
+    return `<div class="theme-card ${t.id === selected ? 'selected' : ''}">
+      <div class="theme-mini-wrap"><span class="theme-mini-badge">${escapeHtml(t.category)}</span><iframe class="theme-mini-iframe" loading="lazy" sandbox="allow-same-origin" srcdoc="${escapeHtml(miniHtml)}" title="${escapeHtml(t.name)}"></iframe></div>
+      <div class="theme-body">
+        <div class="theme-name">${escapeHtml(t.name)}</div>
+        <div class="theme-price">${formatRp(getPricing().vipPrice)}</div>
+        <div class="theme-actions">
+          <button class="btn ${t.id === selected ? 'btn-primary' : 'btn-soft'} btn-sm" onclick="chooseThemeToBuilder('${t.id}')">${t.id === selected ? 'Digunakan' : 'Gunakan'}</button>
+          <button class="btn btn-sm" onclick="previewThemeById('${t.id}')">Preview</button>
+        </div>
+        <button class="btn btn-primary btn-sm btn-block" onclick="orderThemeWA('${escapeHtml(t.name)}')">Pesan via WA</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function chooseThemeToBuilder(themeId) { state.draft.themeId = themeId; saveState(); switchTab('builder'); toast('Tema dipilih — siap diedit di Buat Undangan.'); }
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + tab)?.classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (tab === 'builder') { populateThemeSelect(); renderThemeCatalog(); renderLivePreview(); }
+  if (tab === 'myinv') { renderMyInvitations(); renderGuestList(); }
+  if (tab === 'payment') renderPayments();
+  if (tab === 'admin' && adminUnlocked) refreshAdminAll();
+  if (tab === 'home') { updateHomeSummary(); renderHomeCategories(); renderHomeCatalog(); }
+}
+function switchProfileSub(sub, btn) {
+  document.querySelectorAll('.prof-sub').forEach(d => d.style.display = 'none');
+  document.getElementById('prof-' + sub).style.display = 'block';
+  if (btn) { btn.parentElement.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+}
+function switchAdminSub(sub, btn) {
+  document.querySelectorAll('.adm-sub').forEach(d => d.style.display = 'none');
+  document.getElementById('adm-sub-' + sub).style.display = 'block';
+  if (btn) { btn.parentElement.querySelectorAll('.admin-pill').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+  refreshAdminAll();
+}
+
+function renderGallery12Inputs() {
+  const grid = document.getElementById('gallery12Grid');
+  grid.innerHTML = state.profile.gallery.map((val, idx) => `
+    <div class="gallery-slot">
+      <img id="gThumb_${idx}" class="gallery-thumb" src="${escapeHtml(val || '')}" style="${val ? '' : 'opacity:0.25;'}" alt="Foto ${idx + 1}">
+      <input id="p_gal_${idx}" type="text" value="${escapeHtml(val)}" placeholder="URL Foto ${idx + 1}" style="padding:6px 8px;font-size:11px;margin-bottom:4px;" oninput="updateGalleryUrl(${idx}, this.value)">
+      <div style="display:flex;gap:4px;">
+        <label class="btn btn-sm btn-soft" style="flex:1;padding:4px;font-size:10px;cursor:pointer;">Upload<input type="file" accept="image/*" hidden onchange="uploadGalleryPhoto(event, ${idx})"></label>
+        <button class="btn btn-sm btn-danger" style="padding:4px 6px;font-size:10px;" onclick="clearGalleryPhoto(${idx})">×</button>
+      </div>
+    </div>`).join('');
+}
+function updateGalleryUrl(idx, val) {
+  state.profile.gallery[idx] = val.trim();
+  const img = document.getElementById('gThumb_' + idx);
+  if (img) { img.src = val.trim(); img.style.opacity = val.trim() ? '1' : '0.25'; }
+  saveState(); updateHomeSummary();
+}
+function clearGalleryPhoto(idx) {
+  state.profile.gallery[idx] = '';
+  document.getElementById('p_gal_' + idx).value = '';
+  const img = document.getElementById('gThumb_' + idx);
+  if (img) { img.src = ''; img.style.opacity = '0.25'; }
+  saveState(); updateHomeSummary();
+}
+function uploadGalleryPhoto(event, idx) {
+  const file = event.target.files[0]; if (!file) return;
+  compressImage(file, 720, 0.72, (dataUrl) => {
+    state.profile.gallery[idx] = dataUrl;
+    document.getElementById('p_gal_' + idx).value = dataUrl;
+    const img = document.getElementById('gThumb_' + idx);
+    if (img) { img.src = dataUrl; img.style.opacity = '1'; }
+    saveState(); updateHomeSummary(); toast(`Foto Galeri ${idx + 1} berhasil dimuat!`);
+  });
+}
+function compressImage(file, maxWidth, quality, cb) {
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const ratio = Math.min(1, maxWidth / img.width);
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * ratio); canvas.height = Math.round(img.height * ratio);
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      cb(canvas.toDataURL('image/jpeg', quality));
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+function populateProfileForm() {
+  const p = state.profile;
+  Object.keys(DEFAULT_PROFILE).forEach(key => {
+    if (key === 'gallery' || key === 'pages' || key === 'extraBanks') return;
+    const el = document.getElementById('p_' + key);
+    if (el) el.value = p[key] || '';
+  });
+  updateCoverPreview(); updateClosingPreview(); renderGallery12Inputs(); renderExtraBanks();
+  const mb = document.getElementById('musicFileNameBadge');
+  if (mb) mb.textContent = state.profile.musicFileName ? ('File aktif: ' + state.profile.musicFileName) : 'Belum ada file upload';
+  applyCategoryLabels();
+  document.getElementById('profLicenseText').textContent = state.license.plan;
+}
+function updateCoverPreview() { const img = document.getElementById('coverPreviewImg'); if (!img) return; const val = state.profile.coverPhoto; if (val) { img.src = val; img.style.display = 'block'; } else img.style.display = 'none'; }
+function updateClosingPreview() { const img = document.getElementById('closingPreviewImg'); if (!img) return; const val = state.profile.closingPhoto; if (val) { img.src = val; img.style.display = 'block'; } else img.style.display = 'none'; }
+function readProfileForm() {
+  const p = state.profile;
+  Object.keys(DEFAULT_PROFILE).forEach(key => {
+    if (key === 'gallery' || key === 'pages' || key === 'extraBanks') return;
+    const el = document.getElementById('p_' + key);
+    if (el) p[key] = el.value.trim();
+  });
+}
+function updateActiveSlugBadges() { const el = document.getElementById('activeSlugBadgeProf'); if (el) el.textContent = '/?u=' + (state.draft.slug || 'simadu-vip-2026'); }
+function persistActiveProfileToInvitation() {
+  const slug = (state.draft.slug || '').trim(); if (!slug) return;
+  const idx = state.invitations.findIndex(i => i.slug === slug);
+  if (idx >= 0) { state.invitations[idx].data = cloneData(state.profile); state.invitations[idx].themeId = state.draft.themeId || state.invitations[idx].themeId; }
+}
+function createNewBlankInvitation() {
+  readProfileForm(); persistActiveProfileToInvitation();
+  const baseSlug = generateUniqueSlug('acara-baru');
+  const fresh = cloneData(DEFAULT_PROFILE);
+  fresh.ownerName = state.profile.ownerName || fresh.ownerName; fresh.ownerPhone = state.profile.ownerPhone || fresh.ownerPhone; fresh.ownerEmail = state.profile.ownerEmail || fresh.ownerEmail;
+  fresh.bank1Name = state.profile.bank1Name || fresh.bank1Name; fresh.bank1Number = state.profile.bank1Number || fresh.bank1Number; fresh.bank1Holder = state.profile.bank1Holder || fresh.bank1Holder;
+  fresh.bank2Name = state.profile.bank2Name || fresh.bank2Name; fresh.bank2Number = state.profile.bank2Number || fresh.bank2Number; fresh.bank2Holder = state.profile.bank2Holder || fresh.bank2Holder;
+  fresh.groomShort = 'Acara Baru'; fresh.brideShort = ''; fresh.pages = Object.assign({}, DEFAULT_PAGES);
+  state.profile = fresh; state.draft.slug = baseSlug;
+  state.invitations.unshift({ slug: baseSlug, title: 'Acara Baru', category: fresh.category, themeId: state.draft.themeId || 'royal-ivory-gold', themeName: (getAllThemes().find(t => t.id === (state.draft.themeId || 'royal-ivory-gold'))?.name) || 'Tema', eventDate: fresh.eventDate, data: cloneData(fresh) });
+  saveState(); populateProfileForm(); populateThemeSelect(); renderLivePreview(); updateActiveSlugBadges(); updateHomeSummary();
+  toast('Undangan baru dibuat: /?u=' + baseSlug);
+}
+function duplicateCurrentInvitation() {
+  readProfileForm(); persistActiveProfileToInvitation();
+  const cfg = CATEGORY_LABELS[state.profile.category] || CATEGORY_LABELS['Pernikahan'];
+  const newSlug = generateUniqueSlug(cfg.dual ? `${state.profile.groomShort}-${state.profile.brideShort}` : state.profile.groomShort);
+  const copy = cloneData(state.profile);
+  const themeId = state.draft.themeId || 'royal-ivory-gold';
+  const theme = getAllThemes().find(t => t.id === themeId);
+  state.invitations.unshift({ slug: newSlug, title: (cfg.dual ? `${copy.groomShort} & ${copy.brideShort}` : copy.groomShort) + ' (Salinan)', category: copy.category, themeId, themeName: theme ? theme.name : themeId, eventDate: copy.eventDate, data: copy });
+  state.draft.slug = newSlug; state.profile = cloneData(copy);
+  saveState(); populateProfileForm(); populateThemeSelect(); renderLivePreview(); updateActiveSlugBadges(); updateHomeSummary();
+  toast('Duplikat berhasil dibuat: /?u=' + newSlug);
+}
+
+function applyPricingEverywhere() {
+  const pr = getPricing();
+  document.querySelectorAll('.dyn-vip-price').forEach(el => { el.textContent = formatRp(pr.vipPrice); });
+  document.querySelectorAll('.dyn-vip-days').forEach(el => { el.textContent = pr.vipDays; });
+  renderHomePackages();
+  if (document.getElementById('homeThemeCatalogGrid')) renderHomeCatalog();
+  if (document.getElementById('themeCatalogGrid')) renderThemeCatalog();
+}
+function renderHomePackages() {
+  const grid = document.getElementById('homePackageGrid'); if (!grid) return;
+  const pr = getPricing();
+  const tFeats = (pr.trialFeatures || '').split('\n').filter(Boolean).map(f => `<li>${escapeHtml(f)}</li>`).join('');
+  const vFeats = (pr.vipFeatures || '').split('\n').filter(Boolean).map(f => `<li>${escapeHtml(f)}</li>`).join('');
+  grid.innerHTML = `
+    <div style="border:1px solid #cbd5e1;border-radius:16px;padding:14px;background:#fff;display:flex;flex-direction:column;">
+      <div style="font-weight:800;font-size:13px;color:#065f46;margin-bottom:4px;">${escapeHtml(pr.trialTitle)}</div>
+      <div style="font-size:24px;font-weight:800;color:#0f172a;margin-bottom:8px;">Rp 0 <span style="font-size:12px;font-weight:600;color:#64748b;">/ ${pr.trialHours} jam</span></div>
+      <ul style="margin:0 0 14px;padding-left:18px;font-size:12px;color:#334155;line-height:1.65;">${tFeats}</ul>
+      <button type="button" class="btn btn-soft btn-block" style="margin-top:auto;" onclick="switchTab('builder')">Coba Editor Gratis</button>
+    </div>
+    <div style="border:2px solid #059669;border-radius:16px;padding:14px;background:#f0fdf4;display:flex;flex-direction:column;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
+        <span style="font-weight:800;font-size:13px;color:#065f46;">${escapeHtml(pr.vipTitle)}</span>
+        ${pr.vipBadge ? `<span class="badge">${escapeHtml(pr.vipBadge)}</span>` : ''}
+      </div>
+      ${pr.vipStrikePrice > pr.vipPrice ? `<div style="font-size:12px;color:#64748b;text-decoration:line-through;">${formatRp(pr.vipStrikePrice)}</div>` : ''}
+      <div style="font-size:26px;font-weight:800;color:#047857;margin-bottom:8px;">${formatRp(pr.vipPrice)} <span style="font-size:12px;font-weight:600;color:#64748b;">/ ${pr.vipDays} hari</span></div>
+      <ul style="margin:0 0 14px;padding-left:18px;font-size:12px;color:#1e293b;line-height:1.65;">${vFeats}</ul>
+      <button type="button" class="btn btn-primary btn-block" style="margin-top:auto;" onclick="openActivationModal()">Aktivasi VIP Sekarang</button>
+    </div>`;
+}
+function populatePricingForm() {
+  const pr = getPricing();
+  const map = { ap_vipPrice: pr.vipPrice, ap_vipStrikePrice: pr.vipStrikePrice, ap_vipDays: pr.vipDays, ap_trialHours: pr.trialHours, ap_trialTitle: pr.trialTitle, ap_vipTitle: pr.vipTitle, ap_vipBadge: pr.vipBadge, ap_trialFeatures: pr.trialFeatures, ap_vipFeatures: pr.vipFeatures };
+  Object.keys(map).forEach(id => { const el = document.getElementById(id); if (el) el.value = map[id]; });
+}
+function savePricingConfig() {
+  state.pricing = {
+    vipPrice: Math.max(0, Number(document.getElementById('ap_vipPrice')?.value || 69000)),
+    vipStrikePrice: Math.max(0, Number(document.getElementById('ap_vipStrikePrice')?.value || 0)),
+    vipDays: Math.max(1, Number(document.getElementById('ap_vipDays')?.value || 90)),
+    trialHours: Math.max(1, Number(document.getElementById('ap_trialHours')?.value || 24)),
+    trialTitle: (document.getElementById('ap_trialTitle')?.value || 'Trial Gratis').trim(),
+    vipTitle: (document.getElementById('ap_vipTitle')?.value || 'VIP').trim(),
+    vipBadge: (document.getElementById('ap_vipBadge')?.value || '').trim(),
+    trialFeatures: document.getElementById('ap_trialFeatures')?.value || '',
+    vipFeatures: document.getElementById('ap_vipFeatures')?.value || ''
+  };
+  saveState(); applyPricingEverywhere(); toast('Harga & perbandingan paket berhasil diperbarui ke semua halaman!');
+}
+function resetPricingConfig() { state.pricing = null; saveState(); populatePricingForm(); applyPricingEverywhere(); toast('Harga direset ke default Rp 69.000 / 90 hari.'); }
+
+function renderExtraBanks() {
+  const box = document.getElementById('extraBanksContainer'); if (!box) return;
+  const list = Array.isArray(state.profile.extraBanks) ? state.profile.extraBanks : [];
+  box.innerHTML = list.map((b, idx) => `
+    <div style="border:1px solid #e2e8f0;border-radius:12px;padding:10px;margin-bottom:8px;background:#f8fafc;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><b style="font-size:12px;color:#065f46;">Rekening Tambahan ${idx + 3}</b><button type="button" class="btn btn-sm btn-danger" onclick="removeExtraBank(${idx})">Hapus</button></div>
+      <div class="grid-2">
+        <div class="field"><label>Bank / E-Wallet</label><input type="text" value="${escapeHtml(b.name || '')}" oninput="updateExtraBank(${idx},'name',this.value)"></div>
+        <div class="field"><label>Nomor Rekening</label><input type="text" value="${escapeHtml(b.number || '')}" oninput="updateExtraBank(${idx},'number',this.value)"></div>
+      </div>
+      <div class="field" style="margin-bottom:0;"><label>Atas Nama</label><input type="text" value="${escapeHtml(b.holder || '')}" oninput="updateExtraBank(${idx},'holder',this.value)"></div>
+    </div>`).join('');
+}
+function addExtraBank() { if (!Array.isArray(state.profile.extraBanks)) state.profile.extraBanks = []; state.profile.extraBanks.push({ name: '', number: '', holder: '' }); saveState(); renderExtraBanks(); }
+function updateExtraBank(idx, key, val) { if (!state.profile.extraBanks[idx]) return; state.profile.extraBanks[idx][key] = val.trim(); saveProfileAuto(); }
+function removeExtraBank(idx) { state.profile.extraBanks.splice(idx, 1); saveProfileAuto(); renderExtraBanks(); }
+
+function handleMusicUpload(event) {
+  const file = event.target.files?.[0]; if (!file) return;
+  if (file.size > 3.5 * 1024 * 1024) toast('Ukuran file musik maksimal ~3.5MB agar tersimpan ringan di browser.');
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    state.profile.musicFileData = e.target.result || ''; state.profile.musicFileName = file.name;
+    const badge = document.getElementById('musicFileNameBadge'); if (badge) badge.textContent = 'File aktif: ' + file.name;
+    saveProfileAuto(); toast('File musik berhasil dimuat: ' + file.name);
+  };
+  reader.readAsDataURL(file);
+}
+function clearUploadedMusic() {
+  state.profile.musicFileData = ''; state.profile.musicFileName = '';
+  const badge = document.getElementById('musicFileNameBadge'); if (badge) badge.textContent = 'Belum ada file upload';
+  saveProfileAuto(); toast('File musik upload dihapus.');
+}
+function saveProfileAuto() { readProfileForm(); persistActiveProfileToInvitation(); updateActiveSlugBadges(); saveState(); }
+function saveProfileAndSync() { readProfileForm(); persistActiveProfileToInvitation(); updateActiveSlugBadges(); saveState(); renderLivePreview(); updateHomeSummary(); toast('Profil lengkap tersimpan & diterapkan ke semua tema!'); }
+function handlePhotoUpload(event, inputId, previewId) {
+  const file = event.target.files[0]; if (!file) return;
+  compressImage(file, 900, 0.78, (val) => {
+    document.getElementById(inputId).value = val;
+    if (previewId) { const img = document.getElementById(previewId); img.src = val; img.style.display = 'block'; }
+    saveProfileAuto(); toast('Foto berhasil dimuat ke Profil.');
+  });
+}
+
+function populateThemeSelect() {
+  const sel = document.getElementById('b_themeId'); const themes = getAllThemes();
+  sel.innerHTML = themes.map(t => `<option value="${t.id}">${t.name} (${t.category})</option>`).join('');
+  sel.value = state.draft.themeId || themes[0].id;
+  document.getElementById('b_slug').value = state.draft.slug || '';
+  document.getElementById('b_guestName').value = state.draft.guestName || '';
+}
+function renderThemeCatalog() {
+  const grid = document.getElementById('themeCatalogGrid'); if (!grid) return;
+  const selected = document.getElementById('b_themeId')?.value || state.draft.themeId;
+  const q = (document.getElementById('themeSearchInput')?.value || '').trim().toLowerCase();
+  const themes = getAllThemes().filter(t => !q || t.name.toLowerCase().includes(q) || (t.category || '').toLowerCase().includes(q));
+  grid.innerHTML = themes.map(t => {
+    const miniHtml = buildInvitationHTML(t.id, state.draft.guestName || 'Tamu Undangan');
+    return `<div class="theme-card ${t.id === selected ? 'selected' : ''}">
+      <div class="theme-mini-wrap"><span class="theme-mini-badge">${escapeHtml(t.category)}</span><iframe class="theme-mini-iframe" loading="lazy" sandbox="allow-same-origin" srcdoc="${escapeHtml(miniHtml)}" title="${escapeHtml(t.name)}"></iframe></div>
+      <div class="theme-body">
+        <div class="theme-name">${escapeHtml(t.name)}</div>
+        <div class="theme-price">${formatRp(getPricing().vipPrice)}</div>
+        <div class="theme-actions">
+          <button class="btn ${t.id === selected ? 'btn-primary' : 'btn-soft'} btn-sm" onclick="selectTheme('${t.id}')">${t.id === selected ? 'Digunakan' : 'Gunakan'}</button>
+          <button class="btn btn-sm" onclick="previewThemeById('${t.id}')">Preview</button>
+        </div>
+        <button class="btn btn-primary btn-sm btn-block" onclick="orderThemeWA('${escapeHtml(t.name)}')">Pesan via WA</button>
+      </div>
+    </div>`;
+  }).join('') || '<div class="hint">Tema tidak ditemukan.</div>';
+}
+function previewThemeById(themeId) { document.getElementById('modalPreviewIframe').srcdoc = buildInvitationHTML(themeId, state.draft.guestName || 'Tamu Undangan'); document.getElementById('previewModal').classList.add('open'); }
+function orderThemeWA(themeName) { window.open(`https://wa.me/${WA_ADMIN}?text=${encodeURIComponent(`Halo Admin SIMADU Digital Invitation, saya ingin memesan tema *${themeName}* (${formatRp(getPricing().vipPrice)} / ${getPricing().vipDays} hari) atas nama ${state.profile.ownerName || 'Konsumen'}.`)}`, '_blank'); }
+function selectTheme(id) { state.draft.themeId = id; document.getElementById('b_themeId').value = id; saveState(); renderThemeCatalog(); renderLivePreview(); toast('Tema diganti — data Profil otomatis masuk!'); }
+function saveDraftMeta() { state.draft.slug = document.getElementById('b_slug').value.trim().toLowerCase().replace(/[^a-z0-9-]/g, '-'); state.draft.guestName = document.getElementById('b_guestName').value.trim(); saveState(); }
+function syncFromProfileNow() { populateProfileForm(); renderLivePreview(); toast('Data disinkronkan ulang dari tab Profil.'); }
+function renderLivePreview() { const iframe = document.getElementById('previewIframe'); if (!iframe) return; iframe.srcdoc = buildInvitationHTML(document.getElementById('b_themeId')?.value || state.draft.themeId); }
 function setPreviewMode(mode) { document.getElementById('previewShell').className = 'preview-shell ' + mode; }
 function openFullscreenPreview() { document.getElementById('modalPreviewIframe').srcdoc = buildInvitationHTML(document.getElementById('b_themeId').value); document.getElementById('previewModal').classList.add('open'); }
 function closeFullscreenPreview() { document.getElementById('previewModal').classList.remove('open'); }
 
-
-const TRIAL_MS = 24 * 60 * 60 * 1000;
-const VIP_MS = 90 * 24 * 60 * 60 * 1000;
 function getLicenseStatus() {
-  const lic = state.license || {};
-  const now = Date.now();
-  if (lic.active && (!lic.vipExpiresAt || now < lic.vipExpiresAt)) {
-    return { canShare: true, label: 'VIP 90 Hari (Aktif)', expired: false, badgeClass: '' };
-  }
-  const start = lic.trialStartedAt || now;
-  const remaining = TRIAL_MS - (now - start);
-  if (remaining > 0) {
-    const hrs = Math.max(1, Math.ceil(remaining / 3600000));
-    return { canShare: true, label: `Trial 24 Jam (Sisa ${hrs} jam)`, expired: false, badgeClass: 'badge-warn' };
-  }
+  const lic = state.license || {}; const now = Date.now();
+  if (lic.active && (!lic.vipExpiresAt || now < lic.vipExpiresAt)) return { canShare: true, label: 'VIP 90 Hari (Aktif)', expired: false, badgeClass: '' };
+  const remaining = TRIAL_MS - (now - (lic.trialStartedAt || now));
+  if (remaining > 0) return { canShare: true, label: `Trial 24 Jam (Sisa ${Math.max(1, Math.ceil(remaining / 3600000))} jam)`, expired: false, badgeClass: 'badge-warn' };
   return { canShare: false, label: 'Trial 24 Jam Berakhir', expired: true, badgeClass: 'badge-danger' };
 }
-let activeActivationSlug = '';
-function openActivationModal(slug) {
-  activeActivationSlug = slug || state.draft.slug || (state.invitations[0]?.slug || 'simadu-vip-2026');
-  const m = document.getElementById('activationModal');
-  if (m) m.classList.add('open');
-}
-function closeActivationModal() {
-  const m = document.getElementById('activationModal');
-  if (m) m.classList.remove('open');
-}
-function copyAdminRek(num) {
-  if (navigator.clipboard) {
-    navigator.clipboard.writeText(num).then(() => toast('No. Rekening BCA disalin: ' + num));
-  } else {
-    prompt('Salin No. Rekening:', num);
-  }
-}
+function openActivationModal(slug) { activeActivationSlug = slug || state.draft.slug || (state.invitations[0]?.slug || 'simadu-vip-2026'); document.getElementById('activationModal')?.classList.add('open'); }
+function closeActivationModal() { document.getElementById('activationModal')?.classList.remove('open'); }
+function copyAdminRek(num) { if (navigator.clipboard) navigator.clipboard.writeText(num).then(() => toast('No. Rekening BCA disalin: ' + num)); else prompt('Salin No. Rekening:', num); }
 function requestActivationWA(pkg, amount) {
   const sender = (document.getElementById('myInvConfirmSender')?.value || '').trim();
   const slug = activeActivationSlug || state.draft.slug || (state.invitations[0]?.slug || 'simadu-vip-2026');
   const id = 'PAY-' + slug.slice(-4).toUpperCase() + '-' + Math.floor(10 + Math.random() * 89);
   state.payments.unshift({ id, slug, buyerName: state.profile.ownerName || '-', buyerPhone: state.profile.ownerPhone || '-', pkg: pkg + ' (Link: ' + slug + ')', amount, status: 'Menunggu' });
   saveState(); renderPayments();
-  const msg = encodeURIComponent(
-    `Halo Admin SIMADU Digital Invitation, mohon konfirmasi & aktifkan link undangan:
-` +
-    `• Kode Order: ${id}
-• Slug Link: ${slug}
-• Paket: ${pkg} (Rp ${amount.toLocaleString('id-ID')})
-` +
-    `• Nama Konsumen: ${state.profile.ownerName || '-'}
-• No WA: ${state.profile.ownerPhone || '-'}
-` +
-    (sender ? `• Info Bayar: ${sender}
-` : '') +
-    `• Rekening Tujuan: BCA 3390909356 a.n. Pami Ismanto`
-  );
+  const msg = encodeURIComponent(`Halo Admin SIMADU Digital Invitation, mohon konfirmasi & aktifkan link undangan:\n• Kode Order: ${id}\n• Slug Link: ${slug}\n• Paket: ${pkg} (${formatRp(amount)})\n• Nama Konsumen: ${state.profile.ownerName || '-'}\n• No WA: ${state.profile.ownerPhone || '-'}\n${sender ? `• Info Bayar: ${sender}\n` : ''}• Rekening Tujuan: BCA 3390909356 a.n. Pami Ismanto`);
   window.open(`https://wa.me/${WA_ADMIN}?text=${msg}`, '_blank');
   toast('Konfirmasi ' + id + ' dikirim ke WhatsApp Admin.');
 }
 
 function copyShareLink(slugOverride) {
   const st = getLicenseStatus();
-  if (!st.canShare) {
-    switchTab('myinv');
-    return toast('Masa trial 24 jam berakhir. Aktifkan link via WA Admin dulu.');
-  }
+  if (!st.canShare) { switchTab('myinv'); return toast('Masa trial 24 jam berakhir. Aktifkan link via WA Admin dulu.'); }
   saveDraftMeta();
   const slug = slugOverride || state.draft.slug || 'simadu-vip-2026';
   const url = `${location.href.split('?')[0]}?u=${encodeURIComponent(slug)}&to=${encodeURIComponent(state.draft.guestName || 'Tamu Undangan')}`;
-  if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast('Link undangan disalin!'));
-  else prompt('Salin link:', url);
+  if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast('Link undangan disalin!')); else prompt('Salin link:', url);
 }
 function shareWhatsAppGuest(slug) {
   const st = getLicenseStatus();
-  if (!st.canShare) {
-    switchTab('myinv');
-    return toast('Masa trial 24 jam berakhir. Aktifkan link via WA Admin dulu.');
-  }
-  const guest = state.draft.guestName || 'Tamu Undangan';
-  const msg = encodeURIComponent(buildWaShareText(slug, guest));
-  window.open(`https://wa.me/?text=${msg}`, '_blank');
+  if (!st.canShare) { switchTab('myinv'); return toast('Masa trial 24 jam berakhir. Aktifkan link via WA Admin dulu.'); }
+  window.open(`https://wa.me/?text=${encodeURIComponent(buildWaShareText(slug, state.draft.guestName || 'Tamu Undangan'))}`, '_blank');
 }
 function downloadInvitationHTML() {
   const html = buildInvitationHTML(document.getElementById('b_themeId').value);
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
   a.download = (state.draft.slug || 'undangan-simadu') + '.html';
-  a.click(); URL.revokeObjectURL(a.href);
-  toast('File HTML undangan diunduh!');
+  a.click(); URL.revokeObjectURL(a.href); toast('File HTML undangan diunduh!');
 }
-
 function publishInvitation() {
   saveDraftMeta();
   const slug = state.draft.slug || ('undangan-' + Date.now());
   const themeId = document.getElementById('b_themeId').value;
   const theme = getAllThemes().find(t => t.id === themeId);
   const cfg = CATEGORY_LABELS[state.profile.category] || CATEGORY_LABELS['Pernikahan'];
-  const title = cfg.dual ? `${state.profile.groomShort} & ${state.profile.brideShort}` : state.profile.groomShort;
   readProfileForm();
-  const rec = { slug, title, category: state.profile.category, themeId, themeName: theme ? theme.name : themeId, eventDate: state.profile.eventDate, data: cloneData(state.profile) };
+  const rec = { slug, title: cfg.dual ? `${state.profile.groomShort} & ${state.profile.brideShort}` : state.profile.groomShort, category: state.profile.category, themeId, themeName: theme ? theme.name : themeId, eventDate: state.profile.eventDate, data: cloneData(state.profile) };
   const idx = state.invitations.findIndex(i => i.slug === slug);
   if (idx >= 0) state.invitations[idx] = Object.assign({}, state.invitations[idx], rec); else state.invitations.unshift(rec);
-  saveState(); updateHomeSummary();
-  toast('Undangan diterbitkan! Cek tab Undanganku.');
+  saveState(); updateHomeSummary(); toast('Undangan diterbitkan! Cek tab Undanganku.');
 }
-
 function renderMyInvitations() {
-  const box = document.getElementById('myInvList');
-  const st = getLicenseStatus();
+  const box = document.getElementById('myInvList'); const st = getLicenseStatus();
   const isVipActive = !!(state.license && state.license.active && (!state.license.vipExpiresAt || Date.now() < state.license.vipExpiresAt));
-  const badge = document.getElementById('myInvLicenseBadge');
-  if (badge) { badge.textContent = st.label; badge.className = 'badge ' + st.badgeClass; }
+  const badge = document.getElementById('myInvLicenseBadge'); if (badge) { badge.textContent = st.label; badge.className = 'badge ' + st.badgeClass; }
   if (!state.invitations.length) { box.innerHTML = `<div class="card"><div class="hint" style="text-align:center;">Belum ada undangan tersimpan. Silakan klik <b>Simpan & Terbitkan</b> di tab Buat Undangan.</div></div>`; return; }
   box.innerHTML = state.invitations.map(inv => {
     const invActive = isVipActive || !!inv.active;
-    const statusText = invActive ? 'Aktif' : (st.expired ? 'Terkunci' : 'Trial 24 Jam');
-    const statusClass = invActive ? '' : (st.expired ? 'badge-danger' : 'badge-warn');
-    return `
-    <div class="inv-item">
-      <div class="inv-head">
-        <div><div style="font-weight:800;font-size:14px;">${escapeHtml(inv.title)}</div><div class="hint">${escapeHtml(inv.category)} • Tema: ${escapeHtml(inv.themeName)} • /?u=${escapeHtml(inv.slug)}</div></div>
-        <span class="badge ${statusClass}">${statusText}</span>
-      </div>
+    return `<div class="inv-item">
+      <div class="inv-head"><div><div style="font-weight:800;font-size:14px;">${escapeHtml(inv.title)}</div><div class="hint">${escapeHtml(inv.category)} • Tema: ${escapeHtml(inv.themeName)} • /?u=${escapeHtml(inv.slug)}</div></div><span class="badge ${invActive ? '' : (st.expired ? 'badge-danger' : 'badge-warn')}">${invActive ? 'Aktif' : (st.expired ? 'Terkunci' : 'Trial 24 Jam')}</span></div>
       <div class="pill-row">
         <button class="btn btn-primary btn-sm" onclick="editInvitation('${escapeHtml(inv.slug)}')">Edit &amp; Tema</button>
         <button class="btn btn-soft btn-sm" onclick="previewBySlug('${escapeHtml(inv.slug)}')">Preview</button>
-        ${st.canShare ? `
-          <button class="btn btn-sm" onclick="copyShareLink('${escapeHtml(inv.slug)}')">Salin Link</button>
-          <button class="btn btn-sm" onclick="shareWhatsAppGuest('${escapeHtml(inv.slug)}')">Kirim WA</button>
-        ` : ''}
+        ${st.canShare ? `<button class="btn btn-sm" onclick="copyShareLink('${escapeHtml(inv.slug)}')">Salin Link</button><button class="btn btn-sm" onclick="shareWhatsAppGuest('${escapeHtml(inv.slug)}')">Kirim WA</button>` : ''}
         ${!invActive ? `<button class="btn btn-warn btn-sm" onclick="openActivationModal('${escapeHtml(inv.slug)}')">Aktivasi</button>` : ''}
         <button class="btn btn-danger btn-sm" onclick="deleteInvitation('${escapeHtml(inv.slug)}')">Hapus</button>
       </div>
@@ -2309,196 +2057,101 @@ function renderMyInvitations() {
   }).join('');
 }
 function editInvitation(slug) {
-  const i = state.invitations.find(x => x.slug === slug);
-  if (!i) return;
-  readProfileForm();
-  persistActiveProfileToInvitation();
-  state.draft.slug = i.slug;
-  state.draft.themeId = i.themeId;
-  if (i.data) state.profile = Object.assign({}, DEFAULT_PROFILE, cloneData(i.data));
-  saveState();
-  populateProfileForm();
-  updateActiveSlugBadges();
-  switchTab('builder');
+  const i = state.invitations.find(x => x.slug === slug); if (!i) return;
+  readProfileForm(); persistActiveProfileToInvitation();
+  state.draft.slug = i.slug; state.draft.themeId = i.themeId;
+  if (i.data) state.profile = mergeProfileSafe(i.data);
+  saveState(); populateProfileForm(); updateActiveSlugBadges(); switchTab('builder');
   toast('Memuat data khusus undangan: /?u=' + i.slug);
 }
-function mergeProfileSafe(override) {
-  const base = Object.assign({}, DEFAULT_PROFILE, state.profile || {});
-  if (!override || typeof override !== 'object') return base;
-  const merged = Object.assign({}, base);
-  Object.keys(override).forEach(k => {
-    const v = override[k];
-    if (v !== undefined && v !== null && v !== '') merged[k] = v;
-  });
-  if (!Array.isArray(merged.gallery) || merged.gallery.length !== 12) {
-    merged.gallery = Array(12).fill('').map((x, idx) => (override.gallery && override.gallery[idx]) || (base.gallery && base.gallery[idx]) || '');
-  }
-  return merged;
-}
 function previewBySlug(slug) {
-  const i = state.invitations.find(x => x.slug === slug);
-  if (!i) return;
-  const merged = mergeProfileSafe(i.data);
-  document.getElementById('modalPreviewIframe').srcdoc = buildInvitationHTML(i.themeId || state.draft.themeId, state.draft.guestName || 'Tamu Undangan', merged);
+  const i = state.invitations.find(x => x.slug === slug); if (!i) return;
+  document.getElementById('modalPreviewIframe').srcdoc = buildInvitationHTML(i.themeId || state.draft.themeId, state.draft.guestName || 'Tamu Undangan', mergeProfileSafe(i.data));
   document.getElementById('previewModal').classList.add('open');
 }
 function deleteInvitation(slug) { if (!confirm('Hapus ' + slug + '?')) return; state.invitations = state.invitations.filter(i => i.slug !== slug); saveState(); renderMyInvitations(); updateHomeSummary(); }
 
 function createPaymentOrder(pkg, amount) {
+  const baseAmt = Number(amount || getPricing().vipPrice);
+  const disc = (activePromoDiscount > 0) ? activePromoDiscount : 0;
+  const finalAmt = Math.max(0, baseAmt - disc);
+  const promoTag = (disc > 0 && activePromoApplied) ? ` [Promo ${activePromoApplied} -${formatRp(disc)}]` : '';
   const id = 'PAY-' + Math.floor(1000 + Math.random() * 9000);
-  state.payments.unshift({ id, pkg, amount, status: 'Menunggu' });
+  state.payments.unshift({ id, pkg: pkg + promoTag, amount: finalAmt, status: 'Menunggu' });
+  activePromoDiscount = 0; activePromoApplied = '';
+  const info = document.getElementById('promoAppliedInfo'); if (info) info.textContent = '';
+  const pInp = document.getElementById('payPromoCode'); if (pInp) pInp.value = '';
   saveState(); renderPayments();
-  const msg = encodeURIComponent(`Halo Admin SIMADU Digital Invitation, konfirmasi pembayaran:\nID: ${id}\nPaket: ${pkg}\nNominal: Rp ${amount.toLocaleString('id-ID')}\nNama: ${state.profile.ownerName}`);
+  const msg = encodeURIComponent(`Halo Admin SIMADU Digital Invitation, konfirmasi pembayaran:\nID: ${id}\nPaket: ${pkg}${promoTag}\nNominal: ${formatRp(finalAmt)}\nNama: ${state.profile.ownerName}`);
   window.open(`https://wa.me/${WA_ADMIN}?text=${msg}`, '_blank');
   toast('Order ' + id + ' dibuat & diarahkan ke WhatsApp.');
 }
 function renderPayments() {
-  document.getElementById('paymentHistoryBody').innerHTML = state.payments.map(p => `
-    <tr><td><b>${escapeHtml(p.id)}</b></td><td>${escapeHtml(p.pkg)}</td><td>Rp ${Number(p.amount).toLocaleString('id-ID')}</td><td><span class="badge ${p.status === 'Aktif' ? '' : 'badge-warn'}">${escapeHtml(p.status)}</span></td></tr>`).join('');
+  document.getElementById('paymentHistoryBody').innerHTML = state.payments.map(p => `<tr><td><b>${escapeHtml(p.id)}</b></td><td>${escapeHtml(p.pkg)}</td><td>${formatRp(p.amount)}</td><td><span class="badge ${p.status === 'Aktif' ? '' : 'badge-warn'}">${escapeHtml(p.status)}</span></td></tr>`).join('');
 }
 
-
-const ADMIN_PHONE = '085624736602';
-function normalizePhone(p) { return String(p || '').replace(/[^0-9]/g, ''); }
-function isAdminSession() {
-  const s = readPersistedSession();
-  return !!(s.loggedIn && s.role === 'admin' && normalizePhone(s.phone) === ADMIN_PHONE);
-}
 function applyRoleVisibility() {
   const isAdm = isAdminSession();
-  const nav = document.getElementById('bottomNav');
-  if (nav) nav.style.gridTemplateColumns = isAdm ? 'repeat(6, 1fr)' : 'repeat(5, 1fr)';
-  document.querySelectorAll('.admin-only-ui').forEach(el => {
-    if (el.id === 'navAdminBtn') {
-      el.style.display = isAdm ? 'flex' : 'none';
-    } else {
-      el.style.display = isAdm ? 'inline-flex' : 'none';
-    }
-  });
+  const nav = document.getElementById('bottomNav'); if (nav) nav.style.gridTemplateColumns = isAdm ? 'repeat(6, 1fr)' : 'repeat(5, 1fr)';
+  document.querySelectorAll('.admin-only-ui').forEach(el => { el.style.display = isAdm ? (el.id === 'navAdminBtn' ? 'flex' : 'inline-flex') : 'none'; });
   const sess = readPersistedSession();
-  const badge = document.getElementById('sessionRoleBadge');
-  const authBtn = document.getElementById('authBtn');
-  if (badge) {
-    badge.textContent = isAdm ? 'Admin (085624736602)' : (sess.loggedIn && sess.phone ? `Konsumen (${sess.phone})` : 'Mode Konsumen');
-  }
-  if (authBtn) {
-    authBtn.textContent = sess.loggedIn ? 'Keluar' : 'Masuk';
-  }
-  if (!isAdm) {
-    adminUnlocked = false;
-    const activeTab = document.querySelector('.tab-pane.active');
-    if (activeTab && activeTab.id === 'tab-admin') switchTab('home');
-  }
+  const badge = document.getElementById('sessionRoleBadge'); const authBtn = document.getElementById('authBtn');
+  if (badge) badge.textContent = isAdm ? 'Admin (085624736602)' : (sess.loggedIn && sess.phone ? `Konsumen (${sess.phone})` : 'Mode Konsumen');
+  if (authBtn) authBtn.textContent = sess.loggedIn ? 'Keluar' : 'Masuk';
+  if (!isAdm) { adminUnlocked = false; const activeTab = document.querySelector('.tab-pane.active'); if (activeTab && activeTab.id === 'tab-admin') switchTab('home'); }
 }
-
-function toggleChangePasswordBox() {
-  const box = document.getElementById('changePasswordBox');
-  if (!box) return;
-  box.style.display = (box.style.display === 'none' || !box.style.display) ? 'block' : 'none';
-}
+function toggleChangePasswordBox() { const box = document.getElementById('changePasswordBox'); if (box) box.style.display = (box.style.display === 'none' || !box.style.display) ? 'block' : 'none'; }
 function submitChangePassword() {
-  const oldP = (document.getElementById('cp_old')?.value || '').trim();
-  const newP = (document.getElementById('cp_new')?.value || '').trim();
-  const confP = (document.getElementById('cp_confirm')?.value || '').trim();
-  const currentPass = state.consumerPassword || '1234';
-  if (oldP !== currentPass) return toast('Password lama tidak sesuai!');
+  const oldP = (document.getElementById('cp_old')?.value || '').trim(); const newP = (document.getElementById('cp_new')?.value || '').trim(); const confP = (document.getElementById('cp_confirm')?.value || '').trim();
+  if (oldP !== (state.consumerPassword || '1234')) return toast('Password lama tidak sesuai!');
   if (newP.length < 4) return toast('Password baru minimal 4 karakter.');
   if (newP !== confP) return toast('Konfirmasi password baru tidak cocok.');
-  state.consumerPassword = newP;
-  saveState();
-  document.getElementById('cp_old').value = '';
-  document.getElementById('cp_new').value = '';
-  document.getElementById('cp_confirm').value = '';
-  toggleChangePasswordBox();
-  toast('Password akun berhasil diperbarui!');
+  state.consumerPassword = newP; saveState();
+  document.getElementById('cp_old').value = ''; document.getElementById('cp_new').value = ''; document.getElementById('cp_confirm').value = '';
+  toggleChangePasswordBox(); toast('Password akun berhasil diperbarui!');
 }
 function requestResetPasswordWA(source) {
-  const phoneInput = (document.getElementById('authPhoneInput')?.value || '').trim();
-  const phone = phoneInput || state.profile.ownerPhone || '-';
-  const name = state.profile.ownerName || 'Konsumen';
+  const phone = (document.getElementById('authPhoneInput')?.value || '').trim() || state.profile.ownerPhone || '-';
   const isAdm = normalizePhone(phone) === ADMIN_PHONE || source === 'admin';
-  const msg = encodeURIComponent(
-    `Halo Admin SIMADU Digital Invitation, saya mengajukan *Lupa Password / Reset ke Default* (${source}):
-` +
-    `• Nama: ${name}
-• No WA Akun: ${phone}
-• Target Reset: ${isAdm ? 'PIN Master Admin (default: 1234)' : 'Password Akun Konsumen (default: 1234)'}`
-  );
-  window.open(`https://wa.me/${WA_ADMIN}?text=${msg}`, '_blank');
+  window.open(`https://wa.me/${WA_ADMIN}?text=${encodeURIComponent(`Halo Admin SIMADU Digital Invitation, saya mengajukan *Lupa Password / Reset ke Default* (${source}):\n• Nama: ${state.profile.ownerName || 'Konsumen'}\n• No WA Akun: ${phone}\n• Target Reset: ${isAdm ? 'PIN Master Admin (default: 1234)' : 'Password Akun Konsumen (default: 1234)'}`)}`, '_blank');
   toast('Permintaan reset password ke default diarahkan ke WA Admin.');
 }
-
 function openAuthModal() {
   const sess = readPersistedSession();
   if (sess.loggedIn) {
     if (!confirm('Yakin ingin keluar (logout) dari akun ini?')) return;
     state.session = writePersistedSession({ role: 'consumer', phone: '', loggedIn: false });
-    adminUnlocked = false;
-    saveState();
-applyRoleVisibility();
-    toast('Anda telah keluar dari akun.');
-    return;
+    adminUnlocked = false; saveState(); applyRoleVisibility(); toast('Anda telah keluar dari akun.'); return;
   }
-  const inp = document.getElementById('authPhoneInput');
-  inp.value = state.profile.ownerPhone || '';
-  const syncFields = () => {
-    const isAdminPhone = normalizePhone(inp.value) === ADMIN_PHONE;
-    document.getElementById('authPinWrap').style.display = isAdminPhone ? 'block' : 'none';
-    document.getElementById('authPassWrap').style.display = isAdminPhone ? 'none' : 'block';
-  };
-  inp.oninput = syncFields;
-  syncFields();
-  document.getElementById('authPassInput').value = '';
-  document.getElementById('authPinInput').value = '';
+  const inp = document.getElementById('authPhoneInput'); inp.value = state.profile.ownerPhone || '';
+  const syncFields = () => { const isAdminPhone = normalizePhone(inp.value) === ADMIN_PHONE; document.getElementById('authPinWrap').style.display = isAdminPhone ? 'block' : 'none'; document.getElementById('authPassWrap').style.display = isAdminPhone ? 'none' : 'block'; };
+  inp.oninput = syncFields; syncFields();
+  document.getElementById('authPassInput').value = ''; document.getElementById('authPinInput').value = '';
   document.getElementById('authModal').classList.add('open');
 }
 function closeAuthModal() { document.getElementById('authModal').classList.remove('open'); }
 function submitAuthLogin() {
-  const rawPhone = document.getElementById('authPhoneInput').value.trim();
-  const norm = normalizePhone(rawPhone);
+  const rawPhone = document.getElementById('authPhoneInput').value.trim(); const norm = normalizePhone(rawPhone);
   if (!norm) return toast('Masukkan nomor WhatsApp terlebih dahulu.');
   if (norm === ADMIN_PHONE) {
-    const pin = document.getElementById('authPinInput').value.trim();
-    if (pin !== (state.adminPin || '1234')) return toast('PIN Master Admin salah!');
+    if (document.getElementById('authPinInput').value.trim() !== (state.adminPin || '1234')) return toast('PIN Master Admin salah!');
     state.session = writePersistedSession({ role: 'admin', phone: ADMIN_PHONE, loggedIn: true, updatedAt: Date.now() });
-    adminUnlocked = true;
-    saveState();
-    closeAuthModal();
-    applyRoleVisibility();
-    switchTab('admin');
-    toast('Login Master Admin berhasil.');
+    adminUnlocked = true; saveState(); closeAuthModal(); applyRoleVisibility(); switchTab('admin'); toast('Login Master Admin berhasil.');
   } else {
-    const pass = (document.getElementById('authPassInput')?.value || '').trim();
-    const expected = state.consumerPassword || '1234';
-    if (pass !== expected) return toast('Password akun salah! Gunakan Lupa Password jika lupa.');
+    if (document.getElementById('authPassInput').value.trim() !== (state.consumerPassword || '1234')) return toast('Password akun salah! Gunakan Lupa Password jika lupa.');
     state.session = writePersistedSession({ role: 'consumer', phone: rawPhone, loggedIn: true, updatedAt: Date.now() });
-    adminUnlocked = false;
-    if (!state.profile.ownerPhone) state.profile.ownerPhone = rawPhone;
-    saveState();
-    closeAuthModal();
-    applyRoleVisibility();
-    populateProfileForm();
-    toast('Login Konsumen berhasil.');
+    adminUnlocked = false; if (!state.profile.ownerPhone) state.profile.ownerPhone = rawPhone;
+    saveState(); closeAuthModal(); applyRoleVisibility(); populateProfileForm(); toast('Login Konsumen berhasil.');
   }
 }
-
 function unlockAdmin() {
   if (document.getElementById('adminPinInput').value === (state.adminPin || '1234')) {
-    adminUnlocked = true;
-    document.getElementById('adminLockCard').style.display = 'none';
-    document.getElementById('adminPanelContent').style.display = 'block';
-    document.getElementById('sb_url').value = state.supabase.url || '';
-    document.getElementById('sb_key').value = state.supabase.key || '';
-    refreshAdminAll();
-    toast('Panel Master Admin dibuka.');
+    adminUnlocked = true; document.getElementById('adminLockCard').style.display = 'none'; document.getElementById('adminPanelContent').style.display = 'block';
+    document.getElementById('sb_url').value = state.supabase.url || ''; document.getElementById('sb_key').value = state.supabase.key || '';
+    refreshAdminAll(); toast('Panel Master Admin dibuka.');
   } else toast('PIN Admin salah!');
 }
-function lockAdmin() {
-  adminUnlocked = false;
-  document.getElementById('adminLockCard').style.display = 'block';
-  document.getElementById('adminPanelContent').style.display = 'none';
-  document.getElementById('adminPinInput').value = '';
-}
+function lockAdmin() { adminUnlocked = false; document.getElementById('adminLockCard').style.display = 'block'; document.getElementById('adminPanelContent').style.display = 'none'; document.getElementById('adminPinInput').value = ''; }
 function refreshAdminAll() {
   populatePricingForm();
   document.getElementById('admStatInv').textContent = state.invitations.length;
@@ -2507,893 +2160,233 @@ function refreshAdminAll() {
   document.getElementById('admStatThemes').textContent = getAllThemes().length;
   document.getElementById('admLicenseInfo').textContent = state.license.plan;
   document.getElementById('admSlotInfo').textContent = state.license.slotLimit;
-
-  document.getElementById('adminPaymentBody').innerHTML = state.payments.map(p => `
-    <tr><td><b>${escapeHtml(p.id)}</b></td><td>${escapeHtml(p.pkg)}</td><td>Rp ${Number(p.amount).toLocaleString('id-ID')}</td><td><span class="badge ${p.status === 'Aktif' ? '' : 'badge-warn'}">${escapeHtml(p.status)}</span></td><td>${p.status !== 'Aktif' ? `<button class="btn btn-primary btn-sm" onclick="approvePayment('${p.id}')">ACC</button>` : '<span class="hint">Selesai</span>'}</td></tr>`).join('');
-
+  document.getElementById('adminPaymentBody').innerHTML = state.payments.map(p => `<tr><td><b>${escapeHtml(p.id)}</b></td><td>${escapeHtml(p.pkg)}</td><td>${formatRp(p.amount)}</td><td><span class="badge ${p.status === 'Aktif' ? '' : 'badge-warn'}">${escapeHtml(p.status)}</span></td><td>${p.status !== 'Aktif' ? `<button class="btn btn-primary btn-sm" onclick="approvePayment('${p.id}')">ACC</button>` : '<span class="hint">Selesai</span>'}</td></tr>`).join('');
   const tq = (document.getElementById('admThemeSearch')?.value || '').trim().toLowerCase();
   const admThemes = getAllThemes().filter(t => !tq || t.name.toLowerCase().includes(tq) || (t.category || '').toLowerCase().includes(tq));
   const admGrid = document.getElementById('admThemeGrid');
-  if (admGrid) {
-    admGrid.innerHTML = admThemes.map(t => {
-      const miniHtml = buildInvitationHTML(t.id, state.draft.guestName || 'Tamu Undangan');
-      return `
-      <div class="theme-card ${t.id === state.draft.themeId ? 'selected' : ''}">
-        <div class="theme-mini-wrap">
-          <span class="theme-mini-badge">${escapeHtml(t.category)} • ${t.customHtml ? 'HTML' : 'Bawaan'}</span>
-          <iframe class="theme-mini-iframe" loading="lazy" sandbox="allow-same-origin" srcdoc="${escapeHtml(miniHtml)}" title="${escapeHtml(t.name)}"></iframe>
-        </div>
-        <div class="theme-body">
-          <div class="theme-name">${escapeHtml(t.name)}</div>
-          <div class="theme-actions">
-            <button class="btn btn-soft btn-sm" onclick="previewThemeById('${t.id}')">Preview</button>
-            <button class="btn btn-primary btn-sm" onclick="chooseThemeToBuilder('${t.id}')">Pakai</button>
-          </div>
-          ${t.customHtml ? `
-          <div class="theme-actions">
-            <button class="btn btn-sm" onclick="editCustomTheme('${t.id}')">Edit HTML</button>
-            <button class="btn btn-danger btn-sm" onclick="deleteCustomTheme('${t.id}')">Hapus</button>
-          </div>` : `<div class="hint" style="margin:0;">Tema Bawaan Sistem</div>`}
-        </div>
-      </div>`;
-    }).join('') || '<div class="hint">Tidak ada tema yang cocok.</div>';
-  }
-
-  document.getElementById('admRsvpBody').innerHTML = state.rsvps.map((r, idx) => `
-    <tr><td><b>${escapeHtml(r.name)}</b></td><td><span class="badge">${escapeHtml(r.status)}</span></td><td>${escapeHtml(r.msg)}</td><td><span class="badge ${r.hidden ? 'badge-warn' : ''}">${r.hidden ? 'Disembunyikan' : 'Tampil'}</span></td><td style="white-space:nowrap;"><button class="btn btn-sm" onclick="toggleRsvpHidden(${idx})">${r.hidden ? 'Tampilkan' : 'Sembunyikan'}</button> <button class="btn btn-danger btn-sm" onclick="deleteRsvp(${idx})">Hapus</button></td></tr>`).join('');
-
-  document.getElementById('admKonsumenBody').innerHTML = `
-    <tr><td><b>${escapeHtml(state.profile.ownerName)}</b></td><td>${escapeHtml(state.profile.ownerPhone)}</td><td>${escapeHtml(state.profile.category)}</td><td><span class="badge">${escapeHtml(state.license.plan)}</span></td></tr>`;
+  if (admGrid) admGrid.innerHTML = admThemes.map(t => `<div class="theme-card ${t.id === state.draft.themeId ? 'selected' : ''}"><div class="theme-mini-wrap"><span class="theme-mini-badge">${escapeHtml(t.category)} • ${t.customHtml ? 'HTML' : 'Bawaan'}</span><iframe class="theme-mini-iframe" loading="lazy" sandbox="allow-same-origin" srcdoc="${escapeHtml(buildInvitationHTML(t.id, state.draft.guestName || 'Tamu Undangan'))}" title="${escapeHtml(t.name)}"></iframe></div><div class="theme-body"><div class="theme-name">${escapeHtml(t.name)}</div><div class="theme-actions"><button class="btn btn-soft btn-sm" onclick="previewThemeById('${t.id}')">Preview</button><button class="btn btn-primary btn-sm" onclick="chooseThemeToBuilder('${t.id}')">Pakai</button></div>${t.customHtml ? `<div class="theme-actions"><button class="btn btn-sm" onclick="editCustomTheme('${t.id}')">Edit HTML</button><button class="btn btn-danger btn-sm" onclick="deleteCustomTheme('${t.id}')">Hapus</button></div>` : `<div class="hint" style="margin:0;">Tema Bawaan Sistem</div>`}</div></div>`).join('') || '<div class="hint">Tidak ada tema yang cocok.</div>';
+  document.getElementById('admRsvpBody').innerHTML = state.rsvps.map((r, idx) => `<tr><td><b>${escapeHtml(r.name)}</b></td><td><span class="badge">${escapeHtml(r.status)}</span></td><td>${escapeHtml(r.msg)}</td><td><span class="badge ${r.hidden ? 'badge-warn' : ''}">${r.hidden ? 'Disembunyikan' : 'Tampil'}</span></td><td style="white-space:nowrap;"><button class="btn btn-sm" onclick="toggleRsvpHidden(${idx})">${r.hidden ? 'Tampilkan' : 'Sembunyikan'}</button> <button class="btn btn-danger btn-sm" onclick="deleteRsvp(${idx})">Hapus</button></td></tr>`).join('');
+  document.getElementById('admKonsumenBody').innerHTML = `<tr><td><b>${escapeHtml(state.profile.ownerName)}</b></td><td>${escapeHtml(state.profile.ownerPhone)}</td><td>${escapeHtml(state.profile.category)}</td><td><span class="badge">${escapeHtml(state.license.plan)}</span></td></tr>`;
 }
-
 function approvePayment(id) {
   const item = state.payments.find(p => p.id === id); if (!item) return;
   item.status = 'Aktif';
   if (item.pkg.includes('VIP')) { state.license.plan = 'VIP 90 Hari (Aktif)'; state.license.active = true; state.license.vipExpiresAt = Date.now() + VIP_MS; }
-  else { state.license.slotLimit += 1; }
-  saveState(); refreshAdminAll(); renderPayments(); updateHomeSummary();
-  toast('Pembayaran ' + id + ' di-ACC!');
+  else state.license.slotLimit += 1;
+  saveState(); refreshAdminAll(); renderPayments(); updateHomeSummary(); toast('Pembayaran ' + id + ' di-ACC!');
 }
-function manualActivate(plan, addSlot) {
-  if (plan) state.license.plan = plan;
-  if (addSlot) state.license.slotLimit += addSlot;
-  saveState(); refreshAdminAll(); updateHomeSummary();
-  toast('Status aktivasi diperbarui!');
-}
+function manualActivate(plan, addSlot) { if (plan) state.license.plan = plan; if (addSlot) state.license.slotLimit += addSlot; saveState(); refreshAdminAll(); updateHomeSummary(); toast('Status aktivasi diperbarui!'); }
 function updateAdminPin() {
-  const p1 = document.getElementById('adm_newPin').value.trim();
-  const p2 = document.getElementById('adm_newPin2').value.trim();
+  const p1 = document.getElementById('adm_newPin').value.trim(); const p2 = document.getElementById('adm_newPin2').value.trim();
   if (p1.length < 4 || p1 !== p2) return toast('PIN minimal 4 digit & harus cocok.');
-  state.adminPin = p1; saveState();
-  document.getElementById('adm_newPin').value = ''; document.getElementById('adm_newPin2').value = '';
-  toast('PIN Admin berhasil diperbarui!');
+  state.adminPin = p1; saveState(); document.getElementById('adm_newPin').value = ''; document.getElementById('adm_newPin2').value = ''; toast('PIN Admin berhasil diperbarui!');
 }
-let editingThemeId = null;
 function compileImportPreviewHtml(rawHtml) {
-  const p = state.profile;
-  const cfg = CATEGORY_LABELS[p.category] || CATEGORY_LABELS['Pernikahan'];
-  const guestName = state.draft.guestName || 'Bapak/Ibu/Saudara/i';
-  const eventDateFormatted = formatDateID(p.eventDate);
-  const heroTitle = cfg.dual ? `${p.groomShort} & ${p.brideShort}` : p.groomShort;
-  const map = Object.assign({}, p, { eventDateFormatted, guestName, heroTitle });
+  const p = mergeProfileSafe(state.profile); const cfg = CATEGORY_LABELS[p.category] || CATEGORY_LABELS['Pernikahan'];
+  const map = Object.assign({}, p, { eventDateFormatted: formatDateID(p.eventDate), guestName: state.draft.guestName || 'Bapak/Ibu/Saudara/i', heroTitle: cfg.dual ? `${p.groomShort} & ${p.brideShort}` : p.groomShort });
   return rawHtml.replace(/\{\{(\w+)\}\}/g, (_, k) => map[k] !== undefined ? escapeHtml(map[k]) : '');
 }
 function testImportThemePreview() {
-  const raw = document.getElementById('adm_themeHtml')?.value || '';
-  const frame = document.getElementById('admImportIframe');
-  const status = document.getElementById('admImportStatus');
+  const raw = document.getElementById('adm_themeHtml')?.value || ''; const frame = document.getElementById('admImportIframe'); const status = document.getElementById('admImportStatus');
   if (!frame) return;
-  if (!raw.trim()) {
-    frame.srcdoc = '<body style="font-family:sans-serif;padding:24px;color:#64748b;text-align:center;">Tempel atau upload kode HTML tema di atas untuk menguji tampilannya sebelum disimpan.</body>';
-    if (status) status.textContent = 'Kosong';
-    return;
-  }
-  frame.srcdoc = compileImportPreviewHtml(raw);
-  if (status) status.textContent = 'Preview Aktif';
+  if (!raw.trim()) { frame.srcdoc = '<body style="font-family:sans-serif;padding:24px;color:#64748b;text-align:center;">Tempel atau upload kode HTML tema di atas untuk menguji tampilannya sebelum disimpan.</body>'; if (status) status.textContent = 'Kosong'; return; }
+  frame.srcdoc = compileImportPreviewHtml(raw); if (status) status.textContent = 'Preview Aktif';
 }
-function debouncedImportPreview() {
-  clearTimeout(window.__admImportTimer);
-  window.__admImportTimer = setTimeout(testImportThemePreview, 250);
-}
-function openImportFullscreenTest() {
-  const raw = document.getElementById('adm_themeHtml')?.value || '';
-  if (!raw.trim()) return toast('Isi kode HTML tema terlebih dahulu.');
-  document.getElementById('modalPreviewIframe').srcdoc = compileImportPreviewHtml(raw);
-  document.getElementById('previewModal').classList.add('open');
-}
+function debouncedImportPreview() { clearTimeout(window.__admImportTimer); window.__admImportTimer = setTimeout(testImportThemePreview, 250); }
+function openImportFullscreenTest() { const raw = document.getElementById('adm_themeHtml')?.value || ''; if (!raw.trim()) return toast('Isi kode HTML tema terlebih dahulu.'); document.getElementById('modalPreviewIframe').srcdoc = compileImportPreviewHtml(raw); document.getElementById('previewModal').classList.add('open'); }
 function loadHtmlFileToImport(event) {
   const file = event.target.files?.[0]; if (!file) return;
   const reader = new FileReader();
-  reader.onload = function(e) {
-    document.getElementById('adm_themeHtml').value = e.target.result || '';
-    if (!document.getElementById('adm_themeName').value.trim()) {
-      document.getElementById('adm_themeName').value = file.name.replace(/\.(html|htm)$/i, '');
-    }
-    testImportThemePreview();
-    toast('File HTML dimuat — siap diuji sebelum disimpan.');
-  };
+  reader.onload = function(e) { document.getElementById('adm_themeHtml').value = e.target.result || ''; if (!document.getElementById('adm_themeName').value.trim()) document.getElementById('adm_themeName').value = file.name.replace(/\.(html|htm)$/i, ''); testImportThemePreview(); toast('File HTML dimuat — siap diuji sebelum disimpan.'); };
   reader.readAsText(file);
 }
-function clearImportDraft() {
-  editingThemeId = null;
-  document.getElementById('adm_themeName').value = '';
-  document.getElementById('adm_themeHtml').value = '';
-  testImportThemePreview();
-}
-function jumpToImportTab() {
-  const pill = document.querySelectorAll('#tab-admin .admin-pill')[1];
-  switchAdminSub('import', pill);
-  testImportThemePreview();
-}
-function editCustomTheme(id) {
-  const t = state.customThemes.find(x => x.id === id); if (!t) return;
-  editingThemeId = t.id;
-  document.getElementById('adm_themeName').value = t.name;
-  document.getElementById('adm_themeCat').value = t.category || 'Pernikahan';
-  document.getElementById('adm_themeHtml').value = t.customHtml || '';
-  jumpToImportTab();
-  toast('Mode edit tema: ' + t.name);
-}
+function clearImportDraft() { editingThemeId = null; document.getElementById('adm_themeName').value = ''; document.getElementById('adm_themeHtml').value = ''; testImportThemePreview(); }
+function jumpToImportTab() { const pill = document.querySelectorAll('#tab-admin .admin-pill')[1]; switchAdminSub('import', pill); testImportThemePreview(); }
+function editCustomTheme(id) { const t = state.customThemes.find(x => x.id === id); if (!t) return; editingThemeId = t.id; document.getElementById('adm_themeName').value = t.name; document.getElementById('adm_themeCat').value = t.category || 'Pernikahan'; document.getElementById('adm_themeHtml').value = t.customHtml || ''; jumpToImportTab(); toast('Mode edit tema: ' + t.name); }
 function addCustomTheme() {
-  const name = document.getElementById('adm_themeName').value.trim();
-  const category = document.getElementById('adm_themeCat').value;
-  const customHtml = document.getElementById('adm_themeHtml').value.trim();
+  const name = document.getElementById('adm_themeName').value.trim(); const category = document.getElementById('adm_themeCat').value; const customHtml = document.getElementById('adm_themeHtml').value.trim();
   if (!name || !customHtml) return toast('Isi nama tema & kode HTML.');
-  if (editingThemeId) {
-    const idx = state.customThemes.findIndex(t => t.id === editingThemeId);
-    if (idx >= 0) {
-      state.customThemes[idx] = Object.assign({}, state.customThemes[idx], { name, category, customHtml });
-      toast('Tema kustom diperbarui!');
-    }
-    editingThemeId = null;
-  } else {
-    state.customThemes.push({ id: 'custom-' + Date.now(), name, category, customHtml, bg: 'linear-gradient(135deg,#065f46,#059669)' });
-    toast('Tema kustom ditambahkan ke katalog!');
-  }
-  saveState(); refreshAdminAll(); renderHomeCatalog(); populateThemeSelect();
-  document.getElementById('adm_themeName').value = ''; document.getElementById('adm_themeHtml').value = '';
-  testImportThemePreview();
+  if (editingThemeId) { const idx = state.customThemes.findIndex(t => t.id === editingThemeId); if (idx >= 0) { state.customThemes[idx] = Object.assign({}, state.customThemes[idx], { name, category, customHtml }); toast('Tema kustom diperbarui!'); } editingThemeId = null; }
+  else { state.customThemes.push({ id: 'custom-' + Date.now(), name, category, customHtml, bg: 'linear-gradient(135deg,#065f46,#059669)' }); toast('Tema kustom ditambahkan ke katalog!'); }
+  saveState(); refreshAdminAll(); renderHomeCatalog(); populateThemeSelect(); document.getElementById('adm_themeName').value = ''; document.getElementById('adm_themeHtml').value = ''; testImportThemePreview();
 }
-function deleteCustomTheme(id) {
-  state.customThemes = state.customThemes.filter(t => t.id !== id);
-  saveState(); refreshAdminAll(); toast('Tema dihapus.');
-}
+function deleteCustomTheme(id) { state.customThemes = state.customThemes.filter(t => t.id !== id); saveState(); refreshAdminAll(); toast('Tema dihapus.'); }
+
 function buildSupabaseHeaders(key, extra) {
-  const k = String(key || '').trim();
-  const h = { apikey: k };
-  if (k && !k.startsWith('sb_publishable_') && !k.startsWith('sb_secret_')) {
-    h.Authorization = `Bearer ${k}`;
-  }
+  const k = String(key || '').trim(); const h = { apikey: k };
+  if (k && !k.startsWith('sb_publishable_') && !k.startsWith('sb_secret_')) h.Authorization = `Bearer ${k}`;
   return Object.assign(h, extra || {});
 }
 async function saveAndTestSupabase() {
-  state.supabase.url = document.getElementById('sb_url').value.trim().replace(/\/$/, '');
-  state.supabase.key = document.getElementById('sb_key').value.trim();
-  saveState();
-  const badge = document.getElementById('sbStatusBadge');
-  const box = document.getElementById('sbStatusBox');
-  if (!state.supabase.url || !state.supabase.key) {
-    badge.textContent = 'Belum Lengkap'; badge.className = 'badge badge-warn';
-    box.textContent = 'Isi Supabase URL dan Publishable/Anon Key terlebih dahulu.';
-    return;
-  }
+  state.supabase.url = document.getElementById('sb_url').value.trim().replace(/\/$/, ''); state.supabase.key = document.getElementById('sb_key').value.trim(); saveState();
+  const badge = document.getElementById('sbStatusBadge'); const box = document.getElementById('sbStatusBox');
+  if (!state.supabase.url || !state.supabase.key) { badge.textContent = 'Belum Lengkap'; badge.className = 'badge badge-warn'; box.textContent = 'Isi Supabase URL dan Publishable/Anon Key terlebih dahulu.'; return; }
   badge.textContent = 'Mengecek...'; badge.className = 'badge badge-warn';
   try {
-    const res = await fetch(`${state.supabase.url}/rest/v1/simadu_state?select=id&limit=1`, {
-      headers: buildSupabaseHeaders(state.supabase.key)
-    });
-    if (res.ok) {
-      badge.textContent = 'Terhubung'; badge.className = 'badge';
-      box.textContent = `Status: Terhubung ke Supabase (${state.supabase.url}) • Cek: ${new Date().toLocaleTimeString('id-ID')} • Lokal: ${state.invitations.length} undangan, ${state.payments.length} pembayaran, ${state.rsvps.length} RSVP.`;
-      toast('Koneksi Supabase berhasil!');
-    } else if (res.status === 401 || res.status === 403) {
-      badge.textContent = 'Perlu Cek RLS'; badge.className = 'badge badge-warn';
-      box.textContent = `Respons HTTP ${res.status} pada simadu_state. Periksa Key/Publishable Key dan policy RLS untuk role anon.`;
-      toast('Perlu cek Key/RLS (HTTP ' + res.status + ').');
-    } else {
-      badge.textContent = 'Perlu Cek Tabel'; badge.className = 'badge badge-warn';
-      box.textContent = `Respons HTTP ${res.status} dari Supabase. Pastikan tabel simadu_state sudah ada.`;
-      toast('Konfigurasi tersimpan (HTTP ' + res.status + ').');
-    }
-  } catch (err) {
-    badge.textContent = 'Offline / Error'; badge.className = 'badge badge-danger';
-    box.textContent = `Gagal menghubungi Supabase: ${err.message}. Konfigurasi tetap tersimpan di perangkat.`;
-    toast('Gagal menghubungi server Supabase.');
-  }
+    const res = await fetch(`${state.supabase.url}/rest/v1/simadu_state?select=id&limit=1`, { headers: buildSupabaseHeaders(state.supabase.key) });
+    if (res.ok) { badge.textContent = 'Terhubung'; badge.className = 'badge'; box.textContent = `Status: Terhubung ke Supabase (${state.supabase.url}) • Cek: ${new Date().toLocaleTimeString('id-ID')}`; toast('Koneksi Supabase berhasil!'); }
+    else { badge.textContent = 'Perlu Cek RLS'; badge.className = 'badge badge-warn'; box.textContent = `Respons HTTP ${res.status} dari Supabase.`; toast('Perlu cek Key/RLS (HTTP ' + res.status + ').'); }
+  } catch (err) { badge.textContent = 'Offline / Error'; badge.className = 'badge badge-danger'; box.textContent = `Gagal menghubungi Supabase: ${err.message}.`; }
 }
-
 async function sbRest(url, key, path, method = 'GET', body = null, extraHeaders = {}) {
-  const headers = buildSupabaseHeaders(key, Object.assign({
-    'Content-Type': 'application/json'
-  }, extraHeaders));
-  const res = await fetch(`${url}/rest/v1/${path}`, {
-    method,
-    headers,
-    body: body ? JSON.stringify(body) : undefined
-  });
-  if (!res.ok) {
-    const txt = await res.text().catch(() => '');
-    throw new Error(`${path} -> HTTP ${res.status} ${txt.slice(0, 120)}`);
-  }
+  const res = await fetch(`${url}/rest/v1/${path}`, { method, headers: buildSupabaseHeaders(key, Object.assign({ 'Content-Type': 'application/json' }, extraHeaders)), body: body ? JSON.stringify(body) : undefined });
+  if (!res.ok) throw new Error(`${path} -> HTTP ${res.status}`);
   if (res.status === 204) return null;
-  const ct = res.headers.get('content-type') || '';
-  return ct.includes('application/json') ? res.json() : null;
+  const ct = res.headers.get('content-type') || ''; return ct.includes('application/json') ? res.json() : null;
 }
-
 async function supabaseSync5Tables(dir) {
-  const url = (state.supabase?.url || '').replace(/\/$/, '');
-  const key = state.supabase?.key || '';
+  const url = (state.supabase?.url || '').replace(/\/$/, ''); const key = state.supabase?.key || '';
   if (!url || !key) return toast('Isi Supabase URL & Key dulu.');
-  const box = document.getElementById('sbStatusBox');
-  const upsertHdr = { Prefer: 'resolution=merge-duplicates,return=minimal' };
-  const nowIso = new Date().toISOString();
-
-  async function tryPushTable(label, path, rows, fallbackFn) {
+  const box = document.getElementById('sbStatusBox'); const upsertHdr = { Prefer: 'resolution=merge-duplicates,return=minimal' }; const nowIso = new Date().toISOString();
+  async function tryPushTable(label, path, rows) {
     if (!rows || !rows.length) return `${label}:0`;
-    try {
-      await sbRest(url, key, path, 'POST', rows, upsertHdr);
-      return `${label}:OK(${rows.length})`;
-    } catch (err) {
-      if (fallbackFn) {
-        try {
-          await fallbackFn();
-          return `${label}:FB(${rows.length})`;
-        } catch (err2) {
-          return `${label}:ERR(${err2.message.slice(0, 45)})`;
-        }
-      }
-      return `${label}:ERR(${err.message.slice(0, 45)})`;
-    }
+    try { await sbRest(url, key, path, 'POST', rows, upsertHdr); return `${label}:OK(${rows.length})`; } catch (err) { return `${label}:ERR`; }
   }
-
   try {
     if (dir === 'push') {
-      const results = [];
-
-      const customThemesRows = (state.customThemes || []).map(t => ({
-        id: t.id,
-        name: t.name || 'Tema Kustom',
-        category: t.category || 'Pernikahan',
-        is_custom: true,
-        payload: t,
-        updated_at: nowIso
-      }));
-      results.push(await tryPushTable('themes', 'themes?on_conflict=id', customThemesRows));
-
-      const invRows = (state.invitations || []).map(inv => ({
-        slug: inv.slug,
-        owner_phone: (inv.data?.ownerPhone || state.profile?.ownerPhone || '').trim(),
-        title: inv.title || '',
-        category: inv.category || state.profile?.category || 'Pernikahan',
-        theme_id: inv.themeId || state.draft?.themeId || 'royal-ivory-gold',
-        theme_name: inv.themeName || '',
-        event_date: inv.eventDate || '',
-        active: !!inv.active,
-        data: inv.data || {},
-        updated_at: nowIso
-      }));
-      results.push(await tryPushTable('invitations', 'invitations?on_conflict=slug', invRows));
-
-      const rsvpRows = (state.rsvps || []).map((r, i) => {
-        const rawAtt = r.status || 'Hadir';
-        const att = rawAtt === 'Masih Ragu' ? 'Ragu' : rawAtt;
-        return {
-          id: r.id || `rsvp_${(state.draft?.slug || 'simadu')}_${i}_${(r.name || 'tamu').slice(0, 12)}`,
-          slug: r.slug || state.draft?.slug || 'simadu-vip-2026',
-          guest_name: r.name || 'Tamu',
-          attendance: att,
-          message: r.msg || '',
-          hidden: !!r.hidden,
-          created_at: r.created_at || nowIso
-        };
-      });
-      results.push(await tryPushTable('rsvps', 'rsvps?on_conflict=id', rsvpRows));
-
-      const phoneKey = normalizePhone(state.profile?.ownerPhone || state.session?.phone || 'guest_default') || 'guest_default';
-      const userRow = {
-        phone: phoneKey,
-        role: isAdminSession() ? 'admin' : 'consumer',
-        owner_name: state.profile?.ownerName || '',
-        owner_email: state.profile?.ownerEmail || '',
-        license_plan: state.license?.plan || 'Trial 24 Jam',
-        license_active: !!state.license?.active,
-        slot_limit: Number(state.license?.slotLimit || 1),
-        vip_expires_at: state.license?.vipExpiresAt || null,
-        password_hash: state.consumerPassword || '1234',
-        updated_at: nowIso
-      };
-      results.push(await tryPushTable('app_users', 'app_users?on_conflict=phone', [userRow]));
-
-      const settingsRows = [
-        { key: 'pricing', value: state.pricing || {}, updated_at: nowIso },
-        { key: 'footer', value: state.footer || {}, updated_at: nowIso },
-        { key: 'promo', value: state.promo || {}, updated_at: nowIso },
-        { key: 'payments', value: state.payments || [], updated_at: nowIso },
-        { key: 'admin_pin', value: { pin: state.adminPin || '1234' }, updated_at: nowIso }
+      const results = [
+        await tryPushTable('themes', 'themes?on_conflict=id', (state.customThemes || []).map(t => ({ id: t.id, name: t.name, category: t.category, is_custom: true, payload: t, updated_at: nowIso }))),
+        await tryPushTable('invitations', 'invitations?on_conflict=slug', (state.invitations || []).map(inv => ({ slug: inv.slug, owner_phone: (inv.data?.ownerPhone || state.profile?.ownerPhone || '').trim(), title: inv.title || '', category: inv.category || 'Pernikahan', theme_id: inv.themeId || 'royal-ivory-gold', theme_name: inv.themeName || '', event_date: inv.eventDate || '', active: !!inv.active, data: inv.data || {}, updated_at: nowIso }))),
+        await tryPushTable('rsvps', 'rsvps?on_conflict=id', (state.rsvps || []).map((r, i) => ({ id: r.id || `rsvp_${i}`, slug: r.slug || state.draft?.slug || 'simadu-vip-2026', guest_name: r.name || 'Tamu', attendance: r.status === 'Masih Ragu' ? 'Ragu' : (r.status || 'Hadir'), message: r.msg || '', hidden: !!r.hidden, created_at: r.created_at || nowIso }))),
+        await tryPushTable('app_settings', 'app_settings?on_conflict=key', [{ key: 'pricing', value: state.pricing || {}, updated_at: nowIso }, { key: 'footer', value: state.footer || {}, updated_at: nowIso }, { key: 'promo', value: state.promo || {}, updated_at: nowIso }, { key: 'payments', value: state.payments || [], updated_at: nowIso }]),
+        await tryPushTable('simadu_state', 'simadu_state?on_conflict=id', [{ id: 'simadu_main_state', data: state, updated_at: nowIso }])
       ];
-      results.push(await tryPushTable('app_settings', 'app_settings?on_conflict=key', settingsRows));
-
-      const snapStatus = await tryPushTable('simadu_state', 'simadu_state?on_conflict=id', [{
-        id: 'simadu_main_state',
-        data: state,
-        updated_at: nowIso
-      }]);
-      results.push(snapStatus);
-
-      const hasErr = results.some(x => x.includes(':ERR('));
       if (box) box.textContent = `Push (${new Date().toLocaleTimeString('id-ID')}): ` + results.join(' • ');
-      toast(hasErr ? 'Push selesai dengan catatan — cek detail status.' : 'Push 5 tabel + snapshot berhasil!');
+      toast('Push data Supabase selesai!');
     } else {
-      const results = [];
       const keepSession = readPersistedSession();
-
-      try {
-        const tRows = await sbRest(url, key, 'themes?is_custom=eq.true&select=payload');
-        if (Array.isArray(tRows) && tRows.length) {
-          state.customThemes = tRows.map(x => x.payload).filter(Boolean);
-        }
-        results.push('themes:OK');
-      } catch (e) { results.push('themes:SKIP'); }
-
-      try {
-        const iRows = await sbRest(url, key, 'invitations?select=*&order=updated_at.desc');
-        if (Array.isArray(iRows) && iRows.length) {
-          state.invitations = iRows.map(x => ({
-            slug: x.slug,
-            title: x.title,
-            category: x.category,
-            themeId: x.theme_id,
-            themeName: x.theme_name,
-            eventDate: x.event_date,
-            active: !!x.active,
-            data: x.data || {}
-          }));
-        }
-        results.push('invitations:OK');
-      } catch (e) { results.push('invitations:SKIP'); }
-
-      try {
-        const rRows = await sbRest(url, key, 'rsvps?select=*&order=created_at.desc');
-        if (Array.isArray(rRows) && rRows.length) {
-          state.rsvps = rRows.map(x => ({
-            id: x.id,
-            slug: x.slug,
-            name: x.guest_name,
-            status: x.attendance,
-            msg: x.message,
-            hidden: !!x.hidden,
-            created_at: x.created_at
-          }));
-        }
-        results.push('rsvps:OK');
-      } catch (e) { results.push('rsvps:SKIP'); }
-
-      try {
-        const sRows = await sbRest(url, key, 'app_settings?select=key,value');
-        if (Array.isArray(sRows)) {
-          sRows.forEach(row => {
-            if (row.key === 'pricing' && row.value) state.pricing = Object.assign({}, state.pricing, row.value);
-            if (row.key === 'footer' && row.value) state.footer = Object.assign({}, state.footer, row.value);
-            if (row.key === 'promo' && row.value) state.promo = row.value;
-            if (row.key === 'payments' && Array.isArray(row.value)) state.payments = row.value;
-            if (row.key === 'admin_pin' && row.value?.pin) state.adminPin = String(row.value.pin);
-          });
-        }
-        results.push('app_settings:OK');
-      } catch (e) { results.push('app_settings:SKIP'); }
-
-      if (keepSession.loggedIn) {
-        state.session = writePersistedSession(keepSession);
-        if (isAdminSession()) adminUnlocked = true;
+      const sRows = await sbRest(url, key, 'simadu_state?id=eq.simadu_main_state&select=data').catch(() => []);
+      if (Array.isArray(sRows) && sRows[0]?.data) {
+        state = Object.assign(state, sRows[0].data);
+        state.supabase = { url, key };
+        if (keepSession.loggedIn) { state.session = writePersistedSession(keepSession); if (isAdminSession()) adminUnlocked = true; }
+        saveState(); applyRoleVisibility(); populateProfileForm(); renderLivePreview(); renderPayments(); updateHomeSummary(); refreshAdminAll();
       }
-      saveState();
-      applyRoleVisibility();
-      populateProfileForm();
-      renderLivePreview();
-      renderPayments();
-      updateHomeSummary();
-      refreshAdminAll();
-      if (box) box.textContent = `Tarik (${new Date().toLocaleTimeString('id-ID')}): ` + results.join(' • ');
+      if (box) box.textContent = `Tarik (${new Date().toLocaleTimeString('id-ID')}): OK`;
       toast('Tarik data Supabase selesai!');
     }
-  } catch (err) {
-    if (box) box.textContent = `Sync gagal: ${err.message}`;
-    toast('Sync gagal — cek konfigurasi Supabase.');
-  }
+  } catch (err) { if (box) box.textContent = `Sync gagal: ${err.message}`; toast('Sync gagal.'); }
 }
-
-async function supabaseSync(dir) {
-  const url = (state.supabase.url || '').replace(/\/$/, '');
-  const key = state.supabase.key || '';
-  if (!url || !key) return toast('Isi Supabase URL & Key dulu.');
-  const box = document.getElementById('sbStatusBox');
-  const headers = buildSupabaseHeaders(key, {
-    'Content-Type': 'application/json',
-    Prefer: 'resolution=merge-duplicates,return=minimal'
-  });
-  try {
-    if (dir === 'push') {
-      const payload = { id: 'simadu_main_state', data: state, updated_at: new Date().toISOString() };
-      const res = await fetch(`${url}/rest/v1/simadu_state?on_conflict=id`, {
-        method: 'POST', headers, body: JSON.stringify(payload)
-      });
-      if (!res.ok) throw new Error('HTTP ' + res.status + ' (pastikan tabel simadu_state tersedia & RLS mengizinkan upsert)');
-      box.textContent = `Push berhasil ke Cloud pada ${new Date().toLocaleTimeString('id-ID')}.`;
-      toast('Push data lokal → Supabase berhasil!');
-    } else {
-      const res = await fetch(`${url}/rest/v1/simadu_state?id=eq.simadu_main_state&select=data`, { headers });
-      if (!res.ok) throw new Error('HTTP ' + res.status + ' (pastikan tabel simadu_state tersedia & RLS mengizinkan select)');
-      const rows = await res.json();
-      if (rows && rows[0] && rows[0].data) {
-        const keepSession = readPersistedSession();
-        state = Object.assign(state, rows[0].data);
-        state.supabase = { url, key };
-        if (keepSession.loggedIn) {
-          state.session = writePersistedSession(keepSession);
-          if (isAdminSession()) adminUnlocked = true;
-        }
-        saveState();
-        applyRoleVisibility(); populateProfileForm(); renderLivePreview(); renderPayments(); updateHomeSummary(); refreshAdminAll();
-        box.textContent = `Tarik data berhasil dari Cloud pada ${new Date().toLocaleTimeString('id-ID')}.`;
-        toast('Tarik data Cloud → lokal berhasil!');
-      } else {
-        box.textContent = 'Belum ada data simadu_main_state di Cloud. Silakan Push Data terlebih dahulu.';
-        toast('Data Cloud masih kosong.');
-      }
-    }
-  } catch (err) {
-    box.textContent = `Sinkronisasi gagal: ${err.message}`;
-    toast('Sinkronisasi gagal — cek tabel/RLS Supabase.');
-  }
-}
-
-function exportBackupJSON() {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
-  a.download = 'simadu-backup-v4.json';
-  a.click(); URL.revokeObjectURL(a.href);
-  toast('Backup JSON diunduh.');
-}
+function exportBackupJSON() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = 'simadu-backup-v4.json'; a.click(); URL.revokeObjectURL(a.href); toast('Backup JSON diunduh.'); }
 function importBackupJSON(event) {
-  const file = event.target.files[0]; if (!file) return;
-  const r = new FileReader();
+  const file = event.target.files[0]; if (!file) return; const r = new FileReader();
   r.onload = function(e) {
     try {
       const parsed = JSON.parse(e.target.result);
       if (parsed.profile) {
         const keepSession = readPersistedSession();
         state = Object.assign(state, parsed);
-        if (keepSession.loggedIn) {
-          state.session = writePersistedSession(keepSession);
-          if (isAdminSession()) adminUnlocked = true;
-        }
-        saveState();
-        applyRoleVisibility();
-        populateProfileForm();
-        updateHomeSummary();
-        toast('Backup JSON dipulihkan!');
+        if (keepSession.loggedIn) { state.session = writePersistedSession(keepSession); if (isAdminSession()) adminUnlocked = true; }
+        saveState(); applyRoleVisibility(); populateProfileForm(); updateHomeSummary(); toast('Backup JSON dipulihkan!');
       }
     } catch (err) { toast('File JSON tidak valid.'); }
   };
   r.readAsText(file);
 }
 
-
-
 const COPY_PRESETS = {
-  'Pernikahan': [
-    "Assalamu'alaikum Wr. Wb. Dengan memohon rahmat dan ridho Allah SWT, kami mengundang {{guest}} untuk hadir memberikan doa restu pada acara pernikahan kami.",
-    "Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila {{guest}} berkenan hadir serta memberikan doa restu pada hari bahagia kami.",
-    "Tanpa mengurangi rasa hormat, kami mengundang {{guest}} untuk menjadi saksi akad & resepsi pernikahan kami. Kehadiran Anda adalah kado terindah."
-  ],
-  'Khitanan': [
-    "Assalamu'alaikum Wr. Wb. Kami mengundang {{guest}} untuk hadir pada acara Walimatul Khitan putra kami serta mendoakan agar menjadi anak sholeh.",
-    "Mohon doa restu dan kehadiran {{guest}} pada syukuran khitanan putra kami. Semoga tumbuh sehat, cerdas, dan berbakti kepada orang tua."
-  ],
-  'Ulang Tahun': [
-    "Halo {{guest}}! Kami mengundang Anda untuk merayakan hari spesial pertambahan usia kami. Mari rayakan bersama dengan penuh sukacita!",
-    "Yuk bergabung di perayaan ulang tahun kami, {{guest}}. Kehadiran dan doa terbaik Anda sangat berarti."
-  ],
-  'Syukuran / Aqiqah': [
-    "Assalamu'alaikum Wr. Wb. Kami mengundang {{guest}} untuk menghadiri acara syukuran & aqiqah buah hati kami serta memanjatkan doa bersama.",
-    "Dengan penuh syukur, kami mengundang {{guest}} untuk hadir pada doa bersama dan ramah tamah keluarga kami."
-  ],
-  'Lamaran / Tunangan': [
-    "Assalamu'alaikum Wr. Wb. Kami mengundang {{guest}} untuk menyaksikan dan mendoakan hari lamaran kami.",
-    "Dengan restu keluarga, kami mengundang {{guest}} untuk hadir pada momen pertunangan kami."
-  ]
+  'Pernikahan': ["Assalamu'alaikum Wr. Wb. Dengan memohon rahmat dan ridho Allah SWT, kami mengundang {{guest}} untuk hadir memberikan doa restu pada acara pernikahan kami."],
+  'Khitanan': ["Assalamu'alaikum Wr. Wb. Kami mengundang {{guest}} untuk hadir pada acara Walimatul Khitan putra kami."],
+  'Ulang Tahun': ["Halo {{guest}}! Kami mengundang Anda untuk merayakan hari spesial pertambahan usia kami."],
+  'Syukuran / Aqiqah': ["Assalamu'alaikum Wr. Wb. Kami mengundang {{guest}} untuk menghadiri acara syukuran & aqiqah buah hati kami."],
+  'Lamaran / Tunangan': ["Assalamu'alaikum Wr. Wb. Kami mengundang {{guest}} untuk menyaksikan dan mendoakan hari lamaran kami."]
 };
-function getCategoryPresets(cat) {
-  return COPY_PRESETS[cat] || [
-    "Assalamu'alaikum Wr. Wb. Kami mengundang {{guest}} untuk hadir dan berpartisipasi pada acara kami.",
-    "Halo {{guest}}, kami menantikan kehadiran Anda pada rangkaian acara kami. Terima kasih atas doa dan dukungannya."
-  ];
-}
+function getCategoryPresets(cat) { return COPY_PRESETS[cat] || ["Assalamu'alaikum Wr. Wb. Kami mengundang {{guest}} untuk hadir pada acara kami."]; }
 function generateUniqueSlug(baseTitle) {
-  const base = String(baseTitle || 'simadu')
-    .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 18) || 'undangan';
+  const base = String(baseTitle || 'simadu').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 18) || 'undangan';
   const existing = new Set((state.invitations || []).map(i => i.slug));
-  let slug = '';
-  for (let i = 0; i < 20; i++) {
-    const code = Math.random().toString(36).slice(2, 6);
-    const candidate = `${base}-${code}`;
-    if (!existing.has(candidate)) { slug = candidate; break; }
-  }
-  return slug || `${base}-${Date.now().toString(36).slice(-4)}`;
+  for (let i = 0; i < 20; i++) { const c = `${base}-${Math.random().toString(36).slice(2, 6)}`; if (!existing.has(c)) return c; }
+  return `${base}-${Date.now().toString(36).slice(-4)}`;
 }
 function ensureUniqueSlugInput() {
-  const inp = document.getElementById('b_slug');
-  if (!inp) return;
+  const inp = document.getElementById('b_slug'); if (!inp) return;
   const val = (inp.value || '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '-');
-  const existing = (state.invitations || []).map(i => i.slug);
-  if (!val || existing.includes(val)) {
+  if (!val || (state.invitations || []).map(i => i.slug).includes(val)) {
     const cfg = CATEGORY_LABELS[state.profile.category] || CATEGORY_LABELS['Pernikahan'];
-    const title = cfg.dual ? `${state.profile.groomShort}-${state.profile.brideShort}` : state.profile.groomShort;
-    inp.value = generateUniqueSlug(title);
+    inp.value = generateUniqueSlug(cfg.dual ? `${state.profile.groomShort}-${state.profile.brideShort}` : state.profile.groomShort);
   }
   saveDraftMeta();
 }
-function renderCopyPresetsUI() {
-  const sel = document.getElementById('greetingPresetSelect');
-  if (!sel) return;
-  const cat = state.profile.category || 'Pernikahan';
-  const list = getCategoryPresets(cat);
-  sel.innerHTML = list.map((txt, idx) => `<option value="${idx}">Pilihan Kata ${idx + 1} (${cat})</option>`).join('');
-}
-function applyGreetingPreset() {
-  const sel = document.getElementById('greetingPresetSelect');
-  const cat = state.profile.category || 'Pernikahan';
-  const list = getCategoryPresets(cat);
-  const idx = Number(sel?.value || 0);
-  const chosen = (list[idx] || list[0] || '').replace(/\{\{guest\}\}/g, 'Bapak/Ibu/Saudara/i');
-  const inp = document.getElementById('p_greeting');
-  if (inp) { inp.value = chosen; saveProfileAuto(); renderLivePreview(); toast('Kata-kata salam diterapkan!'); }
-}
+function renderCopyPresetsUI() { const sel = document.getElementById('greetingPresetSelect'); if (!sel) return; const cat = state.profile.category || 'Pernikahan'; sel.innerHTML = getCategoryPresets(cat).map((txt, idx) => `<option value="${idx}">Pilihan Kata ${idx + 1} (${cat})</option>`).join(''); }
+function applyGreetingPreset() { const sel = document.getElementById('greetingPresetSelect'); const list = getCategoryPresets(state.profile.category || 'Pernikahan'); const inp = document.getElementById('p_greeting'); if (inp) { inp.value = (list[Number(sel?.value || 0)] || list[0]).replace(/\{\{guest\}\}/g, 'Bapak/Ibu/Saudara/i'); saveProfileAuto(); renderLivePreview(); toast('Kata-kata salam diterapkan!'); } }
 function buildWaShareText(slug, guestName) {
-  const p = state.profile;
-  const cfg = CATEGORY_LABELS[p.category] || CATEGORY_LABELS['Pernikahan'];
+  const p = state.profile; const cfg = CATEGORY_LABELS[p.category] || CATEGORY_LABELS['Pernikahan'];
   const title = cfg.dual ? `${p.groomShort} & ${p.brideShort}` : p.groomShort;
   const url = `${location.href.split('?')[0]}?u=${encodeURIComponent(slug)}&to=${encodeURIComponent(guestName || 'Tamu Undangan')}`;
-  const presets = getCategoryPresets(p.category);
-  const opening = (presets[0] || p.greeting || '').replace(/\{\{guest\}\}/g, guestName || 'Bapak/Ibu/Saudara/i');
-  const photoLine = p.coverPhoto ? `\nFoto Utama: ${p.coverPhoto.startsWith('data:') ? '(Foto terlampir di undangan)' : p.coverPhoto}` : '';
-  return `${opening}\n\n*${title}* (${p.category})\nTanggal: ${formatDateID(p.eventDate)}\nLokasi: ${p.venueName || '-'}${photoLine}\n\nBuka undangan digital:\n${url}`;
+  const opening = (getCategoryPresets(p.category)[0] || p.greeting || '').replace(/\{\{guest\}\}/g, guestName || 'Bapak/Ibu/Saudara/i');
+  return `${opening}\n\n*${title}* (${p.category})\nTanggal: ${formatDateID(p.eventDate)}\nLokasi: ${p.venueName || '-'}\n\nBuka undangan digital:\n${url}`;
 }
+function getPagesConfig() { state.profile.pages = Object.assign({}, DEFAULT_PAGES, state.profile.pages || {}); return state.profile.pages; }
+function renderPageVisibilityUI() { const box = document.getElementById('pageVisibilityList'); if (!box) return; const pages = getPagesConfig(); box.innerHTML = PAGE_META.map(([key, label]) => `<label style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:8px;background:#fff;cursor:pointer;"><span style="font-size:13px;font-weight:700;color:#0f172a;">${label}</span><input type="checkbox" ${pages[key] !== false ? 'checked' : ''} onchange="togglePageVisibility('${key}', this.checked)" style="width:18px;height:18px;accent-color:#059669;"></label>`).join(''); }
+function togglePageVisibility(key, visible) { getPagesConfig()[key] = !!visible; saveState(); renderLivePreview(); toast((visible ? 'Ditampilkan: ' : 'Disembunyikan: ') + key); }
+function setAllPagesVisible(val) { const pages = getPagesConfig(); PAGE_META.forEach(([k]) => { pages[k] = !!val; }); saveState(); renderPageVisibilityUI(); renderLivePreview(); toast('Semua halaman diaktifkan.'); }
+function resetPagesDefault() { state.profile.pages = Object.assign({}, DEFAULT_PAGES); saveState(); renderPageVisibilityUI(); renderLivePreview(); toast('Pengaturan halaman direset ke default.'); }
 
-
-const DEFAULT_PAGES = {
-  quote: true,
-  greeting: true,
-  profile: true,
-  countdown: true,
-  event: true,
-  story: true,
-  gallery: true,
-  coHosts: true,
-  gift: true,
-  rsvp: true,
-  closing: true,
-  music: true,
-  autoScroll: true
-};
-const PAGE_META = [
-  ['quote', 'Ayat / Quote Pembuka'],
-  ['greeting', 'Salam Pembuka'],
-  ['profile', 'Profil Mempelai / Host'],
-  ['countdown', 'Hitung Mundur Acara'],
-  ['event', 'Jadwal & Lokasi (Maps / Live)'],
-  ['story', 'Cerita / Rundown (Love Story)'],
-  ['gallery', 'Galeri Foto (12 Slot)'],
-  ['coHosts', 'Turut Mengundang'],
-  ['gift', 'Amplop Digital & Kado'],
-  ['rsvp', 'RSVP & Ucapan Tamu'],
-  ['closing', 'Penutup Undangan'],
-  ['music', 'Tombol Musik Latar'],
-  ['autoScroll', 'Tombol Auto-Scroll']
-];
-function getPagesConfig() {
-  state.profile.pages = Object.assign({}, DEFAULT_PAGES, state.profile.pages || {});
-  return state.profile.pages;
-}
-function renderPageVisibilityUI() {
-  const box = document.getElementById('pageVisibilityList');
-  if (!box) return;
-  const pages = getPagesConfig();
-  box.innerHTML = PAGE_META.map(([key, label]) => `
-    <label style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:8px;background:#fff;cursor:pointer;">
-      <span style="font-size:13px;font-weight:700;color:#0f172a;">${label}</span>
-      <input type="checkbox" ${pages[key] !== false ? 'checked' : ''} onchange="togglePageVisibility('${key}', this.checked)" style="width:18px;height:18px;accent-color:#059669;">
-    </label>
-  `).join('');
-}
-function togglePageVisibility(key, visible) {
-  const pages = getPagesConfig();
-  pages[key] = !!visible;
-  saveState();
-  renderLivePreview();
-  toast((visible ? 'Ditampilkan: ' : 'Disembunyikan: ') + key);
-}
-function setAllPagesVisible(val) {
-  const pages = getPagesConfig();
-  PAGE_META.forEach(([k]) => { pages[k] = !!val; });
-  saveState(); renderPageVisibilityUI(); renderLivePreview();
-  toast('Semua halaman diaktifkan.');
-}
-function resetPagesDefault() {
-  state.profile.pages = Object.assign({}, DEFAULT_PAGES);
-  saveState(); renderPageVisibilityUI(); renderLivePreview();
-  toast('Pengaturan halaman direset ke default.');
-}
-
-function getFooterConfig() {
-  return Object.assign({
-    brandTitle: 'SIMADU DIGITAL INVITATION\n& MENS CREATIVE',
-    brandDesc: 'Platform undangan digital online dengan fitur lengkap, desain fleksibel, RSVP otomatis, dan kirim via WhatsApp.',
-    waNumber: '085624736602',
-    igHandle: '@simadu.invite',
-    ttHandle: '@simadu_shop',
-    email: 'martabaksimadu0@gmail.com',
-    printTitle: 'mens creative',
-    printDesc: 'Layanan cetak undangan fisik & souvenir.',
-    printPhone: '085211538525',
-    privacyText: 'Kebijakan Privasi',
-    aboutText: 'Tentang Aplikasi',
-    copyright: '© 2026 SIMADU DIGITAL INVITATION & mens creative'
-  }, state.footer || {});
-}
+function getFooterConfig() { return Object.assign({ brandTitle: 'SIMADU DIGITAL INVITATION\n& MENS CREATIVE', brandDesc: 'Platform undangan digital online dengan fitur lengkap, desain fleksibel, RSVP otomatis, dan kirim via WhatsApp.', waNumber: '085624736602', igHandle: '@simadu.invite', ttHandle: '@simadu_shop', email: 'martabaksimadu0@gmail.com', printTitle: 'mens creative', printDesc: 'Layanan cetak undangan fisik & souvenir.', printPhone: '085211538525', privacyText: 'Kebijakan Privasi', aboutText: 'Tentang Aplikasi', copyright: '© 2026 SIMADU DIGITAL INVITATION & mens creative' }, state.footer || {}); }
 function cleanHandle(v) { return String(v || '').replace(/^@+/, '').trim(); }
-function toWaDigits(v) {
-  let d = String(v || '').replace(/[^0-9]/g, '');
-  if (d.startsWith('0')) d = '62' + d.slice(1);
-  return d || WA_ADMIN;
-}
+function toWaDigits(v) { let d = String(v || '').replace(/[^0-9]/g, ''); if (d.startsWith('0')) d = '62' + d.slice(1); return d || WA_ADMIN; }
 function renderFooter() {
-  const grid = document.getElementById('footerGrid');
-  if (!grid) return;
-  const f = getFooterConfig();
-  const waUrl = `https://wa.me/${toWaDigits(f.waNumber)}`;
-  const igUrl = `https://instagram.com/${cleanHandle(f.igHandle)}`;
-  const ttUrl = `https://www.tiktok.com/@${cleanHandle(f.ttHandle)}`;
-  const mailUrl = `mailto:${encodeURIComponent(f.email || '')}`;
-  const printWaUrl = `https://wa.me/${toWaDigits(f.printPhone)}`;
+  const grid = document.getElementById('footerGrid'); if (!grid) return; const f = getFooterConfig();
   grid.innerHTML = `
-    <div>
-      <button type="button" class="footer-link-btn" style="font-weight:800;font-size:12px;text-decoration:none;text-align:left;margin-bottom:6px;display:block;" onclick="switchTab('home')">${escapeHtml(f.brandTitle).replace(/\n/g, '<br>')}</button>
-      <div>${escapeHtml(f.brandDesc)}</div>
-    </div>
-    <div>
-      <div style="font-weight:700;margin-bottom:6px;">Kontak &amp; Sosial</div>
-      <a class="footer-pill" href="${waUrl}" target="_blank" rel="noopener">WA: ${escapeHtml(f.waNumber)}</a><br>
-      <a class="footer-pill" href="${igUrl}" target="_blank" rel="noopener">IG: ${escapeHtml(f.igHandle)}</a><br>
-      <a class="footer-pill" href="${ttUrl}" target="_blank" rel="noopener">TT: ${escapeHtml(f.ttHandle)}</a><br>
-      <a class="footer-pill" href="${mailUrl}">Email: ${escapeHtml(f.email)}</a>
-    </div>
-    <div>
-      <div style="font-weight:700;margin-bottom:6px;">Undangan Fisik</div>
-      <div><b>${escapeHtml(f.printTitle)}</b><br>${escapeHtml(f.printDesc)}</div>
-      <a class="footer-pill" style="margin-top:6px;" href="${printWaUrl}" target="_blank" rel="noopener">Contact: ${escapeHtml(f.printPhone)}</a>
-    </div>
-    <div>
-      <div style="font-weight:700;margin-bottom:6px;">Informasi &amp; Legal</div>
-      <div>
-        <button type="button" class="footer-link-btn" onclick="openFooterInfoModal('privacy')">${escapeHtml(f.privacyText)}</button>
-        •
-        <button type="button" class="footer-link-btn" onclick="openFooterInfoModal('about')">${escapeHtml(f.aboutText)}</button>
-      </div>
-      <button type="button" class="footer-link-btn" style="opacity:.88;margin-top:6px;text-decoration:none;text-align:left;display:block;" onclick="openFooterInfoModal('copyright')">${escapeHtml(f.copyright)}</button>
-    </div>
-  `;
+    <div><button type="button" class="footer-link-btn" style="font-weight:800;font-size:12px;text-decoration:none;text-align:left;margin-bottom:6px;display:block;" onclick="switchTab('home')">${escapeHtml(f.brandTitle).replace(/\n/g, '<br>')}</button><div>${escapeHtml(f.brandDesc)}</div></div>
+    <div><div style="font-weight:700;margin-bottom:6px;">Kontak &amp; Sosial</div><a class="footer-pill" href="https://wa.me/${toWaDigits(f.waNumber)}" target="_blank" rel="noopener">WA: ${escapeHtml(f.waNumber)}</a><br><a class="footer-pill" href="https://instagram.com/${cleanHandle(f.igHandle)}" target="_blank" rel="noopener">IG: ${escapeHtml(f.igHandle)}</a><br><a class="footer-pill" href="https://www.tiktok.com/@${cleanHandle(f.ttHandle)}" target="_blank" rel="noopener">TT: ${escapeHtml(f.ttHandle)}</a><br><a class="footer-pill" href="mailto:${encodeURIComponent(f.email || '')}">Email: ${escapeHtml(f.email)}</a></div>
+    <div><div style="font-weight:700;margin-bottom:6px;">Undangan Fisik</div><div><b>${escapeHtml(f.printTitle)}</b><br>${escapeHtml(f.printDesc)}</div><a class="footer-pill" style="margin-top:6px;" href="https://wa.me/${toWaDigits(f.printPhone)}" target="_blank" rel="noopener">Contact: ${escapeHtml(f.printPhone)}</a></div>
+    <div><div style="font-weight:700;margin-bottom:6px;">Informasi &amp; Legal</div><div><button type="button" class="footer-link-btn" onclick="openFooterInfoModal('privacy')">${escapeHtml(f.privacyText)}</button> • <button type="button" class="footer-link-btn" onclick="openFooterInfoModal('about')">${escapeHtml(f.aboutText)}</button></div><button type="button" class="footer-link-btn" style="opacity:.88;margin-top:6px;text-decoration:none;text-align:left;display:block;" onclick="openFooterInfoModal('copyright')">${escapeHtml(f.copyright)}</button></div>`;
 }
 function openFooterInfoModal(type) {
-  const f = getFooterConfig();
-  const titleEl = document.getElementById('footerInfoTitle');
-  const bodyEl = document.getElementById('footerInfoBody');
-  if (type === 'privacy') {
-    titleEl.textContent = f.privacyText || 'Kebijakan Privasi';
-    bodyEl.innerHTML = 'Data profil, galeri, RSVP, dan pengaturan undangan disimpan di penyimpanan lokal perangkat dan opsional disinkronkan ke Cloud Supabase milik admin. Kami tidak menjual data konsumen ke pihak ketiga.';
-  } else if (type === 'about') {
-    titleEl.textContent = f.aboutText || 'Tentang Aplikasi';
-    bodyEl.innerHTML = `<b>${escapeHtml(f.brandTitle.replace(/\n/g, ' '))}</b><br>${escapeHtml(f.brandDesc)}<br><br>Layanan cetak fisik: <b>${escapeHtml(f.printTitle)}</b> (${escapeHtml(f.printPhone)}).`;
-  } else {
-    titleEl.textContent = 'Hak Cipta';
-    bodyEl.innerHTML = `${escapeHtml(f.copyright)}<br>Kontak resmi: ${escapeHtml(f.waNumber)} • ${escapeHtml(f.email)}`;
-  }
+  const f = getFooterConfig(); const titleEl = document.getElementById('footerInfoTitle'); const bodyEl = document.getElementById('footerInfoBody');
+  if (type === 'privacy') { titleEl.textContent = f.privacyText; bodyEl.innerHTML = 'Data profil, galeri, RSVP, dan pengaturan undangan disimpan di penyimpanan lokal perangkat dan opsional disinkronkan ke Cloud Supabase milik admin.'; }
+  else if (type === 'about') { titleEl.textContent = f.aboutText; bodyEl.innerHTML = `<b>${escapeHtml(f.brandTitle.replace(/\n/g, ' '))}</b><br>${escapeHtml(f.brandDesc)}`; }
+  else { titleEl.textContent = 'Hak Cipta'; bodyEl.innerHTML = `${escapeHtml(f.copyright)}<br>Kontak resmi: ${escapeHtml(f.waNumber)} • ${escapeHtml(f.email)}`; }
   document.getElementById('footerInfoModal').classList.add('open');
 }
-function closeFooterInfoModal() {
-  document.getElementById('footerInfoModal').classList.remove('open');
-}
+function closeFooterInfoModal() { document.getElementById('footerInfoModal').classList.remove('open'); }
 function populateFooterForm() {
   const f = getFooterConfig();
-  const map = {
-    f_brandTitle: f.brandTitle, f_brandDesc: f.brandDesc, f_waNumber: f.waNumber,
-    f_igHandle: f.igHandle, f_ttHandle: f.ttHandle, f_email: f.email,
-    f_printTitle: f.printTitle, f_printPhone: f.printPhone, f_printDesc: f.printDesc,
-    f_privacyText: f.privacyText, f_aboutText: f.aboutText, f_copyright: f.copyright
-  };
+  const map = { f_brandTitle: f.brandTitle, f_brandDesc: f.brandDesc, f_waNumber: f.waNumber, f_igHandle: f.igHandle, f_ttHandle: f.ttHandle, f_email: f.email, f_printTitle: f.printTitle, f_printPhone: f.printPhone, f_printDesc: f.printDesc, f_privacyText: f.privacyText, f_aboutText: f.aboutText, f_copyright: f.copyright };
   Object.keys(map).forEach(id => { const el = document.getElementById(id); if (el) el.value = map[id] || ''; });
 }
 function saveFooterConfig() {
-  state.footer = {
-    brandTitle: (document.getElementById('f_brandTitle')?.value || '').trim(),
-    brandDesc: (document.getElementById('f_brandDesc')?.value || '').trim(),
-    waNumber: (document.getElementById('f_waNumber')?.value || '').trim(),
-    igHandle: (document.getElementById('f_igHandle')?.value || '').trim(),
-    ttHandle: (document.getElementById('f_ttHandle')?.value || '').trim(),
-    email: (document.getElementById('f_email')?.value || '').trim(),
-    printTitle: (document.getElementById('f_printTitle')?.value || '').trim(),
-    printPhone: (document.getElementById('f_printPhone')?.value || '').trim(),
-    printDesc: (document.getElementById('f_printDesc')?.value || '').trim(),
-    privacyText: (document.getElementById('f_privacyText')?.value || '').trim(),
-    aboutText: (document.getElementById('f_aboutText')?.value || '').trim(),
-    copyright: (document.getElementById('f_copyright')?.value || '').trim()
-  };
-  saveState();
-  renderFooter();
-  toast('Footer berhasil disimpan & diperbarui!');
+  state.footer = { brandTitle: (document.getElementById('f_brandTitle')?.value || '').trim(), brandDesc: (document.getElementById('f_brandDesc')?.value || '').trim(), waNumber: (document.getElementById('f_waNumber')?.value || '').trim(), igHandle: (document.getElementById('f_igHandle')?.value || '').trim(), ttHandle: (document.getElementById('f_ttHandle')?.value || '').trim(), email: (document.getElementById('f_email')?.value || '').trim(), printTitle: (document.getElementById('f_printTitle')?.value || '').trim(), printPhone: (document.getElementById('f_printPhone')?.value || '').trim(), printDesc: (document.getElementById('f_printDesc')?.value || '').trim(), privacyText: (document.getElementById('f_privacyText')?.value || '').trim(), aboutText: (document.getElementById('f_aboutText')?.value || '').trim(), copyright: (document.getElementById('f_copyright')?.value || '').trim() };
+  saveState(); renderFooter(); toast('Footer berhasil disimpan & diperbarui!');
 }
-function resetFooterConfig() {
-  state.footer = null;
-  saveState();
-  populateFooterForm();
-  renderFooter();
-  toast('Footer dikembalikan ke default.');
-}
+function resetFooterConfig() { state.footer = null; saveState(); populateFooterForm(); renderFooter(); toast('Footer dikembalikan ke default.'); }
 
-
-// ==================== v21 PRO FEATURES ====================
-let activePromoDiscount = 0;
-let activePromoApplied = '';
-
-function ensureGuestsArray() {
-  if (!Array.isArray(state.guests)) state.guests = [];
-  return state.guests;
-}
-
+function ensureGuestsArray() { if (!Array.isArray(state.guests)) state.guests = []; return state.guests; }
 function addBulkGuests() {
-  const raw = (document.getElementById('bulkGuestInput')?.value || '').trim();
-  if (!raw) return toast('Masukkan minimal 1 nama tamu.');
-  const list = ensureGuestsArray();
-  let added = 0;
-  raw.split(/\n+/).forEach(line => {
-    const clean = line.trim();
-    if (!clean) return;
-    const parts = clean.split('|');
-    const name = (parts[0] || '').trim();
-    const tag = (parts[1] || 'Umum').trim();
-    if (!name) return;
-    list.unshift({ id: 'g_' + Date.now() + '_' + Math.random().toString(36).slice(2,6), name, tag, sent: false });
-    added++;
-  });
-  document.getElementById('bulkGuestInput').value = '';
-  saveState();
-  renderGuestList();
-  toast(added + ' tamu ditambahkan ke daftar!');
+  const raw = (document.getElementById('bulkGuestInput')?.value || '').trim(); if (!raw) return toast('Masukkan minimal 1 nama tamu.');
+  const list = ensureGuestsArray(); let added = 0;
+  raw.split(/\n+/).forEach(line => { const clean = line.trim(); if (!clean) return; const parts = clean.split('|'); const name = (parts[0] || '').trim(); if (!name) return; list.unshift({ id: 'g_' + Date.now() + '_' + Math.random().toString(36).slice(2,6), name, tag: (parts[1] || 'Umum').trim(), sent: false }); added++; });
+  document.getElementById('bulkGuestInput').value = ''; saveState(); renderGuestList(); toast(added + ' tamu ditambahkan ke daftar!');
 }
-
 function renderGuestList() {
-  const box = document.getElementById('guestListContainer');
-  const badge = document.getElementById('guestStatsBadge');
-  if (!box) return;
-  const list = ensureGuestsArray();
-  const sentCount = list.filter(g => g.sent).length;
+  const box = document.getElementById('guestListContainer'); const badge = document.getElementById('guestStatsBadge'); if (!box) return;
+  const list = ensureGuestsArray(); const sentCount = list.filter(g => g.sent).length;
   if (badge) badge.textContent = `${list.length} Tamu • ${sentCount} Terkirim`;
   const q = (document.getElementById('guestSearchInput')?.value || '').trim().toLowerCase();
   const filtered = list.filter(g => !q || g.name.toLowerCase().includes(q) || (g.tag || '').toLowerCase().includes(q));
-  if (!filtered.length) {
-    box.innerHTML = '<div class="hint" style="text-align:center;padding:12px;">Belum ada tamu. Tambahkan daftar nama di atas untuk mulai broadcast WhatsApp.</div>';
-    return;
-  }
+  if (!filtered.length) { box.innerHTML = '<div class="hint" style="text-align:center;padding:12px;">Belum ada tamu. Tambahkan daftar nama di atas untuk mulai broadcast WhatsApp.</div>'; return; }
   const slug = state.draft.slug || 'simadu-vip-2026';
-  box.innerHTML = filtered.map(g => `
-    <div class="guest-row ${g.sent ? 'sent' : ''}">
-      <div>
-        <div style="font-weight:800;font-size:13px;color:#0f172a;">${escapeHtml(g.name)} <span class="badge" style="margin-left:4px;">${escapeHtml(g.tag || 'Umum')}</span></div>
-        <div class="hint" style="margin:2px 0 0;">Status: ${g.sent ? '✅ Sudah Dikirim' : '⏳ Belum Dikirim'}</div>
-      </div>
-      <div class="pill-row">
-        <button type="button" class="btn btn-primary btn-sm" onclick="sendGuestWA('${g.id}', '${escapeHtml(slug)}')">Kirim WA</button>
-        <button type="button" class="btn btn-soft btn-sm" onclick="copyGuestLink('${g.id}', '${escapeHtml(slug)}')">Salin Link</button>
-        <button type="button" class="btn btn-sm" onclick="toggleGuestSent('${g.id}')">${g.sent ? 'Batal' : 'Tandai'}</button>
-        <button type="button" class="btn btn-danger btn-sm" onclick="deleteGuest('${g.id}')">×</button>
-      </div>
-    </div>
-  `).join('');
+  box.innerHTML = filtered.map(g => `<div class="guest-row ${g.sent ? 'sent' : ''}"><div><div style="font-weight:800;font-size:13px;color:#0f172a;">${escapeHtml(g.name)} <span class="badge" style="margin-left:4px;">${escapeHtml(g.tag || 'Umum')}</span></div><div class="hint" style="margin:2px 0 0;">Status: ${g.sent ? '✅ Sudah Dikirim' : '⏳ Belum Dikirim'}</div></div><div class="pill-row"><button type="button" class="btn btn-primary btn-sm" onclick="sendGuestWA('${g.id}', '${escapeHtml(slug)}')">Kirim WA</button><button type="button" class="btn btn-soft btn-sm" onclick="copyGuestLink('${g.id}', '${escapeHtml(slug)}')">Salin Link</button><button type="button" class="btn btn-sm" onclick="toggleGuestSent('${g.id}')">${g.sent ? 'Batal' : 'Tandai'}</button><button type="button" class="btn btn-danger btn-sm" onclick="deleteGuest('${g.id}')">×</button></div></div>`).join('');
 }
-
-function sendGuestWA(id, slug) {
-  const st = getLicenseStatus();
-  if (!st.canShare) { switchTab('myinv'); return toast('Masa trial 24 jam berakhir. Aktifkan link via WA Admin.'); }
-  const g = ensureGuestsArray().find(x => x.id === id);
-  if (!g) return;
-  g.sent = true;
-  saveState(); renderGuestList();
-  const msg = encodeURIComponent(buildWaShareText(slug, g.name));
-  window.open(`https://wa.me/?text=${msg}`, '_blank');
-}
-
-function copyGuestLink(id, slug) {
-  const g = ensureGuestsArray().find(x => x.id === id);
-  if (!g) return;
-  const url = `${location.href.split('?')[0]}?u=${encodeURIComponent(slug)}&to=${encodeURIComponent(g.name)}`;
-  if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast('Link untuk ' + g.name + ' disalin!'));
-  else prompt('Salin link:', url);
-}
-
-function toggleGuestSent(id) {
-  const g = ensureGuestsArray().find(x => x.id === id);
-  if (!g) return;
-  g.sent = !g.sent;
-  saveState(); renderGuestList();
-}
-
-function deleteGuest(id) {
-  state.guests = ensureGuestsArray().filter(x => x.id !== id);
-  saveState(); renderGuestList();
-}
-
-function clearAllGuests() {
-  if (!confirm('Hapus semua daftar tamu?')) return;
-  state.guests = [];
-  saveState(); renderGuestList();
-}
-
-function exportGuestsCSV() {
-  const list = ensureGuestsArray();
-  const rows = [['Nama Tamu', 'Kategori', 'Status Kirim', 'Link Undangan']];
-  const slug = state.draft.slug || 'simadu-vip-2026';
-  list.forEach(g => {
-    const url = `${location.href.split('?')[0]}?u=${encodeURIComponent(slug)}&to=${encodeURIComponent(g.name)}`;
-    rows.push([g.name, g.tag || 'Umum', g.sent ? 'Terkirim' : 'Belum', url]);
-  });
-  downloadCSV(rows, 'daftar-tamu-' + slug + '.csv');
-}
-
-function exportRsvpCSV() {
-  const rows = [['Nama Tamu', 'Kehadiran', 'Ucapan', 'Moderasi']];
-  (state.rsvps || []).forEach(r => rows.push([r.name || '', r.status || '', r.msg || '', r.hidden ? 'Disembunyikan' : 'Tampil']));
-  downloadCSV(rows, 'rekap-rsvp-simadu.csv');
-}
-
-function downloadCSV(rows, filename) {
-  const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-  a.download = filename;
-  a.click(); URL.revokeObjectURL(a.href);
-  toast('CSV berhasil diunduh: ' + filename);
-}
-
-function toggleRsvpHidden(idx) {
-  if (!state.rsvps[idx]) return;
-  state.rsvps[idx].hidden = !state.rsvps[idx].hidden;
-  saveState(); refreshAdminAll();
-  toast('Status moderasi RSVP diperbarui.');
-}
-
-function deleteRsvp(idx) {
-  if (!confirm('Hapus ucapan RSVP ini?')) return;
-  state.rsvps.splice(idx, 1);
-  saveState(); refreshAdminAll();
-}
-
-function savePromoConfig() {
-  const code = (document.getElementById('ap_promoCode')?.value || '').trim().toUpperCase();
-  const discount = Math.max(0, Number(document.getElementById('ap_promoDiscount')?.value || 0));
-  state.promo = { code, discount };
-  saveState();
-  toast('Kode promo tersimpan: ' + (code || 'Nonaktif'));
-}
-
+function sendGuestWA(id, slug) { const st = getLicenseStatus(); if (!st.canShare) { switchTab('myinv'); return toast('Masa trial 24 jam berakhir. Aktifkan link via WA Admin.'); } const g = ensureGuestsArray().find(x => x.id === id); if (!g) return; g.sent = true; saveState(); renderGuestList(); window.open(`https://wa.me/?text=${encodeURIComponent(buildWaShareText(slug, g.name))}`, '_blank'); }
+function copyGuestLink(id, slug) { const g = ensureGuestsArray().find(x => x.id === id); if (!g) return; const url = `${location.href.split('?')[0]}?u=${encodeURIComponent(slug)}&to=${encodeURIComponent(g.name)}`; if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast('Link untuk ' + g.name + ' disalin!')); else prompt('Salin link:', url); }
+function toggleGuestSent(id) { const g = ensureGuestsArray().find(x => x.id === id); if (!g) return; g.sent = !g.sent; saveState(); renderGuestList(); }
+function deleteGuest(id) { state.guests = ensureGuestsArray().filter(x => x.id !== id); saveState(); renderGuestList(); }
+function clearAllGuests() { if (!confirm('Hapus semua daftar tamu?')) return; state.guests = []; saveState(); renderGuestList(); }
+function exportGuestsCSV() { const list = ensureGuestsArray(); const slug = state.draft.slug || 'simadu-vip-2026'; downloadCSV([['Nama Tamu', 'Kategori', 'Status Kirim', 'Link Undangan'], ...list.map(g => [g.name, g.tag || 'Umum', g.sent ? 'Terkirim' : 'Belum', `${location.href.split('?')[0]}?u=${encodeURIComponent(slug)}&to=${encodeURIComponent(g.name)}`])], 'daftar-tamu-' + slug + '.csv'); }
+function exportRsvpCSV() { downloadCSV([['Nama Tamu', 'Kehadiran', 'Ucapan', 'Moderasi'], ...(state.rsvps || []).map(r => [r.name || '', r.status || '', r.msg || '', r.hidden ? 'Disembunyikan' : 'Tampil'])], 'rekap-rsvp-simadu.csv'); }
+function downloadCSV(rows, filename) { const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = filename; a.click(); URL.revokeObjectURL(a.href); toast('CSV berhasil diunduh: ' + filename); }
+function toggleRsvpHidden(idx) { if (!state.rsvps[idx]) return; state.rsvps[idx].hidden = !state.rsvps[idx].hidden; saveState(); refreshAdminAll(); toast('Status moderasi RSVP diperbarui.'); }
+function deleteRsvp(idx) { if (!confirm('Hapus ucapan RSVP ini?')) return; state.rsvps.splice(idx, 1); saveState(); refreshAdminAll(); }
+function savePromoConfig() { const code = (document.getElementById('ap_promoCode')?.value || '').trim().toUpperCase(); const discount = Math.max(0, Number(document.getElementById('ap_promoDiscount')?.value || 0)); state.promo = { code, discount }; saveState(); toast('Kode promo tersimpan: ' + (code || 'Nonaktif')); }
 function applyPromoCode() {
   const inp = (document.getElementById('payPromoCode')?.value || '').trim().toUpperCase();
   const info = document.getElementById('promoAppliedInfo');
   const saved = state.promo || { code: 'SIMADU10', discount: 10000 };
   if (inp && saved.code && inp === saved.code.toUpperCase()) {
-    activePromoDiscount = Number(saved.discount || 0);
-    activePromoApplied = inp;
-    const finalPrice = Math.max(0, getPricing().vipPrice - activePromoDiscount);
-    if (info) info.textContent = `✅ Kode ${inp} aktif! Hemat ${formatRp(activePromoDiscount)} → Total bayar: ${formatRp(finalPrice)}`;
+    activePromoDiscount = Number(saved.discount || 0); activePromoApplied = inp;
+    if (info) info.textContent = `✅ Kode ${inp} aktif! Hemat ${formatRp(activePromoDiscount)} → Total bayar: ${formatRp(Math.max(0, getPricing().vipPrice - activePromoDiscount))}`;
     toast('Kode promo berhasil diterapkan!');
   } else {
     activePromoDiscount = 0; activePromoApplied = '';
@@ -3401,35 +2394,22 @@ function applyPromoCode() {
     toast('Kode promo tidak ditemukan.');
   }
 }
-
 function updateStorageMeter() {
-  const bar = document.getElementById('storageUsageBar');
-  const txt = document.getElementById('storageUsageText');
-  if (!bar || !txt) return;
-  try {
-    const bytes = new Blob([localStorage.getItem(STORAGE_KEY) || '']).size;
-    const maxBytes = 4.5 * 1024 * 1024;
-    const pct = Math.min(100, Math.round((bytes / maxBytes) * 100));
-    bar.style.width = pct + '%';
-    txt.textContent = `${pct}% (~${(bytes/1024).toFixed(0)} KB)`;
-  } catch (e) {}
+  const bar = document.getElementById('storageUsageBar'); const txt = document.getElementById('storageUsageText'); if (!bar || !txt) return;
+  try { const bytes = new Blob([localStorage.getItem(STORAGE_KEY) || '']).size; const pct = Math.min(100, Math.round((bytes / (4.5 * 1024 * 1024)) * 100)); bar.style.width = pct + '%'; txt.textContent = `${pct}% (~${(bytes/1024).toFixed(0)} KB)`; } catch (e) {}
 }
-// ==================== END v21 PRO ====================
-
 function updateHomeSummary() {
   const st = getLicenseStatus();
   document.getElementById('homePkgLabel').textContent = st.label;
   document.getElementById('homeStatusBadge').textContent = st.label;
   document.getElementById('homeInvCount').textContent = state.invitations.length;
-  const filled = (state.profile.gallery || []).filter(Boolean).length;
-  document.getElementById('homePhotoCount').textContent = filled + '/12';
+  document.getElementById('homePhotoCount').textContent = (state.profile.gallery || []).filter(Boolean).length + '/12';
   document.getElementById('profLicenseText').textContent = state.license.plan;
 }
 
 (function init() {
   const params = new URLSearchParams(location.search);
-  const uSlug = params.get('u');
-  const toGuest = params.get('to');
+  const uSlug = params.get('u'); const toGuest = params.get('to');
   if (uSlug) {
     const found = state.invitations.find(i => i.slug === uSlug);
     const themeId = found ? found.themeId : state.draft.themeId;
@@ -3440,23 +2420,13 @@ function updateHomeSummary() {
     gFrame.srcdoc = buildInvitationHTML(themeId, toGuest || 'Bapak/Ibu/Saudara/i', guestData);
     return;
   }
-  applyRoleVisibility();
-  populateProfileForm();
-  populateThemeSelect();
-  renderThemeCatalog();
-  renderLivePreview();
-  renderPayments();
-  renderHomeCategories();
-  renderHomeCatalog();
-  renderFooter();
-  populateFooterForm();
-  updateActiveSlugBadges();
-  applyPricingEverywhere();
-  renderCopyPresetsUI();
-  renderPageVisibilityUI();
-  renderGuestList();
-  updateStorageMeter();
-  if (state.promo) { const c=document.getElementById('ap_promoCode'); const d=document.getElementById('ap_promoDiscount'); if(c) c.value=state.promo.code||''; if(d) d.value=state.promo.discount||0; }
+  applyRoleVisibility(); populateProfileForm(); populateThemeSelect(); renderThemeCatalog(); renderLivePreview();
+  renderPayments(); renderHomeCategories(); renderHomeCatalog(); renderFooter(); populateFooterForm();
+  updateActiveSlugBadges(); applyPricingEverywhere(); renderCopyPresetsUI(); renderPageVisibilityUI(); renderGuestList(); updateStorageMeter();
+  if (state.promo) {
+    const c = document.getElementById('ap_promoCode'); const d = document.getElementById('ap_promoDiscount');
+    if (c) c.value = state.promo.code || ''; if (d) d.value = state.promo.discount || 0;
+  }
   updateHomeSummary();
 })();
 </script>
