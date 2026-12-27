@@ -636,17 +636,9 @@
         </div>
 
         <div class="field">
-          <label>Link Musik Latar (YouTube / MP3 Langsung)</label>
-          <input id="p_musicUrl" type="url" placeholder="https://youtu.be/... atau https://.../lagu.mp3" oninput="saveProfileAuto()">
-          <div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-            <label class="btn btn-sm btn-soft" style="cursor:pointer;">
-              📁 Upload File Musik dari Galeri/HP
-              <input type="file" accept="audio/*" hidden onchange="handleMusicUpload(event)">
-            </label>
-            <button type="button" class="btn btn-sm btn-danger" onclick="clearUploadedMusic()">Hapus File</button>
-            <span class="hint" id="musicFileNameBadge" style="margin:0;">Belum ada file upload</span>
-          </div>
-          <div class="hint">Mendukung <b>link YouTube</b>, <b>URL MP3</b>, atau <b>upload file audio dari galeri/HP</b>. Default senyap; aktif setelah tamu menekan <b>Buka Undangan</b> / tombol musik.</div>
+          <label>Link Musik Latar (YouTube)</label>
+          <input id="p_musicUrl" type="url" placeholder="https://youtu.be/... atau https://youtube.com/watch?v=..." oninput="saveProfileAuto()">
+          <div class="hint">Khusus <b>link YouTube</b> (tanpa upload file MP3 agar Supabase &amp; memori browser tetap ringan). Default senyap; aktif setelah tamu menekan <b>Buka Undangan</b> / tombol musik.</div>
         </div>
       </div>
 
@@ -1556,7 +1548,7 @@ function buildHydratePayload(p, guestName) {
     groom_photo: p.groomPhoto || '',
     bride_photo: p.bridePhoto || '',
     closing_photo: p.closingPhoto || '',
-    music_url: p.musicFileData || p.musicUrl || ''
+    music_url: p.musicUrl || ''
   });
 }
 
@@ -1681,18 +1673,15 @@ function buildInvitationHTML(themeId, guestOverride, profileOverride) {
   const bgCss = (url, fallback) => url ? `background:linear-gradient(rgba(15,23,42,0.52),rgba(15,23,42,0.58)),url('${escapeHtml(url)}') center/cover no-repeat;color:#fff;` : `background:${fallback};`;
   const boxBgCss = (url) => url ? `background:linear-gradient(rgba(255,255,255,0.88),rgba(255,255,255,0.92)),url('${escapeHtml(url)}') center/cover no-repeat;` : '';
 
-  const effectiveMusic = p.musicFileData || p.musicUrl || '';
-  const ytId = p.musicFileData ? '' : extractYouTubeId(p.musicUrl);
-  const musicMarkup = (pg.music && effectiveMusic)
-    ? (ytId
-        ? `<div id="ytWrap" style="position:fixed;left:-9999px;width:1px;height:1px;overflow:hidden;"></div>`
-        : `<audio id="bgAudio" loop src="${escapeHtml(effectiveMusic)}"></audio>`)
+  const ytId = extractYouTubeId(p.musicUrl);
+  const musicMarkup = (pg.music && ytId)
+    ? `<div id="ytWrap" style="position:fixed;left:-9999px;width:1px;height:1px;overflow:hidden;"></div>`
     : '';
 
   const floatControls = `
     <div style="position:fixed;bottom:16px;right:16px;z-index:50;display:flex;flex-direction:column;gap:8px;align-items:flex-end;">
       ${pg.autoScroll ? `<button id="scrollToggle" onclick="toggleAutoScroll()" style="border:none;border-radius:999px;padding:9px 14px;background:rgba(15,23,42,0.85);color:#fff;font-weight:700;font-size:11px;box-shadow:0 6px 18px rgba(0,0,0,0.22);cursor:pointer;">⏬ Auto-Scroll</button>` : ''}
-      ${(pg.music && effectiveMusic) ? `<button id="musicToggle" onclick="toggleAudio()" style="border:none;border-radius:999px;padding:9px 14px;background:${theme.accent};color:#fff;font-weight:700;font-size:11px;box-shadow:0 6px 18px rgba(0,0,0,0.25);cursor:pointer;">🔇 Putar Musik</button>` : ''}
+      ${(pg.music && ytId) ? `<button id="musicToggle" onclick="toggleAudio()" style="border:none;border-radius:999px;padding:9px 14px;background:${theme.accent};color:#fff;font-weight:700;font-size:11px;box-shadow:0 6px 18px rgba(0,0,0,0.25);cursor:pointer;">🔇 Putar Musik</button>` : ''}
     </div>`;
 
   const coupleBlock = cfg.dual ? `
@@ -1819,15 +1808,10 @@ function buildInvitationHTML(themeId, guestOverride, profileOverride) {
     var playing=false, ytId='${ytId}';
     function toggleAudio(){
       var b=document.getElementById('musicToggle');
-      if(ytId){
-        var w=document.getElementById('ytWrap');
-        if(!playing){ w.innerHTML='<iframe src="https://www.youtube.com/embed/'+ytId+'?autoplay=1&loop=1&playlist='+ytId+'" allow="autoplay"></iframe>'; playing=true; if(b) b.textContent='🔊 Musik Aktif'; }
-        else { w.innerHTML=''; playing=false; if(b) b.textContent='🔇 Putar Musik'; }
-        return;
-      }
-      var a=document.getElementById('bgAudio'); if(!a) return;
-      if(playing){ a.pause(); playing=false; if(b) b.textContent='🔇 Putar Musik'; }
-      else { a.play().catch(function(){}); playing=true; if(b) b.textContent='🔊 Musik Aktif'; }
+      if(!ytId) return;
+      var w=document.getElementById('ytWrap');
+      if(!playing){ w.innerHTML='<iframe src="https://www.youtube.com/embed/'+ytId+'?autoplay=1&loop=1&playlist='+ytId+'" allow="autoplay"></iframe>'; playing=true; if(b) b.textContent='🔊 Musik Aktif'; }
+      else { w.innerHTML=''; playing=false; if(b) b.textContent='🔇 Putar Musik'; }
     }
     var scrollTimer=null;
     function toggleAutoScroll(){
@@ -2143,6 +2127,7 @@ async function compressImageSmart(file, presetName = 'gallery') {
 
 function sanitizeDataForCloud(data) {
   const copy = cloneData(data || {});
+  delete copy.musicFileData; delete copy.musicFileName;
   const maxChars = 420000;
   ['coverPhoto', 'groomPhoto', 'bridePhoto', 'closingPhoto', 'bgCover', 'bgProfile', 'bgEvent', 'bgStory', 'bgClosing', 'story1Photo', 'story2Photo', 'story3Photo']
     .forEach((k) => {
@@ -2185,8 +2170,6 @@ function populateProfileForm() {
     if (el) el.value = p[key] || '';
   });
   updateCoverPreview(); updateClosingPreview(); renderGallery12Inputs(); renderExtraBanks();
-  const mb = document.getElementById('musicFileNameBadge');
-  if (mb) mb.textContent = state.profile.musicFileName ? ('File aktif: ' + state.profile.musicFileName) : 'Belum ada file upload';
   applyCategoryLabels();
   document.getElementById('profLicenseText').textContent = state.license.plan;
 }
@@ -2340,22 +2323,6 @@ function addExtraBank() { if (!Array.isArray(state.profile.extraBanks)) state.pr
 function updateExtraBank(idx, key, val) { if (!state.profile.extraBanks[idx]) return; state.profile.extraBanks[idx][key] = val.trim(); saveProfileAuto(); }
 function removeExtraBank(idx) { state.profile.extraBanks.splice(idx, 1); saveProfileAuto(); renderExtraBanks(); }
 
-function handleMusicUpload(event) {
-  const file = event.target.files?.[0]; if (!file) return;
-  if (file.size > 3.5 * 1024 * 1024) { event.target.value = ''; return toast('File terlalu besar! Maksimal 3.5MB agar penyimpanan browser tidak penuh.'); }
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    state.profile.musicFileData = e.target.result || ''; state.profile.musicFileName = file.name;
-    const badge = document.getElementById('musicFileNameBadge'); if (badge) badge.textContent = 'File aktif: ' + file.name;
-    saveProfileAuto(); toast('File musik berhasil dimuat: ' + file.name);
-  };
-  reader.readAsDataURL(file);
-}
-function clearUploadedMusic() {
-  state.profile.musicFileData = ''; state.profile.musicFileName = '';
-  const badge = document.getElementById('musicFileNameBadge'); if (badge) badge.textContent = 'Belum ada file upload';
-  saveProfileAuto(); toast('File musik upload dihapus.');
-}
 function saveProfileAuto() { readProfileForm(); persistActiveProfileToInvitation(); updateActiveSlugBadges(); saveState(); }
 function saveProfileAndSync() { readProfileForm(); persistActiveProfileToInvitation(); updateActiveSlugBadges(); saveState(); renderLivePreview(); updateHomeSummary(); toast('Profil lengkap tersimpan & diterapkan ke semua tema!'); }
 async function handlePhotoUpload(event, inputId, previewId) {
