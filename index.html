@@ -374,7 +374,7 @@
     <div class="brand-logo"><img src="/sid4.png?v=7" alt="SIMADU" style="width:100%;height:100%;object-fit:cover;border-radius:12px;" onerror="this.remove();this.parentNode.textContent='S';"></div>
     <div>
       <div class="brand-title">SIMADU DIGITAL INVITATION</div>
-      <div class="brand-sub">&amp; mens creative • Platform Undangan Digital v7 Ready v2.13.4 (Aktivasi Link Auto-VIP)</div>
+      <div class="brand-sub">&amp; mens creative • Platform Undangan Digital v7 Ready v2.13.6 (Countdown Trial &amp; Antrean Admin VIP)</div>
     </div>
   </div>
   <div class="header-actions">
@@ -1179,8 +1179,14 @@
       <input id="myInvConfirmSender" type="text" placeholder="Contoh: BCA a.n. Budi Santoso">
     </div>
     <div class="pill-row">
-      <button type="button" class="btn btn-primary btn-block" onclick="requestActivationWA('VIP ' + getPricing().vipDays + ' Hari', getPricing().vipPrice)">Konfirmasi &amp; Aktivasi VIP (<span class="dyn-vip-price">Rp 69.000</span>)</button>
-      <button type="button" class="btn btn-soft btn-block" onclick="requestActivationWA('Aktivasi Link Baru (VIP)', getPricing().vipPrice)">Aktivasi Link Baru (VIP <span class="dyn-vip-price">Rp 69.000</span>)</button>
+      <button type="button" class="btn btn-primary btn-block" onclick="submitActivationRequestToAdmin('VIP ' + getPricing().vipDays + ' Hari', getPricing().vipPrice)">Konfirmasi &amp; Ajukan Aktivasi VIP (<span class="dyn-vip-price">Rp 69.000</span>)</button>
+      <button type="button" class="btn btn-soft btn-block" onclick="submitActivationRequestToAdmin('Aktivasi Link Baru (VIP)', getPricing().vipPrice)">Ajukan Link Baru ke Admin (VIP <span class="dyn-vip-price">Rp 69.000</span>)</button>
+    </div>
+    <div id="activationStatusNotice" class="info-box" style="margin-top:10px;display:none;background:#eff6ff;border-color:#bfdbfe;color:#1e3a8a;"></div>
+    <div class="info-box" style="margin-top:10px;background:#fdfaf2;border-color:#e6dcc8;">
+      <div style="font-weight:800;color:#0f4c3a;margin-bottom:4px;">Panel Terpisah: Kirim Bukti ke WA Admin</div>
+      <div class="hint" style="margin:0 0 8px;">Setelah pengajuan masuk ke Dashboard Admin, Anda bisa mengirim bukti transfer/QRIS ke WhatsApp Admin agar segera di-ACC 90 hari.</div>
+      <button type="button" class="btn btn-warn btn-block" onclick="sendActivationProofWA()">Kirim Bukti Pembayaran ke WA Admin</button>
     </div>
   </div>
 </div>
@@ -2428,31 +2434,115 @@ function getVipDays() {
   const d = Number(state.pricing?.vipDays || 90);
   return (isFinite(d) && d > 0) ? d : 90;
 }
+function formatHMS(ms) {
+  const totalSec = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
 function normalizeInvitationLifecycle(inv, now = Date.now()) {
   const createdAt = Number(inv?.createdAt || now);
   const trialExpiresAt = Number(inv?.trialExpiresAt || (createdAt + LINK_TRIAL_MS));
   const vipExpiresAt = Number(inv?.vipExpiresAt || 0);
   const isVipActive = Boolean(inv?.active && vipExpiresAt > now);
   const isTrialActive = !isVipActive && now < trialExpiresAt;
+  const isPendingAdmin = !isVipActive && inv?.paymentStatus === 'pending_admin';
 
   let stateCode = 'expired';
-  let label = 'Kedaluwarsa';
+  let label = 'Link Nonaktif (Trial Habis)';
   let badgeClass = 'badge-danger';
   let expiresAt = vipExpiresAt || trialExpiresAt;
 
   if (isVipActive) {
     stateCode = 'vip';
-    const daysLeft = Math.max(1, Math.ceil((vipExpiresAt - now) / 86400000));
-    label = `VIP Aktif (${daysLeft} hr)`;
+    const rem = vipExpiresAt - now;
+    const daysLeft = Math.floor(rem / 86400000);
+    const hrsLeft = Math.floor((rem % 86400000) / 3600000);
+    label = `VIP Aktif (${daysLeft}h ${hrsLeft}j)`;
     badgeClass = '';
   } else if (isTrialActive) {
     stateCode = 'trial';
-    const hoursLeft = Math.max(1, Math.ceil((trialExpiresAt - now) / 3600000));
-    label = `Trial 24 Jam (Sisa ${hoursLeft} jam)`;
+    label = `Trial: ${formatHMS(trialExpiresAt - now)}`;
+    badgeClass = 'badge-warn';
+  } else if (isPendingAdmin) {
+    stateCode = 'pending';
+    label = 'Menunggu Konfirmasi Admin';
     badgeClass = 'badge-warn';
   }
-  return { stateCode, canShare: isVipActive || isTrialActive, isVipActive, isTrialActive, createdAt, trialExpiresAt, vipExpiresAt, expiresAt, label, badgeClass };
+  return { stateCode, canShare: isVipActive || isTrialActive, isVipActive, isTrialActive, isPendingAdmin, createdAt, trialExpiresAt, vipExpiresAt, expiresAt, label, badgeClass };
 }
+
+let lastActivationOrder = null;
+function submitActivationRequestToAdmin(pkg, amount) {
+  const sender = (document.getElementById('myInvConfirmSender')?.value || '').trim();
+  const slug = activeActivationSlug || state.draft.slug || (state.invitations[0]?.slug || 'simadu-vip-2026');
+  const id = 'PAY-' + slug.slice(-4).toUpperCase() + '-' + Math.floor(100 + Math.random() * 899);
+  const order = {
+    id, slug,
+    buyerName: state.profile.ownerName || '-',
+    buyerPhone: state.profile.ownerPhone || '-',
+    senderInfo: sender || '-',
+    pkg: pkg + ' (Link: ' + slug + ')',
+    amount: Number(amount || getPricing().vipPrice),
+    status: 'Menunggu Konfirmasi Admin',
+    proofName: latestProofName || '',
+    createdAt: new Date().toISOString()
+  };
+  state.payments.unshift(order);
+  const inv = state.invitations.find(i => i.slug === slug);
+  if (inv) { inv.paymentStatus = 'pending_admin'; inv.pendingOrderId = id; }
+  lastActivationOrder = order;
+  saveState();
+  renderPayments();
+  renderMyInvitations();
+  if (adminUnlocked) refreshAdminAll();
+  const notice = document.getElementById('activationStatusNotice');
+  if (notice) {
+    notice.style.display = 'block';
+    notice.innerHTML = `<b>Permintaan Terkirim ke Dashboard Admin!</b><br>Kode: <b>${escapeHtml(id)}</b> • Link: <code>${escapeHtml(slug)}</code> • Status: <b>Menunggu Konfirmasi Admin</b>. Silakan klik tombol di bawah jika ingin mengirim bukti transfer ke WA Admin.`;
+  }
+  toast('Pengajuan ' + id + ' masuk ke Dashboard Admin.');
+}
+
+function sendActivationProofWA() {
+  const sender = (document.getElementById('myInvConfirmSender')?.value || '').trim();
+  const slug = activeActivationSlug || state.draft.slug || (state.invitations[0]?.slug || 'simadu-vip-2026');
+  const ord = lastActivationOrder || state.payments.find(p => p.slug === slug) || { id: 'PAY-MANUAL', amount: getPricing().vipPrice };
+  const msg = encodeURIComponent(
+    `Halo Admin SIMADU Digital Invitation, saya sudah mengajukan aktivasi di aplikasi dan ingin mengirim bukti pembayaran:\n` +
+    `• Kode Order: ${ord.id}\n` +
+    `• Slug Link: ${slug}\n` +
+    `• Paket: VIP ${getVipDays()} Hari (${formatRp(ord.amount || getPricing().vipPrice)})\n` +
+    `• Nama Konsumen: ${state.profile.ownerName || '-'}\n` +
+    `• No WA: ${state.profile.ownerPhone || '-'}\n` +
+    `• Info Pengirim: ${sender || ord.senderInfo || '-'}`
+  );
+  window.open(`https://wa.me/${WA_ADMIN}?text=${msg}`, '_blank');
+}
+
+function tickInvitationCountdowns() {
+  const now = Date.now();
+  let stateChanged = false;
+  document.querySelectorAll('[data-countdown-slug]').forEach(el => {
+    const slug = el.getAttribute('data-countdown-slug');
+    const inv = state.invitations.find(i => i.slug === slug);
+    if (!inv) return;
+    const prevExpired = !!inv._wasExpired;
+    const lc = normalizeInvitationLifecycle(inv, now);
+    el.textContent = lc.label;
+    el.className = 'badge ' + lc.badgeClass;
+    if (!lc.canShare && !prevExpired) {
+      inv._wasExpired = true;
+      stateChanged = true;
+    }
+  });
+  if (stateChanged) {
+    saveState();
+    renderMyInvitations();
+  }
+}
+setInterval(tickInvitationCountdowns, 1000);
 function ensureInvitationLifecycleOnPublish(rec, existing) {
   const now = Date.now();
   const prevCreated = Number(existing?.createdAt || now);
@@ -2519,7 +2609,7 @@ function renderMyInvitations() {
   box.innerHTML = visibleInvs.map(inv => {
     const lc = normalizeInvitationLifecycle(inv);
     return `<div class="inv-item">
-      <div class="inv-head"><div><div style="font-weight:800;font-size:14px;">${escapeHtml(inv.title)}</div><div class="hint">${escapeHtml(inv.category)} • Tema: ${escapeHtml(inv.themeName)} • /?u=${escapeHtml(inv.slug)}</div></div><span class="badge ${lc.badgeClass}">${lc.label}</span></div>
+      <div class="inv-head"><div><div style="font-weight:800;font-size:14px;">${escapeHtml(inv.title)}</div><div class="hint">${escapeHtml(inv.category)} • Tema: ${escapeHtml(inv.themeName)} • /?u=${escapeHtml(inv.slug)}</div></div><span class="badge ${lc.badgeClass}" data-countdown-slug="${escapeHtml(inv.slug)}">${lc.label}</span></div>
       <div class="pill-row">
         <button class="btn btn-primary btn-sm" onclick="editInvitation('${escapeHtml(inv.slug)}')">Edit &amp; Tema</button>
         <button class="btn btn-soft btn-sm" onclick="previewBySlug('${escapeHtml(inv.slug)}')">Preview</button>
@@ -2658,7 +2748,7 @@ function refreshAdminAll() {
   document.getElementById('admStatThemes').textContent = getAllThemes().length;
   document.getElementById('admLicenseInfo').textContent = state.license.plan;
   document.getElementById('admSlotInfo').textContent = state.license.slotLimit;
-  document.getElementById('adminPaymentBody').innerHTML = state.payments.map(p => `<tr><td><b>${escapeHtml(p.id)}</b></td><td>${escapeHtml(p.pkg)}</td><td>${formatRp(p.amount)}</td><td><span class="badge ${p.status === 'Aktif' ? '' : 'badge-warn'}">${escapeHtml(p.status)}</span></td><td>${p.status !== 'Aktif' ? `<button class="btn btn-primary btn-sm" onclick="approvePayment('${p.id}')">ACC</button>` : '<span class="hint">Selesai</span>'}</td></tr>`).join('');
+  document.getElementById('adminPaymentBody').innerHTML = state.payments.map(p => `<tr><td><b>${escapeHtml(p.id)}</b></td><td>${escapeHtml(p.pkg)}</td><td>${formatRp(p.amount)}</td><td><span class="badge ${p.status === 'Aktif' ? '' : 'badge-warn'}">${escapeHtml(p.status)}</span></td><td>${p.status !== 'Aktif' ? `<button class="btn btn-primary btn-sm" onclick="approvePayment('${p.id}')">Aktifkan VIP 90 Hari</button>` : '<span class="hint">Selesai</span>'}</td></tr>`).join('');
   const tq = (document.getElementById('admThemeSearch')?.value || '').trim().toLowerCase();
   const admThemes = getAllThemes().filter(t => !tq || t.name.toLowerCase().includes(tq) || (t.category || '').toLowerCase().includes(tq));
   const admGrid = document.getElementById('admThemeGrid');
