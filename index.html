@@ -374,7 +374,7 @@
     <div class="brand-logo"><img src="/sid4.png?v=7" alt="SIMADU" style="width:100%;height:100%;object-fit:cover;border-radius:12px;" onerror="this.remove();this.parentNode.textContent='S';"></div>
     <div>
       <div class="brand-title">SIMADU DIGITAL INVITATION</div>
-      <div class="brand-sub">&amp; mens creative • Platform Undangan Digital v7 Ready v2.13.8 (Fixed Single-File)</div>
+      <div class="brand-sub">&amp; mens creative • Platform Undangan Digital v7 Ready v2.13.9 (Fixed Sync & Delete)</div>
     </div>
   </div>
   <div class="header-actions">
@@ -2455,7 +2455,7 @@ function normalizeInvitationLifecycle(inv, now = Date.now()) {
   const createdAt = Number(inv?.createdAt || now);
   const trialExpiresAt = Number(inv?.trialExpiresAt || (createdAt + LINK_TRIAL_MS));
   const vipExpiresAt = Number(inv?.vipExpiresAt || 0);
-  const isVipActive = Boolean(inv?.active && vipExpiresAt > now);
+  const isVipActive = Boolean(inv?.active && (vipExpiresAt > now || inv?.paymentStatus === 'approved'));
   const isTrialActive = !isVipActive && now < trialExpiresAt;
   const isPendingAdmin = !isVipActive && inv?.paymentStatus === 'pending_admin';
 
@@ -2608,7 +2608,12 @@ function publishInvitation() {
 }
 function renderMyInvitations() {
   const box = document.getElementById('myInvList'); const st = getLicenseStatus();
-  const badge = document.getElementById('myInvLicenseBadge'); if (badge) { badge.textContent = st.label; badge.className = 'badge ' + st.badgeClass; }
+  const hasAnyVip = visibleInvs.some(inv => normalizeInvitationLifecycle(inv).isVipActive);
+  const badge = document.getElementById('myInvLicenseBadge');
+  if (badge) {
+    badge.textContent = hasAnyVip ? `VIP ${getVipDays()} Hari (Aktif)` : st.label;
+    badge.className = 'badge ' + (hasAnyVip ? '' : st.badgeClass);
+  }
   const sess = readPersistedSession();
   const myPhoneNorm = normalizePhone(sess.phone || state.profile.ownerPhone || '');
   const visibleInvs = (!isAdminSession() && myPhoneNorm)
@@ -2663,7 +2668,30 @@ function previewBySlug(slug) {
   document.getElementById('modalPreviewIframe').srcdoc = buildInvitationHTML(i.themeId || state.draft.themeId, state.draft.guestName || 'Tamu Undangan', mergeProfileSafe(i.data));
   document.getElementById('previewModal').classList.add('open');
 }
-function deleteInvitation(slug) { if (!confirm('Hapus ' + slug + '?')) return; state.invitations = state.invitations.filter(i => i.slug !== slug); saveState(); renderMyInvitations(); updateHomeSummary(); }
+async function deleteInvitation(slug) {
+  if (!confirm('Hapus ' + slug + '?')) return;
+  state.invitations = (state.invitations || []).filter(i => i.slug !== slug);
+  if (!Array.isArray(state.deletedSlugs)) state.deletedSlugs = [];
+  if (!state.deletedSlugs.includes(slug)) state.deletedSlugs.push(slug);
+  if (state.draft && state.draft.slug === slug) {
+    state.draft.slug = state.invitations[0]?.slug || '';
+  }
+  saveState();
+  renderMyInvitations();
+  updateHomeSummary();
+  const url = (state.supabase?.url || '').replace(/\/$/, '');
+  const key = (state.supabase?.key || '').trim();
+  if (url && key) {
+    try {
+      await sbRest(url, key, `invitations?slug=eq.${encodeURIComponent(slug)}`, 'DELETE').catch(() => {});
+      await sbRest(url, key, 'simadu_state?on_conflict=id', 'POST', [{
+        id: 'simadu_main_state', data: state, updated_at: new Date().toISOString()
+      }], { Prefer: 'resolution=merge-duplicates,return=minimal' }).catch(() => {});
+      setCloudBadge('Cloud: Dihapus ✓', '');
+    } catch (e) {}
+  }
+  toast('Undangan ' + slug + ' dihapus permanen.');
+}
 
 function createPaymentOrder(pkg, amount) {
   const baseAmt = Number(amount || getPricing().vipPrice);
@@ -2912,14 +2940,45 @@ async function pullCloudLive(showToast, opts) {
       state.customThemes = mainRows[0].data.customThemes;
     }
 
+    const deletedSet = new Set(Array.isArray(state.deletedSlugs) ? state.deletedSlugs : []);
+    const localMap = new Map((state.invitations || []).map(x => [x.slug, x]));
+    const nowMs = Date.now();
+    let cloudInvs = [];
     if (Array.isArray(iRows) && iRows.length) {
-      state.invitations = iRows.map(r => ({
+      cloudInvs = iRows.map(r => ({
         slug: r.slug, title: r.title || '', category: r.category || 'Pernikahan',
         themeId: r.theme_id || 'royal-ivory-gold', themeName: r.theme_name || '',
-        eventDate: r.event_date || '', active: !!r.active, data: r.data || {}
+        eventDate: r.event_date || '', active: !!r.active,
+        trialExpiresAt: Number(r.trial_expires_at || 0) || undefined,
+        vipExpiresAt: Number(r.vip_expires_at || 0) || undefined,
+        data: r.data || {}
       }));
     } else if (Array.isArray(mainRows) && mainRows[0]?.data && Array.isArray(mainRows[0].data.invitations)) {
-      state.invitations = mainRows[0].data.invitations;
+      cloudInvs = mainRows[0].data.invitations;
+    }
+    if (cloudInvs.length) {
+      const mergedMap = new Map();
+      cloudInvs.forEach(c => {
+        if (!c || !c.slug || deletedSet.has(c.slug)) return;
+        const loc = localMap.get(c.slug);
+        if (loc) {
+          const locVip = Number(loc.vipExpiresAt || 0);
+          const cVip = Number(c.vipExpiresAt || 0);
+          const keepLocalVip = (loc.active && locVip > nowMs) && (!c.active || cVip <= locVip);
+          mergedMap.set(c.slug, Object.assign({}, c, {
+            active: keepLocalVip ? true : !!c.active,
+            vipExpiresAt: Math.max(locVip, cVip) || undefined,
+            paymentStatus: loc.paymentStatus === 'approved' || c.paymentStatus === 'approved' ? 'approved' : (loc.paymentStatus || c.paymentStatus),
+            data: (loc.data && Object.keys(loc.data).length) ? loc.data : c.data
+          }));
+        } else {
+          mergedMap.set(c.slug, c);
+        }
+      });
+      localMap.forEach((loc, slug) => {
+        if (!deletedSet.has(slug) && !mergedMap.has(slug)) mergedMap.set(slug, loc);
+      });
+      state.invitations = Array.from(mergedMap.values());
     }
 
     if (Array.isArray(sRows)) {
