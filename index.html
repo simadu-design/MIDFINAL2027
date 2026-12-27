@@ -374,7 +374,7 @@
     <div class="brand-logo"><img src="/sid4.png?v=7" alt="SIMADU" style="width:100%;height:100%;object-fit:cover;border-radius:12px;" onerror="this.remove();this.parentNode.textContent='S';"></div>
     <div>
       <div class="brand-title">SIMADU DIGITAL INVITATION</div>
-      <div class="brand-sub">&amp; mens creative • Platform Undangan Digital v7 Ready v2.13.9 (Fixed Sync & Delete)</div>
+      <div class="brand-sub">&amp; mens creative • Platform Undangan Digital v7 Ready v2.13.10 (Payments Merge & Purge Fix)</div>
     </div>
   </div>
   <div class="header-actions">
@@ -2982,29 +2982,48 @@ async function pullCloudLive(showToast, opts) {
     }
 
     if (Array.isArray(sRows)) {
+      const localPayMap = new Map((state.payments || []).map(x => [`${x.id}::${x.slug || ''}`, x]));
+      const statusRank = { 'Aktif': 3, 'VIP 90 Hari': 3, 'Ditolak': 2, 'Menunggu Konfirmasi Admin': 1, 'Menunggu': 1 };
+      const mergePayArr = (cloudArr) => {
+        const map = new Map(localPayMap);
+        (cloudArr || []).forEach(c => {
+          if (!c || !c.id) return;
+          const k = `${c.id}::${c.slug || ''}`;
+          const loc = map.get(k);
+          if (!loc) {
+            map.set(k, c);
+          } else {
+            const rLoc = statusRank[loc.status] || 0;
+            const rCloud = statusRank[c.status] || 0;
+            map.set(k, rLoc >= rCloud ? Object.assign({}, c, loc) : Object.assign({}, loc, c));
+          }
+        });
+        return Array.from(map.values());
+      };
       sRows.forEach(r => {
         if (r.key === 'pricing' && r.value) state.pricing = Object.assign({}, state.pricing || {}, r.value);
         if (r.key === 'footer' && r.value) state.footer = Object.assign({}, state.footer || {}, r.value);
         if (r.key === 'promo' && r.value) state.promo = Object.assign({}, state.promo || {}, r.value);
         if (r.key === 'adminPayment' && r.value) state.adminPayment = Object.assign({ banks: [], qrisLabel: '', qrisImage: '' }, r.value);
         if (r.key === 'payments' && Array.isArray(r.value) && r.value.length) {
-          const seenP = new Set((state.payments || []).map(x => `${x.id}::${x.slug || ''}`));
-          const mergedP = [...(state.payments || [])];
-          r.value.forEach(x => {
-            const k = `${x.id}::${x.slug || ''}`;
-            if (!seenP.has(k)) { seenP.add(k); mergedP.push(x); }
-          });
-          state.payments = mergedP;
+          state.payments = mergePayArr(r.value);
         }
       });
     } else if (Array.isArray(mainRows) && mainRows[0]?.data && Array.isArray(mainRows[0].data.payments)) {
-      const seenP = new Set((state.payments || []).map(x => `${x.id}::${x.slug || ''}`));
-      const mergedP = [...(state.payments || [])];
-      mainRows[0].data.payments.forEach(x => {
-        const k = `${x.id}::${x.slug || ''}`;
-        if (!seenP.has(k)) { seenP.add(k); mergedP.push(x); }
+      const localPayMap = new Map((state.payments || []).map(x => [`${x.id}::${x.slug || ''}`, x]));
+      const statusRank = { 'Aktif': 3, 'VIP 90 Hari': 3, 'Ditolak': 2, 'Menunggu Konfirmasi Admin': 1, 'Menunggu': 1 };
+      mainRows[0].data.payments.forEach(c => {
+        if (!c || !c.id) return;
+        const k = `${c.id}::${c.slug || ''}`;
+        const loc = localPayMap.get(k);
+        if (!loc) localPayMap.set(k, c);
+        else {
+          const rLoc = statusRank[loc.status] || 0;
+          const rCloud = statusRank[c.status] || 0;
+          localPayMap.set(k, rLoc >= rCloud ? Object.assign({}, c, loc) : Object.assign({}, loc, c));
+        }
       });
-      state.payments = mergedP;
+      state.payments = Array.from(localPayMap.values());
     }
 
     state.supabase = { url, key };
@@ -3794,6 +3813,20 @@ function rejectPaymentByComposite(payId, slug, fallbackIdx) {
   toast(`Pengajuan ${item.id} ditolak.`);
 }
 
+function deletePaymentByComposite(payId, slug, fallbackIdx) {
+  const idx = findPaymentIndex(payId, slug, fallbackIdx);
+  const item = idx >= 0 ? state.payments[idx] : null;
+  if (!item) return toast('Data pengajuan tidak ditemukan.');
+  if (!confirm('Hapus permanen pengajuan ' + item.id + '?')) return;
+  state.payments.splice(idx, 1);
+  saveState();
+  autoPushPaymentsToCloud(item);
+  refreshAdminAll();
+  renderPayments();
+  renderMyInvitations();
+  toast(`Pengajuan ${item.id} dihapus.`);
+}
+
 function renderAdminActivationQueue() {
   const box = document.getElementById('admActivationQueueList');
   if (!box) return;
@@ -3826,6 +3859,7 @@ function renderAdminActivationQueue() {
         <div class="pill-row" style="margin-top:10px;">
           ${!isApproved ? `<button type="button" class="btn btn-primary btn-sm" onclick="approvePaymentByComposite('${escapeHtml(p.id)}','${escapeHtml(p.slug || '')}',${idx})">ACC VIP 90 Hari</button>` : ''}
           ${!isRejected && !isApproved ? `<button type="button" class="btn btn-danger btn-sm" onclick="rejectPaymentByComposite('${escapeHtml(p.id)}','${escapeHtml(p.slug || '')}',${idx})">Tolak</button>` : ''}
+          <button type="button" class="btn btn-danger btn-sm" onclick="deletePaymentByComposite('${escapeHtml(p.id)}','${escapeHtml(p.slug || '')}',${idx})">Hapus</button>
           ${p.slug ? `<button type="button" class="btn btn-soft btn-sm" onclick="previewBySlug('${escapeHtml(p.slug)}')">Preview Link</button>` : ''}
         </div>
       </div>
