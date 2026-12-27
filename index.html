@@ -6,7 +6,7 @@
   <title>SIMADU DIGITAL INVITATION v7 (Single-File) — Platform Undangan Digital Profesional</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #fcfaf5;
@@ -32,11 +32,24 @@
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background: linear-gradient(180deg, #f5efe2 0%, #fcfaf5 35%, #f8f5ee 100%);
       color: var(--text);
       min-height: 100vh;
       padding-bottom: 92px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+    button, input, select, textarea, .sub-tab, .admin-pill, .cat-chip, .nav-btn, .faq-q {
+      font-family: inherit;
+    }
+    .brand-title, .card-title, .theme-name, .stat-val {
+      letter-spacing: -0.02em;
+    }
+    .btn, .badge, .nav-btn {
+      letter-spacing: 0.01em;
     }
 
     .app-header {
@@ -361,7 +374,7 @@
     <div class="brand-logo"><img src="/sid4.png?v=7" alt="SIMADU" style="width:100%;height:100%;object-fit:cover;border-radius:12px;" onerror="this.remove();this.parentNode.textContent='S';"></div>
     <div>
       <div class="brand-title">SIMADU DIGITAL INVITATION</div>
-      <div class="brand-sub">&amp; mens creative • Platform Undangan Digital v5</div>
+      <div class="brand-sub">&amp; mens creative • Platform Undangan Digital v7 Ready v2.13 (Multi-Rekening & Upload QRIS Admin)</div>
     </div>
   </div>
   <div class="header-actions">
@@ -505,6 +518,7 @@
       </div>
 
       <div id="prof-acara" class="prof-sub" style="display:none;">
+        <div class="info-box" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:#fdf8ef;border-color:#e6dcc8;"><div><b>Onboarding Cepat</b><div class="hint" style="margin:0;">Isi contoh data sesuai kategori agar preview langsung terlihat.</div></div><button type="button" class="btn btn-sm btn-soft" onclick="fillSampleByCategory()">Isi Contoh Otomatis</button></div>
         <div class="field">
           <label>Kategori Acara (12 Kategori)</label>
           <select id="p_category" onchange="applyCategoryLabels(); applyCategoryTextsAuto(this.value); saveProfileAuto(); renderLivePreview(); toast('Kata-kata undangan disesuaikan ke kategori: ' + this.value);">
@@ -809,9 +823,19 @@
     <div class="card card-soft">
       <h2 class="card-title">Pembayaran &amp; Aktivasi via WhatsApp Admin</h2>
       <p class="card-desc">Semua pembelian &amp; konfirmasi pembayaran diarahkan ke WhatsApp Admin: <b>085624736602</b>.</p>
-      <div class="info-box"><b style="color:#065f46;">Rekening Tujuan Admin</b><br>• BCA: <b>3390909356</b> (a.n. Pami Ismanto)</div>
-      <div class="info-box"><b style="color:#065f46;">QRIS Admin</b><br>QRIS SIMADU DIGITAL INVITATION (GoPay Merchant / BCA)</div>
+      <div class="info-box" id="consumerAdminBanksBox"><b style="color:#065f46;">Rekening Tujuan Admin</b><br>• BCA: <b>3390909356</b> (a.n. Pami Ismanto)</div>
+      <div class="info-box" id="consumerAdminQrisBox"><b style="color:#065f46;">QRIS Admin</b><br>QRIS SIMADU DIGITAL INVITATION (GoPay Merchant / BCA)</div>
       <p style="font-size:12px;color:#334155;margin:10px 0 8px;">Harga Aktivasi 1 Link (<span class="dyn-vip-days">90</span> Hari): <b class="dyn-vip-price">Rp 69.000</b> • Harga Slot Link Tambahan: <b class="dyn-vip-price">Rp 69.000</b></p>
+      <div class="field" style="margin-bottom:10px;">
+        <label>Slug Link yang Diaktifkan</label>
+        <input id="payTargetSlug" type="text" placeholder="contoh: simadu-vip-2026" />
+      </div>
+      <div class="field" style="margin-bottom:10px;">
+        <label>Upload Bukti Transfer / QRIS (Opsional, Otomatis Dikompres)</label>
+        <input type="file" accept="image/*" onchange="handleProofUpload(event)">
+        <div class="hint" id="proofFileLabel">Belum ada bukti dilampirkan.</div>
+        <img id="proofPreviewImg" alt="" style="display:none;width:100%;max-height:180px;object-fit:contain;border-radius:10px;margin-top:6px;border:1px solid #cbd5e1;background:#fff;">
+      </div>
       <div class="promo-input-row">
         <input id="payPromoCode" type="text" placeholder="KODE PROMO (contoh: SIMADU10)" />
         <button type="button" class="btn btn-soft btn-sm" onclick="applyPromoCode()">Pakai Kode</button>
@@ -861,6 +885,7 @@
           <button class="admin-pill" onclick="switchAdminSub('rsvp', this)">RSVP Tamu</button>
           <button class="admin-pill" onclick="switchAdminSub('pin', this)">Keamanan PIN</button>
           <button class="admin-pill" onclick="switchAdminSub('paket', this)">Paket &amp; Harga</button>
+          <button class="admin-pill" onclick="switchAdminSub('rekening', this)">Rekening &amp; QRIS</button>
           <button class="admin-pill" onclick="switchAdminSub('aktivasi', this)">Aktivasi</button>
           <button class="admin-pill" onclick="switchAdminSub('konsumen', this)">Konsumen</button>
           <button class="admin-pill" onclick="switchAdminSub('footer', this)">Footer</button>
@@ -901,6 +926,7 @@
             </div>
             <textarea id="adm_themeHtml" style="min-height:150px;font-family:monospace;font-size:11px;" placeholder="<!DOCTYPE html>..." oninput="debouncedImportPreview()"></textarea>
           </div>
+          <div id="admImportWarnings" class="hint" style="margin-bottom:8px;color:#b45309;"></div>
           <button class="btn btn-primary btn-block" onclick="addCustomTheme()">Simpan Tema ke Katalog</button>
           <div class="adm-draft-preview">
             <div class="adm-draft-head">
@@ -1028,6 +1054,35 @@
           <button type="button" class="btn btn-soft btn-sm" onclick="savePromoConfig()">Simpan Kode Promo</button>
         </div>
 
+        <div id="adm-sub-rekening" class="adm-sub" style="display:none;">
+          <h3 class="card-title">Pengaturan Rekening Admin &amp; QRIS</h3>
+          <p class="card-desc">Kelola lebih dari satu rekening bank/e-wallet serta upload gambar QRIS. Perubahan otomatis tampil di tab <b>Pembayaran</b> konsumen, modal <b>Aktivasi VIP</b>, dan disinkronkan ke <b>Supabase</b>.</p>
+          <div id="admBanksContainer" style="margin-bottom:10px;"></div>
+          <div class="pill-row" style="margin-bottom:14px;">
+            <button type="button" class="btn btn-soft btn-sm" onclick="addAdminBank()">+ Tambah Rekening Bank / E-Wallet</button>
+          </div>
+          <hr style="border:none;border-top:1px dashed #cbd5e1;margin:14px 0;">
+          <h4 style="margin:0 0 8px;color:#0f4c3a;font-size:13px;">Pengaturan QRIS</h4>
+          <div class="field">
+            <label>Label / Nama Merchant QRIS</label>
+            <input id="adm_qrisLabel" type="text" placeholder="Contoh: QRIS SIMADU DIGITAL INVITATION (GoPay / BCA)">
+          </div>
+          <div class="field">
+            <label>Gambar QRIS (Upload dari Galeri atau Tempel URL)</label>
+            <input id="adm_qrisUrl" type="text" placeholder="https://... (opsional jika upload file)" oninput="previewAdminQrisUrl(this.value)">
+            <div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <label class="btn btn-sm btn-soft" style="cursor:pointer;">
+                Upload Gambar QRIS
+                <input type="file" accept="image/*" hidden onchange="handleAdminQrisUpload(event)">
+              </label>
+              <button type="button" class="btn btn-sm btn-danger" onclick="clearAdminQris()">Hapus QRIS</button>
+              <span class="hint" id="admQrisStatus" style="margin:0;">Belum ada gambar QRIS.</span>
+            </div>
+            <img id="admQrisPreview" alt="Preview QRIS" style="display:none;width:100%;max-width:260px;max-height:260px;object-fit:contain;border-radius:12px;margin-top:10px;border:1px solid #cbd5e1;background:#fff;padding:6px;">
+          </div>
+          <button type="button" class="btn btn-primary btn-block" onclick="saveAdminPaymentSettings()">Simpan Rekening &amp; QRIS &amp; Sinkron ke Cloud</button>
+        </div>
+
         <div id="adm-sub-footer" class="adm-sub" style="display:none;">
           <h3 class="card-title">Pengaturan Footer (Bisa Diubah Kapan Saja)</h3>
           <p class="card-desc">Semua teks, nomor WA, sosial media, email, kontak cetak fisik, dan info legal pada footer otomatis dapat diklik oleh pengunjung.</p>
@@ -1125,17 +1180,8 @@
       <span>Panel Aktivasi Link &amp; Konfirmasi Admin</span>
       <button type="button" class="btn btn-sm" onclick="closeActivationModal()">Tutup</button>
     </div>
-    <div class="info-box" style="background:#f0fdf4;border-color:#bbf7d0;">
-      <div style="font-weight:800;color:#065f46;margin-bottom:4px;">No. Rekening Admin</div>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-        <div>
-          <div style="font-size:12px;">Bank BCA</div>
-          <div style="font-size:18px;font-weight:800;letter-spacing:0.5px;">3390909356</div>
-          <div style="font-size:12px;color:#475569;">a.n. Pami Ismanto</div>
-        </div>
-        <button type="button" class="btn btn-soft btn-sm" onclick="copyAdminRek('3390909356')">Salin No. Rek</button>
-      </div>
-    </div>
+    <div class="info-box" id="modalAdminBanksBox" style="background:#f0fdf4;border-color:#bbf7d0;"></div>
+    <div class="info-box" id="modalAdminQrisBox" style="display:none;text-align:center;"></div>
     <div class="field">
       <label>Nama Pengirim / Info Transfer (Opsional)</label>
       <input id="myInvConfirmSender" type="text" placeholder="Contoh: BCA a.n. Budi Santoso">
@@ -1357,6 +1403,11 @@ function loadState() {
         license: Object.assign({ plan: 'Trial 24 Jam', active: false, slotLimit: 1, trialStartedAt: Date.now(), vipExpiresAt: null }, p.license || {}),
         pricing,
         promo: Object.assign({ code: 'SIMADU10', discount: 10000 }, p.promo || {}),
+        adminPayment: Object.assign({
+          banks: [{ bank: 'BCA', number: '3390909356', holder: 'Pami Ismanto' }],
+          qrisLabel: 'QRIS SIMADU DIGITAL INVITATION (GoPay Merchant / BCA)',
+          qrisImage: ''
+        }, p.adminPayment || {}),
         adminPin: p.adminPin || '1234',
         consumerPassword: p.consumerPassword || '1234',
         supabase: (p.supabase && p.supabase.key) ? p.supabase : { url: 'https://pvpjvvfnqkkcqanocmto.supabase.co', key: 'sb_publishable_vlpstUH7Cu1lzg3l-bzcWA_pcjWgeNu' },
@@ -1394,6 +1445,11 @@ function loadState() {
       vipFeatures: '1 link aktif penuh selama 90 hari\nGaleri 12 foto, Story Love, & musik YouTube/Upload\nLink khusus nama tamu (?to=Nama) & RSVP'
     },
     promo: { code: 'SIMADU10', discount: 10000 },
+    adminPayment: {
+      banks: [{ bank: 'BCA', number: '3390909356', holder: 'Pami Ismanto' }],
+      qrisLabel: 'QRIS SIMADU DIGITAL INVITATION (GoPay Merchant / BCA)',
+      qrisImage: ''
+    },
     adminPin: '1234', consumerPassword: '1234',
     supabase: { url: 'https://pvpjvvfnqkkcqanocmto.supabase.co', key: 'sb_publishable_vlpstUH7Cu1lzg3l-bzcWA_pcjWgeNu' },
     footer: {
@@ -1662,7 +1718,7 @@ function buildInvitationHTML(themeId, guestOverride, profileOverride) {
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box}
-  body{margin:0;font-family:'Plus Jakarta Sans',sans-serif;background:${theme.pageBg};color:${theme.text};}
+  body{margin:0;font-family:'Plus Jakarta Sans','Inter',-apple-system,BlinkMacSystemFont,sans-serif;background:${theme.pageBg};color:${theme.text};-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;}
   .cover{min-height:100vh;${bgCss(p.bgCover, theme.bg)}color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:28px 20px;}
   .cover.closed{display:none;}
   .content{display:none;max-width:480px;margin:0 auto;padding:20px 16px 110px;}
@@ -1736,6 +1792,7 @@ function buildInvitationHTML(themeId, guestOverride, profileOverride) {
           <option value="Tidak Hadir">Tidak Hadir</option>
           <option value="Masih Ragu">Masih Ragu</option>
         </select>
+        <select id="rsvpGuests" class="rsvp-input"><option value="1 Orang">1 Orang</option><option value="2 Orang">2 Orang</option><option value="3 Orang">3 Orang</option><option value="4 Orang">4 Orang</option><option value="5+ Orang">5+ Orang</option></select>
         <textarea id="rsvpMsg" class="rsvp-input" rows="3" placeholder="Tulis ucapan & doa terbaik..." required></textarea>
         <button type="submit" class="act" style="width:100%;margin-top:2px;">Kirim Ucapan &amp; RSVP</button>
       </form>
@@ -1782,13 +1839,13 @@ function buildInvitationHTML(themeId, guestOverride, profileOverride) {
       e.preventDefault();
       var name=document.getElementById('rsvpName').value.trim();
       var status=document.getElementById('rsvpStatus').value;
-      var msg=document.getElementById('rsvpMsg').value.trim();
+      var msg=document.getElementById('rsvpMsg').value.trim(); var guests=(document.getElementById('rsvpGuests')||{}).value||'1 Orang';
       if(!name||!msg) return;
       var d=document.createElement('div'); d.className='wish-item';
-      d.innerHTML='<b>'+name.replace(/</g,'&lt;')+'</b> <span style="opacity:.7;">('+status+')</span><div style="margin-top:3px;">'+msg.replace(/</g,'&lt;')+'</div>';
+      d.innerHTML='<b>'+name.replace(/</g,'&lt;')+'</b> <span style="opacity:.7;">('+status+' • '+guests+')</span><div style="margin-top:3px;">'+msg.replace(/</g,'&lt;')+'</div>';
       document.getElementById('wishList').prepend(d);
       document.getElementById('rsvpMsg').value='';
-      try { parent.postMessage({ type: 'SIMADU_RSVP', payload: { name: name, status: status, msg: msg, created_at: new Date().toISOString() } }, '*'); } catch(err){}
+      try { parent.postMessage({ type: 'SIMADU_RSVP', payload: { name: name, status: status, guestCount: guests, msg: msg, created_at: new Date().toISOString() } }, '*'); } catch(err){}
     }
   <\/script></body></html>`;
 }
@@ -1965,7 +2022,7 @@ function switchTab(tab) {
   const safeCall = (fn) => { try { fn(); } catch (e) { console.error(e); } };
   if (tab === 'builder') { safeCall(populateThemeSelect); safeCall(renderThemeCatalog); safeCall(renderLivePreview); }
   if (tab === 'myinv') { safeCall(renderMyInvitations); safeCall(renderGuestList); }
-  if (tab === 'payment') safeCall(renderPayments);
+  if (tab === 'payment') { safeCall(renderPayments); const ps = document.getElementById('payTargetSlug'); if (ps && !ps.value) ps.value = state.draft.slug || ''; }
   if (tab === 'admin' && adminUnlocked) safeCall(refreshAdminAll);
   if (tab === 'home') { safeCall(updateHomeSummary); safeCall(renderHomeCategories); safeCall(renderHomeCatalog); }
   if (tab === 'profile') { safeCall(populateProfileForm); safeCall(renderPageVisibilityUI); safeCall(updateStorageMeter); }
@@ -2364,7 +2421,7 @@ function getLicenseStatus() {
   if (remaining > 0) return { canShare: true, label: `Trial 24 Jam (Sisa ${Math.max(1, Math.ceil(remaining / 3600000))} jam)`, expired: false, badgeClass: 'badge-warn' };
   return { canShare: false, label: 'Trial 24 Jam Berakhir', expired: true, badgeClass: 'badge-danger' };
 }
-function openActivationModal(slug) { activeActivationSlug = slug || state.draft.slug || (state.invitations[0]?.slug || 'simadu-vip-2026'); document.getElementById('activationModal')?.classList.add('open'); }
+function openActivationModal(slug) { activeActivationSlug = slug || state.draft.slug || (state.invitations[0]?.slug || 'simadu-vip-2026'); renderAdminPaymentConsumers(); document.getElementById('activationModal')?.classList.add('open'); }
 function closeActivationModal() { document.getElementById('activationModal')?.classList.remove('open'); }
 function copyAdminRek(num) { if (navigator.clipboard) navigator.clipboard.writeText(num).then(() => toast('No. Rekening BCA disalin: ' + num)); else prompt('Salin No. Rekening:', num); }
 function requestActivationWA(pkg, amount) {
@@ -2544,8 +2601,9 @@ function createPaymentOrder(pkg, amount) {
   const disc = (activePromoDiscount > 0) ? activePromoDiscount : 0;
   const finalAmt = Math.max(0, baseAmt - disc);
   const promoTag = (disc > 0 && activePromoApplied) ? ` [Promo ${activePromoApplied} -${formatRp(disc)}]` : '';
+  const targetSlug = (document.getElementById('payTargetSlug')?.value || state.draft.slug || 'simadu-vip-2026').trim();
   const id = 'PAY-' + Math.floor(1000 + Math.random() * 9000);
-  state.payments.unshift({ id, pkg: pkg + promoTag, amount: finalAmt, status: 'Menunggu' });
+  state.payments.unshift({ id, slug: targetSlug, pkg: pkg + promoTag, amount: finalAmt, status: 'Menunggu', proofName: latestProofName || '' });
   activePromoDiscount = 0; activePromoApplied = '';
   const info = document.getElementById('promoAppliedInfo'); if (info) info.textContent = '';
   const pInp = document.getElementById('payPromoCode'); if (pInp) pInp.value = '';
@@ -2554,7 +2612,7 @@ function createPaymentOrder(pkg, amount) {
   window.open(`https://wa.me/${WA_ADMIN}?text=${msg}`, '_blank');
   toast('Order ' + id + ' dibuat & diarahkan ke WhatsApp.');
 }
-function renderPayments() {
+function renderPayments() { renderAdminPaymentConsumers();
   document.getElementById('paymentHistoryBody').innerHTML = state.payments.map(p => `<tr><td><b>${escapeHtml(p.id)}</b></td><td>${escapeHtml(p.pkg)}</td><td>${formatRp(p.amount)}</td><td><span class="badge ${p.status === 'Aktif' ? '' : 'badge-warn'}">${escapeHtml(p.status)}</span></td></tr>`).join('');
 }
 
@@ -2626,7 +2684,7 @@ function unlockAdmin() {
 }
 function lockAdmin() { adminUnlocked = false; document.getElementById('adminLockCard').style.display = 'block'; document.getElementById('adminPanelContent').style.display = 'none'; document.getElementById('adminPinInput').value = ''; }
 function refreshAdminAll() {
-  populatePricingForm();
+  populatePricingForm(); populateAdminPaymentForm();
   document.getElementById('admStatInv').textContent = state.invitations.length;
   document.getElementById('admStatPay').textContent = state.payments.length;
   document.getElementById('admStatRsvp').textContent = state.rsvps.length;
@@ -2690,7 +2748,12 @@ function clearImportDraft() { editingThemeId = null; document.getElementById('ad
 function jumpToImportTab() { const pill = document.querySelectorAll('#tab-admin .admin-pill')[1]; switchAdminSub('import', pill); testImportThemePreview(); }
 function editCustomTheme(id) { const t = state.customThemes.find(x => x.id === id); if (!t) return; editingThemeId = t.id; document.getElementById('adm_themeName').value = t.name; document.getElementById('adm_themeCat').value = t.category || 'Pernikahan'; document.getElementById('adm_themeHtml').value = t.customHtml || ''; jumpToImportTab(); toast('Mode edit tema: ' + t.name); }
 function addCustomTheme() {
-  const name = document.getElementById('adm_themeName').value.trim(); const category = document.getElementById('adm_themeCat').value; const customHtml = document.getElementById('adm_themeHtml').value.trim();
+  const name = document.getElementById('adm_themeName').value.trim(); const category = document.getElementById('adm_themeCat').value; const rawCustomHtml = document.getElementById('adm_themeHtml').value.trim();
+  const valRes = validateAndSanitizeThemeHtml(rawCustomHtml);
+  const warnBox = document.getElementById('admImportWarnings');
+  if (warnBox) warnBox.textContent = valRes.warnings.join(' • ');
+  if (!valRes.ok) return toast('Isi nama tema & kode HTML.');
+  const customHtml = valRes.html;
   if (!name || !customHtml) return toast('Isi nama tema & kode HTML.');
   if (editingThemeId) { const idx = state.customThemes.findIndex(t => t.id === editingThemeId); if (idx >= 0) { state.customThemes[idx] = Object.assign({}, state.customThemes[idx], { name, category, customHtml }); toast('Tema kustom diperbarui!'); } editingThemeId = null; }
   else { state.customThemes.push({ id: 'custom-' + Date.now(), name, category, customHtml, bg: 'linear-gradient(135deg,#065f46,#059669)' }); toast('Tema kustom ditambahkan ke katalog!'); }
@@ -2775,6 +2838,7 @@ async function pullCloudLive(showToast, opts) {
         if (r.key === 'pricing' && r.value) state.pricing = Object.assign({}, state.pricing || {}, r.value);
         if (r.key === 'footer' && r.value) state.footer = Object.assign({}, state.footer || {}, r.value);
         if (r.key === 'promo' && r.value) state.promo = Object.assign({}, state.promo || {}, r.value);
+        if (r.key === 'adminPayment' && r.value) state.adminPayment = Object.assign({ banks: [], qrisLabel: '', qrisImage: '' }, r.value);
       });
     }
 
@@ -2791,6 +2855,7 @@ async function pullCloudLive(showToast, opts) {
     }
     applyRoleVisibility();
     applyPricingEverywhere();
+    renderAdminPaymentConsumers();
     renderFooter();
     populateFooterForm();
     populateThemeSelect();
@@ -2839,7 +2904,8 @@ async function autoPushSettingsToCloud() {
     await sbRest(url, key, 'app_settings?on_conflict=key', 'POST', [
       { key: 'pricing', value: state.pricing || {}, updated_at: nowIso },
       { key: 'footer', value: state.footer || {}, updated_at: nowIso },
-      { key: 'promo', value: state.promo || {}, updated_at: nowIso }
+      { key: 'promo', value: state.promo || {}, updated_at: nowIso },
+      { key: 'adminPayment', value: state.adminPayment || { banks: [], qrisLabel: '', qrisImage: '' }, updated_at: nowIso }
     ], upsertHdr);
     await sbRest(url, key, 'simadu_state?on_conflict=id', 'POST', [{
       id: 'simadu_main_state', data: state, updated_at: nowIso
@@ -2889,7 +2955,7 @@ async function supabaseSync5Tables(dir) {
         await tryPushTable('themes', 'themes?on_conflict=id', (state.customThemes || []).map(t => ({ id: t.id, name: t.name, category: t.category, is_custom: true, payload: t, updated_at: nowIso }))),
         await tryPushTable('invitations', 'invitations?on_conflict=slug', (state.invitations || []).map(inv => ({ slug: inv.slug, owner_phone: (inv.data?.ownerPhone || state.profile?.ownerPhone || '').trim(), title: inv.title || '', category: inv.category || 'Pernikahan', theme_id: inv.themeId || 'royal-ivory-gold', theme_name: inv.themeName || '', event_date: inv.eventDate || '', active: !!inv.active, data: sanitizeDataForCloud(inv.data || {}), updated_at: nowIso }))),
         await tryPushTable('rsvps', 'rsvps?on_conflict=id', (state.rsvps || []).map((r, i) => ({ id: r.id || `rsvp_${i}`, slug: r.slug || state.draft?.slug || 'simadu-vip-2026', guest_name: r.name || 'Tamu', attendance: r.status === 'Masih Ragu' ? 'Ragu' : (r.status || 'Hadir'), message: r.msg || '', hidden: !!r.hidden, created_at: r.created_at || nowIso }))),
-        await tryPushTable('app_settings', 'app_settings?on_conflict=key', [{ key: 'pricing', value: state.pricing || {}, updated_at: nowIso }, { key: 'footer', value: state.footer || {}, updated_at: nowIso }, { key: 'promo', value: state.promo || {}, updated_at: nowIso }, { key: 'payments', value: state.payments || [], updated_at: nowIso }]),
+        await tryPushTable('app_settings', 'app_settings?on_conflict=key', [{ key: 'pricing', value: state.pricing || {}, updated_at: nowIso }, { key: 'footer', value: state.footer || {}, updated_at: nowIso }, { key: 'promo', value: state.promo || {}, updated_at: nowIso }, { key: 'adminPayment', value: state.adminPayment || { banks: [], qrisLabel: '', qrisImage: '' }, updated_at: nowIso }, { key: 'payments', value: state.payments || [], updated_at: nowIso }]),
         await tryPushTable('simadu_state', 'simadu_state?on_conflict=id', [{ id: 'simadu_main_state', data: state, updated_at: nowIso }])
       ];
       if (box) box.textContent = `Push (${new Date().toLocaleTimeString('id-ID')}): ` + results.join(' • ');
@@ -3085,7 +3151,7 @@ function hydrateSessionForInit() {
       const gFrame = document.getElementById('guestViewIframe');
       document.getElementById('guestViewShell').style.display = 'block';
       if (found && !normalizeInvitationLifecycle(found).canShare) { renderExpiredGuestScreen(uSlug); return; }
-      if (found && found.title) document.title = found.title + ' — Undangan Digital';
+      applyDynamicSEO(found, toGuest); pullCloudRsvps(uSlug);
       gFrame.srcdoc = buildInvitationHTML(themeId, toGuest || 'Bapak/Ibu/Saudara/i', guestData);
       const pushToGuest = () => postHydrateToIframe(gFrame, guestData, toGuest || 'Bapak/Ibu/Saudara/i');
       gFrame.addEventListener('load', pushToGuest, { once: true });
@@ -3110,6 +3176,7 @@ function hydrateSessionForInit() {
   renderFooter();
   populateFooterForm();
   applyPricingEverywhere();
+  renderAdminPaymentConsumers();
   updateActiveSlugBadges();
   updateHomeSummary();
   renderHomeCategories();
@@ -3149,6 +3216,340 @@ function openThemePickerModal() {
   `).join('');
   modal.classList.add('open');
 }
+
+// === SIMADU v2.12 UPGRADE: SEO, OpenGraph, Onboarding, Checkout Proof, RSVP Sync, Perf, Import Validator ===
+function getCanonicalUrl(slug, guestName) {
+  const base = location.origin + location.pathname;
+  if (!slug) return base;
+  let u = `${base}?u=${encodeURIComponent(slug)}`;
+  if (guestName) u += `&to=${encodeURIComponent(guestName)}`;
+  return u;
+}
+function upsertMeta(attr, key, content) {
+  let el = document.querySelector(`meta[${attr}="${key}"]`);
+  if (!el) { el = document.createElement('meta'); el.setAttribute(attr, key); document.head.appendChild(el); }
+  el.setAttribute('content', content);
+}
+function applyDynamicSEO(invObj, guestName) {
+  const p = mergeProfileSafe(invObj?.data || state.profile);
+  const cfg = CATEGORY_LABELS[p.category] || CATEGORY_LABELS['Pernikahan'];
+  const titleCore = invObj?.title || (cfg.dual && p.brideShort ? `${p.groomShort} & ${p.brideShort}` : (p.groomShort || 'Undangan Digital'));
+  const guestSuffix = guestName ? ` — Kepada Yth. ${guestName}` : '';
+  const pageTitle = `${titleCore}${guestSuffix} | SIMADU Digital Invitation`;
+  const desc = `${p.category || 'Acara'} • ${formatDateID(p.eventDate)} • ${p.venueName || 'Lokasi Acara'} — Buka undangan digital lengkap dengan RSVP, musik, & peta.`;
+  const img = p.coverPhoto || (location.origin + '/sid4.png?v=7');
+  const url = getCanonicalUrl(invObj?.slug || state.draft.slug, guestName);
+
+  document.title = pageTitle;
+  upsertMeta('name', 'description', desc);
+  upsertMeta('property', 'og:title', pageTitle);
+  upsertMeta('property', 'og:description', desc);
+  upsertMeta('property', 'og:image', img);
+  upsertMeta('property', 'og:url', url);
+  upsertMeta('name', 'twitter:title', pageTitle);
+  upsertMeta('name', 'twitter:description', desc);
+  upsertMeta('name', 'twitter:image', img);
+
+  let canon = document.querySelector('link[rel="canonical"]');
+  if (!canon) { canon = document.createElement('link'); canon.rel = 'canonical'; document.head.appendChild(canon); }
+  canon.href = url;
+
+  let ld = document.getElementById('simaduJsonLd');
+  if (!ld) { ld = document.createElement('script'); ld.id = 'simaduJsonLd'; ld.type = 'application/ld+json'; document.head.appendChild(ld); }
+  ld.textContent = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'Event',
+    name: titleCore,
+    startDate: p.eventDate || '2026-12-28',
+    eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+    location: { '@type': 'Place', name: p.venueName || 'Lokasi Acara', address: p.venueAddress || '' },
+    image: [img],
+    organizer: { '@type': 'Organization', name: 'SIMADU DIGITAL INVITATION & mens creative' }
+  });
+}
+
+
+const CATEGORY_SAMPLES_12 = {
+  'Pernikahan': { groomShort: 'Raka', brideShort: 'Alya', groomFull: 'Raka Pratama, S.Kom', brideFull: 'Alya Putri, S.Pd', groomParents: 'Putra dari Bpk. Hendra Wijaya & Ibu Sari Lestari', brideParents: 'Putri dari Bpk. Ahmad Fauzi & Ibu Dewi Rahayu', venueName: 'Pendopo Lengkong Asri', venueAddress: 'Jl. Pelabuhan II KM 28, Lengkong, Sukabumi', eventTime1: '08.00 - 10.00 WIB', eventTime2: '11.00 - 14.00 WIB', dressCode: 'Emerald & Gold' },
+  'Khitanan': { groomShort: 'Dzaky', brideShort: '', groomFull: 'Muhammad Dzaky Alfarizi', groomParents: 'Putra dari Bpk. Ridwan & Ibu Ratna', venueName: 'Balai Warga Lengkong', venueAddress: 'Jl. Raya Lengkong No. 45, Sukabumi', eventTime1: '08.30 - 10.00 WIB', eventTime2: '10.30 - 14.00 WIB', dressCode: 'Putih / Koko' },
+  'Ulang Tahun': { groomShort: 'Nadia', brideShort: '', groomFull: 'Nadia Sweet Seventeen', groomParents: 'Putri dari Keluarga Bpk. Arif', venueName: 'Cafe Garden Sukabumi', venueAddress: 'Jl. Siliwangi No. 88, Sukabumi', eventTime1: '15.00 - 16.00 WIB', eventTime2: '16.00 - 19.00 WIB', dressCode: 'Pastel Chic' },
+  'Syukuran / Aqiqah': { groomShort: 'Rayyan', brideShort: '', groomFull: 'Rayyan Pratama Putra', groomParents: 'Putra dari Bpk. Dani & Ibu Maya', venueName: 'Kediaman Keluarga Lengkong', venueAddress: 'Kp. Cibuntu, Lengkong, Sukabumi', eventTime1: '08.00 - 09.30 WIB', eventTime2: '09.30 - 12.00 WIB', dressCode: 'Baju Muslim' }
+};
+function fillSampleByCategory() {
+  const cat = document.getElementById('p_category')?.value || state.profile.category || 'Pernikahan';
+  const s = CATEGORY_SAMPLES_12[cat] || {
+    groomShort: 'Acara Spesial', brideShort: '', groomFull: `${cat} SIMADU`,
+    groomParents: 'Diselenggarakan oleh Tim Panitia', venueName: 'Aula Serbaguna Sukabumi',
+    venueAddress: 'Kec. Lengkong, Kab. Sukabumi', eventTime1: '09.00 - 10.30 WIB',
+    eventTime2: '10.30 - 13.00 WIB', dressCode: 'Smart Casual'
+  };
+  Object.assign(state.profile, s);
+  applyCategoryTextsAuto(cat);
+  saveProfileAuto();
+  populateProfileForm();
+  renderLivePreview();
+  toast('Contoh data ' + cat + ' berhasil diisi!');
+}
+
+
+function validateAndSanitizeThemeHtml(rawHtml) {
+  const warnings = [];
+  let clean = String(rawHtml || '').trim();
+  if (!clean) return { ok: false, html: '', warnings: ['Kode HTML kosong.'] };
+  if (/<script[^>]+src=/i.test(clean)) warnings.push('Terdeteksi script eksternal (src=); pastikan sumbernya tepercaya.');
+  if (/on(error|onload|onclick|mouseover)\s*=/i.test(clean)) {
+    clean = clean.replace(/\s+on(error|onload|onclick|mouseover)\s*=\s*(['"]).*?/gi, '');
+    warnings.push('Atribut inline event handler (on*) dibersihkan demi keamanan.');
+  }
+  if (/javascript:/i.test(clean)) {
+    clean = clean.replace(/javascript:/gi, '#');
+    warnings.push('Skema javascript: dinonaktifkan.');
+  }
+  if (!/\{\{.*?\}\}|data-simadu|data-field|data-bind|SIMADU_HYDRATE/i.test(clean)) {
+    warnings.push('Tidak terdeteksi placeholder {{...}} atau data-simadu; hydration akan memakai fallback otomatis.');
+  }
+  return { ok: true, html: clean, warnings };
+}
+
+
+let latestProofDataUrl = '';
+let latestProofName = '';
+async function handleProofUpload(event) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  try {
+    latestProofDataUrl = await compressImageSmart(file, 'gallery');
+    latestProofName = file.name;
+    const prev = document.getElementById('proofPreviewImg');
+    const lbl = document.getElementById('proofFileLabel');
+    if (prev) { prev.src = latestProofDataUrl; prev.style.display = 'block'; }
+    if (lbl) lbl.textContent = `Bukti siap: ${file.name} (~${estimateBase64KB(latestProofDataUrl)} KB)`;
+    toast('Bukti transfer/QRIS berhasil dilampirkan.');
+  } catch (e) {
+    toast('Gagal memproses gambar bukti bayar.');
+  }
+}
+
+
+async function pullCloudRsvps(slug) {
+  const url = (state.supabase?.url || '').replace(/\/$/, '');
+  const key = (state.supabase?.key || '').trim();
+  if (!url || !key) return state.rsvps || [];
+  try {
+    const q = slug ? `rsvps?slug=eq.${encodeURIComponent(slug)}&hidden=eq.false&order=created_at.desc&limit=50` : 'rsvps?hidden=eq.false&order=created_at.desc&limit=50';
+    const rows = await sbRest(url, key, q);
+    if (Array.isArray(rows) && rows.length) {
+      const mapped = rows.map(r => ({
+        id: r.id, slug: r.slug, name: r.guest_name || 'Tamu',
+        status: r.attendance || 'Hadir', msg: r.message || '',
+        hidden: !!r.hidden, created_at: r.created_at
+      }));
+      const seen = new Set();
+      const merged = [...mapped, ...(state.rsvps || [])].filter(item => {
+        const k = `${item.name}|${item.msg}|${item.slug || ''}`;
+        if (seen.has(k)) return false;
+        seen.add(k);
+        return true;
+      });
+      state.rsvps = merged;
+      saveState();
+    }
+  } catch (e) {}
+  return (state.rsvps || []).filter(r => !r.hidden && (!slug || !r.slug || r.slug === slug));
+}
+
+
+// === SIMADU v2.13: ADMIN MULTI-REKENING & QRIS UPLOAD ===
+function getAdminPayment() {
+  if (!state.adminPayment || typeof state.adminPayment !== 'object') {
+    state.adminPayment = {
+      banks: [{ bank: 'BCA', number: '3390909356', holder: 'Pami Ismanto' }],
+      qrisLabel: 'QRIS SIMADU DIGITAL INVITATION (GoPay Merchant / BCA)',
+      qrisImage: ''
+    };
+  }
+  if (!Array.isArray(state.adminPayment.banks)) {
+    state.adminPayment.banks = [];
+  }
+  return state.adminPayment;
+}
+
+function populateAdminPaymentForm() {
+  const ap = getAdminPayment();
+  renderAdminBanksEditor();
+  const lbl = document.getElementById('adm_qrisLabel');
+  const urlInp = document.getElementById('adm_qrisUrl');
+  const prev = document.getElementById('admQrisPreview');
+  const stat = document.getElementById('admQrisStatus');
+  if (lbl) lbl.value = ap.qrisLabel || '';
+  if (urlInp) urlInp.value = (ap.qrisImage && !ap.qrisImage.startsWith('data:')) ? ap.qrisImage : '';
+  if (prev) {
+    if (ap.qrisImage) { prev.src = ap.qrisImage; prev.style.display = 'block'; }
+    else { prev.src = ''; prev.style.display = 'none'; }
+  }
+  if (stat) {
+    stat.textContent = ap.qrisImage
+      ? (ap.qrisImage.startsWith('data:') ? `Gambar QRIS tersimpan (~${estimateBase64KB(ap.qrisImage)} KB)` : 'Gambar QRIS aktif (via URL)')
+      : 'Belum ada gambar QRIS.';
+  }
+}
+
+function renderAdminBanksEditor() {
+  const box = document.getElementById('admBanksContainer');
+  if (!box) return;
+  const ap = getAdminPayment();
+  if (!ap.banks.length) {
+    box.innerHTML = '<div class="hint" style="padding:10px;border:1px dashed #cbd5e1;border-radius:10px;text-align:center;">Belum ada rekening. Klik <b>+ Tambah Rekening Bank / E-Wallet</b> di bawah.</div>';
+    return;
+  }
+  box.innerHTML = ap.banks.map((b, idx) => `
+    <div style="border:1px solid #cbd5e1;border-radius:12px;padding:12px;margin-bottom:8px;background:#f8fafc;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <b style="font-size:12px;color:#0f4c3a;">Rekening Admin #${idx + 1}</b>
+        <button type="button" class="btn btn-sm btn-danger" onclick="removeAdminBank(${idx})">Hapus</button>
+      </div>
+      <div class="grid-2">
+        <div class="field" style="margin-bottom:6px;"><label>Bank / E-Wallet</label><input type="text" value="${escapeHtml(b.bank || '')}" placeholder="BCA / BRI / DANA / GoPay" oninput="updateAdminBank(${idx},'bank',this.value)"></div>
+        <div class="field" style="margin-bottom:6px;"><label>Nomor Rekening / HP</label><input type="text" value="${escapeHtml(b.number || '')}" placeholder="3390909356" oninput="updateAdminBank(${idx},'number',this.value)"></div>
+      </div>
+      <div class="field" style="margin-bottom:0;"><label>Atas Nama</label><input type="text" value="${escapeHtml(b.holder || '')}" placeholder="Nama Pemilik Rekening" oninput="updateAdminBank(${idx},'holder',this.value)"></div>
+    </div>
+  `).join('');
+}
+
+function addAdminBank() {
+  const ap = getAdminPayment();
+  ap.banks.push({ bank: '', number: '', holder: '' });
+  saveState();
+  renderAdminBanksEditor();
+}
+
+function updateAdminBank(idx, key, val) {
+  const ap = getAdminPayment();
+  if (!ap.banks[idx]) return;
+  ap.banks[idx][key] = String(val || '').trim();
+  saveState();
+}
+
+function removeAdminBank(idx) {
+  const ap = getAdminPayment();
+  ap.banks.splice(idx, 1);
+  saveState();
+  renderAdminBanksEditor();
+  renderAdminPaymentConsumers();
+}
+
+async function handleAdminQrisUpload(event) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  try {
+    const dataUrl = await compressImageSmart(file, 'gallery');
+    const ap = getAdminPayment();
+    ap.qrisImage = dataUrl;
+    saveState();
+    populateAdminPaymentForm();
+    renderAdminPaymentConsumers();
+    toast(`Gambar QRIS dikompres (~${estimateBase64KB(dataUrl)} KB) & siap disimpan!`);
+  } catch (e) {
+    toast('Gagal memproses gambar QRIS.');
+  }
+}
+
+function previewAdminQrisUrl(url) {
+  const clean = String(url || '').trim();
+  const ap = getAdminPayment();
+  if (clean) {
+    ap.qrisImage = clean;
+    const prev = document.getElementById('admQrisPreview');
+    const stat = document.getElementById('admQrisStatus');
+    if (prev) { prev.src = clean; prev.style.display = 'block'; }
+    if (stat) stat.textContent = 'Gambar QRIS aktif (via URL)';
+    saveState();
+  }
+}
+
+function clearAdminQris() {
+  const ap = getAdminPayment();
+  ap.qrisImage = '';
+  const urlInp = document.getElementById('adm_qrisUrl');
+  if (urlInp) urlInp.value = '';
+  saveState();
+  populateAdminPaymentForm();
+  renderAdminPaymentConsumers();
+  toast('Gambar QRIS dihapus.');
+}
+
+function saveAdminPaymentSettings() {
+  const ap = getAdminPayment();
+  ap.qrisLabel = (document.getElementById('adm_qrisLabel')?.value || '').trim();
+  const urlVal = (document.getElementById('adm_qrisUrl')?.value || '').trim();
+  if (urlVal) ap.qrisImage = urlVal;
+  saveState();
+  renderAdminPaymentConsumers();
+  autoPushSettingsToCloud();
+  toast('Rekening Admin & QRIS disimpan & disinkronkan ke Supabase!');
+}
+
+function renderAdminPaymentConsumers() {
+  const ap = getAdminPayment();
+  const validBanks = (ap.banks || []).filter(b => b.bank || b.number);
+
+  // 1. Tab Pembayaran (#consumerAdminBanksBox)
+  const cBanks = document.getElementById('consumerAdminBanksBox');
+  if (cBanks) {
+    if (!validBanks.length) {
+      cBanks.innerHTML = '<b style="color:#065f46;">Rekening Tujuan Admin</b><br><span class="hint">Belum ada rekening diatur admin.</span>';
+    } else {
+      cBanks.innerHTML = '<b style="color:#065f46;display:block;margin-bottom:6px;">Rekening Tujuan Admin</b>' +
+        validBanks.map(b => `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0;border-bottom:1px dashed #e2e8f0;">
+            <div>• <b>${escapeHtml(b.bank || 'Bank')}</b>: <b>${escapeHtml(b.number || '-')}</b> ${b.holder ? `(a.n. ${escapeHtml(b.holder)})` : ''}</div>
+            <button type="button" class="btn btn-soft btn-sm" onclick="copyAdminRek('${escapeHtml(b.number || '')}')">Salin</button>
+          </div>
+        `).join('');
+    }
+  }
+
+  // 2. Tab Pembayaran (#consumerAdminQrisBox)
+  const cQris = document.getElementById('consumerAdminQrisBox');
+  if (cQris) {
+    cQris.innerHTML = `<b style="color:#065f46;display:block;margin-bottom:4px;">QRIS Admin</b>` +
+      `<div>${escapeHtml(ap.qrisLabel || 'QRIS SIMADU DIGITAL INVITATION')}</div>` +
+      (ap.qrisImage ? `<img src="${escapeHtml(ap.qrisImage)}" alt="QRIS Admin" style="display:block;width:100%;max-width:240px;margin:10px auto 4px;border-radius:12px;border:1px solid #cbd5e1;background:#fff;padding:6px;">` : '<div class="hint" style="margin-top:4px;">Gambar QRIS belum diupload admin.</div>');
+  }
+
+  // 3. Modal Aktivasi VIP (#modalAdminBanksBox & #modalAdminQrisBox)
+  const mBanks = document.getElementById('modalAdminBanksBox');
+  if (mBanks) {
+    if (!validBanks.length) {
+      mBanks.innerHTML = '<div style="font-weight:800;color:#065f46;">No. Rekening Admin</div><div class="hint">Belum ada rekening diatur admin.</div>';
+    } else {
+      mBanks.innerHTML = '<div style="font-weight:800;color:#065f46;margin-bottom:6px;">No. Rekening Admin</div>' +
+        validBanks.map(b => `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0;border-bottom:1px dashed #bbf7d0;">
+            <div>
+              <div style="font-size:11px;font-weight:700;">${escapeHtml(b.bank || 'Bank')}</div>
+              <div style="font-size:17px;font-weight:800;letter-spacing:0.4px;">${escapeHtml(b.number || '-')}</div>
+              ${b.holder ? `<div style="font-size:11px;color:#475569;">a.n. ${escapeHtml(b.holder)}</div>` : ''}
+            </div>
+            <button type="button" class="btn btn-soft btn-sm" onclick="copyAdminRek('${escapeHtml(b.number || '')}')">Salin No. Rek</button>
+          </div>
+        `).join('');
+    }
+  }
+
+  const mQris = document.getElementById('modalAdminQrisBox');
+  if (mQris) {
+    if (ap.qrisImage) {
+      mQris.style.display = 'block';
+      mQris.innerHTML = `<div style="font-weight:800;color:#065f46;margin-bottom:6px;">${escapeHtml(ap.qrisLabel || 'Scan QRIS Admin')}</div>` +
+        `<img src="${escapeHtml(ap.qrisImage)}" alt="QRIS Admin" style="width:100%;max-width:220px;border-radius:12px;border:1px solid #cbd5e1;background:#fff;padding:6px;">`;
+    } else {
+      mQris.style.display = 'none';
+    }
+  }
+}
+
 function closeThemePickerModal() {
   document.getElementById('themePickerModal')?.classList.remove('open');
 }
