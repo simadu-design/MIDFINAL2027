@@ -374,7 +374,7 @@
     <div class="brand-logo"><img src="/sid4.png?v=7" alt="SIMADU" style="width:100%;height:100%;object-fit:cover;border-radius:12px;" onerror="this.remove();this.parentNode.textContent='S';"></div>
     <div>
       <div class="brand-title">SIMADU DIGITAL INVITATION</div>
-      <div class="brand-sub">&amp; mens creative • Platform Undangan Digital v7 Ready v2.13.12 (Admin→Consumer VIP Activation Sync Fix)</div>
+      <div class="brand-sub">&amp; mens creative • Platform Undangan Digital v7 Ready v2.13.13 (Admin Masa Aktif + Tambah/Kurang Hari)</div>
     </div>
   </div>
   <div class="header-actions">
@@ -1011,6 +1011,15 @@
           </div>
           <input id="admPaySearch" class="theme-search" type="search" placeholder="Cari kode PAY-..., slug/ID link, nama, atau pengirim..." oninput="renderAdminActivationQueue()">
           <div id="admActivationQueueList"></div>
+          <hr style="border:none;border-top:1px dashed #cbd5e1;margin:16px 0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <div>
+              <h4 style="margin:0;color:#0f4c3a;font-size:14px;">Kontrol Masa Aktif Link (Tambah / Kurang Hari)</h4>
+              <div class="hint" style="margin:0;">Lihat sisa hari berjalan per link &amp; koreksi masa aktif bila terjadi kesalahan ACC/dobel.</div>
+            </div>
+            <button type="button" class="btn btn-soft btn-sm" onclick="pullCloudLive(true)">Sync Cloud</button>
+          </div>
+          <div id="admInvitationValidityList"></div>
         </div>
 
         <div id="adm-sub-konsumen" class="adm-sub" style="display:none;">
@@ -2801,6 +2810,7 @@ function refreshAdminAll() {
   document.getElementById('admLicenseInfo').textContent = state.license.plan;
   document.getElementById('admSlotInfo').textContent = state.license.slotLimit;
   renderAdminActivationQueue();
+  renderAdminInvitationValidity();
   document.getElementById('adminPaymentBody').innerHTML = (state.payments || []).map((p, i) => {
     const slugTxt = p.slug || '-';
     const senderTxt = [p.buyerName, p.buyerPhone, (p.senderInfo && p.senderInfo !== '-') ? ('Rek: ' + p.senderInfo) : ''].filter(Boolean).join(' • ') || '-';
@@ -4005,6 +4015,153 @@ document.addEventListener('keydown', function(ev) {
     });
   }
 });
+
+const __approvingPayLocks = new Set();
+
+function formatRemainingDaysText(inv, now = Date.now()) {
+  if (!inv) return 'Belum ada data';
+  const vipExp = Number(inv.vipExpiresAt || 0);
+  const trialExp = Number(inv.trialExpiresAt || ((inv.createdAt || now) + LINK_TRIAL_MS));
+  if (inv.active && vipExp > now) {
+    const rem = vipExp - now;
+    const days = Math.floor(rem / 86400000);
+    const hrs = Math.floor((rem % 86400000) / 3600000);
+    const expStr = new Date(vipExp).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+    return `VIP Aktif: ${days} hari ${hrs} jam (s/d ${expStr})`;
+  }
+  if (trialExp > now) {
+    const rem = trialExp - now;
+    const hrs = Math.floor(rem / 3600000);
+    const mins = Math.floor((rem % 3600000) / 60000);
+    return `Trial: ${hrs} jam ${mins} menit`;
+  }
+  return 'Nonaktif / Habis';
+}
+
+function adjustInvitationDays(slug, deltaDays) {
+  const inv = (state.invitations || []).find(i => i.slug === slug);
+  if (!inv) return toast('Link undangan tidak ditemukan.');
+  const now = Date.now();
+  const deltaMs = Number(deltaDays || 0) * 86400000;
+  let curExp = Number(inv.vipExpiresAt || 0);
+  if (curExp <= now) curExp = now;
+  const nextExp = curExp + deltaMs;
+
+  if (nextExp <= now) {
+    inv.active = false;
+    inv.vipExpiresAt = 0;
+    inv.paymentStatus = 'expired';
+    if (inv.data && typeof inv.data === 'object') {
+      inv.data._vipActive = false;
+      inv.data._vipExpiresAt = 0;
+      inv.data._paymentStatus = 'expired';
+    }
+    if (state.activationsBySlug && state.activationsBySlug[slug]) {
+      delete state.activationsBySlug[slug];
+    }
+  } else {
+    inv.active = true;
+    inv.vipExpiresAt = nextExp;
+    inv.paymentStatus = 'approved';
+    if (inv.data && typeof inv.data === 'object') {
+      inv.data._vipActive = true;
+      inv.data._vipExpiresAt = nextExp;
+      inv.data._paymentStatus = 'approved';
+    }
+    if (!state.activationsBySlug || typeof state.activationsBySlug !== 'object') state.activationsBySlug = {};
+    state.activationsBySlug[slug] = Object.assign({}, state.activationsBySlug[slug] || {}, {
+      slug,
+      active: true,
+      paymentStatus: 'approved',
+      vipExpiresAt: nextExp,
+      updatedAt: now
+    });
+  }
+
+  saveState();
+  autoPushInvitationToCloud(inv);
+  autoPushPaymentsToCloud(null);
+  refreshAdminAll();
+  renderMyInvitations();
+  updateHomeSummary();
+  const sign = deltaDays >= 0 ? '+' : '';
+  toast(`Masa aktif ${slug} diubah ${sign}${deltaDays} hari (${formatRemainingDaysText(inv, now)}).`);
+}
+
+function setInvitationVipDaysExact(slug, days) {
+  const inv = (state.invitations || []).find(i => i.slug === slug);
+  if (!inv) return toast('Link undangan tidak ditemukan.');
+  const now = Date.now();
+  const nextExp = now + (Number(days || 90) * 86400000);
+  inv.active = true;
+  inv.vipExpiresAt = nextExp;
+  inv.paymentStatus = 'approved';
+  if (inv.data && typeof inv.data === 'object') {
+    inv.data._vipActive = true;
+    inv.data._vipExpiresAt = nextExp;
+    inv.data._paymentStatus = 'approved';
+  }
+  if (!state.activationsBySlug || typeof state.activationsBySlug !== 'object') state.activationsBySlug = {};
+  state.activationsBySlug[slug] = Object.assign({}, state.activationsBySlug[slug] || {}, {
+    slug,
+    active: true,
+    paymentStatus: 'approved',
+    vipExpiresAt: nextExp,
+    updatedAt: now
+  });
+  saveState();
+  autoPushInvitationToCloud(inv);
+  autoPushPaymentsToCloud(null);
+  refreshAdminAll();
+  renderMyInvitations();
+  updateHomeSummary();
+  toast(`Masa aktif ${slug} diset tepat ${days} hari dari sekarang.`);
+}
+
+function renderAdminInvitationValidity() {
+  const box = document.getElementById('admInvitationValidityList');
+  if (!box) return;
+  const list = state.invitations || [];
+  if (!list.length) {
+    box.innerHTML = '<div class="hint" style="padding:10px;border:1px dashed #cbd5e1;border-radius:10px;text-align:center;">Belum ada undangan terdaftar.</div>';
+    return;
+  }
+  const now = Date.now();
+  box.innerHTML = list.map(inv => {
+    const info = formatRemainingDaysText(inv, now);
+    const isVip = !!(inv.active && Number(inv.vipExpiresAt || 0) > now);
+    return `
+      <div style="border:1px solid #cbd5e1;border-radius:14px;padding:12px;margin-bottom:10px;background:${isVip ? '#f0fdf4' : '#ffffff'};">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div>
+            <b style="font-size:13.5px;color:#0f4c3a;">${escapeHtml(inv.title || inv.slug)}</b>
+            <div class="hint" style="margin:0;">Slug: <code>${escapeHtml(inv.slug)}</code> • HP: ${escapeHtml(inv.owner_phone || inv.data?.ownerPhone || '-')}</div>
+          </div>
+          <span class="badge ${isVip ? '' : 'badge-warn'}">${escapeHtml(info)}</span>
+        </div>
+        <div class="pill-row" style="margin-top:10px;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="adjustInvitationDays('${escapeHtml(inv.slug)}', 90)">+90 Hari</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="adjustInvitationDays('${escapeHtml(inv.slug)}', 30)">+30 Hari</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="setInvitationVipDaysExact('${escapeHtml(inv.slug)}', 90)">Set 90 Hari (Reset)</button>
+          <button type="button" class="btn btn-warn btn-sm" onclick="adjustInvitationDays('${escapeHtml(inv.slug)}', -30)">-30 Hari</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="adjustInvitationDays('${escapeHtml(inv.slug)}', -90)">-90 Hari</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+const __origApproveByComposite = approvePaymentByComposite;
+approvePaymentByComposite = function(payId, slug, fallbackIdx) {
+  const lockKey = `${payId}::${slug || ''}`;
+  if (__approvingPayLocks.has(lockKey)) return toast('Sedang memproses ACC...');
+  __approvingPayLocks.add(lockKey);
+  try {
+    return __origApproveByComposite(payId, slug, fallbackIdx);
+  } finally {
+    setTimeout(() => __approvingPayLocks.delete(lockKey), 1500);
+  }
+};
 </script>
 </body>
 </html>
