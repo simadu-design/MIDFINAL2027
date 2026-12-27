@@ -374,7 +374,7 @@
     <div class="brand-logo"><img src="/sid4.png?v=7" alt="SIMADU" style="width:100%;height:100%;object-fit:cover;border-radius:12px;" onerror="this.remove();this.parentNode.textContent='S';"></div>
     <div>
       <div class="brand-title">SIMADU DIGITAL INVITATION</div>
-      <div class="brand-sub">&amp; mens creative • Platform Undangan Digital v7 Ready v2.13.10 (Payments Merge & Purge Fix)</div>
+      <div class="brand-sub">&amp; mens creative • Platform Undangan Digital v7 Ready v2.13.11 (Payments Merge &amp; Purge Fix)</div>
     </div>
   </div>
   <div class="header-actions">
@@ -2608,12 +2608,6 @@ function publishInvitation() {
 }
 function renderMyInvitations() {
   const box = document.getElementById('myInvList'); const st = getLicenseStatus();
-  const hasAnyVip = visibleInvs.some(inv => normalizeInvitationLifecycle(inv).isVipActive);
-  const badge = document.getElementById('myInvLicenseBadge');
-  if (badge) {
-    badge.textContent = hasAnyVip ? `VIP ${getVipDays()} Hari (Aktif)` : st.label;
-    badge.className = 'badge ' + (hasAnyVip ? '' : st.badgeClass);
-  }
   const sess = readPersistedSession();
   const myPhoneNorm = normalizePhone(sess.phone || state.profile.ownerPhone || '');
   const visibleInvs = (!isAdminSession() && myPhoneNorm)
@@ -2622,6 +2616,12 @@ function renderMyInvitations() {
         return !invPhone || invPhone === myPhoneNorm;
       })
     : state.invitations;
+  const hasAnyVip = visibleInvs.some(inv => normalizeInvitationLifecycle(inv).isVipActive);
+  const badge = document.getElementById('myInvLicenseBadge');
+  if (badge) {
+    badge.textContent = hasAnyVip ? `VIP ${getVipDays()} Hari (Aktif)` : st.label;
+    badge.className = 'badge ' + (hasAnyVip ? '' : st.badgeClass);
+  }
   if (!visibleInvs.length) { box.innerHTML = `<div class="card"><div class="hint" style="text-align:center;">Belum ada undangan tersimpan. Silakan klik <b>Simpan & Terbitkan</b> di tab Buat Undangan.</div></div>`; return; }
   box.innerHTML = visibleInvs.map(inv => {
     const lc = normalizeInvitationLifecycle(inv);
@@ -2764,7 +2764,17 @@ function submitAuthLogin() {
   if (norm === ADMIN_PHONE) {
     if (document.getElementById('authPinInput').value.trim() !== (state.adminPin || '1234')) return toast('PIN Master Admin salah!');
     state.session = writePersistedSession({ role: 'admin', phone: ADMIN_PHONE, loggedIn: true, updatedAt: Date.now() });
-    adminUnlocked = true; saveState(); closeAuthModal(); applyRoleVisibility(); switchTab('admin'); toast('Login Master Admin berhasil.');
+    adminUnlocked = true; saveState(); closeAuthModal(); applyRoleVisibility();
+    const lockEl = document.getElementById('adminLockCard');
+    const panelEl = document.getElementById('adminPanelContent');
+    if (lockEl) lockEl.style.display = 'none';
+    if (panelEl) panelEl.style.display = 'block';
+    const sbUrlEl = document.getElementById('sb_url');
+    const sbKeyEl = document.getElementById('sb_key');
+    if (sbUrlEl) sbUrlEl.value = state.supabase?.url || '';
+    if (sbKeyEl) sbKeyEl.value = state.supabase?.key || '';
+    if (typeof refreshAdminAll === 'function') refreshAdminAll();
+    switchTab('admin'); toast('Login Master Admin berhasil.');
   } else {
     if (document.getElementById('authPassInput').value.trim() !== (state.consumerPassword || '1234')) return toast('Password akun salah! Gunakan Lupa Password jika lupa.');
     state.session = writePersistedSession({ role: 'consumer', phone: rawPhone, loggedIn: true, updatedAt: Date.now() });
@@ -2929,7 +2939,7 @@ async function pullCloudLive(showToast, opts) {
   try {
     const [tRows, iRows, sRows, mainRows] = await Promise.all([
       sbRest(url, key, 'themes?select=id,name,category,payload,updated_at&order=updated_at.desc').catch(() => null),
-      sbRest(url, key, 'invitations?select=slug,title,category,theme_id,theme_name,event_date,active,data').catch(() => null),
+      sbRest(url, key, 'invitations?select=slug,title,category,theme_id,theme_name,event_date,active,trial_expires_at,vip_expires_at,data').catch(() => sbRest(url, key, 'invitations?select=slug,title,category,theme_id,theme_name,event_date,active,data').catch(() => null)),
       sbRest(url, key, 'app_settings?select=key,value').catch(() => null),
       sbRest(url, key, 'simadu_state?id=eq.simadu_main_state&select=data').catch(() => null)
     ]);
