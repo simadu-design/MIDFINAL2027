@@ -374,7 +374,7 @@
     <div class="brand-logo"><img src="/sid4.png?v=7" alt="SIMADU" style="width:100%;height:100%;object-fit:cover;border-radius:12px;" onerror="this.remove();this.parentNode.textContent='S';"></div>
     <div>
       <div class="brand-title">SIMADU DIGITAL INVITATION</div>
-      <div class="brand-sub">&amp; mens creative • Platform Undangan Digital v7 Ready v2.13.11 (Payments Merge &amp; Purge Fix)</div>
+      <div class="brand-sub">&amp; mens creative • Platform Undangan Digital v7 Ready v2.13.12 (Admin→Consumer VIP Activation Sync Fix)</div>
     </div>
   </div>
   <div class="header-actions">
@@ -1416,6 +1416,7 @@ function loadState() {
           qrisLabel: 'QRIS SIMADU DIGITAL INVITATION (GoPay Merchant / BCA)',
           qrisImage: ''
         }, p.adminPayment || {}),
+        activationsBySlug: (p.activationsBySlug && typeof p.activationsBySlug === 'object') ? p.activationsBySlug : {},
         adminPin: p.adminPin || '1234',
         consumerPassword: p.consumerPassword || '1234',
         supabase: (p.supabase && p.supabase.key) ? p.supabase : { url: 'https://pvpjvvfnqkkcqanocmto.supabase.co', key: 'sb_publishable_vlpstUH7Cu1lzg3l-bzcWA_pcjWgeNu' },
@@ -1458,6 +1459,7 @@ function loadState() {
       qrisLabel: 'QRIS SIMADU DIGITAL INVITATION (GoPay Merchant / BCA)',
       qrisImage: ''
     },
+    activationsBySlug: {},
     adminPin: '1234', consumerPassword: '1234',
     supabase: { url: 'https://pvpjvvfnqkkcqanocmto.supabase.co', key: 'sb_publishable_vlpstUH7Cu1lzg3l-bzcWA_pcjWgeNu' },
     footer: {
@@ -2021,8 +2023,8 @@ function switchTab(tab) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
   const safeCall = (fn) => { try { fn(); } catch (e) { console.error(e); } };
   if (tab === 'builder') { safeCall(populateThemeSelect); safeCall(renderThemeCatalog); safeCall(renderLivePreview); }
-  if (tab === 'myinv') { safeCall(renderMyInvitations); safeCall(renderGuestList); }
-  if (tab === 'payment') { safeCall(renderPayments); const ps = document.getElementById('payTargetSlug'); if (ps && !ps.value) ps.value = state.draft.slug || ''; }
+  if (tab === 'myinv') { safeCall(renderMyInvitations); safeCall(renderGuestList); if (state.supabase?.url && state.supabase?.key) pullCloudLive(false); }
+  if (tab === 'payment') { safeCall(renderPayments); const ps = document.getElementById('payTargetSlug'); if (ps && !ps.value) ps.value = state.draft.slug || ''; if (state.supabase?.url && state.supabase?.key) pullCloudLive(false); }
   if (tab === 'admin' && adminUnlocked) safeCall(refreshAdminAll);
   if (tab === 'home') { safeCall(updateHomeSummary); safeCall(renderHomeCategories); safeCall(renderHomeCatalog); }
   if (tab === 'profile') { safeCall(populateProfileForm); safeCall(renderPageVisibilityUI); safeCall(updateStorageMeter); }
@@ -3018,6 +3020,9 @@ async function pullCloudLive(showToast, opts) {
         if (r.key === 'payments' && Array.isArray(r.value) && r.value.length) {
           state.payments = mergePayArr(r.value);
         }
+        if (r.key === 'activations' && r.value && typeof r.value === 'object') {
+          state.activationsBySlug = Object.assign({}, state.activationsBySlug || {}, r.value);
+        }
       });
     } else if (Array.isArray(mainRows) && mainRows[0]?.data && Array.isArray(mainRows[0].data.payments)) {
       const localPayMap = new Map((state.payments || []).map(x => [`${x.id}::${x.slug || ''}`, x]));
@@ -3034,6 +3039,46 @@ async function pullCloudLive(showToast, opts) {
         }
       });
       state.payments = Array.from(localPayMap.values());
+    }
+
+    // Merge peta aktivasi Admin -> Konsumen (slug & fallback JSONB _vipActive / payments approved)
+    const actMap = state.activationsBySlug || {};
+    const approvedPayBySlug = {};
+    (state.payments || []).forEach(p => {
+      if (p && p.slug && (p.status === 'Aktif' || p.status === 'VIP 90 Hari')) {
+        approvedPayBySlug[p.slug] = p;
+      }
+    });
+    const myPhoneNow = normalizePhone(keepSession.phone || state.profile?.ownerPhone || '');
+    let consumerGotVip = false;
+    (state.invitations || []).forEach(inv => {
+      if (!inv || !inv.slug) return;
+      const act = actMap[inv.slug];
+      const payHit = approvedPayBySlug[inv.slug];
+      const dataVip = !!(inv.data && (inv.data._vipActive || inv.data._paymentStatus === 'approved'));
+      const dataVipExp = Number(inv.data?._vipExpiresAt || 0);
+      const actVipExp = Number(act?.vipExpiresAt || 0);
+      const bestExp = Math.max(Number(inv.vipExpiresAt || 0), dataVipExp, actVipExp);
+      if ((act && act.active) || payHit || dataVip || (inv.active && bestExp > nowMs)) {
+        inv.active = true;
+        inv.paymentStatus = 'approved';
+        if (bestExp > 0) inv.vipExpiresAt = bestExp;
+        else inv.vipExpiresAt = nowMs + (getVipDays() * 86400000);
+        const invPhone = normalizePhone(inv.owner_phone || inv.data?.ownerPhone || act?.ownerPhone || '');
+        if (!myPhoneNow || !invPhone || invPhone === myPhoneNow) {
+          consumerGotVip = true;
+        }
+      }
+    });
+    if (consumerGotVip || Object.values(actMap).some(a => a && a.active && (!myPhoneNow || !a.ownerPhone || a.ownerPhone === myPhoneNow) && (!a.vipExpiresAt || a.vipExpiresAt > nowMs))) {
+      state.license.active = true;
+      state.license.plan = `VIP ${getVipDays()} Hari (Aktif)`;
+      const maxExp = Math.max(
+        Number(state.license.vipExpiresAt || 0),
+        ...Object.values(actMap).map(a => Number(a?.vipExpiresAt || 0)),
+        ...(state.invitations || []).map(i => Number(i?.vipExpiresAt || 0))
+      );
+      if (maxExp > 0) state.license.vipExpiresAt = maxExp;
     }
 
     state.supabase = { url, key };
@@ -3113,19 +3158,51 @@ async function autoPushSettingsToCloud() {
 async function autoPushInvitationToCloud(rec) {
   const url = (state.supabase?.url || '').replace(/\/$/, '');
   const key = (state.supabase?.key || '').trim();
-  if (!url || !key) return;
+  if (!url || !key || !rec || !rec.slug) return false;
   const upsertHdr = { Prefer: 'resolution=merge-duplicates,return=minimal' };
   const nowIso = new Date().toISOString();
+  const safeData = sanitizeDataForCloud(rec.data || {});
+  if (rec.active) safeData._vipActive = true;
+  if (rec.vipExpiresAt) safeData._vipExpiresAt = Number(rec.vipExpiresAt);
+  if (rec.paymentStatus) safeData._paymentStatus = rec.paymentStatus;
+  if (rec.activatedAt) safeData._activatedAt = Number(rec.activatedAt);
+  const fullRow = {
+    slug: rec.slug,
+    owner_phone: (rec.owner_phone || rec.data?.ownerPhone || state.profile?.ownerPhone || '').trim(),
+    title: rec.title || '',
+    category: rec.category || 'Pernikahan',
+    theme_id: rec.themeId || 'royal-ivory-gold',
+    theme_name: rec.themeName || '',
+    event_date: rec.eventDate || '',
+    active: !!rec.active,
+    trial_expires_at: rec.trialExpiresAt ? Number(rec.trialExpiresAt) : null,
+    vip_expires_at: rec.vipExpiresAt ? Number(rec.vipExpiresAt) : null,
+    data: safeData,
+    updated_at: nowIso
+  };
+  const fallbackRow = {
+    slug: rec.slug,
+    title: rec.title || '',
+    category: rec.category || 'Pernikahan',
+    theme_id: rec.themeId || 'royal-ivory-gold',
+    theme_name: rec.themeName || '',
+    event_date: rec.eventDate || '',
+    active: !!rec.active,
+    data: safeData,
+    updated_at: nowIso
+  };
   try {
-    await sbRest(url, key, 'invitations?on_conflict=slug', 'POST', [{
-      slug: rec.slug, owner_phone: (rec.data?.ownerPhone || state.profile?.ownerPhone || '').trim(),
-      title: rec.title || '', category: rec.category || 'Pernikahan',
-      theme_id: rec.themeId || 'royal-ivory-gold', theme_name: rec.themeName || '',
-      event_date: rec.eventDate || '', active: !!rec.active, trial_expires_at: rec.trialExpiresAt || null, vip_expires_at: rec.vipExpiresAt || null, data: sanitizeDataForCloud(rec.data || {}), updated_at: nowIso
-    }], upsertHdr);
+    try {
+      await sbRest(url, key, 'invitations?on_conflict=slug', 'POST', [fullRow], upsertHdr);
+    } catch (eFull) {
+      await sbRest(url, key, 'invitations?on_conflict=slug', 'POST', [fallbackRow], upsertHdr);
+    }
     setCloudBadge('Cloud: Tersimpan ✓', '');
+    return true;
   } catch (err) {
     console.warn('Auto-push invitation failed:', err);
+    setCloudBadge('Cloud: Gagal Push', 'badge-warn');
+    return false;
   }
 }
 
@@ -3381,6 +3458,11 @@ function hydrateSessionForInit() {
   if (document.getElementById('ap_promoCode')) document.getElementById('ap_promoCode').value = state.promo?.code || 'SIMADU10';
   if (document.getElementById('ap_promoDiscount')) document.getElementById('ap_promoDiscount').value = state.promo?.discount ?? 10000;
   setTimeout(() => pullCloudLive(false), 350);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && state.supabase?.url && state.supabase?.key) {
+      pullCloudLive(false);
+    }
+  });
 })();
 
 function openThemePickerModal() {
@@ -3751,19 +3833,24 @@ function closeThemePickerModal() {
 async function autoPushPaymentsToCloud(latestOrder) {
   const url = (state.supabase?.url || '').replace(/\/$/, '');
   const key = (state.supabase?.key || '').trim();
-  if (!url || !key) return;
+  if (!url || !key) return false;
   const upsertHdr = { Prefer: 'resolution=merge-duplicates,return=minimal' };
   const nowIso = new Date().toISOString();
   try {
-    await sbRest(url, key, 'app_settings?on_conflict=key', 'POST', [
-      { key: 'payments', value: state.payments || [], updated_at: nowIso }
-    ], upsertHdr);
+    const settingsPayload = [
+      { key: 'payments', value: state.payments || [], updated_at: nowIso },
+      { key: 'activations', value: state.activationsBySlug || {}, updated_at: nowIso }
+    ];
+    await sbRest(url, key, 'app_settings?on_conflict=key', 'POST', settingsPayload, upsertHdr);
     await sbRest(url, key, 'simadu_state?on_conflict=id', 'POST', [{
       id: 'simadu_main_state', data: state, updated_at: nowIso
     }], upsertHdr).catch(() => {});
-    setCloudBadge('Cloud: Antrean Tersimpan ✓', '');
+    setCloudBadge('Cloud: Aktivasi Tersimpan ✓', '');
+    return true;
   } catch (err) {
-    console.warn('Auto-push payments failed:', err);
+    console.warn('Auto-push payments/activations failed:', err);
+    setCloudBadge('Cloud: Gagal Push', 'badge-warn');
+    return false;
   }
 }
 
@@ -3785,26 +3872,50 @@ function approvePaymentByComposite(payId, slug, fallbackIdx) {
   const addMs = vipDays * 86400000;
   const targetSlug = (slug && slug !== '-') ? slug : (item.slug || (state.invitations[0] && state.invitations[0].slug));
   const invTarget = targetSlug ? state.invitations.find(i => i.slug === targetSlug) : null;
+  const prevVip = Number(invTarget?.vipExpiresAt || state.activationsBySlug?.[targetSlug]?.vipExpiresAt || 0);
+  const baseTime = (prevVip > now) ? prevVip : now;
+  const newVipExp = baseTime + addMs;
+
+  if (!state.activationsBySlug || typeof state.activationsBySlug !== 'object') {
+    state.activationsBySlug = {};
+  }
+  if (targetSlug) {
+    state.activationsBySlug[targetSlug] = {
+      slug: targetSlug,
+      active: true,
+      paymentStatus: 'approved',
+      vipExpiresAt: newVipExp,
+      activatedAt: now,
+      ownerPhone: normalizePhone(item.buyerPhone || invTarget?.data?.ownerPhone || ''),
+      orderId: item.id || ''
+    };
+  }
+
   if (invTarget) {
-    const baseTime = (invTarget.vipExpiresAt && invTarget.vipExpiresAt > now) ? invTarget.vipExpiresAt : now;
     invTarget.active = true;
     invTarget.paymentStatus = 'approved';
-    invTarget.vipExpiresAt = baseTime + addMs;
+    invTarget.vipExpiresAt = newVipExp;
     invTarget.activatedAt = now;
+    if (invTarget.data && typeof invTarget.data === 'object') {
+      invTarget.data._vipActive = true;
+      invTarget.data._vipExpiresAt = newVipExp;
+      invTarget.data._paymentStatus = 'approved';
+      invTarget.data._activatedAt = now;
+    }
     autoPushInvitationToCloud(invTarget);
-  } else {
-    const licBase = (state.license.vipExpiresAt && state.license.vipExpiresAt > now) ? state.license.vipExpiresAt : now;
-    state.license.plan = `VIP ${vipDays} Hari (Aktif)`;
-    state.license.active = true;
-    state.license.vipExpiresAt = licBase + addMs;
   }
+  const licBase = (state.license.vipExpiresAt && state.license.vipExpiresAt > now) ? state.license.vipExpiresAt : now;
+  state.license.plan = `VIP ${vipDays} Hari (Aktif)`;
+  state.license.active = true;
+  state.license.vipExpiresAt = Math.max(licBase + addMs, newVipExp);
+
   saveState();
   autoPushPaymentsToCloud(item);
   refreshAdminAll();
   renderPayments();
   renderMyInvitations();
   updateHomeSummary();
-  toast(`Kode ${item.id} di-ACC — link ${targetSlug || 'akun'} aktif +${vipDays} hari!`);
+  toast(`Kode ${item.id} di-ACC — link ${targetSlug || 'akun'} aktif +${vipDays} hari & disinkron ke konsumen!`);
 }
 
 function rejectPaymentByComposite(payId, slug, fallbackIdx) {
@@ -3815,6 +3926,9 @@ function rejectPaymentByComposite(payId, slug, fallbackIdx) {
   const targetSlug = (slug && slug !== '-') ? slug : item.slug;
   const invTarget = targetSlug ? state.invitations.find(i => i.slug === targetSlug) : null;
   if (invTarget && invTarget.paymentStatus === 'pending_admin') invTarget.paymentStatus = 'rejected';
+  if (targetSlug && state.activationsBySlug && state.activationsBySlug[targetSlug] && !invTarget?.active) {
+    delete state.activationsBySlug[targetSlug];
+  }
   saveState();
   autoPushPaymentsToCloud(item);
   refreshAdminAll();
