@@ -374,7 +374,7 @@
     <div class="brand-logo"><img src="/sid4.png?v=7" alt="SIMADU" style="width:100%;height:100%;object-fit:cover;border-radius:12px;" onerror="this.remove();this.parentNode.textContent='S';"></div>
     <div>
       <div class="brand-title">SIMADU DIGITAL INVITATION</div>
-      <div class="brand-sub">&amp; mens creative • Platform Undangan Digital v7 Ready v2.13.13 (Admin Masa Aktif + Tambah/Kurang Hari)</div>
+      <div class="brand-sub">&amp; mens creative • Platform Undangan Digital v7 Ready v2.13.14 (Full Sync + Hapus Permanen Lintas Perangkat)</div>
     </div>
   </div>
   <div class="header-actions">
@@ -4162,6 +4162,193 @@ approvePaymentByComposite = function(payId, slug, fallbackIdx) {
     setTimeout(() => __approvingPayLocks.delete(lockKey), 1500);
   }
 };
+</script>
+<script id="simadu-v21314-sync-patch">
+(function () {
+  function getDeletedSet() {
+    if (!Array.isArray(state.deletedSlugs)) state.deletedSlugs = [];
+    return new Set(state.deletedSlugs.filter(Boolean));
+  }
+  function addDeletedSlug(slug) {
+    if (!slug) return;
+    const set = getDeletedSet();
+    set.add(slug);
+    state.deletedSlugs = Array.from(set);
+  }
+  function pruneDeletedEverywhere() {
+    const del = getDeletedSet();
+    if (!del.size) return;
+    state.invitations = (state.invitations || []).filter(i => i && !del.has(i.slug));
+    if (state.activationsBySlug && typeof state.activationsBySlug === 'object') {
+      del.forEach(s => { delete state.activationsBySlug[s]; });
+    }
+    if (state.draft && del.has(state.draft.slug)) {
+      state.draft.slug = state.invitations[0]?.slug || '';
+    }
+  }
+
+  async function pushTombstonesAndActivations() {
+    const url = (state.supabase?.url || '').replace(/\/$/, '');
+    const key = (state.supabase?.key || '').trim();
+    if (!url || !key) return;
+    const nowIso = new Date().toISOString();
+    const hdr = { Prefer: 'resolution=merge-duplicates,return=minimal' };
+    try {
+      await sbRest(url, key, 'app_settings?on_conflict=key', 'POST', [
+        { key: 'deleted_slugs', value: state.deletedSlugs || [], updated_at: nowIso },
+        { key: 'activations', value: state.activationsBySlug || {}, updated_at: nowIso },
+        { key: 'payments', value: state.payments || [], updated_at: nowIso }
+      ], hdr);
+      await sbRest(url, key, 'simadu_state?on_conflict=id', 'POST', [
+        { id: 'simadu_main_state', data: state, updated_at: nowIso }
+      ], hdr).catch(() => {});
+    } catch (e) {}
+  }
+
+  window.deleteInvitation = async function (slug) {
+    if (!slug || !confirm('Hapus ' + slug + '?')) return;
+    addDeletedSlug(slug);
+    pruneDeletedEverywhere();
+    saveState();
+    renderMyInvitations();
+    updateHomeSummary();
+    if (adminUnlocked) refreshAdminAll();
+
+    const url = (state.supabase?.url || '').replace(/\/$/, '');
+    const key = (state.supabase?.key || '').trim();
+    if (url && key) {
+      try {
+        await sbRest(url, key, `invitations?slug=eq.${encodeURIComponent(slug)}`, 'DELETE').catch(() => {});
+        await pushTombstonesAndActivations();
+        setCloudBadge('Cloud: Terhapus ✓', '');
+      } catch (e) {
+        setCloudBadge('Cloud: Cek RLS DELETE', 'badge-warn');
+      }
+    }
+    toast('Undangan ' + slug + ' dihapus & disinkronkan.');
+  };
+
+  function applyAdminExpirySync(slug, nextExp, isActive) {
+    const now = Date.now();
+    const inv = (state.invitations || []).find(i => i.slug === slug);
+    const prevAct = (state.activationsBySlug && state.activationsBySlug[slug]) || {};
+    const version = Math.max(Number(inv?._syncAt || 0), Number(prevAct._syncAt || 0), now) + 1;
+
+    if (!state.activationsBySlug || typeof state.activationsBySlug !== 'object') state.activationsBySlug = {};
+    state.activationsBySlug[slug] = {
+      slug,
+      active: !!isActive,
+      paymentStatus: isActive ? 'approved' : 'expired',
+      vipExpiresAt: isActive ? Number(nextExp) : 0,
+      updatedAt: now,
+      _syncAt: version
+    };
+
+    if (inv) {
+      inv.active = !!isActive;
+      inv.vipExpiresAt = isActive ? Number(nextExp) : 0;
+      inv.paymentStatus = isActive ? 'approved' : 'expired';
+      inv._syncAt = version;
+      if (inv.data && typeof inv.data === 'object') {
+        inv.data._vipActive = !!isActive;
+        inv.data._vipExpiresAt = isActive ? Number(nextExp) : 0;
+        inv.data._paymentStatus = isActive ? 'approved' : 'expired';
+        inv.data._syncAt = version;
+      }
+      autoPushInvitationToCloud(inv);
+    }
+
+    saveState();
+    pushTombstonesAndActivations();
+    refreshAdminAll();
+    renderMyInvitations();
+    updateHomeSummary();
+  }
+
+  window.adjustInvitationDays = function (slug, deltaDays) {
+    const inv = (state.invitations || []).find(i => i.slug === slug);
+    if (!inv) return toast('Link undangan tidak ditemukan.');
+    const now = Date.now();
+    const curExp = Math.max(Number(inv.vipExpiresAt || 0), now);
+    const nextExp = curExp + (Number(deltaDays || 0) * 86400000);
+    const isActive = nextExp > now;
+    applyAdminExpirySync(slug, isActive ? nextExp : 0, isActive);
+    toast(`Masa aktif ${slug} diubah ${deltaDays >= 0 ? '+' : ''}${deltaDays} hari.`);
+  };
+
+  window.setInvitationVipDaysExact = function (slug, days) {
+    const now = Date.now();
+    const nextExp = now + (Number(days || 90) * 86400000);
+    applyAdminExpirySync(slug, nextExp, true);
+    toast(`Masa aktif ${slug} diset tepat ${days} hari.`);
+  };
+
+  const origPull = window.pullCloudLive;
+  window.pullCloudLive = async function (showToast, opts) {
+    const url = (state.supabase?.url || '').replace(/\/$/, '');
+    const key = (state.supabase?.key || '').trim();
+    if (!url || !key) return origPull ? origPull(showToast, opts) : undefined;
+
+    await origPull(false, opts);
+
+    try {
+      const sRows = await sbRest(url, key, 'app_settings?select=key,value').catch(() => []);
+      if (Array.isArray(sRows)) {
+        const delRow = sRows.find(r => r.key === 'deleted_slugs');
+        if (delRow && Array.isArray(delRow.value)) {
+          const mergedDel = new Set([...getDeletedSet(), ...delRow.value]);
+          state.deletedSlugs = Array.from(mergedDel);
+        }
+        const actRow = sRows.find(r => r.key === 'activations');
+        if (actRow && actRow.value && typeof actRow.value === 'object') {
+          const now = Date.now();
+          Object.entries(actRow.value).forEach(([slug, act]) => {
+            if (!act || getDeletedSet().has(slug)) return;
+            const locAct = state.activationsBySlug?.[slug];
+            const cloudVer = Number(act._syncAt || act.updatedAt || 0);
+            const locVer = Number(locAct?._syncAt || locAct?.updatedAt || 0);
+            const inv = (state.invitations || []).find(i => i.slug === slug);
+            if (!locAct || cloudVer >= locVer) {
+              state.activationsBySlug[slug] = act;
+              if (inv) {
+                const exp = Number(act.vipExpiresAt || 0);
+                const activeNow = !!(act.active && exp > now);
+                inv.active = activeNow;
+                inv.vipExpiresAt = activeNow ? exp : 0;
+                inv.paymentStatus = activeNow ? 'approved' : 'expired';
+                inv._syncAt = cloudVer;
+                if (inv.data && typeof inv.data === 'object') {
+                  inv.data._vipActive = activeNow;
+                  inv.data._vipExpiresAt = activeNow ? exp : 0;
+                  inv.data._paymentStatus = activeNow ? 'approved' : 'expired';
+                  inv.data._syncAt = cloudVer;
+                }
+              }
+            }
+          });
+        }
+      }
+    } catch (e) {}
+
+    pruneDeletedEverywhere();
+    saveState();
+    if (!(opts && opts.guestOnly)) {
+      renderMyInvitations();
+      updateHomeSummary();
+      if (adminUnlocked) refreshAdminAll();
+    }
+    if (showToast) toast('Sinkronisasi Cloud selesai!');
+  };
+
+  setInterval(() => {
+    if (document.hidden) return;
+    const isSyncTab = document.getElementById('tab-myinv')?.classList.contains('active')
+      || document.getElementById('tab-admin')?.classList.contains('active');
+    if (isSyncTab && state.supabase?.url && state.supabase?.key) {
+      window.pullCloudLive(false);
+    }
+  }, 12000);
+})();
 </script>
 </body>
 </html>
