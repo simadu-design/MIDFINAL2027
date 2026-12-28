@@ -916,6 +916,13 @@
   </div>
 </div>
 
+<div id="proofViewerModal" class="modal-backdrop">
+  <div class="modal-box" style="max-width:460px;padding:14px;">
+    <div class="modal-head" style="margin:-14px -14px 10px;padding:10px 14px;"><span id="proofViewerTitle">Bukti Transfer / QRIS</span><button type="button" class="btn btn-sm" onclick="closeProofViewer()">Tutup</button></div>
+    <img id="proofViewerImg" alt="Bukti Transfer" style="width:100%;max-height:70vh;object-fit:contain;border-radius:12px;border:1px solid #e2e8f0;background:#f8fafc;">
+  </div>
+</div>
+
 <div id="activationModal" class="modal-backdrop">
   <div class="modal-box" style="max-width:420px;padding:16px;overflow-y:auto;">
     <div class="modal-head" style="margin:-16px -16px 12px;padding:12px 16px;"><span>Panel Aktivasi Link &amp; Konfirmasi Admin</span><button type="button" class="btn btn-sm" onclick="closeActivationModal()">Tutup</button></div>
@@ -1028,13 +1035,6 @@ const BUILTIN_THEMES = [
       <div class="sec"><h2 style="color:#f6e3b8">Amplop Digital</h2><div class="card">{{banksHtml}}</div></div>
       <div class="sec"><p>{{closing}}</p><p style="color:#e8c98a;font-size:12px">SIMADU DIGITAL INVITATION</p></div>
     
-<div id="proofViewerModal" class="modal-backdrop">
-  <div class="modal-box" style="max-width:460px;padding:14px;">
-    <div class="modal-head" style="margin:-14px -14px 10px;padding:10px 14px;"><span id="proofViewerTitle">Bukti Transfer / QRIS</span><button type="button" class="btn btn-sm" onclick="closeProofViewer()">Tutup</button></div>
-    <img id="proofViewerImg" alt="Bukti Transfer" style="width:100%;max-height:70vh;object-fit:contain;border-radius:12px;border:1px solid #e2e8f0;background:#f8fafc;">
-  </div>
-</div>
-
 </body></html>`
   },
   {
@@ -2180,8 +2180,13 @@ function refreshAllUI() {
   if (slug) {
     const inv = state.invitations.find(i => i.slug === slug) || getCurrentInv();
     if (params.get("to")) inv.guestName = params.get("to");
-    const theme = getAllThemes().find(t => t.id === inv.themeId) || BUILTIN_THEMES[0];
     document.getElementById("guestViewShell").style.display = "block";
+    if (inv.expiresAt && Date.now() > Number(inv.expiresAt)) {
+      const waClean = ((state.footer && state.footer.waNumber) || "085624736602").replace(/^0/, "62").replace(/\D/g, "");
+      document.getElementById("guestViewShell").innerHTML = `<div class="expired-overlay"><div class="expired-card"><div style="font-size:32px;margin-bottom:8px;">⏳</div><h2 style="margin:0 0 8px;font-family:'Playfair Display',Georgia,serif;color:#f6e3b8;">Masa Aktif Undangan Berakhir</h2><p style="font-size:13px;line-height:1.6;margin:0 0 16px;color:#eae2d2;">Link undangan <b>${escapeHtml(inv.slug)}</b> telah melewati batas masa aktif. Silakan hubungi pemilik acara atau admin untuk perpanjangan VIP.</p><a class="btn btn-gold" style="text-decoration:none;" href="https://wa.me/${waClean}?text=${encodeURIComponent('Halo Admin SIMADU, mohon perpanjang masa aktif link undangan: ' + inv.slug)}" target="_blank">Hubungi Admin via WhatsApp</a></div></div>`;
+      return;
+    }
+    const theme = getAllThemes().find(t => t.id === inv.themeId) || BUILTIN_THEMES[0];
     document.getElementById("guestViewIframe").srcdoc = renderThemeHtml(theme, inv);
     return;
   }
