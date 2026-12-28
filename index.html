@@ -299,6 +299,15 @@
     .flow-step.done { border-color: #bbf7d0; background: #ecfdf5; color: #065f46; }
     .flow-step-num { width: 22px; height: 22px; border-radius: 999px; background: #e2e8f0; color: #334155; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; flex-shrink: 0; }
     .flow-step.active .flow-step-num, .flow-step.done .flow-step-num { background: #064e3b; color: #fff; }
+
+    .proof-thumb { max-width: 120px; max-height: 80px; border-radius: 8px; border: 1px solid #cbd5e1; cursor: pointer; display: block; margin-top: 4px; object-fit: cover; }
+    .copy-mini { border: 1px solid #cbd5e1; background: #f8fafc; color: #0f4c3a; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 6px; cursor: pointer; margin-left: 6px; }
+    .copy-mini:active { transform: scale(0.96); }
+    .expired-overlay { position: fixed; inset: 0; z-index: 300; background: rgba(9,51,38,0.96); color: #fdfaf2; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; }
+    .expired-card { max-width: 420px; background: rgba(255,255,255,0.08); border: 1.5px solid #c59d5f; border-radius: 20px; padding: 24px; }
+    .empty-state { text-align: center; padding: 22px 14px; color: #64748b; font-size: 12px; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 14px; }
+    .inv-actions-grid { display: flex; gap: 6px; flex-wrap: wrap; }
+
   </style>
   <link rel="icon" type="image/png" href="/sid4.png?v=7">
   <link rel="apple-touch-icon" href="/sid4.png?v=7">
@@ -710,11 +719,15 @@
         </div>
 
         <div id="adm-sub-dashboard" class="adm-sub">
-          <div class="grid-4" style="margin-bottom:12px;">
+          <div class="grid-4" style="margin-bottom:10px;">
             <div class="stat-card"><div class="stat-val" id="admStatInv">0</div><div class="stat-lbl">Total Undangan</div></div>
-            <div class="stat-card"><div class="stat-val" id="admStatPay">0</div><div class="stat-lbl">Pembayaran</div></div>
-            <div class="stat-card"><div class="stat-val" id="admStatRsvp">0</div><div class="stat-lbl">RSVP Tamu</div></div>
-            <div class="stat-card"><div class="stat-val" id="admStatThemes">6</div><div class="stat-lbl">Total Tema</div></div>
+            <div class="stat-card"><div class="stat-val" id="admStatPay">0</div><div class="stat-lbl">Total Order</div></div>
+            <div class="stat-card"><div class="stat-val" id="admStatPending">0</div><div class="stat-lbl">Perlu ACC</div></div>
+            <div class="stat-card"><div class="stat-val" id="admStatThemes">4</div><div class="stat-lbl">Total Tema</div></div>
+          </div>
+          <div class="grid-2" style="margin-bottom:12px;">
+            <div class="stat-card" style="background:#ecfdf5!important;border-color:#a7f3d0!important;"><div class="stat-val" id="admStatRevenue" style="font-size:18px;">Rp 0</div><div class="stat-lbl">Total Omzet (Disetujui)</div></div>
+            <div class="stat-card"><div class="stat-val" id="admStatRsvp" style="font-size:18px;">0</div><div class="stat-lbl">Total RSVP Tamu</div></div>
           </div>
           <div class="info-box" id="admTombstoneSummary">Ringkasan lokal tersimpan otomatis di browser perangkat ini dan siap disinkronkan ke Cloud Supabase.</div>
         </div>
@@ -756,8 +769,17 @@
         </div>
 
         <div id="adm-sub-bayar" class="adm-sub" style="display:none;">
-          <h3 class="card-title">Konfirmasi Pembayaran &amp; Aktivasi Link</h3>
-          <div class="table-wrap"><table><thead><tr><th>Kode PAY &amp; Link</th><th>Pengirim / Konsumen</th><th>Nominal</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="adminPaymentBody"></tbody></table></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <h3 class="card-title" style="margin:0;">Konfirmasi Pembayaran &amp; Aktivasi Link</h3>
+            <button type="button" class="btn btn-soft btn-sm" onclick="exportPaymentsCSV()">Export Laporan CSV</button>
+          </div>
+          <div class="pill-row" style="margin-bottom:10px;">
+            <button type="button" class="btn btn-sm btn-primary" onclick="setAdmPayFilter('ALL', this)">Semua</button>
+            <button type="button" class="btn btn-sm btn-warn" onclick="setAdmPayFilter('Pending', this)">Pending</button>
+            <button type="button" class="btn btn-sm btn-soft" onclick="setAdmPayFilter('Disetujui', this)">Disetujui</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="setAdmPayFilter('Ditolak', this)">Ditolak</button>
+          </div>
+          <div class="table-wrap"><table><thead><tr><th>Kode PAY &amp; Link</th><th>Pengirim / Bukti</th><th>Nominal</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="adminPaymentBody"></tbody></table></div>
         </div>
 
         <div id="adm-sub-supabase" class="adm-sub" style="display:none;">
@@ -1005,7 +1027,15 @@ const BUILTIN_THEMES = [
       <div class="sec"><h2 style="color:#f6e3b8">Galeri</h2><div class="gal">{{galleryHtml}}</div></div>
       <div class="sec"><h2 style="color:#f6e3b8">Amplop Digital</h2><div class="card">{{banksHtml}}</div></div>
       <div class="sec"><p>{{closing}}</p><p style="color:#e8c98a;font-size:12px">SIMADU DIGITAL INVITATION</p></div>
-    </body></html>`
+    
+<div id="proofViewerModal" class="modal-backdrop">
+  <div class="modal-box" style="max-width:460px;padding:14px;">
+    <div class="modal-head" style="margin:-14px -14px 10px;padding:10px 14px;"><span id="proofViewerTitle">Bukti Transfer / QRIS</span><button type="button" class="btn btn-sm" onclick="closeProofViewer()">Tutup</button></div>
+    <img id="proofViewerImg" alt="Bukti Transfer" style="width:100%;max-height:70vh;object-fit:contain;border-radius:12px;border:1px solid #e2e8f0;background:#f8fafc;">
+  </div>
+</div>
+
+</body></html>`
   },
   {
     id: "ivory-champagne",
@@ -1060,6 +1090,85 @@ const BUILTIN_THEMES = [
     </body></html>`
   }
 ];
+
+
+let admPayFilter = "ALL";
+function setAdmPayFilter(f, btn) {
+  admPayFilter = f;
+  if (btn && btn.parentElement) {
+    btn.parentElement.querySelectorAll(".btn").forEach(b => b.classList.remove("btn-primary"));
+    btn.classList.add("btn-primary");
+  }
+  refreshAdminAll();
+}
+function copyText(txt, label = "Teks") {
+  navigator.clipboard?.writeText(txt).then(() => toast(label + " disalin!")).catch(() => prompt("Salin " + label + ":", txt));
+}
+function openProofViewer(dataUrl, code) {
+  if (!dataUrl) return toast("Tidak ada lampiran bukti transfer.");
+  document.getElementById("proofViewerTitle").textContent = "Bukti Transfer • " + (code || "");
+  document.getElementById("proofViewerImg").src = dataUrl;
+  document.getElementById("proofViewerModal").classList.add("open");
+}
+function closeProofViewer() {
+  document.getElementById("proofViewerModal").classList.remove("open");
+}
+function exportPaymentsCSV() {
+  const rows = [["Kode","Slug","Paket","Pengirim","Nominal","Status","Waktu"]];
+  state.payments.forEach(p => rows.push([p.code||p.id, p.slug||"", p.pkgName||"VIP", p.sender||"", p.amount||0, p.status||"", p.createdAt ? new Date(p.createdAt).toLocaleString("id-ID") : ""]));
+  const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "laporan-transaksi-simadu.csv"; a.click();
+  toast("Laporan transaksi CSV diunduh!");
+}
+function extractYouTubeId(url) {
+  if (!url) return "";
+  const m = String(url).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{11})/);
+  return m ? m[1] : "";
+}
+function buildGuestEnhancementScript(inv) {
+  const ytId = extractYouTubeId(inv.musicUrl);
+  const targetDate = inv.eventDate ? (inv.eventDate + "T08:00:00") : "";
+  return `
+  <div id="simaduRsvpBox" style="max-width:480px;margin:24px auto;padding:18px;border-radius:16px;background:rgba(255,255,255,0.95);color:#1c1917;border:1px solid #e6dcc8;font-family:'Plus Jakarta Sans',sans-serif;text-align:left;box-shadow:0 8px 24px rgba(0,0,0,0.08);">
+    <h3 style="margin:0 0 8px;color:#0f4c3a;text-align:center;">Konfirmasi Kehadiran (RSVP)</h3>
+    <input id="rv_name" placeholder="Nama Anda" value="${escapeHtml(inv.guestName||"")}" style="width:100%;padding:9px;margin-bottom:8px;border-radius:10px;border:1px solid #cbd5e1;box-sizing:border-box;">
+    <select id="rv_att" style="width:100%;padding:9px;margin-bottom:8px;border-radius:10px;border:1px solid #cbd5e1;box-sizing:border-box;">
+      <option value="Hadir">Hadir</option><option value="Tidak Hadir">Tidak Hadir</option><option value="Masih Ragu">Masih Ragu</option>
+    </select>
+    <textarea id="rv_msg" placeholder="Tulis doa & ucapan..." style="width:100%;padding:9px;margin-bottom:8px;border-radius:10px;border:1px solid #cbd5e1;min-height:70px;box-sizing:border-box;"></textarea>
+    <button type="button" onclick="submitRsvp()" style="width:100%;padding:10px;border:none;border-radius:10px;background:#0f4c3a;color:#fff;font-weight:700;cursor:pointer;">Kirim RSVP &amp; Ucapan</button>
+    <div id="rv_done" style="display:none;margin-top:8px;color:#065f46;font-size:12px;font-weight:700;text-align:center;">Terima kasih! RSVP &amp; ucapan Anda telah terkirim.</div>
+  </div>
+  ${targetDate ? `<div id="simaduCountdown" style="max-width:480px;margin:12px auto 24px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 16px;font-family:'Plus Jakarta Sans',sans-serif;text-align:center;"></div>` : ""}
+  ${ytId ? `<div style="position:fixed;bottom:14px;right:14px;z-index:999;display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+    <div id="ytWrap" style="display:none;width:200px;height:112px;border-radius:10px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,0.35);background:#000;"></div>
+    <button type="button" id="ytBtn" onclick="toggleYt()" style="border:none;border-radius:999px;background:#c59d5f;color:#1c1917;font-weight:800;font-size:12px;padding:9px 14px;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,0.28);">🎵 Putar Musik</button>
+  </div>` : ""}
+  <script>
+    function submitRsvp(){
+      var n=document.getElementById('rv_name').value.trim();
+      var a=document.getElementById('rv_att').value;
+      var m=document.getElementById('rv_msg').value.trim();
+      if(!n) return alert('Isi nama terlebih dahulu');
+      parent.postMessage({type:'SIMADU_RSVP', slug:'${escapeHtml(inv.slug)}', name:n, attendance:a, message:m}, '*');
+      document.getElementById('rv_done').style.display='block';
+      document.getElementById('rv_msg').value='';
+    }
+    ${ytId ? `var ytOn=false;function toggleYt(){ytOn=!ytOn;var w=document.getElementById('ytWrap');var b=document.getElementById('ytBtn');if(ytOn){w.style.display='block';w.innerHTML='<iframe width="200" height="112" src="https://www.youtube.com/embed/${ytId}?autoplay=1&loop=1&playlist=${ytId}" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>';b.textContent='⏸ Tutup Musik';}else{w.style.display='none';w.innerHTML='';b.textContent='🎵 Putar Musik';}}` : ""}
+    ${targetDate ? `(function(){var t=new Date('${targetDate}').getTime();var el=document.getElementById('simaduCountdown');function u(){var d=Math.max(0,t-Date.now());var H=Math.floor(d/864e5),J=Math.floor(d%864e5/36e5),M=Math.floor(d%36e5/6e4),D=Math.floor(d%6e4/1e3);el.innerHTML=[['Hari',H],['Jam',J],['Menit',M],['Detik',D]].map(x=>'<div style="background:rgba(15,76,58,0.92);color:#fdfaf2;border:1px solid #c59d5f;border-radius:10px;padding:8px 4px;"><b style="font-size:18px;display:block;color:#f6e3b8;">'+x[1]+'</b><small style="font-size:10px;">'+x[0]+'</small></div>').join('');}u();setInterval(u,1000);})();` : ""}
+  <\\/script>`;
+}
+
+window.addEventListener("message", async function(ev) {
+  const d = ev.data;
+  if (d && d.type === "SIMADU_RSVP") {
+    const row = { id: uid("rsvp"), slug: d.slug || getCurrentInv().slug, name: d.name, attendance: d.attendance, message: d.message, hidden: false, createdAt: Date.now() };
+    state.rsvps.unshift(row);
+    saveState();
+    try { await sbFetch("rsvps", { method: "POST", body: JSON.stringify([row]) }); } catch (e) {}
+    if (session.role === "admin") refreshAdminAll();
+  }
+});
 
 function uid(prefix = "id") { return prefix + "_" + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4); }
 function escapeHtml(s) { return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
@@ -1423,6 +1532,9 @@ function renderThemeHtml(theme, inv) {
     guestName: inv.guestName || "Tamu Undangan", coverPhoto: inv.coverPhoto || "", galleryHtml: galHtml, banksHtml: banks
   };
   Object.keys(map).forEach(k => { html = html.split("{{" + k + "}}").join(map[k]); });
+  if (typeof buildGuestEnhancementScript === "function" && !window.__isMiniThumb) {
+    html = html.replace("</body>", buildGuestEnhancementScript(inv) + "</body>");
+  }
   return html;
 }
 
@@ -1643,7 +1755,7 @@ function exportGuestsCSV() {
 }
 
 function renderConsumerPaymentInfo() {
-  const banksHtml = `<b style="color:#065f46;">Rekening Tujuan Admin</b><br>` + (state.adminBanks || []).map(b => `• ${escapeHtml(b.bank)}: <b>${escapeHtml(b.number)}</b> (a.n. ${escapeHtml(b.holder)})`).join("<br>");
+  const banksHtml = `<b style="color:#065f46;">Rekening Tujuan Admin</b><br>` + (state.adminBanks || []).map(b => `• ${escapeHtml(b.bank)}: <b>${escapeHtml(b.number)}</b> <button type="button" class="copy-mini" onclick="copyText('${escapeHtml(b.number)}','No. Rekening ${escapeHtml(b.bank)}')">Salin</button> (a.n. ${escapeHtml(b.holder)})`).join("<br>");
   const bBox = document.getElementById("consumerAdminBanksBox"); const mbBox = document.getElementById("modalAdminBanksBox");
   if (bBox) bBox.innerHTML = banksHtml; if (mbBox) mbBox.innerHTML = banksHtml;
   const qHtml = `<b style="color:#065f46;">QRIS Admin</b><br>${escapeHtml(state.adminQrisLabel || "QRIS SIMADU")}` + (state.adminQrisUrl ? `<br><img src="${escapeHtml(state.adminQrisUrl)}" alt="QRIS" style="max-width:220px;margin-top:8px;border-radius:10px;border:1px solid #cbd5e1;">` : "");
@@ -1690,8 +1802,12 @@ function renderPayments() {
 
 function refreshAdminAll() {
   const invCount = state.invitations.length;
+  const pendingCount = state.payments.filter(p => p.status === "Pending").length;
+  const revenue = state.payments.filter(p => p.status === "Disetujui").reduce((sum, p) => sum + Number(p.amount || 0), 0);
   document.getElementById("admStatInv").textContent = invCount;
   document.getElementById("admStatPay").textContent = state.payments.length;
+  if (document.getElementById("admStatPending")) document.getElementById("admStatPending").textContent = pendingCount;
+  if (document.getElementById("admStatRevenue")) document.getElementById("admStatRevenue").textContent = formatRp(revenue);
   document.getElementById("admStatRsvp").textContent = state.rsvps.length;
   document.getElementById("admStatThemes").textContent = getAllThemes().length;
   document.getElementById("admTombstoneSummary").textContent = `Tersimpan lokal: ${invCount} undangan, ${state.payments.length} pembayaran, ${(state.deletedSlugs || []).length} slug tombstone terhapus.`;
@@ -1705,7 +1821,8 @@ function refreshAdminAll() {
   }
   const pBody = document.getElementById("adminPaymentBody");
   if (pBody) {
-    pBody.innerHTML = state.payments.map(p => `<tr><td><b>${escapeHtml(p.code || p.id)}</b><br><small>${escapeHtml(p.slug || "-")}</small></td><td>${escapeHtml(p.sender || "-")}</td><td>${formatRp(p.amount)}</td><td><span class="badge ${p.status === "Disetujui" ? "" : p.status === "Ditolak" ? "badge-danger" : "badge-warn"}">${escapeHtml(p.status)}</span></td><td><button class="btn btn-sm btn-primary" onclick="approvePaymentByComposite('${escapeHtml(p.code||p.id)}','${escapeHtml(p.slug||"")}')">ACC</button> <button class="btn btn-sm btn-danger" onclick="rejectPaymentByComposite('${escapeHtml(p.code||p.id)}','${escapeHtml(p.slug||"")}')">Tolak</button></td></tr>`).join("") || `<tr><td colspan="5">Belum ada pembayaran.</td></tr>`;
+    const filteredPays = state.payments.filter(p => admPayFilter === "ALL" || p.status === admPayFilter);
+    pBody.innerHTML = filteredPays.map(p => `<tr><td><b>${escapeHtml(p.code || p.id)}</b><br><small>${escapeHtml(p.slug || "-")}</small></td><td>${escapeHtml(p.sender || "-")}${p.proof ? `<br><button type="button" class="copy-mini" onclick="openProofViewer(state.payments.find(x=>x.code==='${escapeHtml(p.code||p.id)}' || x.id==='${escapeHtml(p.code||p.id)}')?.proof,'${escapeHtml(p.code||p.id)}')">Lihat Bukti</button>` : ""}</td><td>${formatRp(p.amount)}</td><td><span class="badge ${p.status === "Disetujui" ? "" : p.status === "Ditolak" ? "badge-danger" : "badge-warn"}">${escapeHtml(p.status)}</span></td><td><button class="btn btn-sm btn-primary" onclick="approvePaymentByComposite('${escapeHtml(p.code||p.id)}','${escapeHtml(p.slug||"")}')">ACC</button> <button class="btn btn-sm btn-danger" onclick="rejectPaymentByComposite('${escapeHtml(p.code||p.id)}','${escapeHtml(p.slug||"")}')">Tolak</button></td></tr>`).join("") || `<tr><td colspan="5" style="text-align:center;color:#64748b;">Tidak ada transaksi untuk filter ini.</td></tr>`;
   }
   renderAdminActivationQueue(); renderAdminInvitationValidityList(); renderAdminBanksEditor(); renderAdminQrisEditor(); loadPricingToAdminForm(); loadFooterToAdminForm();
   const rBody = document.getElementById("admRsvpBody");
