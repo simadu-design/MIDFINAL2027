@@ -308,6 +308,225 @@
     .empty-state { text-align: center; padding: 22px 14px; color: #64748b; font-size: 12px; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 14px; }
     .inv-actions-grid { display: flex; gap: 6px; flex-wrap: wrap; }
 
+  
+    /* === UI/UX POLISH v2.13.20 (Non-breaking Visual Upgrade) === */
+    :root {
+      --shadow-sm: 0 2px 8px rgba(15, 76, 58, 0.05);
+      --shadow-md: 0 10px 26px rgba(15, 76, 58, 0.08);
+      --shadow-lg: 0 18px 40px rgba(9, 51, 38, 0.14);
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 10% 0%, rgba(197, 157, 95, 0.10), transparent 38%),
+        radial-gradient(circle at 90% 10%, rgba(15, 76, 58, 0.08), transparent 40%),
+        linear-gradient(180deg, #f5efe2 0%, #fcfaf5 35%, #f8f5ee 100%);
+    }
+
+    /* Header Polish */
+    .app-header {
+      box-shadow: 0 4px 20px rgba(15, 76, 58, 0.06);
+      border-bottom: 1px solid rgba(197, 157, 95, 0.35);
+    }
+    .brand-logo {
+      border: 1.5px solid rgba(232, 201, 138, 0.65);
+    }
+
+    /* Cards & Soft Depth */
+    .card {
+      border: 1px solid rgba(230, 220, 200, 0.9);
+      box-shadow: var(--shadow-md);
+      padding: 18px;
+      border-radius: 20px;
+      transition: box-shadow .2s ease, transform .2s ease;
+    }
+    .card:hover {
+      box-shadow: 0 14px 32px rgba(15, 76, 58, 0.10);
+    }
+    .card-soft {
+      background: linear-gradient(145deg, #fffdf8 0%, #fdf8ef 50%, #ffffff 100%);
+      border-color: #e2d3b5;
+    }
+    .card-title {
+      font-size: 16.5px;
+      letter-spacing: -0.025em;
+    }
+
+    /* Buttons tactile & crisp */
+    .btn {
+      border-radius: 12px;
+      font-weight: 700;
+      transition: transform .12s ease, box-shadow .18s ease, background .18s ease, border-color .18s ease;
+    }
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(15, 76, 58, 0.10);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #0f4c3a 0%, #16654d 100%);
+      border-color: #0d4031;
+      box-shadow: 0 6px 16px rgba(15, 76, 58, 0.24);
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #0b3c2d 0%, #125440 100%);
+      box-shadow: 0 8px 20px rgba(15, 76, 58, 0.30);
+    }
+    .btn-soft {
+      background: linear-gradient(135deg, #f3ede0 0%, #ebe1cc 100%);
+      border-color: #d8c6a3;
+      color: #0f4c3a;
+    }
+
+    /* Sub-tabs & Admin Pills - neat scrollable bar */
+    .sub-tabs {
+      background: #efe8d8;
+      border: 1px solid #e2d3b5;
+      padding: 5px;
+      border-radius: 14px;
+      scrollbar-width: none;
+    }
+    .sub-tabs::-webkit-scrollbar { display: none; }
+    .sub-tab {
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 12px;
+      transition: all .18s ease;
+    }
+    .sub-tab.active {
+      background: #0f4c3a;
+      color: #fdfaf2;
+      box-shadow: 0 4px 12px rgba(15, 76, 58, 0.22);
+    }
+
+    .admin-pills {
+      background: #f5efe2;
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid #e6dcc8;
+      gap: 6px;
+    }
+    .admin-pill {
+      border-radius: 10px;
+      border-color: transparent;
+      background: rgba(255,255,255,0.75);
+      color: #3f3a34;
+      padding: 7px 11px;
+      transition: all .16s ease;
+    }
+    .admin-pill:hover {
+      background: #ffffff;
+      border-color: #d8c6a3;
+    }
+    .admin-pill.active {
+      background: linear-gradient(135deg, #0f4c3a, #16654d);
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(15, 76, 58, 0.22);
+    }
+
+    /* Form Fields & Info Boxes */
+    .field input, .field select, .field textarea {
+      border: 1.5px solid #e2d8c5;
+      border-radius: 12px;
+      padding: 10px 13px;
+      background: #fffefb;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: #0f4c3a;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(15, 76, 58, 0.12);
+    }
+    .info-box {
+      border-radius: 14px;
+      border: 1px solid #e6dcc8;
+      background: #fdfbf7;
+      padding: 13px 14px;
+    }
+
+    /* Stat Cards & Tables */
+    .stat-card {
+      border-radius: 16px;
+      padding: 14px 12px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .table-wrap {
+      border: 1px solid #e6dcc8;
+      border-radius: 14px;
+      background: #fff;
+      overflow-x: auto;
+    }
+    table th {
+      background: #f6f0e4;
+      color: #0f4c3a;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      padding: 10px 10px;
+      border-bottom: 1.5px solid #e2d3b5;
+    }
+    table td {
+      padding: 10px 10px;
+      border-bottom: 1px solid #f0e9da;
+    }
+    table tr:last-child td { border-bottom: none; }
+    table tbody tr:hover { background: #fcfaf4; }
+
+    /* Invitation & Guest Items */
+    .inv-item {
+      border: 1px solid #e6dcc8;
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color .18s ease, box-shadow .18s ease;
+    }
+    .inv-item:hover {
+      border-color: #c59d5f;
+      box-shadow: 0 8px 20px rgba(15, 76, 58, 0.08);
+    }
+
+    /* Bottom Navigation - Floating Glass Style */
+    .bottom-nav {
+      background: rgba(255, 253, 248, 0.94);
+      border-top: 1px solid rgba(197, 157, 95, 0.35);
+      box-shadow: 0 -6px 24px rgba(15, 76, 58, 0.08);
+      padding: 7px 6px calc(7px + env(safe-area-inset-bottom));
+      gap: 3px;
+    }
+    .nav-btn {
+      border-radius: 13px;
+      padding: 7px 3px;
+      transition: all .18s ease;
+    }
+    .nav-btn.active {
+      transform: translateY(-2px);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      backdrop-filter: blur(6px);
+      background: rgba(9, 51, 38, 0.62);
+    }
+    .modal-box {
+      border: 1.5px solid rgba(197, 157, 95, 0.45);
+      border-radius: 22px;
+      box-shadow: var(--shadow-lg);
+    }
+    .modal-head {
+      background: #fdfaf2;
+      border-bottom: 1px solid #e6dcc8;
+      color: #0f4c3a;
+      font-weight: 800;
+    }
+
+    /* Mobile spacing tweaks */
+    @media (max-width: 480px) {
+      .card { padding: 14px; border-radius: 16px; }
+      .hero-luxury { padding: 18px 14px; }
+      .hero-serif { font-size: 21px; }
+      .promo-strip { gap: 6px; }
+      .promo-chip { font-size: 9.5px; padding: 7px 4px; }
+      .inv-head { flex-direction: column; align-items: flex-start; gap: 6px; }
+    }
+
   </style>
   <link rel="icon" type="image/png" href="/sid4.png?v=7">
   <link rel="apple-touch-icon" href="/sid4.png?v=7">
