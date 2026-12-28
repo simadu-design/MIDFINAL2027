@@ -1311,6 +1311,161 @@ const BUILTIN_THEMES = [
 ];
 
 
+
+function isLargeBase64(val) {
+  return typeof val === "string" && /^data:image\//i.test(val) && val.length > 65000;
+}
+function checkPayloadMediaWarnings(obj) {
+  const warnings = [];
+  if (!obj) return warnings;
+  if (isLargeBase64(obj.html)) warnings.push("HTML tema mengandung base64 besar");
+  if (isLargeBase64(obj.coverPhoto)) warnings.push("coverPhoto base64 besar");
+  if (isLargeBase64(obj.closingPhoto)) warnings.push("closingPhoto base64 besar");
+  if (Array.isArray(obj.gallery) && obj.gallery.some(isLargeBase64)) warnings.push("galeri mengandung base64 besar");
+  return warnings;
+}
+function sanitizeThemeForCloud(theme) {
+  const copy = { ...theme };
+  copy.updatedAt = Number(copy.updatedAt || Date.now());
+  return copy;
+}
+async function pushCustomThemeToCloud(theme) {
+  const cfg = getSbCfg();
+  if (!cfg.url || !cfg.key) throw new Error("Supabase URL / Anon Key belum diatur.");
+  const payload = [{
+    id: theme.id,
+    name: theme.name,
+    category: theme.category || "Pernikahan",
+    badge: theme.badge || "Kustom",
+    html: theme.html || "",
+    updated_at: new Date(Number(theme.updatedAt || Date.now())).toISOString()
+  }];
+  await sbFetch("simadu_custom_themes?on_conflict=id", {
+    method: "POST",
+    headers: { "Prefer": "resolution=merge-duplicates,return=minimal" },
+    body: JSON.stringify(payload)
+  });
+  return true;
+}
+async function deleteCustomThemeFromCloud(id) {
+  const cfg = getSbCfg();
+  if (!cfg.url || !cfg.key) throw new Error("Supabase URL / Anon Key belum diatur.");
+  await sbFetch("simadu_custom_themes?id=eq." + encodeURIComponent(id), {
+    method: "DELETE",
+    headers: { "Prefer": "return=minimal" }
+  });
+  return true;
+}
+function mergeCustomThemesByTimestamp(localList, cloudRows) {
+  const map = new Map();
+  (localList || []).forEach(t => {
+    if (!t || !t.id) return;
+    map.set(t.id, { ...t, updatedAt: Number(t.updatedAt || 0) });
+  });
+  (cloudRows || []).forEach(r => {
+    const id = r.id;
+    if (!id) return;
+    const cloudTs = r.updated_at ? Date.parse(r.updated_at) || 0 : Number(r.updatedAt || 0);
+    const incoming = {
+      id,
+      name: r.name || "Tema Kustom",
+      category: r.category || "Pernikahan",
+      badge: r.badge || "Kustom",
+      html: r.html || "",
+      updatedAt: cloudTs
+    };
+    const existing = map.get(id);
+    if (!existing || incoming.updatedAt >= Number(existing.updatedAt || 0)) {
+      map.set(id, incoming);
+    }
+  });
+  return Array.from(map.values());
+}
+
+let __sbRealtimeWs = null;
+let __sbPollTimer = null;
+let __sbRealtimeConnected = false;
+
+function startRealtimePollingFallback() {
+  if (__sbPollTimer) return;
+  __sbPollTimer = setInterval(() => {
+    if (document.hidden) return;
+    const cfg = getSbCfg();
+    if (!cfg.url || !cfg.key) return;
+    if (!__sbRealtimeConnected) {
+      pullCloudLive(false).catch(() => {});
+    }
+  }, 15000);
+}
+
+function initSupabaseRealtime() {
+  const cfg = getSbCfg();
+  if (!cfg.url || !cfg.key) {
+    startRealtimePollingFallback();
+    return;
+  }
+  startRealtimePollingFallback();
+  try {
+    const wsUrl = cfg.url.replace(/^http/i, "ws") + "/realtime/v1/websocket?apikey=" + encodeURIComponent(cfg.key) + "&vsn=1.0.0";
+    if (__sbRealtimeWs) {
+      try { __sbRealtimeWs.close(); } catch (_) {}
+      __sbRealtimeWs = null;
+    }
+    const ws = new WebSocket(wsUrl);
+    __sbRealtimeWs = ws;
+    let hb = null;
+    ws.onopen = () => {
+      __sbRealtimeConnected = true;
+      setCloudBadge("Cloud: Realtime", "");
+      const tables = [
+        { topic: "realtime:public:simadu_custom_themes", table: "simadu_custom_themes" },
+        { topic: "realtime:public:simadu_state", table: "simadu_state" },
+        { topic: "realtime:public:invitations", table: "invitations" }
+      ];
+      tables.forEach((t, idx) => {
+        ws.send(JSON.stringify({
+          topic: t.topic,
+          event: "phx_join",
+          payload: {
+            config: {
+              postgres_changes: [
+                { event: "INSERT", schema: "public", table: t.table },
+                { event: "UPDATE", schema: "public", table: t.table },
+                { event: "DELETE", schema: "public", table: t.table }
+              ]
+            }
+          },
+          ref: "join_" + idx
+        }));
+      });
+      hb = setInterval(() => {
+        if (ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({ topic: "phoenix", event: "heartbeat", payload: {}, ref: "hb_" + Date.now() }));
+        }
+      }, 25000);
+    };
+    ws.onmessage = (ev) => {
+      try {
+        const msg = JSON.parse(ev.data);
+        if (msg && msg.event === "postgres_changes") {
+          pullCloudLive(false).catch(() => {});
+        }
+      } catch (_) {}
+    };
+    ws.onclose = () => {
+      __sbRealtimeConnected = false;
+      clearInterval(hb);
+      setCloudBadge("Cloud: Polling 15s", "badge-warn");
+      setTimeout(() => initSupabaseRealtime(), 8000);
+    };
+    ws.onerror = () => {
+      __sbRealtimeConnected = false;
+    };
+  } catch (_) {
+    __sbRealtimeConnected = false;
+  }
+}
+
 let admPayFilter = "ALL";
 function setAdmPayFilter(f, btn) {
   admPayFilter = f;
@@ -1562,10 +1717,11 @@ async function pullCloudLive(showToast = false) {
   if (!cfg.url || !cfg.key) { setCloudBadge("Cloud: Offline", "badge-warn"); if (showToast) toast("Isi URL & Anon Key Supabase di tab Admin → Cloud Supabase."); return; }
   setCloudBadge("Cloud: Sync...", "");
   try {
-    const [stateRows, invRows, rsvpRows] = await Promise.all([
-      sbFetch("simadu_state?select=key,value").catch(() => []),
+    const [stateRows, invRows, rsvpRows, themeRows] = await Promise.all([
+      sbFetch("simadu_state?select=key,value,updated_at").catch(() => []),
       sbFetch("invitations?select=slug,data,updated_at").catch(() => []),
-      sbFetch("rsvps?select=*").catch(() => [])
+      sbFetch("rsvps?select=*").catch(() => []),
+      sbFetch("simadu_custom_themes?select=id,name,category,badge,html,updated_at").catch(() => [])
     ]);
     const kv = {}; (stateRows || []).forEach(r => { kv[r.key] = r.value; });
     const cloudDeleted = Array.isArray(kv.simadu_deleted_slugs) ? kv.simadu_deleted_slugs : [];
@@ -1605,6 +1761,9 @@ async function pullCloudLive(showToast = false) {
     state.invitations = Array.from(invMap.values());
     if (state.invitations.length && !state.invitations.some(i => i.slug === state.activeSlug)) {
       state.activeSlug = state.invitations[0].slug;
+    }
+    if (Array.isArray(themeRows) && themeRows.length) {
+      state.customThemes = mergeCustomThemesByTimestamp(state.customThemes, themeRows);
     }
     if (Array.isArray(rsvpRows) && rsvpRows.length) {
       const rMap = new Map();
@@ -1864,8 +2023,17 @@ function saveProfileAuto() {
 }
 async function saveProfileAndSync() {
   saveProfileAuto(); renderLivePreview(); refreshHomeSummary();
-  await pushInvitationToCloud(getCurrentInv()).catch(() => {});
-  toast("Profil tersimpan & diterapkan ke undangan!");
+  const inv = getCurrentInv();
+  const warns = checkPayloadMediaWarnings(inv);
+  if (warns.length) toast("Info: " + warns.join(", ") + " (URL ringan lebih aman).");
+  try {
+    await pushInvitationToCloud(inv);
+    setCloudBadge("Cloud: Tersinkron", "");
+    toast("Profil tersimpan & tersinkron ke semua perangkat!");
+  } catch (err) {
+    setCloudBadge("Cloud: Gagal", "badge-danger");
+    toast("Gagal sync profil ke Cloud: " + err.message);
+  }
 }
 function saveProfileAndGoBuilder() { saveProfileAuto(); switchTab("builder"); }
 function populateGreetingPresets() {
@@ -1974,7 +2142,21 @@ function copyShareLink(slugArg, guestArg) {
   const url = `${location.origin}${location.pathname}?u=${encodeURIComponent(slug)}&to=${encodeURIComponent(g)}`;
   navigator.clipboard?.writeText(url).then(() => toast("Link disalin: " + url)).catch(() => prompt("Salin link ini:", url));
 }
-async function publishInvitation() { saveDraftMeta(); const inv = getCurrentInv(); inv.updatedAt = Date.now(); saveState(); await pushInvitationToCloud(inv).catch(() => {}); toast("Undangan tersimpan & diterbitkan!"); switchTab("myinv"); }
+async function publishInvitation() {
+  saveDraftMeta();
+  const inv = getCurrentInv();
+  inv.updatedAt = Date.now();
+  saveState();
+  try {
+    await pushInvitationToCloud(inv);
+    setCloudBadge("Cloud: Tersinkron", "");
+    toast("Undangan tersimpan & diterbitkan ke Cloud!");
+    switchTab("myinv");
+  } catch (err) {
+    setCloudBadge("Cloud: Gagal", "badge-danger");
+    toast("Gagal menerbitkan ke Cloud: " + err.message);
+  }
+}
 function createNewBlankInvitation() { const slug = "undangan-" + Math.random().toString(36).slice(2, 7); state.invitations.unshift(defaultInvitation(slug)); state.activeSlug = slug; saveState(); loadProfileToForm(); populateBuilderSelect(); renderLivePreview(); toast("Undangan baru dibuat: " + slug); }
 function duplicateCurrentInvitation() {
   const cur = getCurrentInv(); const slug = cur.slug + "-copy-" + Math.random().toString(36).slice(2, 5);
@@ -2329,12 +2511,43 @@ function testImportThemePreview() {
 }
 function openImportFullscreenTest() { const html = document.getElementById("adm_themeHtml").value || ""; document.getElementById("modalPreviewIframe").srcdoc = renderThemeHtml({ html }, getCurrentInv()); document.getElementById("previewModal").classList.add("open"); }
 function clearImportDraft() { document.getElementById("adm_themeName").value = ""; document.getElementById("adm_themeHtml").value = ""; testImportThemePreview(); }
-function addCustomTheme() {
-  const name = document.getElementById("adm_themeName").value.trim(); const category = document.getElementById("adm_themeCat").value; const html = document.getElementById("adm_themeHtml").value;
+async function addCustomTheme() {
+  const name = document.getElementById("adm_themeName").value.trim();
+  const category = document.getElementById("adm_themeCat").value;
+  const html = document.getElementById("adm_themeHtml").value;
   if (!name || !html) return toast("Nama tema dan kode HTML wajib diisi.");
-  state.customThemes.push({ id: uid("theme"), name, category, badge: "Kustom", html }); saveState(); refreshAdminAll(); renderHomeCatalog(); populateBuilderSelect(); toast("Tema kustom ditambahkan ke katalog!");
+  const warns = checkPayloadMediaWarnings({ html });
+  const warnEl = document.getElementById("admImportWarnings");
+  if (warnEl) warnEl.textContent = warns.length ? ("Peringatan: " + warns.join(", ") + " (disarankan pakai URL ringan).") : "";
+  const newTheme = sanitizeThemeForCloud({ id: uid("theme"), name, category, badge: "Kustom", html, updatedAt: Date.now() });
+  try {
+    await pushCustomThemeToCloud(newTheme);
+    state.customThemes = mergeCustomThemesByTimestamp(state.customThemes, [newTheme]);
+    saveState();
+    refreshAdminAll();
+    renderHomeCatalog();
+    populateBuilderSelect();
+    toast("Tema kustom tersimpan & tersinkron ke Cloud!");
+  } catch (err) {
+    setCloudBadge("Cloud: Gagal", "badge-danger");
+    toast("Gagal menyimpan tema ke Cloud: " + err.message);
+  }
 }
-function deleteCustomTheme(id) { if (!confirm("Hapus tema kustom ini?")) return; state.customThemes = state.customThemes.filter(t => t.id !== id); saveState(); refreshAdminAll(); renderHomeCatalog(); populateBuilderSelect(); }
+async function deleteCustomTheme(id) {
+  if (!confirm("Hapus tema kustom ini?")) return;
+  try {
+    await deleteCustomThemeFromCloud(id);
+    state.customThemes = (state.customThemes || []).filter(t => t.id !== id);
+    saveState();
+    refreshAdminAll();
+    renderHomeCatalog();
+    populateBuilderSelect();
+    toast("Tema kustom dihapus dari Cloud & katalog.");
+  } catch (err) {
+    setCloudBadge("Cloud: Gagal", "badge-danger");
+    toast("Gagal menghapus tema di Cloud: " + err.message);
+  }
+}
 
 function renderAdminBanksEditor() {
   const c = document.getElementById("admBanksContainer"); if (!c) return;
@@ -2441,7 +2654,13 @@ function refreshAllUI() {
   hydrateSessionBeforeRender();
   refreshAllUI();
   if (session.role === "admin" && session.adminUnlocked) refreshAdminAll();
-  const cfg = getSbCfg(); if (cfg.url && cfg.key) pullCloudLive(false);
+  const cfg = getSbCfg();
+  if (cfg.url && cfg.key) {
+    pullCloudLive(false);
+    initSupabaseRealtime();
+  } else {
+    startRealtimePollingFallback();
+  }
 })();
 </script>
 </body>
