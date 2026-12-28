@@ -1214,8 +1214,31 @@ function defaultInvitation(slug = "simadu-vip-2026") {
   };
 }
 
+const LS_SESSION_KEY = "simadu_session_v7";
+function defaultSession() { return { role: "consumer", phone: "", adminUnlocked: false }; }
+function loadSession() {
+  try {
+    const raw = localStorage.getItem(LS_SESSION_KEY);
+    if (!raw) return defaultSession();
+    const s = JSON.parse(raw);
+    if (!s || typeof s !== "object") return defaultSession();
+    return {
+      role: s.role === "admin" ? "admin" : "consumer",
+      phone: String(s.phone || ""),
+      adminUnlocked: Boolean(s.adminUnlocked && s.role === "admin")
+    };
+  } catch { return defaultSession(); }
+}
+function saveSession() {
+  try { localStorage.setItem(LS_SESSION_KEY, JSON.stringify(session)); } catch {}
+}
+function clearSession() {
+  session = defaultSession();
+  try { localStorage.removeItem(LS_SESSION_KEY); } catch {}
+}
+
 let state = loadState();
-let session = { role: "consumer", phone: "", adminUnlocked: false };
+let session = loadSession();
 let activeHomeCategory = "ALL";
 let appliedPromo = null;
 let pendingProofDataUrl = "";
@@ -1415,16 +1438,29 @@ function switchAdminSub(name, btn) {
   if (name === "katalog" || name === "aktivasi" || name === "bayar" || name === "rsvp") refreshAdminAll();
 }
 function applyRoleUI() {
-  const isAdmin = session.role === "admin";
+  const isAdmin = session.role === "admin" && session.adminUnlocked;
   document.querySelectorAll(".admin-only-ui").forEach(el => el.style.display = isAdmin ? "" : "none");
   const nav = document.getElementById("bottomNav");
   if (nav) nav.classList.toggle("is-admin", isAdmin);
   document.getElementById("sessionRoleBadge").textContent = isAdmin ? "Mode Admin" : "Mode Konsumen";
-  document.getElementById("authBtn").textContent = session.phone ? "Keluar" : "Masuk";
+  const hasAccount = Boolean(session.phone || isAdmin);
+  document.getElementById("authBtn").textContent = hasAccount ? "Keluar" : "Masuk";
+  const lockCard = document.getElementById("adminLockCard");
+  const panelContent = document.getElementById("adminPanelContent");
+  if (lockCard && panelContent) {
+    lockCard.style.display = isAdmin ? "none" : "block";
+    panelContent.style.display = isAdmin ? "block" : "none";
+  }
 }
 
 function openAuthModal() {
-  if (session.phone) { session = { role: "consumer", phone: "", adminUnlocked: false }; applyRoleUI(); toast("Berhasil keluar."); return; }
+  if (session.phone || (session.role === "admin" && session.adminUnlocked)) {
+    clearSession();
+    applyRoleUI();
+    switchTab("home");
+    toast("Berhasil keluar dari akun.");
+    return;
+  }
   document.getElementById("authModal").classList.add("open");
 }
 function closeAuthModal() { document.getElementById("authModal").classList.remove("open"); }
@@ -1433,24 +1469,28 @@ function submitAuthLogin() {
   if (!phone) return toast("Masukkan nomor WhatsApp.");
   if (phone === "085624736602" && pass === state.adminPin) {
     session = { role: "admin", phone, adminUnlocked: true };
+    saveSession();
     document.getElementById("adminLockCard").style.display = "none"; document.getElementById("adminPanelContent").style.display = "block";
-    applyRoleUI(); closeAuthModal(); toast("Masuk sebagai Master Admin!"); switchTab("admin"); return;
+    applyRoleUI(); closeAuthModal(); refreshAdminAll(); toast("Masuk sebagai Master Admin!"); switchTab("admin"); return;
   }
   const savedPass = state.userPasswords[phone] || "1234";
   if (pass !== savedPass) return toast("Password salah! Default: 1234");
-  session = { role: "consumer", phone, adminUnlocked: false }; applyRoleUI(); closeAuthModal(); toast("Selamat datang kembali!");
+  session = { role: "consumer", phone, adminUnlocked: false };
+  saveSession();
+  applyRoleUI(); closeAuthModal(); toast("Selamat datang kembali!");
 }
 function unlockAdmin() {
   const pin = document.getElementById("adminPinInput").value.trim();
   if (pin !== state.adminPin) return toast("PIN Admin salah!");
-  session.role = "admin"; session.adminUnlocked = true;
+  session = { role: "admin", phone: session.phone || "085624736602", adminUnlocked: true };
+  saveSession();
   document.getElementById("adminLockCard").style.display = "none"; document.getElementById("adminPanelContent").style.display = "block";
   applyRoleUI(); refreshAdminAll(); toast("Panel Admin terbuka.");
 }
 function lockAdmin() {
-  session.role = "consumer"; session.adminUnlocked = false;
+  clearSession();
   document.getElementById("adminLockCard").style.display = "block"; document.getElementById("adminPanelContent").style.display = "none";
-  applyRoleUI(); switchTab("home");
+  applyRoleUI(); switchTab("home"); toast("Sesi Admin dikunci & keluar.");
 }
 function updateAdminPin() {
   const p1 = document.getElementById("adm_newPin").value.trim(); const p2 = document.getElementById("adm_newPin2").value.trim();
