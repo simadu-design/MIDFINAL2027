@@ -1104,6 +1104,11 @@ function setAdmPayFilter(f, btn) {
 function copyText(txt, label = "Teks") {
   navigator.clipboard?.writeText(txt).then(() => toast(label + " disalin!")).catch(() => prompt("Salin " + label + ":", txt));
 }
+function openProofViewerByCode(code) {
+  const found = state.payments.find(x => (x.code || x.id) === code);
+  openProofViewer(found?.proof || "", code);
+}
+
 function openProofViewer(dataUrl, code) {
   if (!dataUrl) return toast("Tidak ada lampiran bukti transfer.");
   document.getElementById("proofViewerTitle").textContent = "Bukti Transfer • " + (code || "");
@@ -1437,14 +1442,27 @@ function switchAdminSub(name, btn) {
   btn.parentElement.querySelectorAll(".admin-pill").forEach(b => b.classList.remove("active")); btn.classList.add("active");
   if (name === "katalog" || name === "aktivasi" || name === "bayar" || name === "rsvp") refreshAdminAll();
 }
+function hydrateSessionBeforeRender() {
+  session = loadSession();
+  const isAdmin = session.role === "admin" && session.adminUnlocked;
+  const lockCard = document.getElementById("adminLockCard");
+  const panelContent = document.getElementById("adminPanelContent");
+  if (lockCard && panelContent) {
+    lockCard.style.display = isAdmin ? "none" : "block";
+    panelContent.style.display = isAdmin ? "block" : "none";
+  }
+}
+
 function applyRoleUI() {
   const isAdmin = session.role === "admin" && session.adminUnlocked;
   document.querySelectorAll(".admin-only-ui").forEach(el => el.style.display = isAdmin ? "" : "none");
   const nav = document.getElementById("bottomNav");
   if (nav) nav.classList.toggle("is-admin", isAdmin);
-  document.getElementById("sessionRoleBadge").textContent = isAdmin ? "Mode Admin" : "Mode Konsumen";
+  const badge = document.getElementById("sessionRoleBadge");
+  if (badge) badge.textContent = isAdmin ? "Mode Admin" : (session.phone ? "Mode Konsumen (" + session.phone + ")" : "Mode Konsumen");
   const hasAccount = Boolean(session.phone || isAdmin);
-  document.getElementById("authBtn").textContent = hasAccount ? "Keluar" : "Masuk";
+  const authBtn = document.getElementById("authBtn");
+  if (authBtn) authBtn.textContent = hasAccount ? "Keluar" : "Masuk";
   const lockCard = document.getElementById("adminLockCard");
   const panelContent = document.getElementById("adminPanelContent");
   if (lockCard && panelContent) {
@@ -1832,19 +1850,43 @@ function applyPromoCode() {
     document.getElementById("promoAppliedInfo").textContent = `Kode ${code} aktif! Potongan ${formatRp(appliedPromo.discount)}`; toast("Kode promo diterapkan!");
   } else { appliedPromo = null; document.getElementById("promoAppliedInfo").textContent = "Kode promo tidak valid."; }
 }
+async function pushPaymentsWithFeedback(orderCode) {
+  const cfg = getSbCfg();
+  if (!cfg.url || !cfg.key) {
+    setCloudBadge("Cloud: Offline", "badge-warn");
+    toast(`Pengajuan ${orderCode} tersimpan lokal (Supabase belum diatur).`);
+    return false;
+  }
+  try {
+    await pushCloudStateKey("simadu_payments", state.payments);
+    setCloudBadge("Cloud: Tersinkron", "");
+    toast(`Pengajuan ${orderCode} masuk ke antrean Cloud Admin!`);
+    return true;
+  } catch (err) {
+    setCloudBadge("Cloud: Gagal Sync", "badge-danger");
+    toast(`Gagal kirim ${orderCode} ke Cloud: ${err.message}`);
+    return false;
+  }
+}
+
 async function createPaymentOrder(pkgName, baseAmount) {
-  const rawSlug = (document.getElementById("payTargetSlug")?.value || getCurrentInv().slug || "").trim().toLowerCase();
+  const rawSlug = (document.getElementById("payTargetSlug")?.value || getCurrentInv().slug || "")
+    .trim().toLowerCase().replace(/[^a-z0-9-_]/g, "-");
   const inv = state.invitations.find(i => i.slug === rawSlug) || getCurrentInv();
-  const slug = inv ? inv.slug : rawSlug;
+  const slug = rawSlug || inv.slug;
   const ownerPhone = (session.phone || inv?.ownerPhone || document.getElementById("p_ownerPhone")?.value || "").trim();
   const sender = (document.getElementById("myInvConfirmSender")?.value || inv?.ownerName || "Konsumen").trim();
   const finalAmount = Math.max(0, Number(baseAmount || 0) - (appliedPromo ? appliedPromo.discount : 0));
   const code = "PAY-" + Math.random().toString(36).slice(2, 7).toUpperCase();
   const now = Date.now();
-  const order = { id: code, code, slug, ownerPhone, pkgName, amount: finalAmount, sender, status: "Pending", proof: pendingProofDataUrl || "", createdAt: now, updatedAt: now };
-  state.payments.unshift(order);
-  saveState(); renderPayments();
-  await pullCloudLive(false).catch(() => {});
+  const order = {
+    id: code, code, slug, ownerPhone,
+    eventTitle: `${inv?.groomShort || ""}${inv?.brideShort ? " & " + inv.brideShort : ""}`.trim() || slug,
+    pkgName, amount: finalAmount, sender,
+    status: "Pending", proof: pendingProofDataUrl || "",
+    createdAt: now, updatedAt: now
+  };
+
   const map = new Map();
   [order, ...state.payments].forEach(p => {
     const k = p.code || p.id; if (!k) return;
@@ -1853,8 +1895,24 @@ async function createPaymentOrder(pkgName, baseAmount) {
   });
   state.payments = Array.from(map.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
   saveState();
-  await pushCloudStateKey("simadu_payments", state.payments).catch(() => {});
-  toast(`Pengajuan ${code} untuk link "${slug}" terkirim ke Admin!`);
+  renderPayments();
+
+  try {
+    const rows = await sbFetch("simadu_state?select=value&key=eq.simadu_payments");
+    const cloudPays = Array.isArray(rows?.[0]?.value) ? rows[0].value : [];
+    const m2 = new Map();
+    [...cloudPays, ...state.payments].forEach(p => {
+      const k = p.code || p.id; if (!k) return;
+      const prev = m2.get(k);
+      if (!prev || (p.updatedAt || 0) >= (prev.updatedAt || 0)) m2.set(k, p);
+    });
+    state.payments = Array.from(m2.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    saveState();
+  } catch (_) {}
+
+  await pushPaymentsWithFeedback(code);
+  renderPayments();
+  if (session.role === "admin" && session.adminUnlocked) refreshAdminAll();
 }
 async function submitActivationRequestToAdmin(pkgName, baseAmount) {
   await createPaymentOrder(pkgName, baseAmount);
@@ -1893,7 +1951,7 @@ function refreshAdminAll() {
   const pBody = document.getElementById("adminPaymentBody");
   if (pBody) {
     const filteredPays = state.payments.filter(p => admPayFilter === "ALL" || p.status === admPayFilter);
-    pBody.innerHTML = filteredPays.map(p => `<tr><td><b>${escapeHtml(p.code || p.id)}</b><br><small>${escapeHtml(p.slug || "-")}</small></td><td>${escapeHtml(p.sender || "-")}${p.proof ? `<br><button type="button" class="copy-mini" onclick="openProofViewer(state.payments.find(x=>x.code==='${escapeHtml(p.code||p.id)}' || x.id==='${escapeHtml(p.code||p.id)}')?.proof,'${escapeHtml(p.code||p.id)}')">Lihat Bukti</button>` : ""}</td><td>${formatRp(p.amount)}</td><td><span class="badge ${p.status === "Disetujui" ? "" : p.status === "Ditolak" ? "badge-danger" : "badge-warn"}">${escapeHtml(p.status)}</span></td><td><button class="btn btn-sm btn-primary" onclick="approvePaymentByComposite('${escapeHtml(p.code||p.id)}','${escapeHtml(p.slug||"")}')">ACC</button> <button class="btn btn-sm btn-danger" onclick="rejectPaymentByComposite('${escapeHtml(p.code||p.id)}','${escapeHtml(p.slug||"")}')">Tolak</button></td></tr>`).join("") || `<tr><td colspan="5" style="text-align:center;color:#64748b;">Tidak ada transaksi untuk filter ini.</td></tr>`;
+    pBody.innerHTML = filteredPays.map(p => `<tr><td><b>${escapeHtml(p.code || p.id)}</b><br><small>${escapeHtml(p.slug || "-")}</small></td><td>${escapeHtml(p.sender || "-")}${p.proof ? `<br><button type="button" class="copy-mini" onclick="openProofViewerByCode('${escapeHtml(p.code||p.id)}')">Lihat Bukti</button>` : ""}</td><td>${formatRp(p.amount)}</td><td><span class="badge ${p.status === "Disetujui" ? "" : p.status === "Ditolak" ? "badge-danger" : "badge-warn"}">${escapeHtml(p.status)}</span></td><td><button class="btn btn-sm btn-primary" onclick="approvePaymentByComposite('${escapeHtml(p.code||p.id)}','${escapeHtml(p.slug||"")}')">ACC</button> <button class="btn btn-sm btn-danger" onclick="rejectPaymentByComposite('${escapeHtml(p.code||p.id)}','${escapeHtml(p.slug||"")}')">Tolak</button></td></tr>`).join("") || `<tr><td colspan="5" style="text-align:center;color:#64748b;">Tidak ada transaksi untuk filter ini.</td></tr>`;
   }
   renderAdminActivationQueue(); renderAdminInvitationValidityList(); renderAdminBanksEditor(); renderAdminQrisEditor(); loadPricingToAdminForm(); loadFooterToAdminForm();
   const rBody = document.getElementById("admRsvpBody");
@@ -2068,7 +2126,9 @@ function refreshAllUI() {
     document.getElementById("guestViewIframe").srcdoc = renderThemeHtml(theme, inv);
     return;
   }
+  hydrateSessionBeforeRender();
   refreshAllUI();
+  if (session.role === "admin" && session.adminUnlocked) refreshAdminAll();
   const cfg = getSbCfg(); if (cfg.url && cfg.key) pullCloudLive(false);
 })();
 </script>
