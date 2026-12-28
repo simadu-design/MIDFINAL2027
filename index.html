@@ -95,6 +95,8 @@
     .card-desc { font-size: 12px; color: var(--muted); margin: 0 0 12px; line-height: 1.45; }
 
     .badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 10px; font-weight: 700; background: var(--primary-light); color: #065f46; }
+    .inv-head .badge { white-space: nowrap; flex-shrink: 0; }
+    .inv-item .pill-row { gap: 6px; }
     .badge-warn { background: var(--warning-bg); color: var(--warning); }
     .badge-danger { background: var(--danger-bg); color: var(--danger); }
 
@@ -198,10 +200,11 @@
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
       background: rgba(255,255,255,0.96); backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(6, 1fr);
+      display: grid; grid-template-columns: repeat(5, 1fr);
       padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
       box-shadow: 0 -4px 20px rgba(0,0,0,0.05);
     }
+    .bottom-nav.is-admin { grid-template-columns: repeat(6, 1fr); }
     .nav-btn {
       border: none; background: transparent; color: #64748b; font-family: inherit;
       font-size: 10px; font-weight: 700; padding: 6px 2px; border-radius: 12px;
@@ -911,11 +914,6 @@
 </div>
 
 <script>
-
-// =========================================================
-// SIMADU DIGITAL INVITATION v2.13.17 (Patched Single-File)
-// Full Local Persistence + Supabase 2-Way Sync + Tombstones
-// =========================================================
 const LS_KEY = "simadu_state_v7";
 const LS_SB_KEY = "simadu_sb_cfg_v7";
 
@@ -1063,20 +1061,13 @@ const BUILTIN_THEMES = [
   }
 ];
 
-function uid(prefix = "id") {
-  return prefix + "_" + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
-}
-function escapeHtml(s) {
-  return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
-}
-function formatRp(n) {
-  return "Rp " + Number(n || 0).toLocaleString("id-ID");
-}
+function uid(prefix = "id") { return prefix + "_" + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4); }
+function escapeHtml(s) { return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
+function formatRp(n) { return "Rp " + Number(n || 0).toLocaleString("id-ID"); }
 function formatDateIndo(d) {
   if (!d) return "Tanggal belum diisi";
-  try {
-    return new Date(d + "T00:00:00").toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-  } catch { return d; }
+  try { return new Date(d + "T00:00:00").toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); }
+  catch { return d; }
 }
 function toast(msg) {
   const el = document.getElementById("toast");
@@ -1090,67 +1081,26 @@ function toast(msg) {
 function defaultInvitation(slug = "simadu-vip-2026") {
   const now = Date.now();
   return {
-    slug,
-    themeId: "royal-emerald",
-    guestName: "Bpk. Budi Santoso",
-    status: "Trial 24 Jam",
-    isVip: false,
-    expiresAt: now + 24 * 3600 * 1000,
-    updatedAt: now,
-    ownerName: "Tamu SIMADU",
-    ownerPhone: "081234567890",
-    ownerEmail: "",
-    category: "Pernikahan",
-    groomShort: "Raka",
-    brideShort: "Nadia",
-    groomFull: "Raka Pratama, S.T.",
-    brideFull: "Nadia Putri, S.Pd.",
-    groomParents: "Putra dari Bpk. Hendra & Ibu Sari",
-    brideParents: "Putri dari Bpk. Ahmad & Ibu Dewi",
-    groomIg: "@rakapratama",
-    brideIg: "@nadiaputri",
-    eventDate: "2026-12-28",
-    eventTime1: "Akad Nikah: 08.00 - 10.00 WIB",
-    eventTime2: "Resepsi: 11.00 - 15.00 WIB",
-    dressCode: "Putih / Sage Green",
-    venueName: "Gedung Serbaguna Lengkong",
-    venueAddress: "Jl. Raya Lengkong No. 12, Sukabumi, Jawa Barat",
-    mapsUrl: "https://maps.google.com/?q=Lengkong+Sukabumi",
-    liveUrl: "",
-    socialTikTok: "",
-    socialFacebook: "",
+    slug, themeId: "royal-emerald", guestName: "Bpk. Budi Santoso", status: "Trial 24 Jam", isVip: false,
+    expiresAt: now + 24 * 3600 * 1000, updatedAt: now, ownerName: "Tamu SIMADU", ownerPhone: "081234567890", ownerEmail: "",
+    category: "Pernikahan", groomShort: "Raka", brideShort: "Nadia", groomFull: "Raka Pratama, S.T.", brideFull: "Nadia Putri, S.Pd.",
+    groomParents: "Putra dari Bpk. Hendra & Ibu Sari", brideParents: "Putri dari Bpk. Ahmad & Ibu Dewi",
+    groomIg: "@rakapratama", brideIg: "@nadiaputri", eventDate: "2026-12-28",
+    eventTime1: "Akad Nikah: 08.00 - 10.00 WIB", eventTime2: "Resepsi: 11.00 - 15.00 WIB", dressCode: "Putih / Sage Green",
+    venueName: "Gedung Serbaguna Lengkong", venueAddress: "Jl. Raya Lengkong No. 12, Sukabumi, Jawa Barat",
+    mapsUrl: "https://maps.google.com/?q=Lengkong+Sukabumi", liveUrl: "", socialTikTok: "", socialFacebook: "",
     quote: "Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu pasangan hidup dari jenismu sendiri supaya kamu cenderung dan merasa tenteram kepadanya.",
     greeting: GREETING_PRESETS[0].text,
     closing: "Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.",
-    coverPhoto: "",
-    groomPhoto: "",
-    bridePhoto: "",
-    closingPhoto: "",
-    bgCover: "",
-    bgProfile: "",
-    bgEvent: "",
-    bgStory: "",
-    bgClosing: "",
-    gallery: Array(12).fill(""),
-    musicUrl: "",
-    story1Title: "2023 • Pertama Bertemu",
-    story1Text: "Pertemuan sederhana yang menjadi awal cerita indah kami.",
-    story1Photo: "",
-    story2Title: "2025 • Lamaran",
-    story2Text: "Mengikat janji dengan restu kedua keluarga besar.",
-    story2Photo: "",
-    story3Title: "2026 • Hari Bahagia",
-    story3Text: "Menuju lembaran baru penuh doa dan keberkahan.",
-    story3Photo: "",
+    coverPhoto: "", groomPhoto: "", bridePhoto: "", closingPhoto: "", bgCover: "", bgProfile: "", bgEvent: "", bgStory: "", bgClosing: "",
+    gallery: Array(12).fill(""), musicUrl: "",
+    story1Title: "2023 • Pertama Bertemu", story1Text: "Pertemuan sederhana yang menjadi awal cerita indah kami.", story1Photo: "",
+    story2Title: "2025 • Lamaran", story2Text: "Mengikat janji dengan restu kedua keluarga besar.", story2Photo: "",
+    story3Title: "2026 • Hari Bahagia", story3Text: "Menuju lembaran baru penuh doa dan keberkahan.", story3Photo: "",
     coHosts: "Kel. Besar Bpk. H. Ahmad\nKel. Besar Bpk. Sutisna",
-    bank1Name: "BCA",
-    bank1Number: "3390909356",
-    bank1Holder: "Pami Ismanto",
-    bank2Name: "GoPay",
-    bank2Number: "085624736602",
-    bank2Holder: "Pami Ismanto",
-    extraBanks: [],
-    giftAddress: "Jl. Raya Lengkong, Sukabumi",
+    bank1Name: "BCA", bank1Number: "3390909356", bank1Holder: "Pami Ismanto",
+    bank2Name: "GoPay", bank2Number: "085624736602", bank2Holder: "Pami Ismanto",
+    extraBanks: [], giftAddress: "Jl. Raya Lengkong, Sukabumi",
     pageVisibility: DEFAULT_PAGES.reduce((a, p) => (a[p.key] = true, a), {})
   };
 }
@@ -1187,115 +1137,58 @@ function loadState() {
     }
   } catch (e) {}
   return {
-    invitations: [defaultInvitation()],
-    activeSlug: "simadu-vip-2026",
-    customThemes: [],
-    payments: [],
-    rsvps: [],
-    guests: [],
-    deletedSlugs: [],
-    pricing: { ...DEFAULT_PRICING },
-    footer: { ...DEFAULT_FOOTER },
-    adminBanks: DEFAULT_BANKS.slice(),
-    adminQrisLabel: "QRIS SIMADU DIGITAL INVITATION",
-    adminQrisUrl: "",
-    adminPin: "1234",
-    userPasswords: {}
+    invitations: [defaultInvitation()], activeSlug: "simadu-vip-2026", customThemes: [], payments: [], rsvps: [], guests: [], deletedSlugs: [],
+    pricing: { ...DEFAULT_PRICING }, footer: { ...DEFAULT_FOOTER }, adminBanks: DEFAULT_BANKS.slice(),
+    adminQrisLabel: "QRIS SIMADU DIGITAL INVITATION", adminQrisUrl: "", adminPin: "1234", userPasswords: {}
   };
 }
 
 function saveState() {
-  try {
-    localStorage.setItem(LS_KEY, JSON.stringify(state));
-  } catch (e) {
-    toast("Memori browser penuh! Kurangi ukuran foto upload.");
-  }
+  try { localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+  catch (e) { toast("Memori browser penuh! Kurangi ukuran foto upload."); }
   updateStorageUsageUI();
 }
-
 function getPricing() { return { ...DEFAULT_PRICING, ...(state.pricing || {}) }; }
 function getAllThemes() { return [...BUILTIN_THEMES, ...(state.customThemes || [])]; }
 function getCurrentInv() {
   let inv = state.invitations.find(i => i.slug === state.activeSlug);
-  if (!inv) {
-    inv = state.invitations[0] || defaultInvitation();
-    state.activeSlug = inv.slug;
-  }
+  if (!inv) { inv = state.invitations[0] || defaultInvitation(); state.activeSlug = inv.slug; }
   return inv;
 }
 
-// =========================================================
-// SUPABASE 2-WAY SYNC + TOMBSTONE DELETED SLUGS
-// =========================================================
-function getSbCfg() {
-  try { return JSON.parse(localStorage.getItem(LS_SB_KEY) || "{}"); } catch { return {}; }
-}
-function saveSbCfg(url, key) {
-  localStorage.setItem(LS_SB_KEY, JSON.stringify({ url: (url || "").replace(/\/+$/, ""), key: (key || "").trim() }));
-}
+function getSbCfg() { try { return JSON.parse(localStorage.getItem(LS_SB_KEY) || "{}"); } catch { return {}; } }
+function saveSbCfg(url, key) { localStorage.setItem(LS_SB_KEY, JSON.stringify({ url: (url || "").replace(/\/+$/, ""), key: (key || "").trim() })); }
 async function sbFetch(path, options = {}) {
   const cfg = getSbCfg();
   if (!cfg.url || !cfg.key) throw new Error("Supabase URL / Anon Key belum diisi.");
-  const headers = {
-    "apikey": cfg.key,
-    "Authorization": "Bearer " + cfg.key,
-    "Content-Type": "application/json",
-    ...(options.headers || {})
-  };
+  const headers = { "apikey": cfg.key, "Authorization": "Bearer " + cfg.key, "Content-Type": "application/json", ...(options.headers || {}) };
   const res = await fetch(cfg.url + "/rest/v1/" + path, { ...options, headers });
-  if (!res.ok) {
-    const txt = await res.text().catch(() => "");
-    throw new Error(`HTTP ${res.status}: ${txt.slice(0, 120)}`);
-  }
+  if (!res.ok) { const txt = await res.text().catch(() => ""); throw new Error(`HTTP ${res.status}: ${txt.slice(0, 120)}`); }
   const ct = res.headers.get("content-type") || "";
   return ct.includes("application/json") ? res.json() : null;
 }
-
 async function pushCloudStateKey(key, value) {
-  const cfg = getSbCfg();
-  if (!cfg.url || !cfg.key) return false;
-  await sbFetch("simadu_state?on_conflict=key", {
-    method: "POST",
-    headers: { "Prefer": "resolution=merge-duplicates,return=minimal" },
-    body: JSON.stringify([{ key, value, updated_at: new Date().toISOString() }])
-  });
+  const cfg = getSbCfg(); if (!cfg.url || !cfg.key) return false;
+  await sbFetch("simadu_state?on_conflict=key", { method: "POST", headers: { "Prefer": "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify([{ key, value, updated_at: new Date().toISOString() }]) });
   return true;
 }
-
 async function pushInvitationToCloud(inv) {
-  const cfg = getSbCfg();
-  if (!cfg.url || !cfg.key) return false;
-  await sbFetch("invitations?on_conflict=slug", {
-    method: "POST",
-    headers: { "Prefer": "resolution=merge-duplicates,return=minimal" },
-    body: JSON.stringify([{ slug: inv.slug, data: inv, updated_at: new Date().toISOString() }])
-  });
+  const cfg = getSbCfg(); if (!cfg.url || !cfg.key) return false;
+  await sbFetch("invitations?on_conflict=slug", { method: "POST", headers: { "Prefer": "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify([{ slug: inv.slug, data: inv, updated_at: new Date().toISOString() }]) });
   return true;
 }
-
 async function deleteInvitationFromCloud(slug) {
-  const cfg = getSbCfg();
-  if (!cfg.url || !cfg.key) return false;
-  try {
-    await sbFetch("invitations?slug=eq." + encodeURIComponent(slug), { method: "DELETE" });
-  } catch (e) {}
+  const cfg = getSbCfg(); if (!cfg.url || !cfg.key) return false;
+  try { await sbFetch("invitations?slug=eq." + encodeURIComponent(slug), { method: "DELETE" }); } catch (e) {}
   return true;
 }
-
 function setCloudBadge(text, cls = "") {
-  const b = document.getElementById("cloudSyncBadge");
-  if (!b) return;
-  b.textContent = text;
-  b.className = "badge admin-only-ui " + cls;
+  const b = document.getElementById("cloudSyncBadge"); if (!b) return;
+  b.textContent = text; b.className = "badge admin-only-ui " + cls;
 }
-
 async function pullCloudLive(showToast = false) {
   const cfg = getSbCfg();
-  if (!cfg.url || !cfg.key) {
-    setCloudBadge("Cloud: Offline", "badge-warn");
-    if (showToast) toast("Isi URL & Anon Key Supabase di tab Admin → Cloud Supabase.");
-    return;
-  }
+  if (!cfg.url || !cfg.key) { setCloudBadge("Cloud: Offline", "badge-warn"); if (showToast) toast("Isi URL & Anon Key Supabase di tab Admin → Cloud Supabase."); return; }
   setCloudBadge("Cloud: Sync...", "");
   try {
     const [stateRows, invRows, rsvpRows] = await Promise.all([
@@ -1303,76 +1196,53 @@ async function pullCloudLive(showToast = false) {
       sbFetch("invitations?select=slug,data,updated_at").catch(() => []),
       sbFetch("rsvps?select=*").catch(() => [])
     ]);
-
-    const kv = {};
-    (stateRows || []).forEach(r => { kv[r.key] = r.value; });
-
-    // Merge tombstones
+    const kv = {}; (stateRows || []).forEach(r => { kv[r.key] = r.value; });
     const cloudDeleted = Array.isArray(kv.simadu_deleted_slugs) ? kv.simadu_deleted_slugs : [];
     state.deletedSlugs = Array.from(new Set([...(state.deletedSlugs || []), ...cloudDeleted]));
-
-    // Merge settings
     if (kv.simadu_pricing) state.pricing = { ...DEFAULT_PRICING, ...kv.simadu_pricing };
     if (kv.simadu_footer) state.footer = { ...DEFAULT_FOOTER, ...kv.simadu_footer };
     if (Array.isArray(kv.simadu_admin_banks) && kv.simadu_admin_banks.length) state.adminBanks = kv.simadu_admin_banks;
-    if (kv.simadu_admin_qris) {
-      state.adminQrisLabel = kv.simadu_admin_qris.label || state.adminQrisLabel;
-      state.adminQrisUrl = kv.simadu_admin_qris.url || "";
-    }
+    if (kv.simadu_admin_qris) { state.adminQrisLabel = kv.simadu_admin_qris.label || state.adminQrisLabel; state.adminQrisUrl = kv.simadu_admin_qris.url || ""; }
     if (Array.isArray(kv.simadu_payments)) {
       const map = new Map();
       [...state.payments, ...kv.simadu_payments].forEach(p => {
-        const key = p.id || p.code;
-        if (!key) return;
+        const key = p.id || p.code; if (!key) return;
         const prev = map.get(key);
         if (!prev || (p.updatedAt || 0) >= (prev.updatedAt || 0)) map.set(key, p);
       });
       state.payments = Array.from(map.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     }
-
-    // Merge invitations respecting tombstones & updatedAt
     const deletedSet = new Set(state.deletedSlugs);
     const invMap = new Map();
     state.invitations.forEach(i => { if (!deletedSet.has(i.slug)) invMap.set(i.slug, i); });
     (invRows || []).forEach(row => {
-      const d = row.data || {};
-      const slug = row.slug || d.slug;
+      const d = row.data || {}; const slug = row.slug || d.slug;
       if (!slug || deletedSet.has(slug)) return;
       const incoming = { ...defaultInvitation(slug), ...d, slug };
       const existing = invMap.get(slug);
-      if (!existing || (incoming.updatedAt || 0) >= (existing.updatedAt || 0)) {
-        invMap.set(slug, incoming);
-      }
+      if (!existing || (incoming.updatedAt || 0) >= (existing.updatedAt || 0)) invMap.set(slug, incoming);
     });
     state.invitations = Array.from(invMap.values());
     if (!state.invitations.length) state.invitations = [defaultInvitation("simadu-vip-" + Date.now().toString(36).slice(-4))];
     if (!state.invitations.some(i => i.slug === state.activeSlug)) state.activeSlug = state.invitations[0].slug;
-
-    // Merge RSVPs
     if (Array.isArray(rsvpRows) && rsvpRows.length) {
       const rMap = new Map();
       [...state.rsvps, ...rsvpRows].forEach(r => { rMap.set(r.id || (r.slug + "_" + r.name + "_" + r.message), r); });
       state.rsvps = Array.from(rMap.values());
     }
-
-    saveState();
-    refreshAllUI();
-    setCloudBadge("Cloud: Terhubung", "");
+    saveState(); refreshAllUI(); setCloudBadge("Cloud: Terhubung", "");
     const box = document.getElementById("sbStatusBox");
     if (box) box.textContent = `Sinkronisasi berhasil! ${state.invitations.length} undangan, ${state.payments.length} pembayaran, ${state.deletedSlugs.length} tombstone hapus.`;
     if (showToast) toast("Sinkronisasi Cloud Supabase selesai!");
   } catch (e) {
     setCloudBadge("Cloud: Gagal", "badge-danger");
-    const box = document.getElementById("sbStatusBox");
-    if (box) box.textContent = "Gagal terhubung ke Supabase: " + e.message;
+    const box = document.getElementById("sbStatusBox"); if (box) box.textContent = "Gagal terhubung ke Supabase: " + e.message;
     if (showToast) toast("Gagal sync Supabase: " + e.message);
   }
 }
-
 async function supabaseSync5Tables(mode = "push") {
   if (mode === "pull") return pullCloudLive(true);
-  const cfg = getSbCfg();
-  if (!cfg.url || !cfg.key) return toast("Isi URL & Anon Key Supabase terlebih dahulu.");
+  const cfg = getSbCfg(); if (!cfg.url || !cfg.key) return toast("Isi URL & Anon Key Supabase terlebih dahulu.");
   setCloudBadge("Cloud: Pushing...", "");
   try {
     await Promise.all([
@@ -1383,45 +1253,28 @@ async function supabaseSync5Tables(mode = "push") {
       pushCloudStateKey("simadu_admin_qris", { label: state.adminQrisLabel, url: state.adminQrisUrl }),
       pushCloudStateKey("simadu_payments", state.payments)
     ]);
-    for (const inv of state.invitations) {
-      if (!(state.deletedSlugs || []).includes(inv.slug)) {
-        await pushInvitationToCloud(inv);
-      }
-    }
+    for (const inv of state.invitations) { if (!(state.deletedSlugs || []).includes(inv.slug)) await pushInvitationToCloud(inv); }
     setCloudBadge("Cloud: Tersinkron", "");
-    const box = document.getElementById("sbStatusBox");
-    if (box) box.textContent = "Push berhasil ke Cloud Supabase (" + new Date().toLocaleTimeString("id-ID") + ").";
+    const box = document.getElementById("sbStatusBox"); if (box) box.textContent = "Push berhasil ke Cloud Supabase (" + new Date().toLocaleTimeString("id-ID") + ").";
     toast("Data berhasil di-push ke Cloud Supabase!");
-  } catch (e) {
-    setCloudBadge("Cloud: Gagal", "badge-danger");
-    toast("Gagal push Supabase: " + e.message);
-  }
+  } catch (e) { setCloudBadge("Cloud: Gagal", "badge-danger"); toast("Gagal push Supabase: " + e.message); }
 }
-
 async function saveAndTestSupabase() {
-  const url = document.getElementById("sb_url").value.trim();
-  const key = document.getElementById("sb_key").value.trim();
-  saveSbCfg(url, key);
-  const badge = document.getElementById("sbStatusBadge");
+  const url = document.getElementById("sb_url").value.trim(); const key = document.getElementById("sb_key").value.trim();
+  saveSbCfg(url, key); const badge = document.getElementById("sbStatusBadge");
   try {
     await sbFetch("simadu_state?select=key&limit=1");
     if (badge) { badge.textContent = "Terhubung"; badge.className = "badge"; }
-    toast("Koneksi Supabase OK!");
-    pullCloudLive(false);
+    toast("Koneksi Supabase OK!"); pullCloudLive(false);
   } catch (e) {
     if (badge) { badge.textContent = "Gagal"; badge.className = "badge badge-danger"; }
-    document.getElementById("sbStatusBox").textContent = "Error: " + e.message;
-    toast("Koneksi gagal: " + e.message);
+    document.getElementById("sbStatusBox").textContent = "Error: " + e.message; toast("Koneksi gagal: " + e.message);
   }
 }
 
-// =========================================================
-// NAVIGATION & ROLE UI
-// =========================================================
 function switchTab(tab) {
   document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
-  const target = document.getElementById("tab-" + tab);
-  if (target) target.classList.add("active");
+  const target = document.getElementById("tab-" + tab); if (target) target.classList.add("active");
   document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
   if (tab === "builder") { populateBuilderSelect(); renderLivePreview(); }
   if (tab === "myinv") { renderMyInvList(); renderGuestList(); }
@@ -1429,109 +1282,67 @@ function switchTab(tab) {
   if (tab === "admin") refreshAdminAll();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
-
 function switchProfileSub(name, btn) {
   document.querySelectorAll(".prof-sub").forEach(d => d.style.display = "none");
-  const el = document.getElementById("prof-" + name);
-  if (el) el.style.display = "block";
-  btn.parentElement.querySelectorAll(".sub-tab").forEach(b => b.classList.remove("active"));
-  btn.classList.add("active");
+  const el = document.getElementById("prof-" + name); if (el) el.style.display = "block";
+  btn.parentElement.querySelectorAll(".sub-tab").forEach(b => b.classList.remove("active")); btn.classList.add("active");
 }
-
 function switchAdminSub(name, btn) {
   document.querySelectorAll(".adm-sub").forEach(d => d.style.display = "none");
-  const el = document.getElementById("adm-sub-" + name);
-  if (el) el.style.display = "block";
-  btn.parentElement.querySelectorAll(".admin-pill").forEach(b => b.classList.remove("active"));
-  btn.classList.add("active");
+  const el = document.getElementById("adm-sub-" + name); if (el) el.style.display = "block";
+  btn.parentElement.querySelectorAll(".admin-pill").forEach(b => b.classList.remove("active")); btn.classList.add("active");
   if (name === "katalog" || name === "aktivasi" || name === "bayar" || name === "rsvp") refreshAdminAll();
 }
-
 function applyRoleUI() {
   const isAdmin = session.role === "admin";
   document.querySelectorAll(".admin-only-ui").forEach(el => el.style.display = isAdmin ? "" : "none");
+  const nav = document.getElementById("bottomNav");
+  if (nav) nav.classList.toggle("is-admin", isAdmin);
   document.getElementById("sessionRoleBadge").textContent = isAdmin ? "Mode Admin" : "Mode Konsumen";
   document.getElementById("authBtn").textContent = session.phone ? "Keluar" : "Masuk";
 }
 
-// =========================================================
-// AUTH & ADMIN LOCK
-// =========================================================
 function openAuthModal() {
-  if (session.phone) {
-    session = { role: "consumer", phone: "", adminUnlocked: false };
-    applyRoleUI();
-    toast("Berhasil keluar.");
-    return;
-  }
+  if (session.phone) { session = { role: "consumer", phone: "", adminUnlocked: false }; applyRoleUI(); toast("Berhasil keluar."); return; }
   document.getElementById("authModal").classList.add("open");
 }
 function closeAuthModal() { document.getElementById("authModal").classList.remove("open"); }
 function submitAuthLogin() {
-  const phone = document.getElementById("authPhoneInput").value.trim();
-  const pass = document.getElementById("authPassInput").value.trim();
+  const phone = document.getElementById("authPhoneInput").value.trim(); const pass = document.getElementById("authPassInput").value.trim();
   if (!phone) return toast("Masukkan nomor WhatsApp.");
   if (phone === "085624736602" && pass === state.adminPin) {
     session = { role: "admin", phone, adminUnlocked: true };
-    document.getElementById("adminLockCard").style.display = "none";
-    document.getElementById("adminPanelContent").style.display = "block";
-    applyRoleUI();
-    closeAuthModal();
-    toast("Masuk sebagai Master Admin!");
-    switchTab("admin");
-    return;
+    document.getElementById("adminLockCard").style.display = "none"; document.getElementById("adminPanelContent").style.display = "block";
+    applyRoleUI(); closeAuthModal(); toast("Masuk sebagai Master Admin!"); switchTab("admin"); return;
   }
   const savedPass = state.userPasswords[phone] || "1234";
   if (pass !== savedPass) return toast("Password salah! Default: 1234");
-  session = { role: "consumer", phone, adminUnlocked: false };
-  applyRoleUI();
-  closeAuthModal();
-  toast("Selamat datang kembali!");
+  session = { role: "consumer", phone, adminUnlocked: false }; applyRoleUI(); closeAuthModal(); toast("Selamat datang kembali!");
 }
 function unlockAdmin() {
   const pin = document.getElementById("adminPinInput").value.trim();
   if (pin !== state.adminPin) return toast("PIN Admin salah!");
-  session.role = "admin";
-  session.adminUnlocked = true;
-  document.getElementById("adminLockCard").style.display = "none";
-  document.getElementById("adminPanelContent").style.display = "block";
-  applyRoleUI();
-  refreshAdminAll();
-  toast("Panel Admin terbuka.");
+  session.role = "admin"; session.adminUnlocked = true;
+  document.getElementById("adminLockCard").style.display = "none"; document.getElementById("adminPanelContent").style.display = "block";
+  applyRoleUI(); refreshAdminAll(); toast("Panel Admin terbuka.");
 }
 function lockAdmin() {
-  session.role = "consumer";
-  session.adminUnlocked = false;
-  document.getElementById("adminLockCard").style.display = "block";
-  document.getElementById("adminPanelContent").style.display = "none";
-  applyRoleUI();
-  switchTab("home");
+  session.role = "consumer"; session.adminUnlocked = false;
+  document.getElementById("adminLockCard").style.display = "block"; document.getElementById("adminPanelContent").style.display = "none";
+  applyRoleUI(); switchTab("home");
 }
 function updateAdminPin() {
-  const p1 = document.getElementById("adm_newPin").value.trim();
-  const p2 = document.getElementById("adm_newPin2").value.trim();
-  if (p1.length < 4) return toast("PIN minimal 4 digit.");
-  if (p1 !== p2) return toast("Konfirmasi PIN tidak cocok.");
-  state.adminPin = p1;
-  saveState();
-  toast("PIN Admin berhasil diperbarui.");
+  const p1 = document.getElementById("adm_newPin").value.trim(); const p2 = document.getElementById("adm_newPin2").value.trim();
+  if (p1.length < 4) return toast("PIN minimal 4 digit."); if (p1 !== p2) return toast("Konfirmasi PIN tidak cocok.");
+  state.adminPin = p1; saveState(); toast("PIN Admin berhasil diperbarui.");
 }
-function toggleChangePasswordBox() {
-  const b = document.getElementById("changePasswordBox");
-  b.style.display = b.style.display === "none" ? "block" : "none";
-}
+function toggleChangePasswordBox() { const b = document.getElementById("changePasswordBox"); b.style.display = b.style.display === "none" ? "block" : "none"; }
 function submitChangePassword() {
-  const inv = getCurrentInv();
-  const phone = session.phone || inv.ownerPhone;
-  const oldP = document.getElementById("cp_old").value.trim();
-  const newP = document.getElementById("cp_new").value.trim();
-  const conf = document.getElementById("cp_confirm").value.trim();
+  const inv = getCurrentInv(); const phone = session.phone || inv.ownerPhone;
+  const oldP = document.getElementById("cp_old").value.trim(); const newP = document.getElementById("cp_new").value.trim(); const conf = document.getElementById("cp_confirm").value.trim();
   if (oldP !== (state.userPasswords[phone] || "1234")) return toast("Password lama salah.");
-  if (newP.length < 4) return toast("Password baru minimal 4 karakter.");
-  if (newP !== conf) return toast("Konfirmasi tidak cocok.");
-  state.userPasswords[phone] = newP;
-  saveState();
-  toast("Password berhasil diperbarui.");
+  if (newP.length < 4) return toast("Password baru minimal 4 karakter."); if (newP !== conf) return toast("Konfirmasi tidak cocok.");
+  state.userPasswords[phone] = newP; saveState(); toast("Password berhasil diperbarui.");
 }
 function requestResetPasswordWA(src) {
   const phone = document.getElementById("p_ownerPhone")?.value || session.phone || "";
@@ -1539,37 +1350,25 @@ function requestResetPasswordWA(src) {
   window.open("https://wa.me/62" + (state.footer.waNumber || "085624736602").replace(/^0/, "") + "?text=" + msg, "_blank");
 }
 
-// =========================================================
-// PRICING, HOME, CATEGORIES, CATALOG
-// =========================================================
 function applyPricingToDOM() {
   const p = getPricing();
   document.querySelectorAll(".dyn-vip-price").forEach(el => el.textContent = formatRp(p.vipPrice));
   document.querySelectorAll(".dyn-vip-days").forEach(el => el.textContent = p.vipDays);
 }
 function renderHomeCategories() {
-  const grid = document.getElementById("homeCategoryGrid");
-  if (!grid) return;
-  grid.innerHTML = CATEGORIES.map(cat => `
-    <button type="button" class="cat-chip ${activeHomeCategory === cat ? "active" : ""}" onclick="selectHomeCategory('${escapeHtml(cat)}')">${escapeHtml(cat)}</button>
-  `).join("");
+  const grid = document.getElementById("homeCategoryGrid"); if (!grid) return;
+  grid.innerHTML = CATEGORIES.map(cat => `<button type="button" class="cat-chip ${activeHomeCategory === cat ? "active" : ""}" onclick="selectHomeCategory('${escapeHtml(cat)}')">${escapeHtml(cat)}</button>`).join("");
 }
 function selectHomeCategory(cat) {
-  activeHomeCategory = cat;
-  renderHomeCategories();
-  renderHomeCatalog();
+  activeHomeCategory = cat; renderHomeCategories(); renderHomeCatalog();
   document.getElementById("homeCatalogSubtitle").textContent = "Menampilkan kategori: " + cat;
 }
 function resetHomeCategoryFilter() {
-  activeHomeCategory = "ALL";
-  renderHomeCategories();
-  renderHomeCatalog();
+  activeHomeCategory = "ALL"; renderHomeCategories(); renderHomeCatalog();
   document.getElementById("homeCatalogSubtitle").textContent = "Menampilkan semua tema • Klik kategori di atas untuk memfilter";
 }
 function renderHomePackages() {
-  const p = getPricing();
-  const grid = document.getElementById("homePackageGrid");
-  if (!grid) return;
+  const p = getPricing(); const grid = document.getElementById("homePackageGrid"); if (!grid) return;
   grid.innerHTML = `
     <div class="info-box" style="margin:0;border:1.5px solid #e6dcc8;">
       <div style="font-weight:800;font-size:15px;color:#0f4c3a;">${escapeHtml(p.trialTitle)}</div>
@@ -1582,20 +1381,14 @@ function renderHomePackages() {
       <div style="margin:6px 0;"><span style="text-decoration:line-through;color:#94a3b8;font-size:12px;">${formatRp(p.vipStrikePrice)}</span> <b style="font-size:20px;color:#0f4c3a;">${formatRp(p.vipPrice)}</b></div>
       <ul style="padding-left:18px;font-size:12px;margin:8px 0;">${(p.vipFeatures || []).map(f => `<li>${escapeHtml(f)}</li>`).join("")}</ul>
       <button class="btn btn-primary btn-block" onclick="openActivationModal()">Aktivasi VIP</button>
-    </div>
-  `;
+    </div>`;
 }
 function renderHomeCatalog() {
   const q = (document.getElementById("homeThemeSearchInput")?.value || "").toLowerCase();
   const inv = getCurrentInv();
-  const list = getAllThemes().filter(t => {
-    const matchCat = activeHomeCategory === "ALL" || t.category === activeHomeCategory;
-    const matchQ = !q || t.name.toLowerCase().includes(q) || (t.category || "").toLowerCase().includes(q);
-    return matchCat && matchQ;
-  });
+  const list = getAllThemes().filter(t => (activeHomeCategory === "ALL" || t.category === activeHomeCategory) && (!q || t.name.toLowerCase().includes(q) || (t.category || "").toLowerCase().includes(q)));
   document.getElementById("homeCatalogCount").textContent = list.length + " Tema";
-  const grid = document.getElementById("homeThemeCatalogGrid");
-  if (!grid) return;
+  const grid = document.getElementById("homeThemeCatalogGrid"); if (!grid) return;
   grid.innerHTML = list.map(t => `
     <div class="theme-card ${inv.themeId === t.id ? "selected" : ""}">
       <div class="theme-mini-wrap">
@@ -1611,13 +1404,9 @@ function renderHomeCatalog() {
           <button class="btn btn-sm btn-primary" onclick="selectTheme('${t.id}'); switchTab('builder');">Pakai</button>
         </div>
       </div>
-    </div>
-  `).join("") || `<div class="info-box">Tema tidak ditemukan.</div>`;
+    </div>`).join("") || `<div class="info-box">Tema tidak ditemukan.</div>`;
 }
 
-// =========================================================
-// RENDER INVITATION HTML
-// =========================================================
 function renderThemeHtml(theme, inv) {
   const galHtml = (inv.gallery || []).filter(Boolean).map(u => `<img src="${escapeHtml(u)}" alt="Foto">`).join("") || "<small>Belum ada foto galeri.</small>";
   const banks = [
@@ -1625,36 +1414,18 @@ function renderThemeHtml(theme, inv) {
     inv.bank2Number ? `<div><b>${escapeHtml(inv.bank2Name)}</b>: ${escapeHtml(inv.bank2Number)} (a.n. ${escapeHtml(inv.bank2Holder)})</div>` : "",
     ...(inv.extraBanks || []).filter(b => b.number).map(b => `<div><b>${escapeHtml(b.name)}</b>: ${escapeHtml(b.number)} (a.n. ${escapeHtml(b.holder)})</div>`)
   ].filter(Boolean).join("") || "Belum ada rekening.";
-
   let html = (theme && theme.html) ? theme.html : BUILTIN_THEMES[0].html;
   const map = {
-    groomShort: inv.groomShort || "",
-    brideShort: inv.brideShort || "",
-    groomFull: inv.groomFull || "",
-    brideFull: inv.brideFull || "",
-    groomParents: inv.groomParents || "",
-    brideParents: inv.brideParents || "",
-    eventDateFormatted: formatDateIndo(inv.eventDate),
-    eventTime1: inv.eventTime1 || "",
-    eventTime2: inv.eventTime2 || "",
-    venueName: inv.venueName || "",
-    venueAddress: inv.venueAddress || "",
-    mapsUrl: inv.mapsUrl || "#",
-    quote: inv.quote || "",
-    greeting: inv.greeting || "",
-    closing: inv.closing || "",
-    guestName: inv.guestName || "Tamu Undangan",
-    coverPhoto: inv.coverPhoto || "",
-    galleryHtml: galHtml,
-    banksHtml: banks
+    groomShort: inv.groomShort || "", brideShort: inv.brideShort || "", groomFull: inv.groomFull || "", brideFull: inv.brideFull || "",
+    groomParents: inv.groomParents || "", brideParents: inv.brideParents || "", eventDateFormatted: formatDateIndo(inv.eventDate),
+    eventTime1: inv.eventTime1 || "", eventTime2: inv.eventTime2 || "", venueName: inv.venueName || "", venueAddress: inv.venueAddress || "",
+    mapsUrl: inv.mapsUrl || "#", quote: inv.quote || "", greeting: inv.greeting || "", closing: inv.closing || "",
+    guestName: inv.guestName || "Tamu Undangan", coverPhoto: inv.coverPhoto || "", galleryHtml: galHtml, banksHtml: banks
   };
   Object.keys(map).forEach(k => { html = html.split("{{" + k + "}}").join(map[k]); });
   return html;
 }
 
-// =========================================================
-// PROFILE FORM SYNC
-// =========================================================
 const PROFILE_FIELDS = [
   "ownerName","ownerPhone","ownerEmail","category","groomShort","brideShort","groomFull","brideFull",
   "groomParents","brideParents","groomIg","brideIg","eventDate","eventTime1","eventTime2","dressCode",
@@ -1664,69 +1435,36 @@ const PROFILE_FIELDS = [
   "story3Title","story3Text","story3Photo","coHosts","bank1Name","bank1Number","bank1Holder",
   "bank2Name","bank2Number","bank2Holder","giftAddress"
 ];
-
 function loadProfileToForm() {
   const inv = getCurrentInv();
   document.getElementById("activeSlugBadgeProf").textContent = inv.slug;
   document.getElementById("profLicenseText").textContent = inv.status + (inv.expiresAt ? " • Sisa " + getRemainingDaysText(inv) : "");
-  PROFILE_FIELDS.forEach(k => {
-    const el = document.getElementById("p_" + k);
-    if (el) el.value = inv[k] || "";
-  });
-  updateCoverPreview();
-  updateClosingPreview();
-  renderGallery12();
-  renderExtraBanks();
-  renderPageVisibilityList();
-  populateGreetingPresets();
-  applyCategoryLabels();
+  PROFILE_FIELDS.forEach(k => { const el = document.getElementById("p_" + k); if (el) el.value = inv[k] || ""; });
+  updateCoverPreview(); updateClosingPreview(); renderGallery12(); renderExtraBanks(); renderPageVisibilityList(); populateGreetingPresets(); applyCategoryLabels();
 }
-
 function saveProfileAuto() {
   const inv = getCurrentInv();
-  PROFILE_FIELDS.forEach(k => {
-    const el = document.getElementById("p_" + k);
-    if (el) inv[k] = el.value;
-  });
-  inv.updatedAt = Date.now();
-  saveState();
+  PROFILE_FIELDS.forEach(k => { const el = document.getElementById("p_" + k); if (el) inv[k] = el.value; });
+  inv.updatedAt = Date.now(); saveState();
 }
-
 async function saveProfileAndSync() {
-  saveProfileAuto();
-  renderLivePreview();
-  refreshHomeSummary();
+  saveProfileAuto(); renderLivePreview(); refreshHomeSummary();
   await pushInvitationToCloud(getCurrentInv()).catch(() => {});
   toast("Profil tersimpan & diterapkan ke undangan!");
 }
-
-function saveProfileAndGoBuilder() {
-  saveProfileAuto();
-  switchTab("builder");
-}
-
+function saveProfileAndGoBuilder() { saveProfileAuto(); switchTab("builder"); }
 function populateGreetingPresets() {
-  const sel = document.getElementById("greetingPresetSelect");
-  if (!sel) return;
+  const sel = document.getElementById("greetingPresetSelect"); if (!sel) return;
   sel.innerHTML = GREETING_PRESETS.map((g, i) => `<option value="${i}">${escapeHtml(g.label)}</option>`).join("");
 }
 function applyGreetingPreset() {
   const idx = Number(document.getElementById("greetingPresetSelect").value || 0);
-  if (GREETING_PRESETS[idx]) {
-    document.getElementById("p_greeting").value = GREETING_PRESETS[idx].text;
-    saveProfileAuto();
-    toast("Salam pembuka diterapkan.");
-  }
+  if (GREETING_PRESETS[idx]) { document.getElementById("p_greeting").value = GREETING_PRESETS[idx].text; saveProfileAuto(); toast("Salam pembuka diterapkan."); }
 }
 function applyCategoryLabels() {
   const cat = document.getElementById("p_category")?.value || "Pernikahan";
   const single = ["Khitanan","Ulang Tahun","Syukuran / Aqiqah","Wisuda / Kelulusan"].includes(cat);
-  const w1 = document.getElementById("wrap_brideShort");
-  const w2 = document.getElementById("wrap_brideFull");
-  const w3 = document.getElementById("wrap_bridePhoto");
-  if (w1) w1.style.display = single ? "none" : "";
-  if (w2) w2.style.display = single ? "none" : "";
-  if (w3) w3.style.display = single ? "none" : "";
+  ["wrap_brideShort","wrap_brideFull","wrap_bridePhoto"].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = single ? "none" : ""; });
 }
 function applyCategoryTextsAuto(cat) {
   const inv = getCurrentInv();
@@ -1734,291 +1472,115 @@ function applyCategoryTextsAuto(cat) {
   else if (cat === "Ulang Tahun") inv.eventTime1 = "Mulai Acara: 15.00 WIB - Selesai";
 }
 function fillSampleByCategory() {
-  const inv = getCurrentInv();
-  inv.groomShort = "Raka"; inv.brideShort = "Nadia";
-  inv.venueName = "Gedung Serbaguna Lengkong";
-  inv.eventDate = "2026-12-28";
-  inv.updatedAt = Date.now();
-  saveState();
-  loadProfileToForm();
-  renderLivePreview();
-  toast("Contoh data berhasil diisi!");
+  const inv = getCurrentInv(); inv.groomShort = "Raka"; inv.brideShort = "Nadia"; inv.venueName = "Gedung Serbaguna Lengkong"; inv.eventDate = "2026-12-28"; inv.updatedAt = Date.now();
+  saveState(); loadProfileToForm(); renderLivePreview(); toast("Contoh data berhasil diisi!");
 }
-
-function updateCoverPreview() {
-  const v = document.getElementById("p_coverPhoto")?.value || "";
-  const img = document.getElementById("coverPreviewImg");
-  if (img) { img.src = v; img.style.display = v ? "block" : "none"; }
-}
-function updateClosingPreview() {
-  const v = document.getElementById("p_closingPhoto")?.value || "";
-  const img = document.getElementById("closingPreviewImg");
-  if (img) { img.src = v; img.style.display = v ? "block" : "none"; }
-}
-
+function updateCoverPreview() { const v = document.getElementById("p_coverPhoto")?.value || ""; const img = document.getElementById("coverPreviewImg"); if (img) { img.src = v; img.style.display = v ? "block" : "none"; } }
+function updateClosingPreview() { const v = document.getElementById("p_closingPhoto")?.value || ""; const img = document.getElementById("closingPreviewImg"); if (img) { img.src = v; img.style.display = v ? "block" : "none"; } }
 function compressImageFile(file, maxW = 900, quality = 0.72) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = e => {
       const img = new Image();
       img.onload = () => {
-        const scale = Math.min(1, maxW / img.width);
-        const c = document.createElement("canvas");
-        c.width = Math.round(img.width * scale);
-        c.height = Math.round(img.height * scale);
-        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-        resolve(c.toDataURL("image/jpeg", quality));
+        const scale = Math.min(1, maxW / img.width); const c = document.createElement("canvas");
+        c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); resolve(c.toDataURL("image/jpeg", quality));
       };
-      img.onerror = reject;
-      img.src = e.target.result;
+      img.onerror = reject; img.src = e.target.result;
     };
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
+    reader.onerror = reject; reader.readAsDataURL(file);
   });
 }
-
 async function handlePhotoUpload(ev, inputId, previewId) {
-  const f = ev.target.files?.[0];
-  if (!f) return;
+  const f = ev.target.files?.[0]; if (!f) return;
   try {
-    const dataUrl = await compressImageFile(f);
-    document.getElementById(inputId).value = dataUrl;
-    saveProfileAuto();
-    if (previewId) {
-      const img = document.getElementById(previewId);
-      if (img) { img.src = dataUrl; img.style.display = "block"; }
-    }
+    const dataUrl = await compressImageFile(f); document.getElementById(inputId).value = dataUrl; saveProfileAuto();
+    if (previewId) { const img = document.getElementById(previewId); if (img) { img.src = dataUrl; img.style.display = "block"; } }
     toast("Foto berhasil diupload & dikompres.");
   } catch { toast("Gagal memproses gambar."); }
 }
-
 function renderGallery12() {
-  const inv = getCurrentInv();
-  if (!Array.isArray(inv.gallery) || inv.gallery.length < 12) inv.gallery = Array(12).fill("");
-  const grid = document.getElementById("gallery12Grid");
-  if (!grid) return;
+  const inv = getCurrentInv(); if (!Array.isArray(inv.gallery) || inv.gallery.length < 12) inv.gallery = Array(12).fill("");
+  const grid = document.getElementById("gallery12Grid"); if (!grid) return;
   grid.innerHTML = inv.gallery.map((url, idx) => `
     <div class="gallery-slot">
       ${url ? `<img class="gallery-thumb" src="${escapeHtml(url)}" alt="Foto ${idx+1}">` : `<div class="gallery-thumb" style="display:grid;place-items:center;font-size:10px;color:#64748b;">Slot ${idx+1}</div>`}
       <input type="text" placeholder="URL Foto ${idx+1}" value="${escapeHtml(url)}" oninput="setGallerySlot(${idx}, this.value)" style="width:100%;font-size:11px;padding:5px;border-radius:8px;border:1px solid #cbd5e1;margin-bottom:4px;">
       <input type="file" accept="image/*" style="width:100%;font-size:10px;" onchange="uploadGallerySlot(event, ${idx})">
-    </div>
-  `).join("");
+    </div>`).join("");
 }
-function setGallerySlot(idx, val) {
-  const inv = getCurrentInv();
-  inv.gallery[idx] = val;
-  inv.updatedAt = Date.now();
-  saveState();
-  refreshHomeSummary();
-}
-async function uploadGallerySlot(ev, idx) {
-  const f = ev.target.files?.[0];
-  if (!f) return;
-  const dataUrl = await compressImageFile(f);
-  setGallerySlot(idx, dataUrl);
-  renderGallery12();
-  toast(`Foto galeri slot ${idx+1} terpasang.`);
-}
-
+function setGallerySlot(idx, val) { const inv = getCurrentInv(); inv.gallery[idx] = val; inv.updatedAt = Date.now(); saveState(); refreshHomeSummary(); }
+async function uploadGallerySlot(ev, idx) { const f = ev.target.files?.[0]; if (!f) return; const dataUrl = await compressImageFile(f); setGallerySlot(idx, dataUrl); renderGallery12(); toast(`Foto galeri slot ${idx+1} terpasang.`); }
 function renderExtraBanks() {
-  const inv = getCurrentInv();
-  const c = document.getElementById("extraBanksContainer");
-  if (!c) return;
+  const inv = getCurrentInv(); const c = document.getElementById("extraBanksContainer"); if (!c) return;
   c.innerHTML = (inv.extraBanks || []).map((b, i) => `
-    <div class="info-box">
-      <div class="grid-2">
-        <div class="field"><label>Bank ${i+3}</label><input type="text" value="${escapeHtml(b.name||"")}" oninput="updateExtraBank(${i},'name',this.value)"></div>
-        <div class="field"><label>No. Rekening</label><input type="text" value="${escapeHtml(b.number||"")}" oninput="updateExtraBank(${i},'number',this.value)"></div>
-      </div>
-      <div class="field" style="margin-bottom:6px;"><label>Atas Nama</label><input type="text" value="${escapeHtml(b.holder||"")}" oninput="updateExtraBank(${i},'holder',this.value)"></div>
-      <button type="button" class="btn btn-sm btn-danger" onclick="removeExtraBank(${i})">Hapus</button>
-    </div>
-  `).join("");
+    <div class="info-box"><div class="grid-2"><div class="field"><label>Bank ${i+3}</label><input type="text" value="${escapeHtml(b.name||"")}" oninput="updateExtraBank(${i},'name',this.value)"></div><div class="field"><label>No. Rekening</label><input type="text" value="${escapeHtml(b.number||"")}" oninput="updateExtraBank(${i},'number',this.value)"></div></div>
+    <div class="field" style="margin-bottom:6px;"><label>Atas Nama</label><input type="text" value="${escapeHtml(b.holder||"")}" oninput="updateExtraBank(${i},'holder',this.value)"></div><button type="button" class="btn btn-sm btn-danger" onclick="removeExtraBank(${i})">Hapus</button></div>`).join("");
 }
-function addExtraBank() {
-  const inv = getCurrentInv();
-  inv.extraBanks = inv.extraBanks || [];
-  inv.extraBanks.push({ name: "", number: "", holder: "" });
-  saveState();
-  renderExtraBanks();
-}
-function updateExtraBank(i, k, v) {
-  const inv = getCurrentInv();
-  if (inv.extraBanks?.[i]) { inv.extraBanks[i][k] = v; saveState(); }
-}
-function removeExtraBank(i) {
-  const inv = getCurrentInv();
-  inv.extraBanks.splice(i, 1);
-  saveState();
-  renderExtraBanks();
-}
-
+function addExtraBank() { const inv = getCurrentInv(); inv.extraBanks = inv.extraBanks || []; inv.extraBanks.push({ name: "", number: "", holder: "" }); saveState(); renderExtraBanks(); }
+function updateExtraBank(i, k, v) { const inv = getCurrentInv(); if (inv.extraBanks?.[i]) { inv.extraBanks[i][k] = v; saveState(); } }
+function removeExtraBank(i) { const inv = getCurrentInv(); inv.extraBanks.splice(i, 1); saveState(); renderExtraBanks(); }
 function renderPageVisibilityList() {
-  const inv = getCurrentInv();
-  inv.pageVisibility = inv.pageVisibility || {};
-  const el = document.getElementById("pageVisibilityList");
-  if (!el) return;
-  el.innerHTML = DEFAULT_PAGES.map(p => `
-    <label class="info-box" style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:6px;">
-      <input type="checkbox" ${inv.pageVisibility[p.key] !== false ? "checked" : ""} onchange="togglePageVis('${p.key}', this.checked)">
-      <span style="font-weight:700;">${escapeHtml(p.label)}</span>
-    </label>
-  `).join("");
+  const inv = getCurrentInv(); inv.pageVisibility = inv.pageVisibility || {};
+  const el = document.getElementById("pageVisibilityList"); if (!el) return;
+  el.innerHTML = DEFAULT_PAGES.map(p => `<label class="info-box" style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:6px;"><input type="checkbox" ${inv.pageVisibility[p.key] !== false ? "checked" : ""} onchange="togglePageVis('${p.key}', this.checked)"><span style="font-weight:700;">${escapeHtml(p.label)}</span></label>`).join("");
 }
 function togglePageVis(k, v) { getCurrentInv().pageVisibility[k] = v; saveState(); renderLivePreview(); }
-function setAllPagesVisible(v) {
-  const inv = getCurrentInv();
-  DEFAULT_PAGES.forEach(p => inv.pageVisibility[p.key] = v);
-  saveState(); renderPageVisibilityList(); renderLivePreview();
-}
+function setAllPagesVisible(v) { const inv = getCurrentInv(); DEFAULT_PAGES.forEach(p => inv.pageVisibility[p.key] = v); saveState(); renderPageVisibilityList(); renderLivePreview(); }
 function resetPagesDefault() { setAllPagesVisible(true); }
 
-// =========================================================
-// BUILDER & PREVIEW
-// =========================================================
 function populateBuilderSelect() {
-  const sel = document.getElementById("b_themeId");
-  const inv = getCurrentInv();
-  if (sel) {
-    sel.innerHTML = getAllThemes().map(t => `<option value="${t.id}" ${inv.themeId === t.id ? "selected" : ""}>${escapeHtml(t.name)} (${escapeHtml(t.category)})</option>`).join("");
-  }
-  const slugEl = document.getElementById("b_slug");
-  if (slugEl) slugEl.value = inv.slug;
-  const gEl = document.getElementById("b_guestName");
-  if (gEl) gEl.value = inv.guestName || "";
+  const sel = document.getElementById("b_themeId"); const inv = getCurrentInv();
+  if (sel) sel.innerHTML = getAllThemes().map(t => `<option value="${t.id}" ${inv.themeId === t.id ? "selected" : ""}>${escapeHtml(t.name)} (${escapeHtml(t.category)})</option>`).join("");
+  const slugEl = document.getElementById("b_slug"); if (slugEl) slugEl.value = inv.slug;
+  const gEl = document.getElementById("b_guestName"); if (gEl) gEl.value = inv.guestName || "";
 }
-function selectTheme(id) {
-  const inv = getCurrentInv();
-  inv.themeId = id;
-  inv.updatedAt = Date.now();
-  saveState();
-  populateBuilderSelect();
-  renderLivePreview();
-  renderHomeCatalog();
-  toast("Tema diterapkan!");
-}
+function selectTheme(id) { const inv = getCurrentInv(); inv.themeId = id; inv.updatedAt = Date.now(); saveState(); populateBuilderSelect(); renderLivePreview(); renderHomeCatalog(); toast("Tema diterapkan!"); }
 function saveDraftMeta() {
   const inv = getCurrentInv();
   const newSlug = (document.getElementById("b_slug").value || "").trim().toLowerCase().replace(/[^a-z0-9-_]/g, "-");
-  if (newSlug && newSlug !== inv.slug) {
-    inv.slug = newSlug;
-    state.activeSlug = newSlug;
-  }
-  inv.guestName = document.getElementById("b_guestName").value;
-  inv.updatedAt = Date.now();
-  saveState();
+  if (newSlug && newSlug !== inv.slug) { inv.slug = newSlug; state.activeSlug = newSlug; }
+  inv.guestName = document.getElementById("b_guestName").value; inv.updatedAt = Date.now(); saveState();
 }
-function ensureUniqueSlugInput() {
-  const s = "simadu-" + Math.random().toString(36).slice(2, 7);
-  document.getElementById("b_slug").value = s;
-  saveDraftMeta();
-  toast("Slug unik dibuat: " + s);
-}
-function renderLivePreview() {
-  const inv = getCurrentInv();
-  const theme = getAllThemes().find(t => t.id === inv.themeId) || BUILTIN_THEMES[0];
-  const iframe = document.getElementById("previewIframe");
-  if (iframe) iframe.srcdoc = renderThemeHtml(theme, inv);
-}
-function setPreviewMode(m) {
-  const sh = document.getElementById("previewShell");
-  if (sh) sh.className = "preview-shell " + m;
-}
-function openFullscreenPreview() {
-  const inv = getCurrentInv();
-  const theme = getAllThemes().find(t => t.id === inv.themeId) || BUILTIN_THEMES[0];
-  document.getElementById("modalPreviewIframe").srcdoc = renderThemeHtml(theme, inv);
-  document.getElementById("previewModal").classList.add("open");
-}
-function previewThemeModal(themeId) {
-  const inv = getCurrentInv();
-  const theme = getAllThemes().find(t => t.id === themeId) || BUILTIN_THEMES[0];
-  document.getElementById("modalPreviewIframe").srcdoc = renderThemeHtml(theme, inv);
-  document.getElementById("previewModal").classList.add("open");
-}
+function ensureUniqueSlugInput() { const s = "simadu-" + Math.random().toString(36).slice(2, 7); document.getElementById("b_slug").value = s; saveDraftMeta(); toast("Slug unik dibuat: " + s); }
+function renderLivePreview() { const inv = getCurrentInv(); const theme = getAllThemes().find(t => t.id === inv.themeId) || BUILTIN_THEMES[0]; const iframe = document.getElementById("previewIframe"); if (iframe) iframe.srcdoc = renderThemeHtml(theme, inv); }
+function setPreviewMode(m) { const sh = document.getElementById("previewShell"); if (sh) sh.className = "preview-shell " + m; }
+function openFullscreenPreview() { const inv = getCurrentInv(); const theme = getAllThemes().find(t => t.id === inv.themeId) || BUILTIN_THEMES[0]; document.getElementById("modalPreviewIframe").srcdoc = renderThemeHtml(theme, inv); document.getElementById("previewModal").classList.add("open"); }
+function previewThemeModal(themeId) { const inv = getCurrentInv(); const theme = getAllThemes().find(t => t.id === themeId) || BUILTIN_THEMES[0]; document.getElementById("modalPreviewIframe").srcdoc = renderThemeHtml(theme, inv); document.getElementById("previewModal").classList.add("open"); }
 function closeFullscreenPreview() { document.getElementById("previewModal").classList.remove("open"); }
 function syncFromProfileNow() { renderLivePreview(); toast("Live Preview disinkronkan."); }
 function copyShareLink(slugArg, guestArg) {
-  const inv = getCurrentInv();
-  const slug = slugArg || inv.slug;
-  const g = guestArg || inv.guestName || "Tamu Undangan";
+  const inv = getCurrentInv(); const slug = slugArg || inv.slug; const g = guestArg || inv.guestName || "Tamu Undangan";
   const url = `${location.origin}${location.pathname}?u=${encodeURIComponent(slug)}&to=${encodeURIComponent(g)}`;
   navigator.clipboard?.writeText(url).then(() => toast("Link disalin: " + url)).catch(() => prompt("Salin link ini:", url));
 }
-async function publishInvitation() {
-  saveDraftMeta();
-  const inv = getCurrentInv();
-  inv.updatedAt = Date.now();
-  saveState();
-  await pushInvitationToCloud(inv).catch(() => {});
-  toast("Undangan tersimpan & diterbitkan!");
-  switchTab("myinv");
-}
-function createNewBlankInvitation() {
-  const slug = "undangan-" + Math.random().toString(36).slice(2, 7);
-  const inv = defaultInvitation(slug);
-  state.invitations.unshift(inv);
-  state.activeSlug = slug;
-  saveState();
-  loadProfileToForm();
-  populateBuilderSelect();
-  renderLivePreview();
-  toast("Undangan baru dibuat: " + slug);
-}
+async function publishInvitation() { saveDraftMeta(); const inv = getCurrentInv(); inv.updatedAt = Date.now(); saveState(); await pushInvitationToCloud(inv).catch(() => {}); toast("Undangan tersimpan & diterbitkan!"); switchTab("myinv"); }
+function createNewBlankInvitation() { const slug = "undangan-" + Math.random().toString(36).slice(2, 7); state.invitations.unshift(defaultInvitation(slug)); state.activeSlug = slug; saveState(); loadProfileToForm(); populateBuilderSelect(); renderLivePreview(); toast("Undangan baru dibuat: " + slug); }
 function duplicateCurrentInvitation() {
-  const cur = getCurrentInv();
-  const slug = cur.slug + "-copy-" + Math.random().toString(36).slice(2, 5);
-  const copy = JSON.parse(JSON.stringify(cur));
-  copy.slug = slug;
-  copy.status = "Trial 24 Jam";
-  copy.isVip = false;
-  copy.expiresAt = Date.now() + 24 * 3600 * 1000;
-  copy.updatedAt = Date.now();
-  state.invitations.unshift(copy);
-  state.activeSlug = slug;
-  saveState();
-  loadProfileToForm();
-  renderMyInvList();
-  toast("Undangan diduplikat: " + slug);
+  const cur = getCurrentInv(); const slug = cur.slug + "-copy-" + Math.random().toString(36).slice(2, 5);
+  const copy = JSON.parse(JSON.stringify(cur)); copy.slug = slug; copy.status = "Trial 24 Jam"; copy.isVip = false; copy.expiresAt = Date.now() + 24 * 3600 * 1000; copy.updatedAt = Date.now();
+  state.invitations.unshift(copy); state.activeSlug = slug; saveState(); loadProfileToForm(); renderMyInvList(); toast("Undangan diduplikat: " + slug);
 }
 function downloadInvitationHTML() {
-  const inv = getCurrentInv();
-  const theme = getAllThemes().find(t => t.id === inv.themeId) || BUILTIN_THEMES[0];
-  const blob = new Blob([renderThemeHtml(theme, inv)], { type: "text/html" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = inv.slug + ".html";
-  a.click();
+  const inv = getCurrentInv(); const theme = getAllThemes().find(t => t.id === inv.themeId) || BUILTIN_THEMES[0];
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([renderThemeHtml(theme, inv)], { type: "text/html" })); a.download = inv.slug + ".html"; a.click();
 }
 
-// =========================================================
-// MY INVITATIONS & GUEST BROADCAST
-// =========================================================
 function getRemainingDaysText(inv) {
   if (!inv.expiresAt) return "Aktif";
-  const diff = inv.expiresAt - Date.now();
-  if (diff <= 0) return "Kedaluwarsa";
+  const diff = inv.expiresAt - Date.now(); if (diff <= 0) return "Kedaluwarsa";
   const days = Math.ceil(diff / (24 * 3600 * 1000));
-  if (days <= 1) {
-    const hrs = Math.max(1, Math.ceil(diff / (3600 * 1000)));
-    return hrs + " jam";
-  }
+  if (days <= 1) return Math.max(1, Math.ceil(diff / (3600 * 1000))) + " jam";
   return days + " hari";
 }
-
 function renderMyInvList() {
-  const c = document.getElementById("myInvList");
-  if (!c) return;
-  const cur = getCurrentInv();
-  document.getElementById("myInvLicenseBadge").textContent = cur.status;
+  const c = document.getElementById("myInvList"); if (!c) return;
+  const cur = getCurrentInv(); document.getElementById("myInvLicenseBadge").textContent = cur.status;
   c.innerHTML = state.invitations.map(inv => `
     <div class="inv-item">
       <div class="inv-head">
-        <div>
-          <b>${escapeHtml(inv.groomShort)}${inv.brideShort ? " & " + escapeHtml(inv.brideShort) : ""}</b>
-          <div class="hint" style="margin:2px 0;">Slug: <code>${escapeHtml(inv.slug)}</code> • Tema: ${escapeHtml(inv.themeId)}</div>
-        </div>
+        <div><b>${escapeHtml(inv.groomShort)}${inv.brideShort ? " & " + escapeHtml(inv.brideShort) : ""}</b><div class="hint" style="margin:2px 0;">Slug: <code>${escapeHtml(inv.slug)}</code> • Tema: ${escapeHtml(inv.themeId)}</div></div>
         <span class="badge ${inv.isVip ? "" : "badge-warn"}">${escapeHtml(inv.status)} (${getRemainingDaysText(inv)})</span>
       </div>
       <div class="pill-row">
@@ -2028,19 +1590,15 @@ function renderMyInvList() {
         <button class="btn btn-sm btn-warn" onclick="state.activeSlug='${inv.slug}'; saveState(); openActivationModal();">Aktivasi VIP</button>
         <button class="btn btn-sm btn-danger" onclick="deleteInvitation('${inv.slug}')">Hapus</button>
       </div>
-    </div>
-  `).join("");
+    </div>`).join("");
 }
-
 async function deleteInvitation(slug) {
   if (!confirm(`Hapus undangan "${slug}" secara permanen?`)) return;
   state.invitations = state.invitations.filter(i => i.slug !== slug);
   state.deletedSlugs = Array.from(new Set([...(state.deletedSlugs || []), slug]));
   if (!state.invitations.length) state.invitations = [defaultInvitation("simadu-vip-" + Date.now().toString(36).slice(-4))];
   if (state.activeSlug === slug) state.activeSlug = state.invitations[0].slug;
-  saveState();
-  renderMyInvList();
-  refreshHomeSummary();
+  saveState(); renderMyInvList(); refreshHomeSummary();
   await deleteInvitationFromCloud(slug).catch(() => {});
   await pushCloudStateKey("simadu_deleted_slugs", state.deletedSlugs).catch(() => {});
   toast(`Undangan "${slug}" dihapus & tombstone disinkronkan.`);
@@ -2049,24 +1607,15 @@ async function deleteInvitation(slug) {
 function addBulkGuests() {
   const lines = (document.getElementById("bulkGuestInput").value || "").split("\n").map(s => s.trim()).filter(Boolean);
   if (!lines.length) return toast("Masukkan minimal 1 nama tamu.");
-  lines.forEach(l => {
-    const [name, tag] = l.split("|");
-    state.guests.push({ id: uid("g"), name: (name || "").trim(), tag: (tag || "Tamu").trim(), sent: false });
-  });
-  document.getElementById("bulkGuestInput").value = "";
-  saveState();
-  renderGuestList();
-  toast(lines.length + " tamu ditambahkan.");
+  lines.forEach(l => { const [name, tag] = l.split("|"); state.guests.push({ id: uid("g"), name: (name || "").trim(), tag: (tag || "Tamu").trim(), sent: false }); });
+  document.getElementById("bulkGuestInput").value = ""; saveState(); renderGuestList(); toast(lines.length + " tamu ditambahkan.");
 }
 function renderGuestList() {
-  const q = (document.getElementById("guestSearchInput")?.value || "").toLowerCase();
-  const inv = getCurrentInv();
+  const q = (document.getElementById("guestSearchInput")?.value || "").toLowerCase(); const inv = getCurrentInv();
   const list = state.guests.filter(g => !q || g.name.toLowerCase().includes(q));
   const sentCount = state.guests.filter(g => g.sent).length;
-  const badge = document.getElementById("guestStatsBadge");
-  if (badge) badge.textContent = `${state.guests.length} Tamu • ${sentCount} Terkirim`;
-  const c = document.getElementById("guestListContainer");
-  if (!c) return;
+  const badge = document.getElementById("guestStatsBadge"); if (badge) badge.textContent = `${state.guests.length} Tamu • ${sentCount} Terkirim`;
+  const c = document.getElementById("guestListContainer"); if (!c) return;
   c.innerHTML = list.map(g => `
     <div class="guest-row ${g.sent ? "sent" : ""}">
       <div><b>${escapeHtml(g.name)}</b> <span class="badge">${escapeHtml(g.tag)}</span></div>
@@ -2076,139 +1625,69 @@ function renderGuestList() {
         <button class="btn btn-sm" onclick="toggleGuestSent('${g.id}')">${g.sent ? "Sudah" : "Tandai"}</button>
         <button class="btn btn-sm btn-danger" onclick="removeGuest('${g.id}')">Hapus</button>
       </div>
-    </div>
-  `).join("") || `<div class="hint">Belum ada daftar tamu.</div>`;
+    </div>`).join("") || `<div class="hint">Belum ada daftar tamu.</div>`;
 }
 function sendGuestWA(id) {
-  const g = state.guests.find(x => x.id === id);
-  if (!g) return;
-  const inv = getCurrentInv();
-  const link = `${location.origin}${location.pathname}?u=${encodeURIComponent(inv.slug)}&to=${encodeURIComponent(g.name)}`;
+  const g = state.guests.find(x => x.id === id); if (!g) return;
+  const inv = getCurrentInv(); const link = `${location.origin}${location.pathname}?u=${encodeURIComponent(inv.slug)}&to=${encodeURIComponent(g.name)}`;
   const msg = encodeURIComponent(`Kepada Yth. ${g.name},\n\nDengan penuh rasa syukur kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada acara kami.\nInfo lengkap: ${link}\n\nTerima kasih.`);
-  g.sent = true;
-  saveState();
-  renderGuestList();
-  window.open("https://wa.me/?text=" + msg, "_blank");
+  g.sent = true; saveState(); renderGuestList(); window.open("https://wa.me/?text=" + msg, "_blank");
 }
-function toggleGuestSent(id) {
-  const g = state.guests.find(x => x.id === id);
-  if (g) { g.sent = !g.sent; saveState(); renderGuestList(); }
-}
-function removeGuest(id) {
-  state.guests = state.guests.filter(x => x.id !== id);
-  saveState(); renderGuestList();
-}
-function clearAllGuests() {
-  if (!confirm("Hapus semua daftar tamu?")) return;
-  state.guests = []; saveState(); renderGuestList();
-}
+function toggleGuestSent(id) { const g = state.guests.find(x => x.id === id); if (g) { g.sent = !g.sent; saveState(); renderGuestList(); } }
+function removeGuest(id) { state.guests = state.guests.filter(x => x.id !== id); saveState(); renderGuestList(); }
+function clearAllGuests() { if (!confirm("Hapus semua daftar tamu?")) return; state.guests = []; saveState(); renderGuestList(); }
 function exportGuestsCSV() {
   const rows = [["Nama","Kategori","Status"], ...state.guests.map(g => [g.name, g.tag, g.sent ? "Terkirim" : "Belum"])];
   const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-  a.download = "daftar-tamu-simadu.csv";
-  a.click();
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "daftar-tamu-simadu.csv"; a.click();
 }
 
-// =========================================================
-// PAYMENT & ACTIVATION MODAL
-// =========================================================
 function renderConsumerPaymentInfo() {
-  const bBox = document.getElementById("consumerAdminBanksBox");
-  const mbBox = document.getElementById("modalAdminBanksBox");
-  const banksHtml = `<b style="color:#065f46;">Rekening Tujuan Admin</b><br>` +
-    (state.adminBanks || []).map(b => `• ${escapeHtml(b.bank)}: <b>${escapeHtml(b.number)}</b> (a.n. ${escapeHtml(b.holder)})`).join("<br>");
-  if (bBox) bBox.innerHTML = banksHtml;
-  if (mbBox) mbBox.innerHTML = banksHtml;
-
-  const qBox = document.getElementById("consumerAdminQrisBox");
-  const mqBox = document.getElementById("modalAdminQrisBox");
-  const qHtml = `<b style="color:#065f46;">QRIS Admin</b><br>${escapeHtml(state.adminQrisLabel || "QRIS SIMADU")}` +
-    (state.adminQrisUrl ? `<br><img src="${escapeHtml(state.adminQrisUrl)}" alt="QRIS" style="max-width:220px;margin-top:8px;border-radius:10px;border:1px solid #cbd5e1;">` : "");
-  if (qBox) qBox.innerHTML = qHtml;
-  if (mqBox) { mqBox.innerHTML = qHtml; mqBox.style.display = "block"; }
-
-  const slugEl = document.getElementById("payTargetSlug");
-  if (slugEl && !slugEl.value) slugEl.value = getCurrentInv().slug;
+  const banksHtml = `<b style="color:#065f46;">Rekening Tujuan Admin</b><br>` + (state.adminBanks || []).map(b => `• ${escapeHtml(b.bank)}: <b>${escapeHtml(b.number)}</b> (a.n. ${escapeHtml(b.holder)})`).join("<br>");
+  const bBox = document.getElementById("consumerAdminBanksBox"); const mbBox = document.getElementById("modalAdminBanksBox");
+  if (bBox) bBox.innerHTML = banksHtml; if (mbBox) mbBox.innerHTML = banksHtml;
+  const qHtml = `<b style="color:#065f46;">QRIS Admin</b><br>${escapeHtml(state.adminQrisLabel || "QRIS SIMADU")}` + (state.adminQrisUrl ? `<br><img src="${escapeHtml(state.adminQrisUrl)}" alt="QRIS" style="max-width:220px;margin-top:8px;border-radius:10px;border:1px solid #cbd5e1;">` : "");
+  const qBox = document.getElementById("consumerAdminQrisBox"); const mqBox = document.getElementById("modalAdminQrisBox");
+  if (qBox) qBox.innerHTML = qHtml; if (mqBox) { mqBox.innerHTML = qHtml; mqBox.style.display = "block"; }
+  const slugEl = document.getElementById("payTargetSlug"); if (slugEl && !slugEl.value) slugEl.value = getCurrentInv().slug;
 }
-
 function openActivationModal() { renderConsumerPaymentInfo(); document.getElementById("activationModal").classList.add("open"); }
 function closeActivationModal() { document.getElementById("activationModal").classList.remove("open"); }
-
 async function handleProofUpload(ev) {
-  const f = ev.target.files?.[0];
-  if (!f) return;
+  const f = ev.target.files?.[0]; if (!f) return;
   pendingProofDataUrl = await compressImageFile(f, 800, 0.7);
   document.getElementById("proofFileLabel").textContent = "Bukti terlampir: " + f.name;
-  const img = document.getElementById("proofPreviewImg");
-  img.src = pendingProofDataUrl; img.style.display = "block";
+  const img = document.getElementById("proofPreviewImg"); img.src = pendingProofDataUrl; img.style.display = "block";
 }
-
 function applyPromoCode() {
-  const code = (document.getElementById("payPromoCode").value || "").trim().toUpperCase();
-  const p = getPricing();
+  const code = (document.getElementById("payPromoCode").value || "").trim().toUpperCase(); const p = getPricing();
   if (code && code === (p.promoCode || "").toUpperCase()) {
     appliedPromo = { code, discount: Number(p.promoDiscount || 0) };
-    document.getElementById("promoAppliedInfo").textContent = `Kode ${code} aktif! Potongan ${formatRp(appliedPromo.discount)}`;
-    toast("Kode promo diterapkan!");
-  } else {
-    appliedPromo = null;
-    document.getElementById("promoAppliedInfo").textContent = "Kode promo tidak valid.";
-  }
+    document.getElementById("promoAppliedInfo").textContent = `Kode ${code} aktif! Potongan ${formatRp(appliedPromo.discount)}`; toast("Kode promo diterapkan!");
+  } else { appliedPromo = null; document.getElementById("promoAppliedInfo").textContent = "Kode promo tidak valid."; }
 }
-
 async function createPaymentOrder(pkgName, baseAmount) {
   const slug = (document.getElementById("payTargetSlug")?.value || getCurrentInv().slug).trim();
-  const disc = appliedPromo ? appliedPromo.discount : 0;
-  const finalAmount = Math.max(0, Number(baseAmount || 0) - disc);
+  const finalAmount = Math.max(0, Number(baseAmount || 0) - (appliedPromo ? appliedPromo.discount : 0));
   const code = "PAY-" + Math.random().toString(36).slice(2, 7).toUpperCase();
-  const order = {
-    id: code, code, slug, pkgName, amount: finalAmount,
-    sender: document.getElementById("myInvConfirmSender")?.value || getCurrentInv().ownerName,
-    status: "Pending", proof: pendingProofDataUrl || "",
-    createdAt: Date.now(), updatedAt: Date.now()
-  };
-  state.payments.unshift(order);
-  saveState();
-  renderPayments();
-  await pushCloudStateKey("simadu_payments", state.payments).catch(() => {});
-  toast(`Pengajuan ${code} terkirim ke Admin!`);
+  state.payments.unshift({ id: code, code, slug, pkgName, amount: finalAmount, sender: document.getElementById("myInvConfirmSender")?.value || getCurrentInv().ownerName, status: "Pending", proof: pendingProofDataUrl || "", createdAt: Date.now(), updatedAt: Date.now() });
+  saveState(); renderPayments(); await pushCloudStateKey("simadu_payments", state.payments).catch(() => {}); toast(`Pengajuan ${code} terkirim ke Admin!`);
 }
-
 async function submitActivationRequestToAdmin(pkgName, baseAmount) {
   await createPaymentOrder(pkgName, baseAmount);
   const notice = document.getElementById("activationStatusNotice");
-  if (notice) {
-    notice.style.display = "block";
-    notice.innerHTML = `Pengajuan aktivasi berhasil dicatat di Antrean Admin. Silakan kirim bukti transfer ke WA Admin agar segera di-ACC.`;
-  }
+  if (notice) { notice.style.display = "block"; notice.innerHTML = `Pengajuan aktivasi berhasil dicatat di Antrean Admin. Silakan kirim bukti transfer ke WA Admin agar segera di-ACC.`; }
 }
-
 function sendActivationProofWA() {
-  const last = state.payments[0];
-  const inv = getCurrentInv();
+  const last = state.payments[0]; const inv = getCurrentInv();
   const msg = encodeURIComponent(`Halo Admin SIMADU, saya konfirmasi pembayaran aktivasi VIP.\nKode: ${last?.code || "-"}\nSlug: ${last?.slug || inv.slug}\nNominal: ${formatRp(last?.amount || getPricing().vipPrice)}`);
   window.open("https://wa.me/62" + (state.footer.waNumber || "085624736602").replace(/^0/, "") + "?text=" + msg, "_blank");
 }
-
 function renderPayments() {
-  const tbody = document.getElementById("paymentHistoryBody");
-  if (!tbody) return;
-  tbody.innerHTML = state.payments.map(p => `
-    <tr>
-      <td><b>${escapeHtml(p.code || p.id)}</b><br><small>${escapeHtml(p.slug || "-")}</small></td>
-      <td>${escapeHtml(p.pkgName || "VIP")}</td>
-      <td>${formatRp(p.amount)}</td>
-      <td><span class="badge ${p.status === "Disetujui" ? "" : p.status === "Ditolak" ? "badge-danger" : "badge-warn"}">${escapeHtml(p.status)}</span></td>
-      <td><button class="btn btn-sm btn-soft" onclick="sendActivationProofWA()">WA Admin</button></td>
-    </tr>
-  `).join("") || `<tr><td colspan="5" style="text-align:center;color:#64748b;">Belum ada riwayat pembayaran.</td></tr>`;
+  const tbody = document.getElementById("paymentHistoryBody"); if (!tbody) return;
+  tbody.innerHTML = state.payments.map(p => `<tr><td><b>${escapeHtml(p.code || p.id)}</b><br><small>${escapeHtml(p.slug || "-")}</small></td><td>${escapeHtml(p.pkgName || "VIP")}</td><td>${formatRp(p.amount)}</td><td><span class="badge ${p.status === "Disetujui" ? "" : p.status === "Ditolak" ? "badge-danger" : "badge-warn"}">${escapeHtml(p.status)}</span></td><td><button class="btn btn-sm btn-soft" onclick="sendActivationProofWA()">WA Admin</button></td></tr>`).join("") || `<tr><td colspan="5" style="text-align:center;color:#64748b;">Belum ada riwayat pembayaran.</td></tr>`;
 }
 
-// =========================================================
-// ADMIN PANEL FUNCTIONS (FULL PATCHED)
-// =========================================================
 function refreshAdminAll() {
   const invCount = state.invitations.length;
   document.getElementById("admStatInv").textContent = invCount;
@@ -2216,456 +1695,174 @@ function refreshAdminAll() {
   document.getElementById("admStatRsvp").textContent = state.rsvps.length;
   document.getElementById("admStatThemes").textContent = getAllThemes().length;
   document.getElementById("admTombstoneSummary").textContent = `Tersimpan lokal: ${invCount} undangan, ${state.payments.length} pembayaran, ${(state.deletedSlugs || []).length} slug tombstone terhapus.`;
-
-  // Render Admin Theme Catalog Grid
-  const q = (document.getElementById("admThemeSearch")?.value || "").toLowerCase();
-  const tGrid = document.getElementById("admThemeGrid");
+  const q = (document.getElementById("admThemeSearch")?.value || "").toLowerCase(); const tGrid = document.getElementById("admThemeGrid");
   if (tGrid) {
     const inv = getCurrentInv();
     tGrid.innerHTML = getAllThemes().filter(t => !q || t.name.toLowerCase().includes(q) || (t.category || "").toLowerCase().includes(q)).map(t => {
       const isCustom = !BUILTIN_THEMES.some(b => b.id === t.id);
-      return `
-        <div class="theme-card">
-          <div class="theme-mini-wrap">
-            <span class="theme-mini-badge">${isCustom ? "Kustom" : "Bawaan"}</span>
-            <div class="theme-mini-stage"><iframe class="theme-mini-iframe" sandbox="allow-same-origin" srcdoc="${escapeHtml(renderThemeHtml(t, inv))}"></iframe></div>
-          </div>
-          <div class="theme-body">
-            <p class="theme-name">${escapeHtml(t.name)}</p>
-            <span class="theme-price">${escapeHtml(t.category)}</span>
-            <div class="theme-actions">
-              <button class="btn btn-sm btn-soft" onclick="previewThemeModal('${t.id}')">Lihat</button>
-              ${isCustom ? `<button class="btn btn-sm btn-danger" onclick="deleteCustomTheme('${t.id}')">Hapus</button>` : `<button class="btn btn-sm btn-primary" onclick="selectTheme('${t.id}'); switchTab('builder');">Pakai</button>`}
-            </div>
-          </div>
-        </div>
-      `;
+      return `<div class="theme-card"><div class="theme-mini-wrap"><span class="theme-mini-badge">${isCustom ? "Kustom" : "Bawaan"}</span><div class="theme-mini-stage"><iframe class="theme-mini-iframe" sandbox="allow-same-origin" srcdoc="${escapeHtml(renderThemeHtml(t, inv))}"></iframe></div></div><div class="theme-body"><p class="theme-name">${escapeHtml(t.name)}</p><span class="theme-price">${escapeHtml(t.category)}</span><div class="theme-actions"><button class="btn btn-sm btn-soft" onclick="previewThemeModal('${t.id}')">Lihat</button>${isCustom ? `<button class="btn btn-sm btn-danger" onclick="deleteCustomTheme('${t.id}')">Hapus</button>` : `<button class="btn btn-sm btn-primary" onclick="selectTheme('${t.id}'); switchTab('builder');">Pakai</button>`}</div></div></div>`;
     }).join("");
   }
-
-  // Render Admin Payment Table
   const pBody = document.getElementById("adminPaymentBody");
   if (pBody) {
-    pBody.innerHTML = state.payments.map(p => `
-      <tr>
-        <td><b>${escapeHtml(p.code || p.id)}</b><br><small>${escapeHtml(p.slug || "-")}</small></td>
-        <td>${escapeHtml(p.sender || "-")}</td>
-        <td>${formatRp(p.amount)}</td>
-        <td><span class="badge ${p.status === "Disetujui" ? "" : p.status === "Ditolak" ? "badge-danger" : "badge-warn"}">${escapeHtml(p.status)}</span></td>
-        <td>
-          <button class="btn btn-sm btn-primary" onclick="approvePaymentByComposite('${escapeHtml(p.code||p.id)}','${escapeHtml(p.slug||"")}')">ACC</button>
-          <button class="btn btn-sm btn-danger" onclick="rejectPaymentByComposite('${escapeHtml(p.code||p.id)}','${escapeHtml(p.slug||"")}')">Tolak</button>
-        </td>
-      </tr>
-    `).join("") || `<tr><td colspan="5">Belum ada pembayaran.</td></tr>`;
+    pBody.innerHTML = state.payments.map(p => `<tr><td><b>${escapeHtml(p.code || p.id)}</b><br><small>${escapeHtml(p.slug || "-")}</small></td><td>${escapeHtml(p.sender || "-")}</td><td>${formatRp(p.amount)}</td><td><span class="badge ${p.status === "Disetujui" ? "" : p.status === "Ditolak" ? "badge-danger" : "badge-warn"}">${escapeHtml(p.status)}</span></td><td><button class="btn btn-sm btn-primary" onclick="approvePaymentByComposite('${escapeHtml(p.code||p.id)}','${escapeHtml(p.slug||"")}')">ACC</button> <button class="btn btn-sm btn-danger" onclick="rejectPaymentByComposite('${escapeHtml(p.code||p.id)}','${escapeHtml(p.slug||"")}')">Tolak</button></td></tr>`).join("") || `<tr><td colspan="5">Belum ada pembayaran.</td></tr>`;
   }
-
-  renderAdminActivationQueue();
-  renderAdminInvitationValidityList();
-  renderAdminBanksEditor();
-  renderAdminQrisEditor();
-  loadPricingToAdminForm();
-  loadFooterToAdminForm();
-
-  // RSVP Table
+  renderAdminActivationQueue(); renderAdminInvitationValidityList(); renderAdminBanksEditor(); renderAdminQrisEditor(); loadPricingToAdminForm(); loadFooterToAdminForm();
   const rBody = document.getElementById("admRsvpBody");
-  if (rBody) {
-    rBody.innerHTML = state.rsvps.map((r, i) => `
-      <tr>
-        <td>${escapeHtml(r.name || "-")}</td>
-        <td>${escapeHtml(r.attendance || "-")}</td>
-        <td>${escapeHtml(r.message || "-")}</td>
-        <td>${r.hidden ? "Disembunyikan" : "Tampil"}</td>
-        <td><button class="btn btn-sm btn-danger" onclick="deleteRsvp(${i})">Hapus</button></td>
-      </tr>
-    `).join("") || `<tr><td colspan="5">Belum ada data RSVP.</td></tr>`;
-  }
-
-  // Konsumen Table
+  if (rBody) rBody.innerHTML = state.rsvps.map((r, i) => `<tr><td>${escapeHtml(r.name || "-")}</td><td>${escapeHtml(r.attendance || "-")}</td><td>${escapeHtml(r.message || "-")}</td><td>${r.hidden ? "Disembunyikan" : "Tampil"}</td><td><button class="btn btn-sm btn-danger" onclick="deleteRsvp(${i})">Hapus</button></td></tr>`).join("") || `<tr><td colspan="5">Belum ada data RSVP.</td></tr>`;
   const kBody = document.getElementById("admKonsumenBody");
-  if (kBody) {
-    kBody.innerHTML = state.invitations.map(i => `
-      <tr>
-        <td>${escapeHtml(i.ownerName || "-")}</td>
-        <td>${escapeHtml(i.ownerPhone || "-")}</td>
-        <td>${escapeHtml(i.groomShort)} (${escapeHtml(i.slug)})</td>
-        <td>${escapeHtml(i.status)}</td>
-      </tr>
-    `).join("");
-  }
-
+  if (kBody) kBody.innerHTML = state.invitations.map(i => `<tr><td>${escapeHtml(i.ownerName || "-")}</td><td>${escapeHtml(i.ownerPhone || "-")}</td><td>${escapeHtml(i.groomShort)} (${escapeHtml(i.slug)})</td><td>${escapeHtml(i.status)}</td></tr>`).join("");
   const sbCfg = getSbCfg();
   if (document.getElementById("sb_url")) document.getElementById("sb_url").value = sbCfg.url || "";
   if (document.getElementById("sb_key")) document.getElementById("sb_key").value = sbCfg.key || "";
 }
-
 function renderAdminActivationQueue() {
-  const q = (document.getElementById("admPaySearch")?.value || "").toLowerCase();
-  const c = document.getElementById("admActivationQueueList");
-  if (!c) return;
+  const q = (document.getElementById("admPaySearch")?.value || "").toLowerCase(); const c = document.getElementById("admActivationQueueList"); if (!c) return;
   const list = state.payments.filter(p => !q || (p.code||"").toLowerCase().includes(q) || (p.slug||"").toLowerCase().includes(q) || (p.sender||"").toLowerCase().includes(q));
-  c.innerHTML = list.map(p => `
-    <div class="inv-item">
-      <div class="inv-head">
-        <div><b>${escapeHtml(p.code || p.id)}</b> • Link: <code>${escapeHtml(p.slug || "-")}</code><div class="hint">${escapeHtml(p.sender || "-")} • ${formatRp(p.amount)}</div></div>
-        <span class="badge ${p.status === "Disetujui" ? "" : p.status === "Ditolak" ? "badge-danger" : "badge-warn"}">${escapeHtml(p.status)}</span>
-      </div>
-      <div class="pill-row">
-        <button class="btn btn-sm btn-primary" onclick="approvePaymentByComposite('${escapeHtml(p.code||p.id)}','${escapeHtml(p.slug||"")}')">ACC +${getPricing().vipDays} Hari</button>
-        <button class="btn btn-sm btn-danger" onclick="rejectPaymentByComposite('${escapeHtml(p.code||p.id)}','${escapeHtml(p.slug||"")}')">Tolak</button>
-      </div>
-    </div>
-  `).join("") || `<div class="hint">Tidak ada antrean pengajuan.</div>`;
+  c.innerHTML = list.map(p => `<div class="inv-item"><div class="inv-head"><div><b>${escapeHtml(p.code || p.id)}</b> • Link: <code>${escapeHtml(p.slug || "-")}</code><div class="hint">${escapeHtml(p.sender || "-")} • ${formatRp(p.amount)}</div></div><span class="badge ${p.status === "Disetujui" ? "" : p.status === "Ditolak" ? "badge-danger" : "badge-warn"}">${escapeHtml(p.status)}</span></div><div class="pill-row"><button class="btn btn-sm btn-primary" onclick="approvePaymentByComposite('${escapeHtml(p.code||p.id)}','${escapeHtml(p.slug||"")}')">ACC +${getPricing().vipDays} Hari</button><button class="btn btn-sm btn-danger" onclick="rejectPaymentByComposite('${escapeHtml(p.code||p.id)}','${escapeHtml(p.slug||"")}')">Tolak</button></div></div>`).join("") || `<div class="hint">Tidak ada antrean pengajuan.</div>`;
 }
-
 function renderAdminInvitationValidityList() {
-  const c = document.getElementById("admInvitationValidityList");
-  if (!c) return;
-  c.innerHTML = state.invitations.map(inv => `
-    <div class="inv-item">
-      <div class="inv-head">
-        <div><b>${escapeHtml(inv.slug)}</b> (${escapeHtml(inv.groomShort)})<div class="hint">Status: ${escapeHtml(inv.status)} • Sisa: <b>${getRemainingDaysText(inv)}</b></div></div>
-      </div>
-      <div class="pill-row">
-        <button class="btn btn-sm btn-primary" onclick="adjustInvitationDays('${inv.slug}', 30)">+30 Hari</button>
-        <button class="btn btn-sm btn-soft" onclick="adjustInvitationDays('${inv.slug}', 90)">+90 Hari</button>
-        <button class="btn btn-sm btn-warn" onclick="adjustInvitationDays('${inv.slug}', -30)">-30 Hari</button>
-        <button class="btn btn-sm btn-danger" onclick="adjustInvitationDays('${inv.slug}', -90)">-90 Hari</button>
-      </div>
-    </div>
-  `).join("");
+  const c = document.getElementById("admInvitationValidityList"); if (!c) return;
+  c.innerHTML = state.invitations.map(inv => `<div class="inv-item"><div class="inv-head"><div><b>${escapeHtml(inv.slug)}</b> (${escapeHtml(inv.groomShort)})<div class="hint">Status: ${escapeHtml(inv.status)} • Sisa: <b>${getRemainingDaysText(inv)}</b></div></div></div><div class="pill-row"><button class="btn btn-sm btn-primary" onclick="adjustInvitationDays('${inv.slug}', 30)">+30 Hari</button><button class="btn btn-sm btn-soft" onclick="adjustInvitationDays('${inv.slug}', 90)">+90 Hari</button><button class="btn btn-sm btn-warn" onclick="adjustInvitationDays('${inv.slug}', -30)">-30 Hari</button><button class="btn btn-sm btn-danger" onclick="adjustInvitationDays('${inv.slug}', -90)">-90 Hari</button></div></div>`).join("");
 }
-
 async function approvePaymentByComposite(code, slug) {
-  const p = state.payments.find(x => (x.code === code || x.id === code));
-  if (!p) return toast("Order tidak ditemukan.");
+  const p = state.payments.find(x => (x.code === code || x.id === code)); if (!p) return toast("Order tidak ditemukan.");
   if (p.status === "Disetujui") return toast("Order ini sudah di-ACC sebelumnya (anti-dobel).");
-  p.status = "Disetujui";
-  p.updatedAt = Date.now();
+  p.status = "Disetujui"; p.updatedAt = Date.now();
   const inv = state.invitations.find(i => i.slug === (slug || p.slug));
   if (inv) {
-    const days = getPricing().vipDays || 90;
-    const base = (inv.expiresAt && inv.expiresAt > Date.now()) ? inv.expiresAt : Date.now();
-    inv.isVip = true;
-    inv.status = `VIP ${days} Hari (Aktif)`;
-    inv.expiresAt = base + days * 24 * 3600 * 1000;
-    inv.updatedAt = Date.now();
+    const days = getPricing().vipDays || 90; const base = (inv.expiresAt && inv.expiresAt > Date.now()) ? inv.expiresAt : Date.now();
+    inv.isVip = true; inv.status = `VIP ${days} Hari (Aktif)`; inv.expiresAt = base + days * 24 * 3600 * 1000; inv.updatedAt = Date.now();
     await pushInvitationToCloud(inv).catch(() => {});
   }
-  saveState();
-  await pushCloudStateKey("simadu_payments", state.payments).catch(() => {});
-  refreshAdminAll();
-  renderMyInvList();
-  renderPayments();
-  toast(`Pembayaran ${code} di-ACC & VIP disinkronkan ke Cloud!`);
+  saveState(); await pushCloudStateKey("simadu_payments", state.payments).catch(() => {});
+  refreshAdminAll(); renderMyInvList(); renderPayments(); toast(`Pembayaran ${code} di-ACC & VIP disinkronkan ke Cloud!`);
 }
-
 async function rejectPaymentByComposite(code, slug) {
-  const p = state.payments.find(x => (x.code === code || x.id === code));
-  if (!p) return;
-  p.status = "Ditolak";
-  p.updatedAt = Date.now();
-  saveState();
+  const p = state.payments.find(x => (x.code === code || x.id === code)); if (!p) return;
+  p.status = "Ditolak"; p.updatedAt = Date.now(); saveState();
   await pushCloudStateKey("simadu_payments", state.payments).catch(() => {});
-  refreshAdminAll();
-  renderPayments();
-  toast(`Pembayaran ${code} ditolak & disinkronkan ke Cloud.`);
+  refreshAdminAll(); renderPayments(); toast(`Pembayaran ${code} ditolak & disinkronkan ke Cloud.`);
 }
-
 async function adjustInvitationDays(slug, deltaDays) {
-  const inv = state.invitations.find(i => i.slug === slug);
-  if (!inv) return;
-  const base = inv.expiresAt || Date.now();
-  inv.expiresAt = base + deltaDays * 24 * 3600 * 1000;
-  inv.isVip = inv.expiresAt > Date.now();
-  inv.status = inv.isVip ? `VIP (${getRemainingDaysText(inv)})` : "Kedaluwarsa";
-  inv.updatedAt = Date.now();
-  saveState();
-  await pushInvitationToCloud(inv).catch(() => {});
-  refreshAdminAll();
-  renderMyInvList();
-  toast(`Masa aktif ${slug} diubah ${deltaDays > 0 ? "+" : ""}${deltaDays} hari & disinkronkan.`);
+  const inv = state.invitations.find(i => i.slug === slug); if (!inv) return;
+  const base = inv.expiresAt || Date.now(); inv.expiresAt = base + deltaDays * 24 * 3600 * 1000;
+  inv.isVip = inv.expiresAt > Date.now(); inv.status = inv.isVip ? `VIP (${getRemainingDaysText(inv)})` : "Kedaluwarsa"; inv.updatedAt = Date.now();
+  saveState(); await pushInvitationToCloud(inv).catch(() => {});
+  refreshAdminAll(); renderMyInvList(); toast(`Masa aktif ${slug} diubah ${deltaDays > 0 ? "+" : ""}${deltaDays} hari & disinkronkan.`);
 }
-
-async function manualActivate(statusText, addSlot) {
+async function manualActivate(statusText) {
   const inv = getCurrentInv();
-  if (statusText) {
-    inv.status = statusText;
-    inv.isVip = statusText.includes("VIP");
-    inv.expiresAt = Date.now() + (inv.isVip ? getPricing().vipDays * 24 : 24) * 3600 * 1000;
-    inv.updatedAt = Date.now();
-    await pushInvitationToCloud(inv).catch(() => {});
-  }
-  saveState();
-  refreshAdminAll();
-  renderMyInvList();
-  toast("Status diperbarui.");
+  if (statusText) { inv.status = statusText; inv.isVip = statusText.includes("VIP"); inv.expiresAt = Date.now() + (inv.isVip ? getPricing().vipDays * 24 : 24) * 3600 * 1000; inv.updatedAt = Date.now(); await pushInvitationToCloud(inv).catch(() => {}); }
+  saveState(); refreshAdminAll(); renderMyInvList(); toast("Status diperbarui.");
 }
 
-// Import HTML Theme
-function jumpToImportTab() {
-  const btn = Array.from(document.querySelectorAll(".admin-pill")).find(b => b.textContent.includes("Import"));
-  if (btn) switchAdminSub("import", btn);
-}
-function loadHtmlFileToImport(ev) {
-  const f = ev.target.files?.[0];
-  if (!f) return;
-  const r = new FileReader();
-  r.onload = e => {
-    document.getElementById("adm_themeHtml").value = e.target.result;
-    testImportThemePreview();
-  };
-  r.readAsText(f);
-}
-function debouncedImportPreview() {
-  clearTimeout(importPreviewTimer);
-  importPreviewTimer = setTimeout(testImportThemePreview, 400);
-}
+function jumpToImportTab() { const btn = Array.from(document.querySelectorAll(".admin-pill")).find(b => b.textContent.includes("Import")); if (btn) switchAdminSub("import", btn); }
+function loadHtmlFileToImport(ev) { const f = ev.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = e => { document.getElementById("adm_themeHtml").value = e.target.result; testImportThemePreview(); }; r.readAsText(f); }
+function debouncedImportPreview() { clearTimeout(importPreviewTimer); importPreviewTimer = setTimeout(testImportThemePreview, 400); }
 function testImportThemePreview() {
   const html = document.getElementById("adm_themeHtml").value || "";
   document.getElementById("admImportIframe").srcdoc = html ? renderThemeHtml({ html }, getCurrentInv()) : "<p style='padding:16px;font-family:sans-serif'>Tempel kode HTML tema...</p>";
   document.getElementById("admImportStatus").textContent = html ? "Siap Disimpan" : "Kosong";
 }
-function openImportFullscreenTest() {
-  const html = document.getElementById("adm_themeHtml").value || "";
-  document.getElementById("modalPreviewIframe").srcdoc = renderThemeHtml({ html }, getCurrentInv());
-  document.getElementById("previewModal").classList.add("open");
-}
-function clearImportDraft() {
-  document.getElementById("adm_themeName").value = "";
-  document.getElementById("adm_themeHtml").value = "";
-  testImportThemePreview();
-}
+function openImportFullscreenTest() { const html = document.getElementById("adm_themeHtml").value || ""; document.getElementById("modalPreviewIframe").srcdoc = renderThemeHtml({ html }, getCurrentInv()); document.getElementById("previewModal").classList.add("open"); }
+function clearImportDraft() { document.getElementById("adm_themeName").value = ""; document.getElementById("adm_themeHtml").value = ""; testImportThemePreview(); }
 function addCustomTheme() {
-  const name = document.getElementById("adm_themeName").value.trim();
-  const category = document.getElementById("adm_themeCat").value;
-  const html = document.getElementById("adm_themeHtml").value;
+  const name = document.getElementById("adm_themeName").value.trim(); const category = document.getElementById("adm_themeCat").value; const html = document.getElementById("adm_themeHtml").value;
   if (!name || !html) return toast("Nama tema dan kode HTML wajib diisi.");
-  state.customThemes.push({ id: uid("theme"), name, category, badge: "Kustom", html });
-  saveState();
-  refreshAdminAll();
-  renderHomeCatalog();
-  populateBuilderSelect();
-  toast("Tema kustom ditambahkan ke katalog!");
+  state.customThemes.push({ id: uid("theme"), name, category, badge: "Kustom", html }); saveState(); refreshAdminAll(); renderHomeCatalog(); populateBuilderSelect(); toast("Tema kustom ditambahkan ke katalog!");
 }
-function deleteCustomTheme(id) {
-  if (!confirm("Hapus tema kustom ini?")) return;
-  state.customThemes = state.customThemes.filter(t => t.id !== id);
-  saveState();
-  refreshAdminAll();
-  renderHomeCatalog();
-  populateBuilderSelect();
-}
+function deleteCustomTheme(id) { if (!confirm("Hapus tema kustom ini?")) return; state.customThemes = state.customThemes.filter(t => t.id !== id); saveState(); refreshAdminAll(); renderHomeCatalog(); populateBuilderSelect(); }
 
-// Admin Banks & QRIS
 function renderAdminBanksEditor() {
-  const c = document.getElementById("admBanksContainer");
-  if (!c) return;
-  c.innerHTML = (state.adminBanks || []).map((b, i) => `
-    <div class="info-box">
-      <div class="grid-2">
-        <div class="field"><label>Nama Bank / E-Wallet</label><input type="text" value="${escapeHtml(b.bank||"")}" oninput="state.adminBanks[${i}].bank=this.value"></div>
-        <div class="field"><label>No. Rekening</label><input type="text" value="${escapeHtml(b.number||"")}" oninput="state.adminBanks[${i}].number=this.value"></div>
-      </div>
-      <div class="field" style="margin-bottom:6px;"><label>Atas Nama</label><input type="text" value="${escapeHtml(b.holder||"")}" oninput="state.adminBanks[${i}].holder=this.value"></div>
-      <button type="button" class="btn btn-sm btn-danger" onclick="state.adminBanks.splice(${i},1); renderAdminBanksEditor();">Hapus</button>
-    </div>
-  `).join("");
+  const c = document.getElementById("admBanksContainer"); if (!c) return;
+  c.innerHTML = (state.adminBanks || []).map((b, i) => `<div class="info-box"><div class="grid-2"><div class="field"><label>Nama Bank / E-Wallet</label><input type="text" value="${escapeHtml(b.bank||"")}" oninput="state.adminBanks[${i}].bank=this.value"></div><div class="field"><label>No. Rekening</label><input type="text" value="${escapeHtml(b.number||"")}" oninput="state.adminBanks[${i}].number=this.value"></div></div><div class="field" style="margin-bottom:6px;"><label>Atas Nama</label><input type="text" value="${escapeHtml(b.holder||"")}" oninput="state.adminBanks[${i}].holder=this.value"></div><button type="button" class="btn btn-sm btn-danger" onclick="state.adminBanks.splice(${i},1); renderAdminBanksEditor();">Hapus</button></div>`).join("");
 }
-function addAdminBank() {
-  state.adminBanks = state.adminBanks || [];
-  state.adminBanks.push({ bank: "", number: "", holder: "" });
-  renderAdminBanksEditor();
-}
+function addAdminBank() { state.adminBanks = state.adminBanks || []; state.adminBanks.push({ bank: "", number: "", holder: "" }); renderAdminBanksEditor(); }
 function renderAdminQrisEditor() {
-  const l = document.getElementById("adm_qrisLabel");
-  const u = document.getElementById("adm_qrisUrl");
-  const img = document.getElementById("admQrisPreview");
-  const st = document.getElementById("admQrisStatus");
-  if (l) l.value = state.adminQrisLabel || "";
-  if (u) u.value = state.adminQrisUrl || "";
-  if (img) {
-    if (state.adminQrisUrl) { img.src = state.adminQrisUrl; img.style.display = "block"; if (st) st.textContent = "QRIS aktif."; }
-    else { img.style.display = "none"; if (st) st.textContent = "Belum ada gambar QRIS."; }
-  }
+  const l = document.getElementById("adm_qrisLabel"); const u = document.getElementById("adm_qrisUrl"); const img = document.getElementById("admQrisPreview"); const st = document.getElementById("admQrisStatus");
+  if (l) l.value = state.adminQrisLabel || ""; if (u) u.value = state.adminQrisUrl || "";
+  if (img) { if (state.adminQrisUrl) { img.src = state.adminQrisUrl; img.style.display = "block"; if (st) st.textContent = "QRIS aktif."; } else { img.style.display = "none"; if (st) st.textContent = "Belum ada gambar QRIS."; } }
 }
-function previewAdminQrisUrl(v) {
-  state.adminQrisUrl = v;
-  renderAdminQrisEditor();
-}
-async function handleAdminQrisUpload(ev) {
-  const f = ev.target.files?.[0];
-  if (!f) return;
-  const dataUrl = await compressImageFile(f, 700, 0.8);
-  state.adminQrisUrl = dataUrl;
-  renderAdminQrisEditor();
-  toast("Gambar QRIS berhasil dimuat.");
-}
-function clearAdminQris() {
-  state.adminQrisUrl = "";
-  renderAdminQrisEditor();
-}
+function previewAdminQrisUrl(v) { state.adminQrisUrl = v; renderAdminQrisEditor(); }
+async function handleAdminQrisUpload(ev) { const f = ev.target.files?.[0]; if (!f) return; state.adminQrisUrl = await compressImageFile(f, 700, 0.8); renderAdminQrisEditor(); toast("Gambar QRIS berhasil dimuat."); }
+function clearAdminQris() { state.adminQrisUrl = ""; renderAdminQrisEditor(); }
 async function saveAdminPaymentSettings() {
-  state.adminQrisLabel = document.getElementById("adm_qrisLabel").value.trim();
-  state.adminQrisUrl = document.getElementById("adm_qrisUrl").value.trim() || state.adminQrisUrl;
-  saveState();
-  renderConsumerPaymentInfo();
-  await Promise.all([
-    pushCloudStateKey("simadu_admin_banks", state.adminBanks),
-    pushCloudStateKey("simadu_admin_qris", { label: state.adminQrisLabel, url: state.adminQrisUrl })
-  ]).catch(() => {});
+  state.adminQrisLabel = document.getElementById("adm_qrisLabel").value.trim(); state.adminQrisUrl = document.getElementById("adm_qrisUrl").value.trim() || state.adminQrisUrl;
+  saveState(); renderConsumerPaymentInfo();
+  await Promise.all([pushCloudStateKey("simadu_admin_banks", state.adminBanks), pushCloudStateKey("simadu_admin_qris", { label: state.adminQrisLabel, url: state.adminQrisUrl })]).catch(() => {});
   toast("Rekening & QRIS disimpan & disinkronkan ke Cloud!");
 }
 
-// Pricing & Footer Admin
 function loadPricingToAdminForm() {
   const p = getPricing();
-  ["vipPrice","vipStrikePrice","vipDays","trialHours","trialTitle","vipTitle","vipBadge","promoCode","promoDiscount"].forEach(k => {
-    const el = document.getElementById("ap_" + k);
-    if (el) el.value = p[k] ?? "";
-  });
+  ["vipPrice","vipStrikePrice","vipDays","trialHours","trialTitle","vipTitle","vipBadge","promoCode","promoDiscount"].forEach(k => { const el = document.getElementById("ap_" + k); if (el) el.value = p[k] ?? ""; });
   if (document.getElementById("ap_trialFeatures")) document.getElementById("ap_trialFeatures").value = (p.trialFeatures || []).join("\n");
   if (document.getElementById("ap_vipFeatures")) document.getElementById("ap_vipFeatures").value = (p.vipFeatures || []).join("\n");
 }
 async function savePricingConfig() {
   state.pricing = {
     ...getPricing(),
-    vipPrice: Number(document.getElementById("ap_vipPrice").value || 69000),
-    vipStrikePrice: Number(document.getElementById("ap_vipStrikePrice").value || 149000),
-    vipDays: Number(document.getElementById("ap_vipDays").value || 90),
-    trialHours: Number(document.getElementById("ap_trialHours").value || 24),
-    trialTitle: document.getElementById("ap_trialTitle").value,
-    vipTitle: document.getElementById("ap_vipTitle").value,
-    vipBadge: document.getElementById("ap_vipBadge").value,
+    vipPrice: Number(document.getElementById("ap_vipPrice").value || 69000), vipStrikePrice: Number(document.getElementById("ap_vipStrikePrice").value || 149000),
+    vipDays: Number(document.getElementById("ap_vipDays").value || 90), trialHours: Number(document.getElementById("ap_trialHours").value || 24),
+    trialTitle: document.getElementById("ap_trialTitle").value, vipTitle: document.getElementById("ap_vipTitle").value, vipBadge: document.getElementById("ap_vipBadge").value,
     trialFeatures: document.getElementById("ap_trialFeatures").value.split("\n").map(s => s.trim()).filter(Boolean),
     vipFeatures: document.getElementById("ap_vipFeatures").value.split("\n").map(s => s.trim()).filter(Boolean)
   };
-  saveState();
-  applyPricingToDOM();
-  renderHomePackages();
-  await pushCloudStateKey("simadu_pricing", state.pricing).catch(() => {});
-  toast("Pengaturan paket disimpan!");
+  saveState(); applyPricingToDOM(); renderHomePackages(); await pushCloudStateKey("simadu_pricing", state.pricing).catch(() => {}); toast("Pengaturan paket disimpan!");
 }
 function resetPricingConfig() { state.pricing = { ...DEFAULT_PRICING }; saveState(); loadPricingToAdminForm(); applyPricingToDOM(); renderHomePackages(); }
 async function savePromoConfig() {
-  state.pricing.promoCode = (document.getElementById("ap_promoCode").value || "").trim().toUpperCase();
-  state.pricing.promoDiscount = Number(document.getElementById("ap_promoDiscount").value || 0);
-  saveState();
-  await pushCloudStateKey("simadu_pricing", state.pricing).catch(() => {});
-  toast("Kode promo disimpan!");
+  state.pricing.promoCode = (document.getElementById("ap_promoCode").value || "").trim().toUpperCase(); state.pricing.promoDiscount = Number(document.getElementById("ap_promoDiscount").value || 0);
+  saveState(); await pushCloudStateKey("simadu_pricing", state.pricing).catch(() => {}); toast("Kode promo disimpan!");
 }
-
-function loadFooterToAdminForm() {
-  const f = { ...DEFAULT_FOOTER, ...(state.footer || {}) };
-  Object.keys(DEFAULT_FOOTER).forEach(k => {
-    const el = document.getElementById("f_" + k);
-    if (el) el.value = f[k] || "";
-  });
-}
-async function saveFooterConfig() {
-  Object.keys(DEFAULT_FOOTER).forEach(k => {
-    const el = document.getElementById("f_" + k);
-    if (el) state.footer[k] = el.value;
-  });
-  saveState();
-  renderFooter();
-  await pushCloudStateKey("simadu_footer", state.footer).catch(() => {});
-  toast("Footer disimpan!");
-}
+function loadFooterToAdminForm() { const f = { ...DEFAULT_FOOTER, ...(state.footer || {}) }; Object.keys(DEFAULT_FOOTER).forEach(k => { const el = document.getElementById("f_" + k); if (el) el.value = f[k] || ""; }); }
+async function saveFooterConfig() { Object.keys(DEFAULT_FOOTER).forEach(k => { const el = document.getElementById("f_" + k); if (el) state.footer[k] = el.value; }); saveState(); renderFooter(); await pushCloudStateKey("simadu_footer", state.footer).catch(() => {}); toast("Footer disimpan!"); }
 function resetFooterConfig() { state.footer = { ...DEFAULT_FOOTER }; saveState(); renderFooter(); loadFooterToAdminForm(); }
-
 function renderFooter() {
-  const f = { ...DEFAULT_FOOTER, ...(state.footer || {}) };
-  const grid = document.getElementById("footerGrid");
-  if (!grid) return;
+  const f = { ...DEFAULT_FOOTER, ...(state.footer || {}) }; const grid = document.getElementById("footerGrid"); if (!grid) return;
   const waClean = (f.waNumber || "").replace(/^0/, "62").replace(/\D/g, "");
   grid.innerHTML = `
     <div><b>${escapeHtml(f.brandTitle).replace(/\n/g,"<br>")}</b><p style="margin:6px 0 0;opacity:.85;">${escapeHtml(f.brandDesc)}</p></div>
     <div><b>Hubungi Kami</b><br><a class="footer-pill" href="https://wa.me/${waClean}" target="_blank">WA: ${escapeHtml(f.waNumber)}</a><br><span class="footer-pill">${escapeHtml(f.igHandle)}</span><br><span class="footer-pill">${escapeHtml(f.ttHandle)}</span></div>
     <div><b>${escapeHtml(f.printTitle)}</b><p style="margin:6px 0;">${escapeHtml(f.printDesc)}</p><span class="footer-pill">WA: ${escapeHtml(f.printPhone)}</span></div>
-    <div><b>Informasi</b><br><button class="footer-link-btn" onclick="openFooterInfo('Kebijakan Privasi','Data undangan Anda tersimpan aman dan hanya digunakan untuk kebutuhan layanan undangan digital.')">${escapeHtml(f.privacyText)}</button><br><button class="footer-link-btn" onclick="openFooterInfo('Tentang Aplikasi','SIMADU DIGITAL INVITATION v2.13.17 Single-File Edition.')">${escapeHtml(f.aboutText)}</button><p style="margin-top:8px;opacity:.8;">${escapeHtml(f.copyright)}</p></div>
-  `;
+    <div><b>Informasi</b><br><button class="footer-link-btn" onclick="openFooterInfo('Kebijakan Privasi','Data undangan Anda tersimpan aman dan hanya digunakan untuk kebutuhan layanan undangan digital.')">${escapeHtml(f.privacyText)}</button><br><button class="footer-link-btn" onclick="openFooterInfo('Tentang Aplikasi','SIMADU DIGITAL INVITATION v2.13.17 Single-File Edition.')">${escapeHtml(f.aboutText)}</button><p style="margin-top:8px;opacity:.8;">${escapeHtml(f.copyright)}</p></div>`;
 }
-function openFooterInfo(title, body) {
-  document.getElementById("footerInfoTitle").textContent = title;
-  document.getElementById("footerInfoBody").textContent = body;
-  document.getElementById("footerInfoModal").classList.add("open");
-}
+function openFooterInfo(title, body) { document.getElementById("footerInfoTitle").textContent = title; document.getElementById("footerInfoBody").textContent = body; document.getElementById("footerInfoModal").classList.add("open"); }
 function closeFooterInfoModal() { document.getElementById("footerInfoModal").classList.remove("open"); }
-
 function deleteRsvp(i) { state.rsvps.splice(i, 1); saveState(); refreshAdminAll(); }
 function exportRsvpCSV() {
   const rows = [["Nama","Kehadiran","Ucapan"], ...state.rsvps.map(r => [r.name, r.attendance, r.message])];
   const csv = rows.map(r => r.map(v => `"${String(v||"").replace(/"/g,'""')}"`).join(",")).join("\n");
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-  a.download = "rsvp-simadu.csv";
-  a.click();
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "rsvp-simadu.csv"; a.click();
 }
-
-// Backup / Restore JSON
-function exportBackupJSON() {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
-  a.download = "simadu-backup.json";
-  a.click();
-}
+function exportBackupJSON() { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" })); a.download = "simadu-backup.json"; a.click(); }
 function importBackupJSON(ev) {
-  const f = ev.target.files?.[0];
-  if (!f) return;
-  const r = new FileReader();
-  r.onload = e => {
-    try {
-      state = JSON.parse(e.target.result);
-      saveState();
-      refreshAllUI();
-      toast("Backup JSON berhasil dipulihkan!");
-    } catch { toast("File JSON tidak valid."); }
-  };
+  const f = ev.target.files?.[0]; if (!f) return; const r = new FileReader();
+  r.onload = e => { try { state = JSON.parse(e.target.result); saveState(); refreshAllUI(); toast("Backup JSON berhasil dipulihkan!"); } catch { toast("File JSON tidak valid."); } };
   r.readAsText(f);
 }
-
 function updateStorageUsageUI() {
   try {
-    const used = JSON.stringify(localStorage).length;
-    const pct = Math.min(100, Math.round((used / (5 * 1024 * 1024)) * 100));
-    const t = document.getElementById("storageUsageText");
-    const b = document.getElementById("storageUsageBar");
-    if (t) t.textContent = pct + "%";
-    if (b) b.style.width = pct + "%";
+    const pct = Math.min(100, Math.round((JSON.stringify(localStorage).length / (5 * 1024 * 1024)) * 100));
+    const t = document.getElementById("storageUsageText"); const b = document.getElementById("storageUsageBar");
+    if (t) t.textContent = pct + "%"; if (b) b.style.width = pct + "%";
   } catch {}
 }
-
 function refreshHomeSummary() {
   const inv = getCurrentInv();
-  const photos = (inv.gallery || []).filter(Boolean).length;
   document.getElementById("homePkgLabel").textContent = inv.status;
   document.getElementById("homeStatusBadge").textContent = inv.status;
   document.getElementById("homeInvCount").textContent = state.invitations.length;
-  document.getElementById("homePhotoCount").textContent = photos + "/12";
+  document.getElementById("homePhotoCount").textContent = (inv.gallery || []).filter(Boolean).length + "/12";
 }
-
 function refreshAllUI() {
-  applyRoleUI();
-  applyPricingToDOM();
-  refreshHomeSummary();
-  renderHomeCategories();
-  renderHomePackages();
-  renderHomeCatalog();
-  loadProfileToForm();
-  populateBuilderSelect();
-  renderMyInvList();
-  renderGuestList();
-  renderConsumerPaymentInfo();
-  renderPayments();
-  renderFooter();
-  updateStorageUsageUI();
+  applyRoleUI(); applyPricingToDOM(); refreshHomeSummary(); renderHomeCategories(); renderHomePackages(); renderHomeCatalog();
+  loadProfileToForm(); populateBuilderSelect(); renderMyInvList(); renderGuestList(); renderConsumerPaymentInfo(); renderPayments(); renderFooter(); updateStorageUsageUI();
 }
 
-// Guest View Mode (?u=slug&to=Nama)
 (function initApp() {
-  const params = new URLSearchParams(location.search);
-  const slug = params.get("u");
+  const params = new URLSearchParams(location.search); const slug = params.get("u");
   if (slug) {
     const inv = state.invitations.find(i => i.slug === slug) || getCurrentInv();
     if (params.get("to")) inv.guestName = params.get("to");
@@ -2675,10 +1872,8 @@ function refreshAllUI() {
     return;
   }
   refreshAllUI();
-  const cfg = getSbCfg();
-  if (cfg.url && cfg.key) pullCloudLive(false);
+  const cfg = getSbCfg(); if (cfg.url && cfg.key) pullCloudLive(false);
 })();
-
 </script>
 </body>
 </html>
