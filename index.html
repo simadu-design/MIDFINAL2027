@@ -1966,7 +1966,11 @@ function previewThemeModal(themeId) { const inv = getCurrentInv(); const theme =
 function closeFullscreenPreview() { document.getElementById("previewModal").classList.remove("open"); }
 function syncFromProfileNow() { renderLivePreview(); toast("Live Preview disinkronkan."); }
 function copyShareLink(slugArg, guestArg) {
-  const inv = getCurrentInv(); const slug = slugArg || inv.slug; const g = guestArg || inv.guestName || "Tamu Undangan";
+  const inv = state.invitations.find(i => i.slug === slugArg) || getCurrentInv();
+  if (!isAdminSession() && isInvitationExpired(inv)) {
+    return toast("Link sudah kedaluwarsa & tidak bisa disebar! Silakan aktivasi VIP dulu.");
+  }
+  const slug = slugArg || inv.slug; const g = guestArg || inv.guestName || "Tamu Undangan";
   const url = `${location.origin}${location.pathname}?u=${encodeURIComponent(slug)}&to=${encodeURIComponent(g)}`;
   navigator.clipboard?.writeText(url).then(() => toast("Link disalin: " + url)).catch(() => prompt("Salin link ini:", url));
 }
@@ -1982,7 +1986,17 @@ function downloadInvitationHTML() {
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([renderThemeHtml(theme, inv)], { type: "text/html" })); a.download = inv.slug + ".html"; a.click();
 }
 
+function isAdminSession() {
+  return Boolean(session && session.role === "admin" && session.adminUnlocked);
+}
+function isInvitationExpired(inv) {
+  if (!inv) return false;
+  if (inv.unlimited || inv.isAdminFree) return false;
+  if (!inv.expiresAt) return false;
+  return Date.now() > Number(inv.expiresAt);
+}
 function getRemainingDaysText(inv) {
+  if (inv.unlimited || inv.isAdminFree) return "Unlimited (Admin)";
   if (!inv.expiresAt) return "Aktif";
   const diff = inv.expiresAt - Date.now(); if (diff <= 0) return "Kedaluwarsa";
   const days = Math.ceil(diff / (24 * 3600 * 1000));
@@ -2001,7 +2015,9 @@ function renderMyInvList() {
       <div class="pill-row">
         <button class="btn btn-sm btn-primary" onclick="state.activeSlug='${inv.slug}'; saveState(); loadProfileToForm(); switchTab('profile');">Edit</button>
         <button class="btn btn-sm btn-soft" onclick="state.activeSlug='${inv.slug}'; saveState(); switchTab('builder');">Preview</button>
-        <button class="btn btn-sm" onclick="copyShareLink('${inv.slug}')">Salin Link</button>
+        ${(!isAdminSession() && isInvitationExpired(inv))
+          ? `<button class="btn btn-sm btn-danger" disabled title="Link kedaluwarsa">Terkunci (Expired)</button>`
+          : `<button class="btn btn-sm" onclick="copyShareLink('${inv.slug}')">Salin Link</button>`}
         <button class="btn btn-sm btn-warn" onclick="state.activeSlug='${inv.slug}'; saveState(); openActivationModal();">Aktivasi VIP</button>
         <button class="btn btn-sm btn-danger" onclick="deleteInvitation('${inv.slug}')">Hapus</button>
       </div>
@@ -2046,7 +2062,11 @@ function renderGuestList() {
 }
 function sendGuestWA(id) {
   const g = state.guests.find(x => x.id === id); if (!g) return;
-  const inv = getCurrentInv(); const link = `${location.origin}${location.pathname}?u=${encodeURIComponent(inv.slug)}&to=${encodeURIComponent(g.name)}`;
+  const inv = getCurrentInv();
+  if (!isAdminSession() && isInvitationExpired(inv)) {
+    return toast("Link sudah kedaluwarsa & tidak bisa disebar lewat WA! Silakan aktivasi VIP dulu.");
+  }
+  const link = `${location.origin}${location.pathname}?u=${encodeURIComponent(inv.slug)}&to=${encodeURIComponent(g.name)}`;
   const msg = encodeURIComponent(`Kepada Yth. ${g.name},\n\nDengan penuh rasa syukur kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada acara kami.\nInfo lengkap: ${link}\n\nTerima kasih.`);
   g.sent = true; saveState(); renderGuestList(); window.open("https://wa.me/?text=" + msg, "_blank");
 }
@@ -2227,7 +2247,7 @@ function renderAdminActivationQueue() {
 }
 function renderAdminInvitationValidityList() {
   const c = document.getElementById("admInvitationValidityList"); if (!c) return;
-  c.innerHTML = state.invitations.map(inv => `<div class="inv-item"><div class="inv-head"><div><b>${escapeHtml(inv.slug)}</b> (${escapeHtml(inv.groomShort)})<div class="hint">Status: ${escapeHtml(inv.status)} • Sisa: <b>${getRemainingDaysText(inv)}</b></div></div></div><div class="pill-row"><button class="btn btn-sm btn-primary" onclick="adjustInvitationDays('${inv.slug}', 30)">+30 Hari</button><button class="btn btn-sm btn-soft" onclick="adjustInvitationDays('${inv.slug}', 90)">+90 Hari</button><button class="btn btn-sm btn-warn" onclick="adjustInvitationDays('${inv.slug}', -30)">-30 Hari</button><button class="btn btn-sm btn-danger" onclick="adjustInvitationDays('${inv.slug}', -90)">-90 Hari</button></div></div>`).join("");
+  c.innerHTML = state.invitations.map(inv => `<div class="inv-item"><div class="inv-head"><div><b>${escapeHtml(inv.slug)}</b> (${escapeHtml(inv.groomShort)})<div class="hint">Status: ${escapeHtml(inv.status)} • Sisa: <b>${getRemainingDaysText(inv)}</b></div></div></div><div class="pill-row"><button class="btn btn-sm btn-primary" onclick="adjustInvitationDays('${inv.slug}', 30)">+30 Hari</button><button class="btn btn-sm btn-soft" onclick="adjustInvitationDays('${inv.slug}', 90)">+90 Hari</button><button class="btn btn-sm btn-warn" onclick="adjustInvitationDays('${inv.slug}', -30)">-30 Hari</button><button class="btn btn-sm btn-danger" onclick="adjustInvitationDays('${inv.slug}', -90)">-90 Hari</button><button class="btn btn-sm btn-soft" onclick="setAdminUnlimited('${inv.slug}')">Unlimited (Admin)</button></div></div>`).join("");
 }
 async function approvePaymentByComposite(code, slug) {
   await pullCloudLive(false).catch(() => {});
@@ -2276,6 +2296,15 @@ async function clearRejectedPayments() {
   refreshAdminAll();
   renderPayments();
   toast(`${count} pembayaran Ditolak dibersihkan & disinkronkan ke Cloud.`);
+}
+async function setAdminUnlimited(slug) {
+  if (!isAdminSession()) return toast("Khusus Master Admin.");
+  const inv = state.invitations.find(i => i.slug === slug); if (!inv) return;
+  inv.unlimited = true; inv.isAdminFree = true; inv.isVip = true;
+  inv.status = "VIP Unlimited (Admin)"; inv.expiresAt = null; inv.updatedAt = Date.now();
+  saveState(); await pushInvitationToCloud(inv).catch(() => {});
+  refreshAdminAll(); renderMyInvList();
+  toast(`Link "${slug}" diset Unlimited (Admin).`);
 }
 async function adjustInvitationDays(slug, deltaDays) {
   const inv = state.invitations.find(i => i.slug === slug); if (!inv) return;
@@ -2400,7 +2429,7 @@ function refreshAllUI() {
     const inv = state.invitations.find(i => i.slug === slug) || getCurrentInv();
     if (params.get("to")) inv.guestName = params.get("to");
     document.getElementById("guestViewShell").style.display = "block";
-    if (inv.expiresAt && Date.now() > Number(inv.expiresAt)) {
+    if (!isAdminSession() && isInvitationExpired(inv)) {
       const waClean = ((state.footer && state.footer.waNumber) || "085624736602").replace(/^0/, "62").replace(/\D/g, "");
       document.getElementById("guestViewShell").innerHTML = `<div class="expired-overlay"><div class="expired-card"><div style="font-size:32px;margin-bottom:8px;">⏳</div><h2 style="margin:0 0 8px;font-family:'Playfair Display',Georgia,serif;color:#f6e3b8;">Masa Aktif Undangan Berakhir</h2><p style="font-size:13px;line-height:1.6;margin:0 0 16px;color:#eae2d2;">Link undangan <b>${escapeHtml(inv.slug)}</b> telah melewati batas masa aktif. Silakan hubungi pemilik acara atau admin untuk perpanjangan VIP.</p><a class="btn btn-gold" style="text-decoration:none;" href="https://wa.me/${waClean}?text=${encodeURIComponent('Halo Admin SIMADU, mohon perpanjang masa aktif link undangan: ' + inv.slug)}" target="_blank">Hubungi Admin via WhatsApp</a></div></div>`;
       return;
