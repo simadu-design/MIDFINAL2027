@@ -1234,6 +1234,7 @@ function loadState() {
         s.rsvps = Array.isArray(s.rsvps) ? s.rsvps : [];
         s.guests = Array.isArray(s.guests) ? s.guests : [];
         s.deletedSlugs = Array.isArray(s.deletedSlugs) ? s.deletedSlugs : [];
+        s.deletedMap = (s.deletedMap && typeof s.deletedMap === "object") ? s.deletedMap : {};
         s.pricing = { ...DEFAULT_PRICING, ...(s.pricing || {}) };
         s.footer = { ...DEFAULT_FOOTER, ...(s.footer || {}) };
         s.adminBanks = Array.isArray(s.adminBanks) && s.adminBanks.length ? s.adminBanks : DEFAULT_BANKS.slice();
@@ -1246,7 +1247,7 @@ function loadState() {
     }
   } catch (e) {}
   return {
-    invitations: [defaultInvitation()], activeSlug: "simadu-vip-2026", customThemes: [], payments: [], rsvps: [], guests: [], deletedSlugs: [],
+    invitations: [defaultInvitation()], activeSlug: "simadu-vip-2026", customThemes: [], payments: [], rsvps: [], guests: [], deletedSlugs: [], deletedMap: {},
     pricing: { ...DEFAULT_PRICING }, footer: { ...DEFAULT_FOOTER }, adminBanks: DEFAULT_BANKS.slice(),
     adminQrisLabel: "QRIS SIMADU DIGITAL INVITATION", adminQrisUrl: "", adminPin: "1234", userPasswords: {}
   };
@@ -1307,7 +1308,9 @@ async function pullCloudLive(showToast = false) {
     ]);
     const kv = {}; (stateRows || []).forEach(r => { kv[r.key] = r.value; });
     const cloudDeleted = Array.isArray(kv.simadu_deleted_slugs) ? kv.simadu_deleted_slugs : [];
-    state.deletedSlugs = Array.from(new Set([...(state.deletedSlugs || []), ...cloudDeleted]));
+    const cloudDeletedMap = (kv.simadu_deleted_map && typeof kv.simadu_deleted_map === "object") ? kv.simadu_deleted_map : {};
+    state.deletedMap = { ...(state.deletedMap || {}), ...cloudDeletedMap };
+    state.deletedSlugs = Array.from(new Set([...(state.deletedSlugs || []), ...cloudDeleted, ...Object.keys(state.deletedMap)]));
     if (kv.simadu_pricing) state.pricing = { ...DEFAULT_PRICING, ...kv.simadu_pricing };
     if (kv.simadu_footer) state.footer = { ...DEFAULT_FOOTER, ...kv.simadu_footer };
     if (Array.isArray(kv.simadu_admin_banks) && kv.simadu_admin_banks.length) state.adminBanks = kv.simadu_admin_banks;
@@ -1321,19 +1324,27 @@ async function pullCloudLive(showToast = false) {
       });
       state.payments = Array.from(map.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     }
-    const deletedSet = new Set(state.deletedSlugs);
+    const deletedSet = new Set(state.deletedSlugs || []);
+    const deletedMap = state.deletedMap || {};
+    const isSlugDeleted = (slug, updatedAt = 0) => {
+      const delTs = Number(deletedMap[slug] || 0);
+      if (delTs > 0 && delTs >= Number(updatedAt || 0)) return true;
+      return deletedSet.has(slug) && !updatedAt;
+    };
     const invMap = new Map();
-    state.invitations.forEach(i => { if (!deletedSet.has(i.slug)) invMap.set(i.slug, i); });
+    state.invitations.forEach(i => { if (!isSlugDeleted(i.slug, i.updatedAt || 0)) invMap.set(i.slug, i); });
     (invRows || []).forEach(row => {
       const d = row.data || {}; const slug = row.slug || d.slug;
-      if (!slug || deletedSet.has(slug)) return;
+      if (!slug) return;
       const incoming = { ...defaultInvitation(slug), ...d, slug };
+      if (isSlugDeleted(slug, incoming.updatedAt || 0)) return;
       const existing = invMap.get(slug);
       if (!existing || (incoming.updatedAt || 0) >= (existing.updatedAt || 0)) invMap.set(slug, incoming);
     });
     state.invitations = Array.from(invMap.values());
-    if (!state.invitations.length) state.invitations = [defaultInvitation("simadu-vip-" + Date.now().toString(36).slice(-4))];
-    if (!state.invitations.some(i => i.slug === state.activeSlug)) state.activeSlug = state.invitations[0].slug;
+    if (state.invitations.length && !state.invitations.some(i => i.slug === state.activeSlug)) {
+      state.activeSlug = state.invitations[0].slug;
+    }
     if (Array.isArray(rsvpRows) && rsvpRows.length) {
       const rMap = new Map();
       [...state.rsvps, ...rsvpRows].forEach(r => { rMap.set(r.id || (r.slug + "_" + r.name + "_" + r.message), r); });
@@ -1356,6 +1367,7 @@ async function supabaseSync5Tables(mode = "push") {
   try {
     await Promise.all([
       pushCloudStateKey("simadu_deleted_slugs", state.deletedSlugs || []),
+      pushCloudStateKey("simadu_deleted_map", state.deletedMap || {}),
       pushCloudStateKey("simadu_pricing", state.pricing),
       pushCloudStateKey("simadu_footer", state.footer),
       pushCloudStateKey("simadu_admin_banks", state.adminBanks),
@@ -1706,12 +1718,14 @@ function renderMyInvList() {
 }
 async function deleteInvitation(slug) {
   if (!confirm(`Hapus undangan "${slug}" secara permanen?`)) return;
-  state.invitations = state.invitations.filter(i => i.slug !== slug);
+  const now = Date.now();
+  state.deletedMap = { ...(state.deletedMap || {}), [slug]: now };
   state.deletedSlugs = Array.from(new Set([...(state.deletedSlugs || []), slug]));
-  if (!state.invitations.length) state.invitations = [defaultInvitation("simadu-vip-" + Date.now().toString(36).slice(-4))];
-  if (state.activeSlug === slug) state.activeSlug = state.invitations[0].slug;
+  state.invitations = state.invitations.filter(i => i.slug !== slug);
+  if (state.activeSlug === slug) state.activeSlug = state.invitations[0]?.slug || "";
   saveState(); renderMyInvList(); refreshHomeSummary();
   await deleteInvitationFromCloud(slug).catch(() => {});
+  await pushCloudStateKey("simadu_deleted_map", state.deletedMap).catch(() => {});
   await pushCloudStateKey("simadu_deleted_slugs", state.deletedSlugs).catch(() => {});
   toast(`Undangan "${slug}" dihapus & tombstone disinkronkan.`);
 }
@@ -1779,11 +1793,28 @@ function applyPromoCode() {
   } else { appliedPromo = null; document.getElementById("promoAppliedInfo").textContent = "Kode promo tidak valid."; }
 }
 async function createPaymentOrder(pkgName, baseAmount) {
-  const slug = (document.getElementById("payTargetSlug")?.value || getCurrentInv().slug).trim();
+  const rawSlug = (document.getElementById("payTargetSlug")?.value || getCurrentInv().slug || "").trim().toLowerCase();
+  const inv = state.invitations.find(i => i.slug === rawSlug) || getCurrentInv();
+  const slug = inv ? inv.slug : rawSlug;
+  const ownerPhone = (session.phone || inv?.ownerPhone || document.getElementById("p_ownerPhone")?.value || "").trim();
+  const sender = (document.getElementById("myInvConfirmSender")?.value || inv?.ownerName || "Konsumen").trim();
   const finalAmount = Math.max(0, Number(baseAmount || 0) - (appliedPromo ? appliedPromo.discount : 0));
   const code = "PAY-" + Math.random().toString(36).slice(2, 7).toUpperCase();
-  state.payments.unshift({ id: code, code, slug, pkgName, amount: finalAmount, sender: document.getElementById("myInvConfirmSender")?.value || getCurrentInv().ownerName, status: "Pending", proof: pendingProofDataUrl || "", createdAt: Date.now(), updatedAt: Date.now() });
-  saveState(); renderPayments(); await pushCloudStateKey("simadu_payments", state.payments).catch(() => {}); toast(`Pengajuan ${code} terkirim ke Admin!`);
+  const now = Date.now();
+  const order = { id: code, code, slug, ownerPhone, pkgName, amount: finalAmount, sender, status: "Pending", proof: pendingProofDataUrl || "", createdAt: now, updatedAt: now };
+  state.payments.unshift(order);
+  saveState(); renderPayments();
+  await pullCloudLive(false).catch(() => {});
+  const map = new Map();
+  [order, ...state.payments].forEach(p => {
+    const k = p.code || p.id; if (!k) return;
+    const prev = map.get(k);
+    if (!prev || (p.updatedAt || 0) >= (prev.updatedAt || 0)) map.set(k, p);
+  });
+  state.payments = Array.from(map.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  saveState();
+  await pushCloudStateKey("simadu_payments", state.payments).catch(() => {});
+  toast(`Pengajuan ${code} untuk link "${slug}" terkirim ke Admin!`);
 }
 async function submitActivationRequestToAdmin(pkgName, baseAmount) {
   await createPaymentOrder(pkgName, baseAmount);
@@ -1843,17 +1874,26 @@ function renderAdminInvitationValidityList() {
   c.innerHTML = state.invitations.map(inv => `<div class="inv-item"><div class="inv-head"><div><b>${escapeHtml(inv.slug)}</b> (${escapeHtml(inv.groomShort)})<div class="hint">Status: ${escapeHtml(inv.status)} • Sisa: <b>${getRemainingDaysText(inv)}</b></div></div></div><div class="pill-row"><button class="btn btn-sm btn-primary" onclick="adjustInvitationDays('${inv.slug}', 30)">+30 Hari</button><button class="btn btn-sm btn-soft" onclick="adjustInvitationDays('${inv.slug}', 90)">+90 Hari</button><button class="btn btn-sm btn-warn" onclick="adjustInvitationDays('${inv.slug}', -30)">-30 Hari</button><button class="btn btn-sm btn-danger" onclick="adjustInvitationDays('${inv.slug}', -90)">-90 Hari</button></div></div>`).join("");
 }
 async function approvePaymentByComposite(code, slug) {
+  await pullCloudLive(false).catch(() => {});
   const p = state.payments.find(x => (x.code === code || x.id === code)); if (!p) return toast("Order tidak ditemukan.");
   if (p.status === "Disetujui") return toast("Order ini sudah di-ACC sebelumnya (anti-dobel).");
+  const targetSlug = (slug || p.slug || "").trim().toLowerCase();
+  if (!targetSlug) return toast("Slug target kosong, periksa order.");
   p.status = "Disetujui"; p.updatedAt = Date.now();
-  const inv = state.invitations.find(i => i.slug === (slug || p.slug));
-  if (inv) {
-    const days = getPricing().vipDays || 90; const base = (inv.expiresAt && inv.expiresAt > Date.now()) ? inv.expiresAt : Date.now();
-    inv.isVip = true; inv.status = `VIP ${days} Hari (Aktif)`; inv.expiresAt = base + days * 24 * 3600 * 1000; inv.updatedAt = Date.now();
-    await pushInvitationToCloud(inv).catch(() => {});
+  let inv = state.invitations.find(i => i.slug === targetSlug);
+  if (!inv) {
+    inv = defaultInvitation(targetSlug);
+    inv.ownerPhone = p.ownerPhone || "";
+    inv.ownerName = p.sender || inv.ownerName;
+    state.invitations.unshift(inv);
   }
+  const days = getPricing().vipDays || 90; const base = (inv.expiresAt && inv.expiresAt > Date.now()) ? inv.expiresAt : Date.now();
+  inv.isVip = true; inv.status = `VIP ${days} Hari (Aktif)`; inv.expiresAt = base + days * 24 * 3600 * 1000; inv.updatedAt = Date.now();
+  if (state.deletedMap && state.deletedMap[targetSlug]) delete state.deletedMap[targetSlug];
+  state.deletedSlugs = (state.deletedSlugs || []).filter(s => s !== targetSlug);
+  await pushInvitationToCloud(inv).catch(() => {});
   saveState(); await pushCloudStateKey("simadu_payments", state.payments).catch(() => {});
-  refreshAdminAll(); renderMyInvList(); renderPayments(); toast(`Pembayaran ${code} di-ACC & VIP disinkronkan ke Cloud!`);
+  refreshAdminAll(); renderMyInvList(); renderPayments(); toast(`Pembayaran ${code} di-ACC -> link "${targetSlug}" aktif VIP!`);
 }
 async function rejectPaymentByComposite(code, slug) {
   const p = state.payments.find(x => (x.code === code || x.id === code)); if (!p) return;
@@ -1943,7 +1983,7 @@ function renderFooter() {
     <div><b>${escapeHtml(f.brandTitle).replace(/\n/g,"<br>")}</b><p style="margin:6px 0 0;opacity:.85;">${escapeHtml(f.brandDesc)}</p></div>
     <div><b>Hubungi Kami</b><br><a class="footer-pill" href="https://wa.me/${waClean}" target="_blank">WA: ${escapeHtml(f.waNumber)}</a><br><span class="footer-pill">${escapeHtml(f.igHandle)}</span><br><span class="footer-pill">${escapeHtml(f.ttHandle)}</span></div>
     <div><b>${escapeHtml(f.printTitle)}</b><p style="margin:6px 0;">${escapeHtml(f.printDesc)}</p><span class="footer-pill">WA: ${escapeHtml(f.printPhone)}</span></div>
-    <div><b>Informasi</b><br><button class="footer-link-btn" onclick="openFooterInfo('Kebijakan Privasi','Data undangan Anda tersimpan aman dan hanya digunakan untuk kebutuhan layanan undangan digital.')">${escapeHtml(f.privacyText)}</button><br><button class="footer-link-btn" onclick="openFooterInfo('Tentang Aplikasi','SIMADU DIGITAL INVITATION v2.13.17 Single-File Edition.')">${escapeHtml(f.aboutText)}</button><p style="margin-top:8px;opacity:.8;">${escapeHtml(f.copyright)}</p></div>`;
+    <div><b>Informasi</b><br><button class="footer-link-btn" onclick="openFooterInfo('Kebijakan Privasi','Data undangan Anda tersimpan aman dan hanya digunakan untuk kebutuhan layanan undangan digital.')">${escapeHtml(f.privacyText)}</button><br><button class="footer-link-btn" onclick="openFooterInfo('Tentang Aplikasi','SIMADU DIGITAL INVITATION v2.13.19 Fixed Single-File Edition.')">${escapeHtml(f.aboutText)}</button><p style="margin-top:8px;opacity:.8;">${escapeHtml(f.copyright)}</p></div>`;
 }
 function openFooterInfo(title, body) { document.getElementById("footerInfoTitle").textContent = title; document.getElementById("footerInfoBody").textContent = body; document.getElementById("footerInfoModal").classList.add("open"); }
 function closeFooterInfoModal() { document.getElementById("footerInfoModal").classList.remove("open"); }
