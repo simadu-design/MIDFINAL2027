@@ -771,7 +771,7 @@
         <div id="adm-sub-bayar" class="adm-sub" style="display:none;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
             <h3 class="card-title" style="margin:0;">Konfirmasi Pembayaran &amp; Aktivasi Link</h3>
-            <button type="button" class="btn btn-soft btn-sm" onclick="exportPaymentsCSV()">Export Laporan CSV</button>
+            <div class="pill-row"><button type="button" class="btn btn-danger btn-sm" onclick="clearRejectedPayments()">Bersihkan Ditolak</button><button type="button" class="btn btn-soft btn-sm" onclick="exportPaymentsCSV()">Export Laporan CSV</button></div>
           </div>
           <div class="pill-row" style="margin-bottom:10px;">
             <button type="button" class="btn btn-sm btn-primary" onclick="setAdmPayFilter('ALL', this)">Semua</button>
@@ -814,7 +814,7 @@
           <hr style="border:none;border-top:1px dashed #cbd5e1;margin:14px 0;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
             <div><h4 style="margin:0;color:#0f4c3a;font-size:14px;">Antrean Pengajuan Aktivasi (Kode PAY &amp; ID Link)</h4><div class="hint" style="margin:0;">Cocokkan <b>Kode PAY</b> &amp; <b>ID Link</b> sebelum ACC agar tidak tertukar dengan aktivasi lain.</div></div>
-            <button type="button" class="btn btn-soft btn-sm" onclick="pullCloudLive(true)">Sync Antrean Cloud</button>
+            <div class="pill-row"><button type="button" class="btn btn-danger btn-sm" onclick="clearRejectedPayments()">Bersihkan Ditolak</button><button type="button" class="btn btn-soft btn-sm" onclick="pullCloudLive(true)">Sync Antrean Cloud</button></div>
           </div>
           <input id="admPaySearch" class="theme-search" type="search" placeholder="Cari kode PAY-..., slug/ID link, nama, atau pengirim..." oninput="renderAdminActivationQueue()">
           <div id="admActivationQueueList"></div>
@@ -1990,7 +1990,7 @@ function refreshAdminAll() {
   const pBody = document.getElementById("adminPaymentBody");
   if (pBody) {
     const filteredPays = state.payments.filter(p => admPayFilter === "ALL" || p.status === admPayFilter);
-    pBody.innerHTML = filteredPays.map(p => `<tr><td><b>${escapeHtml(p.code || p.id)}</b><br><small>${escapeHtml(p.slug || "-")}</small></td><td>${escapeHtml(p.sender || "-")}${p.proof ? `<br><button type="button" class="copy-mini" onclick="openProofViewerByCode('${escapeHtml(p.code||p.id)}')">Lihat Bukti</button>` : ""}</td><td>${formatRp(p.amount)}</td><td><span class="badge ${p.status === "Disetujui" ? "" : p.status === "Ditolak" ? "badge-danger" : "badge-warn"}">${escapeHtml(p.status)}</span></td><td><button class="btn btn-sm btn-primary" onclick="approvePaymentByComposite('${escapeHtml(p.code||p.id)}','${escapeHtml(p.slug||"")}')">ACC</button> <button class="btn btn-sm btn-danger" onclick="rejectPaymentByComposite('${escapeHtml(p.code||p.id)}','${escapeHtml(p.slug||"")}')">Tolak</button></td></tr>`).join("") || `<tr><td colspan="5" style="text-align:center;color:#64748b;">Tidak ada transaksi untuk filter ini.</td></tr>`;
+    pBody.innerHTML = filteredPays.map(p => `<tr><td><b>${escapeHtml(p.code || p.id)}</b><br><small>${escapeHtml(p.slug || "-")}</small></td><td>${escapeHtml(p.sender || "-")}${p.proof ? `<br><button type="button" class="copy-mini" onclick="openProofViewerByCode('${escapeHtml(p.code||p.id)}')">Lihat Bukti</button>` : ""}</td><td>${formatRp(p.amount)}</td><td><span class="badge ${p.status === "Disetujui" ? "" : p.status === "Ditolak" ? "badge-danger" : "badge-warn"}">${escapeHtml(p.status)}</span></td><td><button class="btn btn-sm btn-primary" onclick="approvePaymentByComposite('${escapeHtml(p.code||p.id)}','${escapeHtml(p.slug||"")}')">ACC</button> <button class="btn btn-sm btn-warn" onclick="rejectPaymentByComposite('${escapeHtml(p.code||p.id)}','${escapeHtml(p.slug||"")}')">Tolak</button><button class="btn btn-sm btn-danger" onclick="deletePaymentOrder('${escapeHtml(p.code||p.id)}')">Hapus</button></td></tr>`).join("") || `<tr><td colspan="5" style="text-align:center;color:#64748b;">Tidak ada transaksi untuk filter ini.</td></tr>`;
   }
   renderAdminActivationQueue(); renderAdminInvitationValidityList(); renderAdminBanksEditor(); renderAdminQrisEditor(); loadPricingToAdminForm(); loadFooterToAdminForm();
   const rBody = document.getElementById("admRsvpBody");
@@ -2004,7 +2004,7 @@ function refreshAdminAll() {
 function renderAdminActivationQueue() {
   const q = (document.getElementById("admPaySearch")?.value || "").toLowerCase(); const c = document.getElementById("admActivationQueueList"); if (!c) return;
   const list = state.payments.filter(p => !q || (p.code||"").toLowerCase().includes(q) || (p.slug||"").toLowerCase().includes(q) || (p.sender||"").toLowerCase().includes(q));
-  c.innerHTML = list.map(p => `<div class="inv-item"><div class="inv-head"><div><b>${escapeHtml(p.code || p.id)}</b> • Link: <code>${escapeHtml(p.slug || "-")}</code><div class="hint">${escapeHtml(p.sender || "-")} • ${formatRp(p.amount)}</div></div><span class="badge ${p.status === "Disetujui" ? "" : p.status === "Ditolak" ? "badge-danger" : "badge-warn"}">${escapeHtml(p.status)}</span></div><div class="pill-row"><button class="btn btn-sm btn-primary" onclick="approvePaymentByComposite('${escapeHtml(p.code||p.id)}','${escapeHtml(p.slug||"")}')">ACC +${getPricing().vipDays} Hari</button><button class="btn btn-sm btn-danger" onclick="rejectPaymentByComposite('${escapeHtml(p.code||p.id)}','${escapeHtml(p.slug||"")}')">Tolak</button></div></div>`).join("") || `<div class="hint">Tidak ada antrean pengajuan.</div>`;
+  c.innerHTML = list.map(p => `<div class="inv-item"><div class="inv-head"><div><b>${escapeHtml(p.code || p.id)}</b> • Link: <code>${escapeHtml(p.slug || "-")}</code><div class="hint">${escapeHtml(p.sender || "-")} • ${formatRp(p.amount)}</div></div><span class="badge ${p.status === "Disetujui" ? "" : p.status === "Ditolak" ? "badge-danger" : "badge-warn"}">${escapeHtml(p.status)}</span></div><div class="pill-row"><button class="btn btn-sm btn-primary" onclick="approvePaymentByComposite('${escapeHtml(p.code||p.id)}','${escapeHtml(p.slug||"")}')">ACC +${getPricing().vipDays} Hari</button><button class="btn btn-sm btn-warn" onclick="rejectPaymentByComposite('${escapeHtml(p.code||p.id)}','${escapeHtml(p.slug||"")}')">Tolak</button> <button class="btn btn-sm btn-danger" onclick="deletePaymentOrder('${escapeHtml(p.code||p.id)}')">Hapus</button></div></div>`).join("") || `<div class="hint">Tidak ada antrean pengajuan.</div>`;
 }
 function renderAdminInvitationValidityList() {
   const c = document.getElementById("admInvitationValidityList"); if (!c) return;
@@ -2037,6 +2037,26 @@ async function rejectPaymentByComposite(code, slug) {
   p.status = "Ditolak"; p.updatedAt = Date.now(); saveState();
   await pushCloudStateKey("simadu_payments", state.payments).catch(() => {});
   refreshAdminAll(); renderPayments(); toast(`Pembayaran ${code} ditolak & disinkronkan ke Cloud.`);
+}
+async function deletePaymentOrder(code) {
+  if (!confirm(`Hapus antrean/riwayat pembayaran ${code} secara permanen?`)) return;
+  state.payments = state.payments.filter(p => (p.code || p.id) !== code);
+  saveState();
+  await pushCloudStateKey("simadu_payments", state.payments).catch(() => {});
+  refreshAdminAll();
+  renderPayments();
+  toast(`Pembayaran ${code} dihapus & disinkronkan ke Cloud.`);
+}
+async function clearRejectedPayments() {
+  const count = state.payments.filter(p => p.status === "Ditolak").length;
+  if (!count) return toast("Tidak ada pembayaran berstatus Ditolak.");
+  if (!confirm(`Hapus semua ${count} pembayaran berstatus Ditolak secara permanen?`)) return;
+  state.payments = state.payments.filter(p => p.status !== "Ditolak");
+  saveState();
+  await pushCloudStateKey("simadu_payments", state.payments).catch(() => {});
+  refreshAdminAll();
+  renderPayments();
+  toast(`${count} pembayaran Ditolak dibersihkan & disinkronkan ke Cloud.`);
 }
 async function adjustInvitationDays(slug, deltaDays) {
   const inv = state.invitations.find(i => i.slug === slug); if (!inv) return;
