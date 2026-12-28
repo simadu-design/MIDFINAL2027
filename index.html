@@ -923,7 +923,7 @@
     <div class="info-box" id="modalAdminQrisBox" style="display:none;text-align:center;"></div>
     <div class="field"><label>Nama Pengirim / Info Transfer (Opsional)</label><input id="myInvConfirmSender" type="text" placeholder="Contoh: BCA a.n. Budi Santoso"></div>
     <div class="pill-row">
-      <button type="button" class="btn btn-primary btn-block" onclick="submitActivationRequestToAdmin('VIP ' + getPricing().vipDays + ' Hari', getPricing().vipPrice)">Konfirmasi &amp; Ajukan Aktivasi VIP (<span class="dyn-vip-price">Rp 69.000</span>)</button>
+      <button type="button" class="btn btn-primary btn-block" onclick="submitActivationRequestToAdmin('VIP ' + getPricing().vipDays + ' Hari', getPricing().vipPrice)">Konfirmasi &amp; Ajukan VIP • <span class="dyn-vip-price">Rp 69.000</span></button>
       <button type="button" class="btn btn-soft btn-block" onclick="submitActivationRequestToAdmin('Aktivasi Link Baru (VIP)', getPricing().vipPrice)">Ajukan Link Baru ke Admin (VIP <span class="dyn-vip-price">Rp 69.000</span>)</button>
     </div>
     <div id="activationStatusNotice" class="info-box" style="margin-top:10px;display:none;background:#eff6ff;border-color:#bfdbfe;color:#1e3a8a;"></div>
@@ -1294,7 +1294,21 @@ function getCurrentInv() {
   return inv;
 }
 
-function getSbCfg() { try { return JSON.parse(localStorage.getItem(LS_SB_KEY) || "{}"); } catch { return {}; } }
+const DEFAULT_SB_CFG = {
+  url: "https://pvpjvvfnqkkcqanocmto.supabase.co",
+  key: "sb_publishable_vlpstUH7Cu1lzg3l-bzcWA_pcjWgeNu"
+};
+function getSbCfg() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(LS_SB_KEY) || "{}");
+    return {
+      url: String((saved && saved.url) || DEFAULT_SB_CFG.url || "").replace(/\/+$/, "").trim(),
+      key: String((saved && saved.key) || DEFAULT_SB_CFG.key || "").trim()
+    };
+  } catch {
+    return { url: DEFAULT_SB_CFG.url, key: DEFAULT_SB_CFG.key };
+  }
+}
 function saveSbCfg(url, key) { localStorage.setItem(LS_SB_KEY, JSON.stringify({ url: (url || "").replace(/\/+$/, ""), key: (key || "").trim() })); }
 async function sbFetch(path, options = {}) {
   const cfg = getSbCfg();
@@ -1852,18 +1866,40 @@ function applyPromoCode() {
 }
 async function pushPaymentsWithFeedback(orderCode) {
   const cfg = getSbCfg();
+  const notice = document.getElementById("activationStatusNotice");
   if (!cfg.url || !cfg.key) {
     setCloudBadge("Cloud: Offline", "badge-warn");
+    if (notice) {
+      notice.style.display = "block";
+      notice.style.background = "#fffbeb";
+      notice.style.borderColor = "#fde68a";
+      notice.style.color = "#92400e";
+      notice.innerHTML = `Pengajuan <b>${escapeHtml(orderCode)}</b> tersimpan lokal (Supabase belum diatur).`;
+    }
     toast(`Pengajuan ${orderCode} tersimpan lokal (Supabase belum diatur).`);
     return false;
   }
   try {
     await pushCloudStateKey("simadu_payments", state.payments);
     setCloudBadge("Cloud: Tersinkron", "");
+    if (notice) {
+      notice.style.display = "block";
+      notice.style.background = "#ecfdf5";
+      notice.style.borderColor = "#a7f3d0";
+      notice.style.color = "#065f46";
+      notice.innerHTML = `Pengajuan <b>${escapeHtml(orderCode)}</b> berhasil masuk ke antrean Cloud Admin.`;
+    }
     toast(`Pengajuan ${orderCode} masuk ke antrean Cloud Admin!`);
     return true;
   } catch (err) {
     setCloudBadge("Cloud: Gagal Sync", "badge-danger");
+    if (notice) {
+      notice.style.display = "block";
+      notice.style.background = "#fef2f2";
+      notice.style.borderColor = "#fecaca";
+      notice.style.color = "#991b1b";
+      notice.innerHTML = `Pengajuan <b>${escapeHtml(orderCode)}</b> tersimpan lokal, tapi gagal sync Cloud: <code>${escapeHtml(err.message)}</code>`;
+    }
     toast(`Gagal kirim ${orderCode} ke Cloud: ${err.message}`);
     return false;
   }
@@ -1917,7 +1953,10 @@ async function createPaymentOrder(pkgName, baseAmount) {
 async function submitActivationRequestToAdmin(pkgName, baseAmount) {
   await createPaymentOrder(pkgName, baseAmount);
   const notice = document.getElementById("activationStatusNotice");
-  if (notice) { notice.style.display = "block"; notice.innerHTML = `Pengajuan aktivasi berhasil dicatat di Antrean Admin. Silakan kirim bukti transfer ke WA Admin agar segera di-ACC.`; }
+  if (notice && !notice.innerHTML) {
+    notice.style.display = "block";
+    notice.innerHTML = `Pengajuan aktivasi berhasil dicatat di Antrean Admin. Silakan kirim bukti transfer ke WA Admin agar segera di-ACC.`;
+  }
 }
 function sendActivationProofWA() {
   const last = state.payments[0]; const inv = getCurrentInv();
