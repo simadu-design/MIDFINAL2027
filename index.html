@@ -2102,7 +2102,7 @@ function fillSampleByCategory() {
 }
 function updateCoverPreview() { const v = document.getElementById("p_coverPhoto")?.value || ""; const img = document.getElementById("coverPreviewImg"); if (img) { img.src = v; img.style.display = v ? "block" : "none"; } }
 function updateClosingPreview() { const v = document.getElementById("p_closingPhoto")?.value || ""; const img = document.getElementById("closingPreviewImg"); if (img) { img.src = v; img.style.display = v ? "block" : "none"; } }
-function compressImageFile(file, maxW = 960, quality = 0.78, targetMaxKB = 180) {
+function compressImageFile(file, maxW = 640, quality = 0.65, targetMaxKB = 65) {
   return new Promise((resolve, reject) => {
     const origKB = Math.round((file.size || 0) / 1024);
     const reader = new FileReader();
@@ -2337,7 +2337,7 @@ function openActivationModal() { renderConsumerPaymentInfo(); document.getElemen
 function closeActivationModal() { document.getElementById("activationModal").classList.remove("open"); }
 async function handleProofUpload(ev) {
   const f = ev.target.files?.[0]; if (!f) return;
-  pendingProofDataUrl = await compressImageFile(f, 800, 0.7);
+  pendingProofDataUrl = await compressImageFile(f, 520, 0.6, 55);
   document.getElementById("proofFileLabel").textContent = "Bukti terlampir: " + f.name;
   const img = document.getElementById("proofPreviewImg"); img.src = pendingProofDataUrl; img.style.display = "block";
 }
@@ -2678,7 +2678,7 @@ function renderAdminQrisEditor() {
   if (img) { if (state.adminQrisUrl) { img.src = state.adminQrisUrl; img.style.display = "block"; if (st) st.textContent = "QRIS aktif."; } else { img.style.display = "none"; if (st) st.textContent = "Belum ada gambar QRIS."; } }
 }
 function previewAdminQrisUrl(v) { state.adminQrisUrl = v; renderAdminQrisEditor(); }
-async function handleAdminQrisUpload(ev) { const f = ev.target.files?.[0]; if (!f) return; state.adminQrisUrl = await compressImageFile(f, 700, 0.8); renderAdminQrisEditor(); toast("Gambar QRIS berhasil dimuat."); }
+async function handleAdminQrisUpload(ev) { const f = ev.target.files?.[0]; if (!f) return; state.adminQrisUrl = await compressImageFile(f, 480, 0.65, 55); renderAdminQrisEditor(); toast("Gambar QRIS berhasil dimuat."); }
 function clearAdminQris() { state.adminQrisUrl = ""; renderAdminQrisEditor(); }
 async function saveAdminPaymentSettings() {
   state.adminQrisLabel = document.getElementById("adm_qrisLabel").value.trim(); state.adminQrisUrl = document.getElementById("adm_qrisUrl").value.trim() || state.adminQrisUrl;
