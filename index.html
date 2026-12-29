@@ -1989,12 +1989,31 @@ function renderThemeHtml(theme, inv) {
     ...(inv.extraBanks || []).filter(b => b.number).map(b => `<div><b>${escapeHtml(b.name)}</b>: ${escapeHtml(b.number)} (a.n. ${escapeHtml(b.holder)})</div>`)
   ].filter(Boolean).join("") || "Belum ada rekening.";
   let html = (theme && theme.html) ? theme.html : BUILTIN_THEMES[0].html;
+  const storyHtml = [1, 2, 3].map(n => {
+    const t = inv["story" + n + "Title"] || "";
+    const tx = inv["story" + n + "Text"] || "";
+    const ph = inv["story" + n + "Photo"] || "";
+    if (!t && !tx && !ph) return "";
+    return `<div style="margin-bottom:12px;">${ph ? `<img src="${escapeHtml(ph)}" alt="${escapeHtml(t || 'Cerita ' + n)}" style="width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-bottom:6px;">` : ""}${t ? `<div><b>${escapeHtml(t)}</b></div>` : ""}${tx ? `<small>${escapeHtml(tx)}</small>` : ""}</div>`;
+  }).filter(Boolean).join("");
   const map = {
     groomShort: inv.groomShort || "", brideShort: inv.brideShort || "", groomFull: inv.groomFull || "", brideFull: inv.brideFull || "",
-    groomParents: inv.groomParents || "", brideParents: inv.brideParents || "", eventDateFormatted: formatDateIndo(inv.eventDate),
-    eventTime1: inv.eventTime1 || "", eventTime2: inv.eventTime2 || "", venueName: inv.venueName || "", venueAddress: inv.venueAddress || "",
-    mapsUrl: inv.mapsUrl || "#", quote: inv.quote || "", greeting: inv.greeting || "", closing: inv.closing || "",
-    guestName: inv.guestName || "Tamu Undangan", coverPhoto: inv.coverPhoto || "", galleryHtml: galHtml, banksHtml: banks
+    groomParents: inv.groomParents || "", brideParents: inv.brideParents || "", groomIg: inv.groomIg || "", brideIg: inv.brideIg || "",
+    eventDateFormatted: formatDateIndo(inv.eventDate), eventTime1: inv.eventTime1 || "", eventTime2: inv.eventTime2 || "",
+    dressCode: inv.dressCode || "", venueName: inv.venueName || "", venueAddress: inv.venueAddress || "",
+    mapsUrl: inv.mapsUrl || "#", liveUrl: inv.liveUrl || "", socialTikTok: inv.socialTikTok || "", socialFacebook: inv.socialFacebook || "",
+    quote: inv.quote || "", greeting: inv.greeting || "", closing: inv.closing || "",
+    guestName: inv.guestName || "Tamu Undangan",
+    coverPhoto: inv.coverPhoto || "", groomPhoto: inv.groomPhoto || "", bridePhoto: inv.bridePhoto || "", closingPhoto: inv.closingPhoto || "",
+    bgCover: inv.bgCover || "", bgProfile: inv.bgProfile || "", bgEvent: inv.bgEvent || "", bgStory: inv.bgStory || "", bgClosing: inv.bgClosing || "",
+    story: storyHtml || inv.story1Text || "",
+    storyPhoto: inv.story1Photo || inv.coverPhoto || "",
+    story1Title: inv.story1Title || "", story1Text: inv.story1Text || "", story1Photo: inv.story1Photo || "",
+    story2Title: inv.story2Title || "", story2Text: inv.story2Text || "", story2Photo: inv.story2Photo || "",
+    story3Title: inv.story3Title || "", story3Text: inv.story3Text || "", story3Photo: inv.story3Photo || "",
+    coHosts: (inv.coHosts || "").replace(/\n/g, "<br>"),
+    giftAddress: inv.giftAddress || "",
+    galleryHtml: galHtml, banksHtml: banks
   };
   Object.keys(map).forEach(k => { html = html.split("{{" + k + "}}").join(map[k]); });
   if (inv && inv.pageVisibility && typeof inv.pageVisibility === "object") {
