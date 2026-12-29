@@ -1673,8 +1673,8 @@ function getCurrentInv() {
 
 const DEFAULT_SB_CFG = {
   // Ganti url & anon key di bawah ini saat pindah ke project Supabase baru
-  url: "https://pvpjvvfnqkkcqanocmto.supabase.co",
-  key: "sb_publishable_vlpstUH7Cu1lzg3l-bzcWA_pcjWgeNu"
+  url: "https://dprbdsjzbmmxitkyurji.supabase.co",
+  key: "sb_publishable_ElmnoLiq30cXxkqKNdU6Rg_WpVvbc6z"
 };
 function getSbCfg() {
   try {
@@ -2514,7 +2514,7 @@ function setEdgeAdminSecret(secret) {
   } catch (e) {}
 }
 async function callAdminActivationEdge(payload) {
-  const cfg = (typeof getSbCfg === "function") ? getSbCfg() : { url: "https://pvpjvvfnqkkcqanocmto.supabase.co" };
+  const cfg = (typeof getSbCfg === "function") ? getSbCfg() : { url: "https://dprbdsjzbmmxitkyurji.supabase.co" };
   const secret = getEdgeAdminSecret();
   if (!cfg || !cfg.url || !secret) {
     return { ok: false, skipped: true, error: "EDGE_SECRET_NOT_SET" };
