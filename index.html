@@ -1508,16 +1508,20 @@ function extractYouTubeId(url) {
 function buildGuestEnhancementScript(inv) {
   const ytId = extractYouTubeId(inv.musicUrl);
   const targetDate = inv.eventDate ? (inv.eventDate + "T08:00:00") : "";
+  const cfg = (typeof getSbCfg === "function") ? getSbCfg() : { url: "", key: "" };
+  const sbUrl = String(cfg.url || "").replace(/\/+$/, "");
+  const sbKey = String(cfg.key || "");
   return `
-  <div id="simaduRsvpBox" style="max-width:480px;margin:24px auto;padding:18px;border-radius:16px;background:rgba(255,255,255,0.95);color:#1c1917;border:1px solid #e6dcc8;font-family:'Plus Jakarta Sans',sans-serif;text-align:left;box-shadow:0 8px 24px rgba(0,0,0,0.08);">
+  <div id="simaduRsvpBox" style="max-width:480px;margin:24px auto;padding:18px;border-radius:16px;background:rgba(255,255,255,0.96);color:#1c1917;border:1px solid #e6dcc8;font-family:'Plus Jakarta Sans',sans-serif;text-align:left;box-shadow:0 8px 24px rgba(0,0,0,0.08);">
     <h3 style="margin:0 0 8px;color:#0f4c3a;text-align:center;">Konfirmasi Kehadiran (RSVP)</h3>
     <input id="rv_name" placeholder="Nama Anda" value="${escapeHtml(inv.guestName||"")}" style="width:100%;padding:9px;margin-bottom:8px;border-radius:10px;border:1px solid #cbd5e1;box-sizing:border-box;">
     <select id="rv_att" style="width:100%;padding:9px;margin-bottom:8px;border-radius:10px;border:1px solid #cbd5e1;box-sizing:border-box;">
       <option value="Hadir">Hadir</option><option value="Tidak Hadir">Tidak Hadir</option><option value="Masih Ragu">Masih Ragu</option>
     </select>
     <textarea id="rv_msg" placeholder="Tulis doa & ucapan..." style="width:100%;padding:9px;margin-bottom:8px;border-radius:10px;border:1px solid #cbd5e1;min-height:70px;box-sizing:border-box;"></textarea>
-    <button type="button" onclick="submitRsvp()" style="width:100%;padding:10px;border:none;border-radius:10px;background:#0f4c3a;color:#fff;font-weight:700;cursor:pointer;">Kirim RSVP &amp; Ucapan</button>
+    <button type="button" id="rv_submit_btn" onclick="submitRsvp()" style="width:100%;padding:10px;border:none;border-radius:10px;background:#0f4c3a;color:#fff;font-weight:700;cursor:pointer;">Kirim RSVP &amp; Ucapan</button>
     <div id="rv_done" style="display:none;margin-top:8px;color:#065f46;font-size:12px;font-weight:700;text-align:center;">Terima kasih! RSVP &amp; ucapan Anda telah terkirim.</div>
+    <div id="rv_list" style="margin-top:12px;border-top:1px dashed #cbd5e1;padding-top:10px;font-size:12px;"></div>
   </div>
   ${targetDate ? `<div id="simaduCountdown" style="max-width:480px;margin:12px auto 24px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 16px;font-family:'Plus Jakarta Sans',sans-serif;text-align:center;"></div>` : ""}
   ${ytId ? `<div style="position:fixed;bottom:14px;right:14px;z-index:999;display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
@@ -1525,30 +1529,101 @@ function buildGuestEnhancementScript(inv) {
     <button type="button" id="ytBtn" onclick="toggleYt()" style="border:none;border-radius:999px;background:#c59d5f;color:#1c1917;font-weight:800;font-size:12px;padding:9px 14px;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,0.28);">🎵 Putar Musik</button>
   </div>` : ""}
   <script>
-    function submitRsvp(){
-      var n=document.getElementById('rv_name').value.trim();
-      var a=document.getElementById('rv_att').value;
-      var m=document.getElementById('rv_msg').value.trim();
-      if(!n) return alert('Isi nama terlebih dahulu');
-      parent.postMessage({type:'SIMADU_RSVP', slug:'${escapeHtml(inv.slug)}', name:n, attendance:a, message:m}, '*');
-      document.getElementById('rv_done').style.display='block';
-      document.getElementById('rv_msg').value='';
+    var __SB_URL = "${escapeHtml(sbUrl)}";
+    var __SB_KEY = "${escapeHtml(sbKey)}";
+    var __SLUG = "${escapeHtml(inv.slug)}";
+    function renderGuestWishes(items){
+      var box = document.getElementById('rv_list');
+      if(!box) return;
+      if(!items || !items.length){ box.innerHTML = '<div style="color:#64748b;text-align:center;">Belum ada ucapan tamu.</div>'; return; }
+      box.innerHTML = items.slice(0,15).map(function(r){
+        var nm = String(r.name||'').replace(/[<>&"]/g,'');
+        var at = String(r.attendance||'').replace(/[<>&"]/g,'');
+        var mg = String(r.message||'').replace(/[<>&"]/g,'');
+        return '<div style="padding:8px;border:1px solid #e2e8f0;border-radius:10px;margin-bottom:6px;background:#fdfaf2;"><b>'+nm+'</b> <span style="font-size:10px;background:#ecfdf5;color:#065f46;padding:2px 6px;border-radius:999px;">'+at+'</span><div style="margin-top:4px;color:#334155;">'+mg+'</div></div>';
+      }).join('');
     }
+    async function loadGuestWishes(){
+      if(!__SB_URL || !__SB_KEY) return;
+      try{
+        var res = await fetch(__SB_URL + '/rest/v1/rsvps?select=name,attendance,message,created_at&slug=eq.' + encodeURIComponent(__SLUG) + '&order=created_at.desc&limit=20', {
+          headers: { 'apikey': __SB_KEY, 'Authorization': 'Bearer ' + __SB_KEY }
+        });
+        if(res.ok){
+          var rows = await res.json();
+          if(Array.isArray(rows) && rows.length) renderGuestWishes(rows);
+        }
+      }catch(_){}
+    }
+    async function submitRsvp(){
+      var nEl = document.getElementById('rv_name');
+      var aEl = document.getElementById('rv_att');
+      var mEl = document.getElementById('rv_msg');
+      var btn = document.getElementById('rv_submit_btn');
+      var done = document.getElementById('rv_done');
+      var n = (nEl && nEl.value || '').trim();
+      var a = (aEl && aEl.value) || 'Hadir';
+      var m = (mEl && mEl.value || '').trim();
+      if(!n){ alert('Isi nama terlebih dahulu'); return; }
+      if(btn){ btn.disabled = true; btn.textContent = 'Mengirim...'; }
+      var row = {
+        id: 'rsvp_' + Math.random().toString(36).slice(2,8) + Date.now().toString(36).slice(-4),
+        slug: __SLUG,
+        name: n,
+        attendance: a,
+        message: m,
+        hidden: false,
+        created_at: new Date().toISOString()
+      };
+      var cloudOk = false;
+      if(__SB_URL && __SB_KEY){
+        try{
+          var res = await fetch(__SB_URL + '/rest/v1/rsvps', {
+            method: 'POST',
+            headers: {
+              'apikey': __SB_KEY,
+              'Authorization': 'Bearer ' + __SB_KEY,
+              'Content-Type': 'application/json',
+              'Prefer': 'return=minimal'
+            },
+            body: JSON.stringify([row])
+          });
+          cloudOk = res.ok;
+        }catch(_){}
+      }
+      try{
+        parent.postMessage({type:'SIMADU_RSVP', id:row.id, slug:__SLUG, name:n, attendance:a, message:m, cloudOk:cloudOk}, '*');
+      }catch(_){}
+      if(done){
+        done.style.display = 'block';
+        done.textContent = cloudOk
+          ? 'Terima kasih! RSVP & ucapan Anda sudah masuk ke Cloud.'
+          : 'Terima kasih! RSVP tercatat di perangkat (cek koneksi/tabel rsvps).';
+      }
+      if(mEl) mEl.value = '';
+      if(btn){ btn.disabled = false; btn.textContent = 'Kirim RSVP & Ucapan'; }
+      loadGuestWishes();
+    }
+    loadGuestWishes();
     ${ytId ? `var ytOn=false;function toggleYt(){ytOn=!ytOn;var w=document.getElementById('ytWrap');var b=document.getElementById('ytBtn');if(ytOn){w.style.display='block';w.innerHTML='<iframe width="200" height="112" src="https://www.youtube.com/embed/${ytId}?autoplay=1&loop=1&playlist=${ytId}" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>';b.textContent='⏸ Tutup Musik';}else{w.style.display='none';w.innerHTML='';b.textContent='🎵 Putar Musik';}}` : ""}
     ${targetDate ? `(function(){var t=new Date('${targetDate}').getTime();var el=document.getElementById('simaduCountdown');function u(){var d=Math.max(0,t-Date.now());var H=Math.floor(d/864e5),J=Math.floor(d%864e5/36e5),M=Math.floor(d%36e5/6e4),D=Math.floor(d%6e4/1e3);el.innerHTML=[['Hari',H],['Jam',J],['Menit',M],['Detik',D]].map(x=>'<div style="background:rgba(15,76,58,0.92);color:#fdfaf2;border:1px solid #c59d5f;border-radius:10px;padding:8px 4px;"><b style="font-size:18px;display:block;color:#f6e3b8;">'+x[1]+'</b><small style="font-size:10px;">'+x[0]+'</small></div>').join('');}u();setInterval(u,1000);})();` : ""}
-  <\\/script>`;
+  <\/script>`;
 }
 
 window.addEventListener("message", async function(ev) {
   const d = ev.data;
   if (d && d.type === "SIMADU_RSVP") {
     const nowTs = Date.now();
-    const row = { id: uid("rsvp"), slug: d.slug || getCurrentInv().slug, name: d.name, attendance: d.attendance, message: d.message, hidden: false, createdAt: nowTs };
+    const rsvpId = d.id || uid("rsvp");
+    if (state.rsvps.some(x => x.id === rsvpId)) return;
+    const row = { id: rsvpId, slug: d.slug || getCurrentInv().slug, name: d.name, attendance: d.attendance, message: d.message, hidden: false, createdAt: nowTs };
     state.rsvps.unshift(row);
     saveState();
-    const cloudRow = { id: row.id, slug: row.slug, name: row.name, attendance: row.attendance, message: row.message, hidden: false, created_at: new Date(nowTs).toISOString() };
-    try { await sbFetch("rsvps", { method: "POST", body: JSON.stringify([cloudRow]) }); } catch (e) {}
-    if (session.role === "admin") refreshAdminAll();
+    if (!d.cloudOk) {
+      const cloudRow = { id: row.id, slug: row.slug, name: row.name, attendance: row.attendance, message: row.message, hidden: false, created_at: new Date(nowTs).toISOString() };
+      try { await sbFetch("rsvps", { method: "POST", body: JSON.stringify([cloudRow]) }); } catch (e) {}
+    }
+    if (session.role === "admin" && session.adminUnlocked) refreshAdminAll();
   }
 });
 
