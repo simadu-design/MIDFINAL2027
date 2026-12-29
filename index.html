@@ -2097,7 +2097,40 @@ function renderThemeHtml(theme, inv) {
     giftAddress: inv.giftAddress || "",
     galleryHtml: galHtml, banksHtml: banks
   };
-  Object.keys(map).forEach(k => { html = html.split("{{" + k + "}}").join(map[k]); });
+  const photoKeys = new Set(["coverPhoto","groomPhoto","bridePhoto","closingPhoto","bgCover","bgProfile","bgEvent","bgStory","bgClosing","story1Photo","story2Photo","story3Photo","storyPhoto"]);
+  Object.keys(map).forEach(k => {
+    const rawVal = String(map[k] ?? "");
+    const safeVal = photoKeys.has(k) ? rawVal.replace(/"/g, "&quot;") : rawVal;
+    html = html.split("{{" + k + "}}").join(safeVal);
+    html = html.split("%7B%7B" + k + "%7D%7D").join(encodeURIComponent(rawVal));
+    html = html.split("%7b%7b" + k + "%7d%7d").join(encodeURIComponent(rawVal));
+  });
+  // Auto-hydrate custom HTML themes if they have img/bg slots with empty src or data-photo binding
+  const fallbackCover = inv.coverPhoto || inv.groomPhoto || inv.bridePhoto || inv.closingPhoto || "";
+  if (fallbackCover) {
+    html = html.replace(/(<img\b[^>]*?\bdata-photo=["']cover["'][^>]*?\bsrc=["'])["']/gi, "$1" + fallbackCover.replace(/"/g, "&quot;") + '"');
+  }
+  if (inv.groomPhoto) {
+    html = html.replace(/(<img\b[^>]*?\bdata-photo=["']groom["'][^>]*?\bsrc=["'])["']/gi, "$1" + String(inv.groomPhoto).replace(/"/g, "&quot;") + '"');
+  }
+  if (inv.bridePhoto) {
+    html = html.replace(/(<img\b[^>]*?\bdata-photo=["']bride["'][^>]*?\bsrc=["'])["']/gi, "$1" + String(inv.bridePhoto).replace(/"/g, "&quot;") + '"');
+  }
+  if (inv.closingPhoto) {
+    html = html.replace(/(<img\b[^>]*?\bdata-photo=["']closing["'][^>]*?\bsrc=["'])["']/gi, "$1" + String(inv.closingPhoto).replace(/"/g, "&quot;") + '"');
+  }
+  const photoAliases = {
+    groom_photo: inv.groomPhoto || "",
+    bride_photo: inv.bridePhoto || "",
+    cover_photo: inv.coverPhoto || "",
+    closing_photo: inv.closingPhoto || "",
+    bg_cover: inv.bgCover || "",
+    bg_closing: inv.bgClosing || ""
+  };
+  Object.keys(photoAliases).forEach(ak => {
+    const av = String(photoAliases[ak] || "").replace(/"/g, "&quot;");
+    html = html.split("{{" + ak + "}}").join(av);
+  });
   if (inv && inv.pageVisibility && typeof inv.pageVisibility === "object") {
     const pv = inv.pageVisibility;
     const hideSelectors = [];
