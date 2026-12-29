@@ -1420,7 +1420,8 @@ function initSupabaseRealtime() {
       const tables = [
         { topic: "realtime:public:simadu_custom_themes", table: "simadu_custom_themes" },
         { topic: "realtime:public:simadu_state", table: "simadu_state" },
-        { topic: "realtime:public:invitations", table: "invitations" }
+        { topic: "realtime:public:invitations", table: "invitations" },
+        { topic: "realtime:public:rsvps", table: "rsvps" }
       ];
       tables.forEach((t, idx) => {
         ws.send(JSON.stringify({
@@ -1541,10 +1542,12 @@ function buildGuestEnhancementScript(inv) {
 window.addEventListener("message", async function(ev) {
   const d = ev.data;
   if (d && d.type === "SIMADU_RSVP") {
-    const row = { id: uid("rsvp"), slug: d.slug || getCurrentInv().slug, name: d.name, attendance: d.attendance, message: d.message, hidden: false, createdAt: Date.now() };
+    const nowTs = Date.now();
+    const row = { id: uid("rsvp"), slug: d.slug || getCurrentInv().slug, name: d.name, attendance: d.attendance, message: d.message, hidden: false, createdAt: nowTs };
     state.rsvps.unshift(row);
     saveState();
-    try { await sbFetch("rsvps", { method: "POST", body: JSON.stringify([row]) }); } catch (e) {}
+    const cloudRow = { id: row.id, slug: row.slug, name: row.name, attendance: row.attendance, message: row.message, hidden: false, created_at: new Date(nowTs).toISOString() };
+    try { await sbFetch("rsvps", { method: "POST", body: JSON.stringify([cloudRow]) }); } catch (e) {}
     if (session.role === "admin") refreshAdminAll();
   }
 });
@@ -1669,6 +1672,7 @@ function getCurrentInv() {
 }
 
 const DEFAULT_SB_CFG = {
+  // Ganti url & anon key di bawah ini saat pindah ke project Supabase baru
   url: "https://pvpjvvfnqkkcqanocmto.supabase.co",
   key: "sb_publishable_vlpstUH7Cu1lzg3l-bzcWA_pcjWgeNu"
 };
@@ -1767,7 +1771,10 @@ async function pullCloudLive(showToast = false) {
     }
     if (Array.isArray(rsvpRows) && rsvpRows.length) {
       const rMap = new Map();
-      [...state.rsvps, ...rsvpRows].forEach(r => { rMap.set(r.id || (r.slug + "_" + r.name + "_" + r.message), r); });
+      [...state.rsvps, ...rsvpRows].forEach(r => {
+        const norm = { ...r, createdAt: r.createdAt || (r.created_at ? Date.parse(r.created_at) : Date.now()) };
+        rMap.set(norm.id || (norm.slug + "_" + norm.name + "_" + norm.message), norm);
+      });
       state.rsvps = Array.from(rMap.values());
     }
     saveState(); refreshAllUI(); setCloudBadge("Cloud: Terhubung", "");
@@ -2489,6 +2496,49 @@ function renderAdminInvitationValidityList() {
   const c = document.getElementById("admInvitationValidityList"); if (!c) return;
   c.innerHTML = state.invitations.map(inv => `<div class="inv-item"><div class="inv-head"><div><b>${escapeHtml(inv.slug)}</b> (${escapeHtml(inv.groomShort)})<div class="hint">Status: ${escapeHtml(inv.status)} • Sisa: <b>${getRemainingDaysText(inv)}</b></div></div></div><div class="pill-row"><button class="btn btn-sm btn-primary" onclick="adjustInvitationDays('${inv.slug}', 30)">+30 Hari</button><button class="btn btn-sm btn-soft" onclick="adjustInvitationDays('${inv.slug}', 90)">+90 Hari</button><button class="btn btn-sm btn-warn" onclick="adjustInvitationDays('${inv.slug}', -30)">-30 Hari</button><button class="btn btn-sm btn-danger" onclick="adjustInvitationDays('${inv.slug}', -90)">-90 Hari</button><button class="btn btn-sm btn-soft" onclick="setAdminUnlimited('${inv.slug}')">Unlimited (Admin)</button></div></div>`).join("");
 }
+
+// =====================================================================
+// SUPABASE EDGE FUNCTION HELPER (admin-activation)
+// =====================================================================
+function getEdgeAdminSecret() {
+  try {
+    return (localStorage.getItem("simadu_edge_admin_secret") || "").trim();
+  } catch (e) {
+    return "";
+  }
+}
+function setEdgeAdminSecret(secret) {
+  try {
+    if (secret) localStorage.setItem("simadu_edge_admin_secret", String(secret).trim());
+    else localStorage.removeItem("simadu_edge_admin_secret");
+  } catch (e) {}
+}
+async function callAdminActivationEdge(payload) {
+  const cfg = (typeof getSbCfg === "function") ? getSbCfg() : { url: "https://pvpjvvfnqkkcqanocmto.supabase.co" };
+  const secret = getEdgeAdminSecret();
+  if (!cfg || !cfg.url || !secret) {
+    return { ok: false, skipped: true, error: "EDGE_SECRET_NOT_SET" };
+  }
+  const url = `${cfg.url.replace(/\/+$/, "")}/functions/v1/admin-activation`;
+  const res = await fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-admin-secret": secret
+    },
+    body: JSON.stringify(payload || {})
+  });
+  let data = {};
+  try { data = await res.json(); } catch (e) { data = { ok: false, error: `HTTP_${res.status}` }; }
+  if (!res.ok && data.ok !== false) data.ok = false;
+  return data;
+}
+window.simaduEdgeAdmin = {
+  getSecret: getEdgeAdminSecret,
+  setSecret: setEdgeAdminSecret,
+  call: callAdminActivationEdge
+};
+
 async function approvePaymentByComposite(code, slug) {
   await pullCloudLive(false).catch(() => {});
   const p = state.payments.find(x => (x.code === code || x.id === code)); if (!p) return toast("Order tidak ditemukan.");
@@ -2503,7 +2553,14 @@ async function approvePaymentByComposite(code, slug) {
     inv.ownerName = p.sender || inv.ownerName;
     state.invitations.unshift(inv);
   }
-  const days = getPricing().vipDays || 90; const base = (inv.expiresAt && inv.expiresAt > Date.now()) ? inv.expiresAt : Date.now();
+  const days = getPricing().vipDays || 90;
+  try {
+    const edgeRes = await callAdminActivationEdge({ action: "approve", code: p.code || p.id, days, actor: (typeof session !== "undefined" && session?.role) ? session.role : "admin" });
+    if (edgeRes && !edgeRes.skipped && !edgeRes.ok) {
+      toast(`Edge Warning: ${edgeRes.error || "gagal"}, memakai sinkronisasi standar.`);
+    }
+  } catch (e) {}
+  const base = (inv.expiresAt && inv.expiresAt > Date.now()) ? inv.expiresAt : Date.now();
   inv.isVip = true; inv.status = `VIP ${days} Hari (Aktif)`; inv.expiresAt = base + days * 24 * 3600 * 1000; inv.updatedAt = Date.now();
   if (state.deletedMap && state.deletedMap[targetSlug]) delete state.deletedMap[targetSlug];
   state.deletedSlugs = (state.deletedSlugs || []).filter(s => s !== targetSlug);
@@ -2514,6 +2571,9 @@ async function approvePaymentByComposite(code, slug) {
 async function rejectPaymentByComposite(code, slug) {
   const p = state.payments.find(x => (x.code === code || x.id === code)); if (!p) return;
   p.status = "Ditolak"; p.updatedAt = Date.now(); saveState();
+  try {
+    await callAdminActivationEdge({ action: "reject", code: p.code || p.id, notes: "Ditolak melalui panel admin", actor: (typeof session !== "undefined" && session?.role) ? session.role : "admin" });
+  } catch (e) {}
   await pushCloudStateKey("simadu_payments", state.payments).catch(() => {});
   refreshAdminAll(); renderPayments(); toast(`Pembayaran ${code} ditolak & disinkronkan ke Cloud.`);
 }
