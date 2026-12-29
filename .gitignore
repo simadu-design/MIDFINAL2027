@@ -2,3 +2,5 @@
 .env
 *.zip
 .env.local
+index.html.bak-*
+releases/
