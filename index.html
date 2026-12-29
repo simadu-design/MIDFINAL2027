@@ -2770,13 +2770,28 @@ function refreshAllUI() {
   loadProfileToForm(); populateBuilderSelect(); renderMyInvList(); renderGuestList(); renderConsumerPaymentInfo(); renderPayments(); renderFooter(); updateStorageUsageUI();
 }
 
-(function initApp() {
+(async function initApp() {
   const params = new URLSearchParams(location.search); const slug = params.get("u");
   if (slug) {
-    const isDeletedSlug = (state.deletedSlugs || []).includes(slug) || !!(state.deletedMap && state.deletedMap[slug]);
-    const inv = isDeletedSlug ? null : state.invitations.find(i => i.slug === slug);
     document.getElementById("guestViewShell").style.display = "block";
-    if (!inv) {
+    let inv = state.invitations.find(i => i.slug === slug);
+    const cfg = getSbCfg();
+    if (!inv && cfg.url && cfg.key) {
+      try {
+        const rows = await sbFetch("invitations?select=slug,data,updated_at&slug=eq." + encodeURIComponent(slug));
+        if (rows && rows[0] && rows[0].data) {
+          inv = { ...defaultInvitation(slug), ...rows[0].data, slug };
+        }
+      } catch (_) {}
+      try {
+        const themeRows = await sbFetch("simadu_custom_themes?select=id,name,category,badge,html,updated_at");
+        if (Array.isArray(themeRows) && themeRows.length) {
+          state.customThemes = mergeCustomThemesByTimestamp(state.customThemes, themeRows);
+        }
+      } catch (_) {}
+    }
+    const isDeletedSlug = !inv && ((state.deletedSlugs || []).includes(slug) || !!(state.deletedMap && state.deletedMap[slug]));
+    if (!inv || isDeletedSlug) {
       const waClean = ((state.footer && state.footer.waNumber) || "085624736602").replace(/^0/, "62").replace(/\D/g, "");
       document.getElementById("guestViewShell").innerHTML = `<div class="expired-overlay"><div class="expired-card"><div style="font-size:32px;margin-bottom:8px;">🚫</div><h2 style="margin:0 0 8px;font-family:'Playfair Display',Georgia,serif;color:#f6e3b8;">Undangan Tidak Ditemukan</h2><p style="font-size:13px;line-height:1.6;margin:0 0 16px;color:#eae2d2;">Link undangan <b>${escapeHtml(slug)}</b> tidak tersedia atau telah dihapus oleh pemilik acara.</p><a class="btn btn-gold" style="text-decoration:none;" href="https://wa.me/${waClean}?text=${encodeURIComponent('Halo Admin SIMADU, saya menanyakan link undangan: ' + slug)}" target="_blank">Hubungi Admin via WhatsApp</a></div></div>`;
       return;
