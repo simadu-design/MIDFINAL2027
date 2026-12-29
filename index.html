@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIMADU DIGITAL INVITATION v7 (Single-File) — Platform Undangan Digital Profesional</title>
+  <title>SIMADU DIGITAL INVITATION v2.13.20 (Single-File) — Platform Undangan Digital</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1795,6 +1795,9 @@ async function supabaseSync5Tables(mode = "push") {
       pushCloudStateKey("simadu_payments", state.payments)
     ]);
     for (const inv of state.invitations) { if (!(state.deletedSlugs || []).includes(inv.slug)) await pushInvitationToCloud(inv); }
+    if (typeof pushCustomThemeToCloud === "function" && Array.isArray(state.customThemes)) {
+      for (const t of state.customThemes) { try { await pushCustomThemeToCloud(t); } catch (err) { console.warn("Skip custom theme push:", err); } }
+    }
     setCloudBadge("Cloud: Tersinkron", "");
     const box = document.getElementById("sbStatusBox"); if (box) box.textContent = "Push berhasil ke Cloud Supabase (" + new Date().toLocaleTimeString("id-ID") + ").";
     toast("Data berhasil di-push ke Cloud Supabase!");
@@ -1994,6 +1997,19 @@ function renderThemeHtml(theme, inv) {
     guestName: inv.guestName || "Tamu Undangan", coverPhoto: inv.coverPhoto || "", galleryHtml: galHtml, banksHtml: banks
   };
   Object.keys(map).forEach(k => { html = html.split("{{" + k + "}}").join(map[k]); });
+  if (inv && inv.pageVisibility && typeof inv.pageVisibility === "object") {
+    const pv = inv.pageVisibility;
+    const hideSelectors = [];
+    Object.keys(pv).forEach(sec => {
+      if (pv[sec] === false) {
+        hideSelectors.push(`[data-section="${sec}"], #sec-${sec}, .sec-${sec}, .section-${sec}`);
+      }
+    });
+    if (hideSelectors.length) {
+      const hideStyle = `<style>${hideSelectors.join(", ")}{display:none!important;}</style>`;
+      html = html.includes("</head>") ? html.replace("</head>", hideStyle + "</head>") : (hideStyle + html);
+    }
+  }
   if (typeof buildGuestEnhancementScript === "function" && !window.__isMiniThumb) {
     html = html.replace("</body>", buildGuestEnhancementScript(inv) + "</body>");
   }
@@ -2060,15 +2076,36 @@ function fillSampleByCategory() {
 }
 function updateCoverPreview() { const v = document.getElementById("p_coverPhoto")?.value || ""; const img = document.getElementById("coverPreviewImg"); if (img) { img.src = v; img.style.display = v ? "block" : "none"; } }
 function updateClosingPreview() { const v = document.getElementById("p_closingPhoto")?.value || ""; const img = document.getElementById("closingPreviewImg"); if (img) { img.src = v; img.style.display = v ? "block" : "none"; } }
-function compressImageFile(file, maxW = 900, quality = 0.72) {
+function compressImageFile(file, maxW = 960, quality = 0.78, targetMaxKB = 180) {
   return new Promise((resolve, reject) => {
+    const origKB = Math.round((file.size || 0) / 1024);
     const reader = new FileReader();
     reader.onload = e => {
       const img = new Image();
       img.onload = () => {
-        const scale = Math.min(1, maxW / img.width); const c = document.createElement("canvas");
-        c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
-        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); resolve(c.toDataURL("image/jpeg", quality));
+        const maxDim = maxW;
+        let w = img.width, h = img.height;
+        const scale = Math.min(1, maxDim / Math.max(w, h));
+        w = Math.max(1, Math.round(w * scale));
+        h = Math.max(1, Math.round(h * scale));
+        const c = document.createElement("canvas");
+        c.width = w; c.height = h;
+        const ctx = c.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        const testWebp = c.toDataURL("image/webp", quality);
+        const mime = testWebp.startsWith("data:image/webp") ? "image/webp" : "image/jpeg";
+        let q = quality;
+        let out = mime === "image/webp" ? testWebp : c.toDataURL("image/jpeg", q);
+        const approxKB = d => Math.round((d.length * 0.75) / 1024);
+        while (approxKB(out) > targetMaxKB && q > 0.42) {
+          q = Math.max(0.42, +(q - 0.08).toFixed(2));
+          out = c.toDataURL(mime, q);
+        }
+        const finalKB = approxKB(out);
+        if (typeof toast === "function" && origKB > 0) {
+          toast(`Foto otomatis dikompres: ${origKB} KB → ${finalKB} KB (${mime === "image/webp" ? "WebP" : "JPEG"})`);
+        }
+        resolve(out);
       };
       img.onerror = reject; img.src = e.target.result;
     };
@@ -2379,14 +2416,16 @@ async function submitActivationRequestToAdmin(pkgName, baseAmount) {
     notice.innerHTML = `Pengajuan aktivasi berhasil dicatat di Antrean Admin. Silakan kirim bukti transfer ke WA Admin agar segera di-ACC.`;
   }
 }
-function sendActivationProofWA() {
-  const last = state.payments[0]; const inv = getCurrentInv();
-  const msg = encodeURIComponent(`Halo Admin SIMADU, saya konfirmasi pembayaran aktivasi VIP.\nKode: ${last?.code || "-"}\nSlug: ${last?.slug || inv.slug}\nNominal: ${formatRp(last?.amount || getPricing().vipPrice)}`);
-  window.open("https://wa.me/62" + (state.footer.waNumber || "085624736602").replace(/^0/, "") + "?text=" + msg, "_blank");
+function sendActivationProofWA(orderCode) {
+  const target = (orderCode ? state.payments.find(p => (p.code || p.id) === orderCode) : null) || state.payments[0];
+  const inv = getCurrentInv();
+  const waClean = (state.footer.waNumber || "085624736602").replace(/^0/, "").replace(/\D/g, "");
+  const msg = encodeURIComponent(`Halo Admin SIMADU, saya konfirmasi pembayaran aktivasi VIP.\nKode: ${target?.code || target?.id || "-"}\nSlug: ${target?.slug || inv.slug}\nNominal: ${formatRp(target?.amount || getPricing().vipPrice)}`);
+  window.open("https://wa.me/62" + waClean + "?text=" + msg, "_blank");
 }
 function renderPayments() {
   const tbody = document.getElementById("paymentHistoryBody"); if (!tbody) return;
-  tbody.innerHTML = state.payments.map(p => `<tr><td><b>${escapeHtml(p.code || p.id)}</b><br><small>${escapeHtml(p.slug || "-")}</small></td><td>${escapeHtml(p.pkgName || "VIP")}</td><td>${formatRp(p.amount)}</td><td><span class="badge ${p.status === "Disetujui" ? "" : p.status === "Ditolak" ? "badge-danger" : "badge-warn"}">${escapeHtml(p.status)}</span></td><td><button class="btn btn-sm btn-soft" onclick="sendActivationProofWA()">WA Admin</button></td></tr>`).join("") || `<tr><td colspan="5" style="text-align:center;color:#64748b;">Belum ada riwayat pembayaran.</td></tr>`;
+  tbody.innerHTML = state.payments.map(p => `<tr><td><b>${escapeHtml(p.code || p.id)}</b><br><small>${escapeHtml(p.slug || "-")}</small></td><td>${escapeHtml(p.pkgName || "VIP")}</td><td>${formatRp(p.amount)}</td><td><span class="badge ${p.status === "Disetujui" ? "" : p.status === "Ditolak" ? "badge-danger" : "badge-warn"}">${escapeHtml(p.status)}</span></td><td><button class="btn btn-sm btn-soft" onclick="sendActivationProofWA('${escapeHtml(p.code || p.id || "")}')">WA Admin</button></td></tr>`).join("") || `<tr><td colspan="5" style="text-align:center;color:#64748b;">Belum ada riwayat pembayaran.</td></tr>`;
 }
 
 function refreshAdminAll() {
@@ -2601,7 +2640,7 @@ function renderFooter() {
     <div><b>${escapeHtml(f.brandTitle).replace(/\n/g,"<br>")}</b><p style="margin:6px 0 0;opacity:.85;">${escapeHtml(f.brandDesc)}</p></div>
     <div><b>Hubungi Kami</b><br><a class="footer-pill" href="https://wa.me/${waClean}" target="_blank">WA: ${escapeHtml(f.waNumber)}</a><br><span class="footer-pill">${escapeHtml(f.igHandle)}</span><br><span class="footer-pill">${escapeHtml(f.ttHandle)}</span></div>
     <div><b>${escapeHtml(f.printTitle)}</b><p style="margin:6px 0;">${escapeHtml(f.printDesc)}</p><span class="footer-pill">WA: ${escapeHtml(f.printPhone)}</span></div>
-    <div><b>Informasi</b><br><button class="footer-link-btn" onclick="openFooterInfo('Kebijakan Privasi','Data undangan Anda tersimpan aman dan hanya digunakan untuk kebutuhan layanan undangan digital.')">${escapeHtml(f.privacyText)}</button><br><button class="footer-link-btn" onclick="openFooterInfo('Tentang Aplikasi','SIMADU DIGITAL INVITATION v2.13.19 Fixed Single-File Edition.')">${escapeHtml(f.aboutText)}</button><p style="margin-top:8px;opacity:.8;">${escapeHtml(f.copyright)}</p></div>`;
+    <div><b>Informasi</b><br><button class="footer-link-btn" onclick="openFooterInfo('Kebijakan Privasi','Data undangan Anda tersimpan aman dan hanya digunakan untuk kebutuhan layanan undangan digital.')">${escapeHtml(f.privacyText)}</button><br><button class="footer-link-btn" onclick="openFooterInfo('Tentang Aplikasi','SIMADU DIGITAL INVITATION v2.13.20 Patched Single-File Edition.')">${escapeHtml(f.aboutText)}</button><p style="margin-top:8px;opacity:.8;">${escapeHtml(f.copyright)}</p></div>`;
 }
 function openFooterInfo(title, body) { document.getElementById("footerInfoTitle").textContent = title; document.getElementById("footerInfoBody").textContent = body; document.getElementById("footerInfoModal").classList.add("open"); }
 function closeFooterInfoModal() { document.getElementById("footerInfoModal").classList.remove("open"); }
@@ -2614,7 +2653,23 @@ function exportRsvpCSV() {
 function exportBackupJSON() { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" })); a.download = "simadu-backup.json"; a.click(); }
 function importBackupJSON(ev) {
   const f = ev.target.files?.[0]; if (!f) return; const r = new FileReader();
-  r.onload = e => { try { state = JSON.parse(e.target.result); saveState(); refreshAllUI(); toast("Backup JSON berhasil dipulihkan!"); } catch { toast("File JSON tidak valid."); } };
+  r.onload = e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (!parsed || typeof parsed !== "object") throw new Error("Format tidak valid");
+      state = Object.assign({}, state, parsed);
+      state.invitations = Array.isArray(parsed.invitations) ? parsed.invitations : [];
+      state.payments = Array.isArray(parsed.payments) ? parsed.payments : [];
+      state.rsvps = Array.isArray(parsed.rsvps) ? parsed.rsvps : [];
+      state.guests = Array.isArray(parsed.guests) ? parsed.guests : [];
+      state.customThemes = Array.isArray(parsed.customThemes) ? parsed.customThemes : [];
+      state.deletedSlugs = Array.isArray(parsed.deletedSlugs) ? parsed.deletedSlugs : [];
+      state.deletedMap = (parsed.deletedMap && typeof parsed.deletedMap === "object" && !Array.isArray(parsed.deletedMap)) ? parsed.deletedMap : {};
+      saveState(); refreshAllUI();
+      if (typeof refreshAdminAll === "function" && session.role === "admin" && session.adminUnlocked) refreshAdminAll();
+      toast("Backup JSON berhasil dipulihkan & divalidasi!");
+    } catch { toast("File JSON tidak valid."); }
+  };
   r.readAsText(f);
 }
 function updateStorageUsageUI() {
@@ -2639,9 +2694,15 @@ function refreshAllUI() {
 (function initApp() {
   const params = new URLSearchParams(location.search); const slug = params.get("u");
   if (slug) {
-    const inv = state.invitations.find(i => i.slug === slug) || getCurrentInv();
-    if (params.get("to")) inv.guestName = params.get("to");
+    const isDeletedSlug = (state.deletedSlugs || []).includes(slug) || !!(state.deletedMap && state.deletedMap[slug]);
+    const inv = isDeletedSlug ? null : state.invitations.find(i => i.slug === slug);
     document.getElementById("guestViewShell").style.display = "block";
+    if (!inv) {
+      const waClean = ((state.footer && state.footer.waNumber) || "085624736602").replace(/^0/, "62").replace(/\D/g, "");
+      document.getElementById("guestViewShell").innerHTML = `<div class="expired-overlay"><div class="expired-card"><div style="font-size:32px;margin-bottom:8px;">🚫</div><h2 style="margin:0 0 8px;font-family:'Playfair Display',Georgia,serif;color:#f6e3b8;">Undangan Tidak Ditemukan</h2><p style="font-size:13px;line-height:1.6;margin:0 0 16px;color:#eae2d2;">Link undangan <b>${escapeHtml(slug)}</b> tidak tersedia atau telah dihapus oleh pemilik acara.</p><a class="btn btn-gold" style="text-decoration:none;" href="https://wa.me/${waClean}?text=${encodeURIComponent('Halo Admin SIMADU, saya menanyakan link undangan: ' + slug)}" target="_blank">Hubungi Admin via WhatsApp</a></div></div>`;
+      return;
+    }
+    if (params.get("to")) inv.guestName = params.get("to");
     if (!isAdminSession() && isInvitationExpired(inv)) {
       const waClean = ((state.footer && state.footer.waNumber) || "085624736602").replace(/^0/, "62").replace(/\D/g, "");
       document.getElementById("guestViewShell").innerHTML = `<div class="expired-overlay"><div class="expired-card"><div style="font-size:32px;margin-bottom:8px;">⏳</div><h2 style="margin:0 0 8px;font-family:'Playfair Display',Georgia,serif;color:#f6e3b8;">Masa Aktif Undangan Berakhir</h2><p style="font-size:13px;line-height:1.6;margin:0 0 16px;color:#eae2d2;">Link undangan <b>${escapeHtml(inv.slug)}</b> telah melewati batas masa aktif. Silakan hubungi pemilik acara atau admin untuk perpanjangan VIP.</p><a class="btn btn-gold" style="text-decoration:none;" href="https://wa.me/${waClean}?text=${encodeURIComponent('Halo Admin SIMADU, mohon perpanjang masa aktif link undangan: ' + inv.slug)}" target="_blank">Hubungi Admin via WhatsApp</a></div></div>`;
