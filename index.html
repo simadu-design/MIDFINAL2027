@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIMADU DIGITAL INVITATION v2.13.29 (Production Ready) — Platform Undangan Digital</title>
+  <title>SIMADU DIGITAL INVITATION v2.13.31 (Catalog & Profile Fix) — Platform Undangan Digital</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1724,6 +1724,7 @@ function loadState() {
         s.deletedSlugs = Array.isArray(s.deletedSlugs) ? s.deletedSlugs : [];
         s.deletedMap = (s.deletedMap && typeof s.deletedMap === "object") ? s.deletedMap : {};
         s.deletedThemeMap = (s.deletedThemeMap && typeof s.deletedThemeMap === "object") ? s.deletedThemeMap : {};
+        s.userProfiles = (s.userProfiles && typeof s.userProfiles === "object") ? s.userProfiles : {};
         s.pricing = { ...DEFAULT_PRICING, ...(s.pricing || {}) };
         s.footer = { ...DEFAULT_FOOTER, ...(s.footer || {}) };
         s.adminBanks = Array.isArray(s.adminBanks) && s.adminBanks.length ? s.adminBanks : DEFAULT_BANKS.slice();
@@ -1736,7 +1737,7 @@ function loadState() {
     }
   } catch (e) {}
   return {
-    invitations: [defaultInvitation()], activeSlug: "simadu-vip-2026", customThemes: [], payments: [], rsvps: [], guests: [], deletedSlugs: [], deletedMap: {}, deletedThemeMap: {},
+    invitations: [defaultInvitation()], activeSlug: "simadu-vip-2026", customThemes: [], payments: [], rsvps: [], guests: [], deletedSlugs: [], deletedMap: {}, deletedThemeMap: {}, userProfiles: {},
     pricing: { ...DEFAULT_PRICING }, footer: { ...DEFAULT_FOOTER }, adminBanks: DEFAULT_BANKS.slice(),
     adminQrisLabel: "QRIS SIMADU DIGITAL INVITATION", adminQrisUrl: "", adminPin: "1234", userPasswords: {}
   };
@@ -1748,7 +1749,68 @@ function saveState() {
   updateStorageUsageUI();
 }
 function getPricing() { return { ...DEFAULT_PRICING, ...(state.pricing || {}) }; }
-function getAllThemes() { return [...BUILTIN_THEMES, ...(state.customThemes || [])]; }
+
+function getActiveProfileKey(inv) {
+  const cur = inv || getCurrentInv();
+  const phone = String((session && session.phone) || cur?.ownerPhone || "").replace(/\D/g, "");
+  if (phone) return "phone_" + phone;
+  return "slug_" + String(cur?.slug || state.activeSlug || "default");
+}
+function snapshotProfileFromInv(inv) {
+  if (!inv) return {};
+  const out = {};
+  PROFILE_FIELDS.forEach(k => {
+    if (k === "category") return;
+    out[k] = inv[k];
+  });
+  out.gallery = Array.isArray(inv.gallery) ? inv.gallery.slice() : Array(12).fill("");
+  out.extraBanks = Array.isArray(inv.extraBanks) ? JSON.parse(JSON.stringify(inv.extraBanks)) : [];
+  out.pageVisibility = inv.pageVisibility ? JSON.parse(JSON.stringify(inv.pageVisibility)) : {};
+  out.updatedAt = Number(inv.updatedAt || Date.now());
+  return out;
+}
+function applyProfileSnapshotToInv(inv, snap) {
+  if (!inv || !snap || typeof snap !== "object") return;
+  PROFILE_FIELDS.forEach(k => {
+    if (k === "category") return;
+    if (snap[k] !== undefined) inv[k] = snap[k];
+  });
+  if (Array.isArray(snap.gallery)) inv.gallery = snap.gallery.slice();
+  if (Array.isArray(snap.extraBanks)) inv.extraBanks = JSON.parse(JSON.stringify(snap.extraBanks));
+  if (snap.pageVisibility && typeof snap.pageVisibility === "object") {
+    inv.pageVisibility = JSON.parse(JSON.stringify(snap.pageVisibility));
+  }
+}
+function syncUserProfileStore(inv, mode = "save") {
+  if (!inv) return;
+  state.userProfiles = state.userProfiles || {};
+  const key = getActiveProfileKey(inv);
+  if (mode === "save") {
+    state.userProfiles[key] = snapshotProfileFromInv(inv);
+  } else if (mode === "load") {
+    const snap = state.userProfiles[key];
+    if (snap && Number(snap.updatedAt || 0) > Number(inv.updatedAt || 0)) {
+      applyProfileSnapshotToInv(inv, snap);
+    }
+  }
+}
+function getPublishedCatalogThemeIds(inv) {
+  const customIds = (state.customThemes || []).map(t => t.id);
+  const builtinIds = BUILTIN_THEMES.map(t => t.id);
+  const allowed = new Set([...builtinIds, ...customIds]);
+  if (inv && inv.themeId) allowed.add(inv.themeId);
+  return allowed;
+}
+
+function getAllThemes() {
+  const delMap = state.deletedThemeMap || {};
+  const filteredCustom = (state.customThemes || []).filter(t => {
+    if (!t || !t.id) return false;
+    const delTs = Number(delMap[t.id] || 0);
+    return !(delTs > 0 && delTs >= Number(t.updatedAt || 0));
+  });
+  return [...BUILTIN_THEMES, ...filteredCustom];
+}
 function getCurrentInv() {
   let inv = state.invitations.find(i => i.slug === state.activeSlug);
   if (!inv) { inv = state.invitations[0] || defaultInvitation(); state.activeSlug = inv.slug; }
@@ -1868,6 +1930,16 @@ async function pullCloudLive(showToast = false) {
       });
       state.rsvps = Array.from(rMap.values());
     }
+    if (Array.isArray(kv.simadu_custom_theme_ids)) {
+      const allowedSet = new Set(kv.simadu_custom_theme_ids);
+      const delMap = state.deletedThemeMap || {};
+      state.customThemes = (state.customThemes || []).filter(t => {
+        if (!t || !t.id) return false;
+        const delTs = Number(delMap[t.id] || 0);
+        if (delTs > 0 && delTs >= Number(t.updatedAt || 0)) return false;
+        return allowedSet.has(t.id);
+      });
+    }
     saveState(); refreshAllUI(); setCloudBadge("Cloud: Terhubung", "");
     const box = document.getElementById("sbStatusBox");
     if (box) box.textContent = `Sinkronisasi berhasil! ${state.invitations.length} undangan, ${state.payments.length} pembayaran, ${state.deletedSlugs.length} tombstone hapus.`;
@@ -1887,6 +1959,7 @@ async function supabaseSync5Tables(mode = "push") {
       pushCloudStateKey("simadu_deleted_slugs", state.deletedSlugs || []),
       pushCloudStateKey("simadu_deleted_map", state.deletedMap || {}),
       pushCloudStateKey("simadu_deleted_themes", state.deletedThemeMap || {}),
+      pushCloudStateKey("simadu_custom_theme_ids", (state.customThemes || []).map(t => t.id)),
       pushCloudStateKey("simadu_pricing", state.pricing),
       pushCloudStateKey("simadu_footer", state.footer),
       pushCloudStateKey("simadu_admin_banks", state.adminBanks),
@@ -2179,6 +2252,7 @@ const PROFILE_FIELDS = [
 ];
 function loadProfileToForm() {
   const inv = getCurrentInv();
+  syncUserProfileStore(inv, "load");
   document.getElementById("activeSlugBadgeProf").textContent = inv.slug;
   document.getElementById("profLicenseText").textContent = inv.status + (inv.expiresAt ? " • Sisa " + getRemainingDaysText(inv) : "");
   PROFILE_FIELDS.forEach(k => { const el = document.getElementById("p_" + k); if (el) el.value = inv[k] || ""; });
@@ -2189,6 +2263,7 @@ function saveProfileAuto() {
   const inv = getCurrentInv();
   PROFILE_FIELDS.forEach(k => { const el = document.getElementById("p_" + k); if (el) inv[k] = el.value; });
   inv.updatedAt = Date.now();
+  syncUserProfileStore(inv, "save");
   clearTimeout(_profileSaveTimer);
   _profileSaveTimer = setTimeout(() => { saveState(); }, 350);
 }
@@ -2808,6 +2883,7 @@ async function addCustomTheme() {
   const newTheme = sanitizeThemeForCloud({ id: uid("theme"), name, category, badge: "Kustom", html, updatedAt: Date.now() });
   try {
     await pushCustomThemeToCloud(newTheme);
+    await pushCloudStateKey("simadu_custom_theme_ids", [...(state.customThemes || []).map(t => t.id), newTheme.id]).catch(() => {});
     if (state.deletedThemeMap && state.deletedThemeMap[newTheme.id]) delete state.deletedThemeMap[newTheme.id];
     state.customThemes = mergeCustomThemesByTimestamp(state.customThemes, [newTheme], state.deletedThemeMap);
     saveState();
@@ -2837,6 +2913,7 @@ async function deleteCustomTheme(id) {
   let cloudErr = null;
   try { await deleteCustomThemeFromCloud(id); } catch (err) { cloudErr = err; }
   try { await pushCloudStateKey("simadu_deleted_themes", state.deletedThemeMap); } catch (err) { cloudErr = cloudErr || err; }
+  try { await pushCloudStateKey("simadu_custom_theme_ids", (state.customThemes || []).map(t => t.id)); } catch (err) { cloudErr = cloudErr || err; }
 
   if (cloudErr) {
     setCloudBadge("Cloud: Cek RLS/Sync", "badge-warn");
@@ -2958,7 +3035,7 @@ function refreshAllUI() {
     const cfg = getSbCfg();
     if (cfg.url && cfg.key) {
       try {
-        const delState = await sbFetch("simadu_state?select=key,value&key=in.(simadu_deleted_slugs,simadu_deleted_map,simadu_deleted_themes)");
+        const delState = await sbFetch("simadu_state?select=key,value&key=in.(simadu_deleted_slugs,simadu_deleted_map,simadu_deleted_themes,simadu_custom_theme_ids)");
         (delState || []).forEach(r => {
           if (r.key === "simadu_deleted_slugs" && Array.isArray(r.value)) {
             state.deletedSlugs = Array.from(new Set([...(state.deletedSlugs || []), ...r.value]));
@@ -2966,6 +3043,15 @@ function refreshAllUI() {
             state.deletedMap = { ...(state.deletedMap || {}), ...r.value };
           } else if (r.key === "simadu_deleted_themes" && r.value && typeof r.value === "object") {
             state.deletedThemeMap = { ...(state.deletedThemeMap || {}), ...r.value };
+          } else if (r.key === "simadu_custom_theme_ids" && Array.isArray(r.value)) {
+            const allowedSet = new Set(r.value);
+            const delMap = state.deletedThemeMap || {};
+            state.customThemes = (state.customThemes || []).filter(t => {
+              if (!t || !t.id) return false;
+              const delTs = Number(delMap[t.id] || 0);
+              if (delTs > 0 && delTs >= Number(t.updatedAt || 0)) return false;
+              return allowedSet.has(t.id);
+            });
           }
         });
       } catch (_) {}
