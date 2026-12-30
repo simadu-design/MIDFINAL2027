@@ -1660,7 +1660,57 @@ function buildGuestEnhancementScript(inv) {
       loadGuestWishes();
     }
     loadGuestWishes();
-    ${ytId ? `var ytOn=false;function toggleYt(){ytOn=!ytOn;var w=document.getElementById('ytWrap');var b=document.getElementById('ytBtn');if(ytOn){w.style.display='block';w.innerHTML='<iframe width="200" height="112" src="https://www.youtube.com/embed/${ytId}?autoplay=1&loop=1&playlist=${ytId}" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>';b.textContent='⏸ Tutup Musik';}else{w.style.display='none';w.innerHTML='';b.textContent='🎵 Putar Musik';}}` : ""}
+    // --- SIMADU MUSIC OVERRIDE: Paksa musik dari Form Edit Data mengalahkan & menutup musik bawaan tema ---
+    var __SIMADU_MUSIC_ID = "${ytId}";
+    var __SIMADU_MUSIC_URL = "${escapeHtml(inv.musicUrl || "")}";
+    (function simaduOverrideThemeMusic(){
+      // 1. Hentikan & matikan semua elemen <audio> bawaan tema
+      function killThemeAudio(){
+        try {
+          document.querySelectorAll('audio').forEach(function(a){
+            try { a.pause(); a.muted = true; a.volume = 0; a.src = ''; } catch(_){}
+          });
+        } catch(_){}
+        // 2. Hapus/tutup iframe YouTube bawaan tema selain milik SIMADU
+        try {
+          document.querySelectorAll('iframe').forEach(function(fr){
+            var s = String(fr.getAttribute('src') || '');
+            if (s.indexOf('youtube.com/embed/') !== -1 && fr.id !== 'simaduYtIframe' && (!__SIMADU_MUSIC_ID || s.indexOf(__SIMADU_MUSIC_ID) === -1)) {
+              fr.setAttribute('src', 'about:blank');
+              fr.style.display = 'none';
+            }
+          });
+        } catch(_){}
+        // 3. Jika tema punya wrapper #ytMusicWrap, arahkan ke ID dari form data (atau kosongkan)
+        try {
+          var mw = document.getElementById('ytMusicWrap');
+          if (mw && !__SIMADU_MUSIC_ID) mw.innerHTML = '';
+        } catch(_){}
+      }
+      // Jalankan langsung & saat DOM berubah (misal tombol buka undangan ditekan)
+      killThemeAudio();
+      document.addEventListener('DOMContentLoaded', killThemeAudio);
+      window.addEventListener('load', killThemeAudio);
+      // Kirim SIMADU_SET_MUSIC ke tema sendiri (jika tema mendengar postMessage)
+      try {
+        if (typeof YOUTUBE_VIDEO_ID !== 'undefined') YOUTUBE_VIDEO_ID = __SIMADU_MUSIC_ID;
+      } catch(_){}
+      try {
+        window.postMessage({ type: 'SIMADU_SET_MUSIC', videoId: __SIMADU_MUSIC_ID, url: __SIMADU_MUSIC_URL }, '*');
+      } catch(_){}
+      // Pantau perubahan DOM agar tema tidak menghidupkan lagu bawaannya lagi
+      try {
+        var obs = new MutationObserver(function(){ killThemeAudio(); });
+        obs.observe(document.documentElement, { childList: true, subtree: true });
+      } catch(_){}
+      // Balas jika tema meminta musik terbaru
+      window.addEventListener('message', function(ev){
+        if (ev && ev.data && (ev.data.type === 'SIMADU_REQUEST_MUSIC' || ev.data.type === 'SIMADU_THEME_READY')) {
+          try { window.postMessage({ type: 'SIMADU_SET_MUSIC', videoId: __SIMADU_MUSIC_ID, url: __SIMADU_MUSIC_URL }, '*'); } catch(_){}
+        }
+      });
+    })();
+    ${ytId ? `var ytOn=false;function toggleYt(){ytOn=!ytOn;var w=document.getElementById('ytWrap');var b=document.getElementById('ytBtn');if(ytOn){w.style.display='block';w.innerHTML='<iframe id="simaduYtIframe" width="200" height="112" src="https://www.youtube.com/embed/${ytId}?autoplay=1&loop=1&playlist=${ytId}&controls=0&modestbranding=1&rel=0&playsinline=1" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>';b.textContent='⏸ Tutup Musik';}else{w.style.display='none';w.innerHTML='';b.textContent='🎵 Putar Musik';}}` : ""}
     ${targetDate ? `(function(){var t=new Date('${targetDate}').getTime();var el=document.getElementById('simaduCountdown');function u(){var d=Math.max(0,t-Date.now());var H=Math.floor(d/864e5),J=Math.floor(d%864e5/36e5),M=Math.floor(d%36e5/6e4),D=Math.floor(d%6e4/1e3);el.innerHTML=[['Hari',H],['Jam',J],['Menit',M],['Detik',D]].map(x=>'<div style="background:rgba(15,76,58,0.92);color:#fdfaf2;border:1px solid #c59d5f;border-radius:10px;padding:8px 4px;"><b style="font-size:18px;display:block;color:#f6e3b8;">'+x[1]+'</b><small style="font-size:10px;">'+x[0]+'</small></div>').join('');}u();setInterval(u,1000);})();` : ""}
   <\/script>`;
 }
