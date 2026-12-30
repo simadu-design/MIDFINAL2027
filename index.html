@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIMADU DIGITAL INVITATION v2.13.32 (Complete Sync, Delete & Activation Fix) — Platform Undangan Digital</title>
+  <title>SIMADU DIGITAL INVITATION v2.14.0 (Production Ready — Invoice, Analytics, Validation & Upsell) — Platform Undangan Digital</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -517,6 +517,25 @@
       font-weight: 800;
     }
 
+    
+    /* === PRODUCTION v3 ENHANCEMENTS (Invoice, Analytics, Upsell) === */
+    .analytics-mini-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0 10px;
+    }
+    @media (max-width: 480px) { .analytics-mini-grid { grid-template-columns: repeat(2, 1fr); } }
+    .analytics-chip {
+      background: #fdfaf2; border: 1px solid #e6dcc8; border-radius: 10px; padding: 6px 8px; text-align: center;
+    }
+    .analytics-chip b { display: block; font-size: 13px; color: #0f4c3a; }
+    .analytics-chip small { font-size: 10px; color: #64748b; font-weight: 600; }
+    .addon-card {
+      border: 1.5px solid #e6dcc8; border-radius: 14px; padding: 12px; background: #fffefb;
+      display: flex; flex-direction: column; gap: 6px; justify-content: space-between;
+    }
+    .addon-card b { color: #0f4c3a; font-size: 13px; }
+    .addon-price { font-size: 14px; font-weight: 800; color: #a67c37; }
+    .addon-desc { font-size: 11.5px; color: #475569; line-height: 1.45; margin: 0; }
+
     /* Mobile spacing tweaks */
     @media (max-width: 480px) {
       .card { padding: 14px; border-radius: 16px; }
@@ -902,6 +921,34 @@
         <button class="btn btn-primary btn-block" onclick="createPaymentOrder('Aktivasi Link Baru (VIP)', getPricing().vipPrice)">Aktivasi Link Baru (VIP <span class="dyn-vip-price">Rp 69.000</span>)</button>
       </div>
     </div>
+    <div class="card card-soft">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+        <div>
+          <h3 class="card-title" style="margin:0;">Layanan Tambahan &amp; Bundling (Opsional)</h3>
+          <p class="card-desc" style="margin:0;">Tingkatkan hasil undangan atau pesan sekalian dengan cetak undangan fisik.</p>
+        </div>
+        <span class="badge">Siap Jualan</span>
+      </div>
+      <div class="grid-2">
+        <div class="addon-card">
+          <div>
+            <b>Jasa Input Data &amp; Revisi Prioritas</b>
+            <div class="addon-price">+Rp 25.000</div>
+            <p class="addon-desc">Tim SIMADU bantu rapikan foto, musik YouTube, peta, dan teks undangan sampai siap sebar.</p>
+          </div>
+          <button type="button" class="btn btn-sm btn-soft" onclick="orderAddonWA('Jasa Input Data & Revisi Prioritas', 25000)">Pesan via WA Admin</button>
+        </div>
+        <div class="addon-card">
+          <div>
+            <b>Bundling Cetak Fisik MENS CREATIVE</b>
+            <div class="addon-price">Mulai Rp 1.500/pcs</div>
+            <p class="addon-desc">Kombinasikan undangan digital VIP dengan cetak undangan fisik, souvenir, &amp; stiker label.</p>
+          </div>
+          <button type="button" class="btn btn-sm btn-primary" onclick="orderAddonWA('Bundling Cetak Fisik MENS CREATIVE', 0)">Tanya Paket Cetak</button>
+        </div>
+      </div>
+    </div>
+
     <div class="card">
       <h3 class="card-title">Riwayat Pembayaran</h3>
       <div class="table-wrap"><table><thead><tr><th>ID</th><th>Paket</th><th>Nominal</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="paymentHistoryBody"></tbody></table></div>
@@ -2488,6 +2535,12 @@ function copyShareLink(slugArg, guestArg) {
 async function publishInvitation() {
   saveDraftMeta();
   const inv = getCurrentInv();
+  if (!inv.slug || inv.slug.length < 3) return toast("Slug link minimal 3 karakter (huruf/angka/tanda hubung).");
+  if (!inv.groomShort || !inv.groomShort.trim()) return toast("Lengkapi nama panggilan acara / mempelai di tab Profil dulu.");
+  if (!inv.eventDate) return toast("Pilih tanggal acara utama di tab Profil dulu.");
+  if (inv.mapsUrl && inv.mapsUrl.trim() && !/^https?:\/\//i.test(inv.mapsUrl.trim())) {
+    return toast("Link Google Maps harus diawali https:// atau http://");
+  }
   inv.updatedAt = Date.now();
   saveState();
   try {
@@ -2497,7 +2550,7 @@ async function publishInvitation() {
     switchTab("myinv");
   } catch (err) {
     setCloudBadge("Cloud: Gagal", "badge-danger");
-    toast("Gagal menerbitkan ke Cloud: " + err.message);
+    toast("Tersimpan lokal, tapi gagal menerbitkan ke Cloud: " + err.message);
   }
 }
 async function createNewBlankInvitation() { const slug = "undangan-" + Math.random().toString(36).slice(2, 7); const inv = defaultInvitation(slug); inv.ownerDeviceId = getDeviceId(); inv.ownerPhone = normalizePhone(session?.phone || ""); inv.ownerName = session?.phone ? "Konsumen " + session.phone : inv.ownerName; inv.updatedAt = Date.now(); state.invitations.unshift(inv); state.activeSlug = slug; saveState(); loadProfileToForm(); populateBuilderSelect(); renderLivePreview(); pushInvitationToCloud(inv).catch(() => {}); toast("Undangan baru dibuat & disinkronkan: " + slug); }
@@ -2532,11 +2585,24 @@ function renderMyInvList() {
   const c = document.getElementById("myInvList"); if (!c) return;
   const cur = getCurrentInv(); document.getElementById("myInvLicenseBadge").textContent = cur.status;
   const list = getOwnedInvitations();
-  c.innerHTML = list.map(inv => `
+  c.innerHTML = list.map(inv => {
+    const rList = (state.rsvps || []).filter(r => r.slug === inv.slug);
+    const hadir = rList.filter(r => r.attendance === "Hadir").length;
+    const tidak = rList.filter(r => r.attendance === "Tidak Hadir").length;
+    const ragu = rList.filter(r => r.attendance === "Masih Ragu").length;
+    const payPending = (state.payments || []).some(p => p.slug === inv.slug && p.status === "Pending");
+    return `
     <div class="inv-item">
       <div class="inv-head">
         <div><b>${escapeHtml(inv.groomShort)}${inv.brideShort ? " & " + escapeHtml(inv.brideShort) : ""}</b><div class="hint" style="margin:2px 0;">Slug: <code>${escapeHtml(inv.slug)}</code> • Tema: ${escapeHtml(inv.themeId)}</div></div>
         <span class="badge ${inv.isVip ? "" : "badge-warn"}">${escapeHtml(inv.status)} (${getRemainingDaysText(inv)})</span>
+      </div>
+      ${payPending && !inv.isVip ? `<div class="hint" style="color:#1d4ed8;font-weight:700;margin-bottom:6px;">⏳ Pengajuan aktivasi sedang menunggu ACC Admin.</div>` : ""}
+      <div class="analytics-mini-grid">
+        <div class="analytics-chip"><b>${rList.length}</b><small>Total RSVP</small></div>
+        <div class="analytics-chip"><b>${hadir}</b><small>Hadir</small></div>
+        <div class="analytics-chip"><b>${tidak}</b><small>Tidak Hadir</small></div>
+        <div class="analytics-chip"><b>${ragu}</b><small>Masih Ragu</small></div>
       </div>
       <div class="pill-row">
         <button class="btn btn-sm btn-primary" onclick="state.activeSlug='${inv.slug}'; saveState(); loadProfileToForm(); switchTab('profile');">Edit</button>
@@ -2547,7 +2613,8 @@ function renderMyInvList() {
         <button class="btn btn-sm btn-warn" onclick="state.activeSlug='${inv.slug}'; saveState(); openActivationModal();">Aktivasi VIP</button>
         <button class="btn btn-sm btn-danger" onclick="deleteInvitation('${inv.slug}')">Hapus</button>
       </div>
-    </div>`).join("");
+    </div>`;
+  }).join("");
 }
 async function deleteInvitation(slug) {
   if (!confirm(`Hapus undangan "${slug}" secara permanen?`)) return;
@@ -2732,7 +2799,60 @@ function sendActivationProofWA(orderCode) {
 }
 function renderPayments() {
   const tbody = document.getElementById("paymentHistoryBody"); if (!tbody) return;
-  tbody.innerHTML = state.payments.map(p => `<tr><td><b>${escapeHtml(p.code || p.id)}</b><br><small>${escapeHtml(p.slug || "-")}</small></td><td>${escapeHtml(p.pkgName || "VIP")}</td><td>${formatRp(p.amount)}</td><td><span class="badge ${p.status === "Disetujui" ? "" : p.status === "Ditolak" ? "badge-danger" : "badge-warn"}">${escapeHtml(p.status)}</span></td><td><button class="btn btn-sm btn-soft" onclick="sendActivationProofWA('${escapeHtml(p.code || p.id || "")}')">WA Admin</button></td></tr>`).join("") || `<tr><td colspan="5" style="text-align:center;color:#64748b;">Belum ada riwayat pembayaran.</td></tr>`;
+  tbody.innerHTML = state.payments.map(p => {
+    const code = escapeHtml(p.code || p.id || "");
+    const statusCls = p.status === "Disetujui" ? "" : p.status === "Ditolak" ? "badge-danger" : "badge-warn";
+    const actionBtn = p.status === "Disetujui"
+      ? `<button class="btn btn-sm btn-primary" onclick="downloadPaymentInvoice('${code}')">Kuitansi</button>`
+      : `<button class="btn btn-sm btn-soft" onclick="sendActivationProofWA('${code}')">WA Admin</button>`;
+    return `<tr><td><b>${code}</b><br><small>${escapeHtml(p.slug || "-")}</small></td><td>${escapeHtml(p.pkgName || "VIP")}</td><td>${formatRp(p.amount)}</td><td><span class="badge ${statusCls}">${escapeHtml(p.status)}</span></td><td>${actionBtn}</td></tr>`;
+  }).join("") || `<tr><td colspan="5" style="text-align:center;color:#64748b;">Belum ada riwayat pembayaran.</td></tr>`;
+}
+
+function downloadPaymentInvoice(orderCode) {
+  const p = state.payments.find(x => (x.code || x.id) === orderCode);
+  if (!p) return toast("Data transaksi tidak ditemukan.");
+  const inv = state.invitations.find(i => i.slug === p.slug) || {};
+  const paidDate = p.updatedAt ? new Date(p.updatedAt).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }) : new Date().toLocaleDateString("id-ID");
+  const expDate = inv.expiresAt ? new Date(inv.expiresAt).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }) : "Aktif sesuai paket";
+  const invoiceHtml = `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Kuitansi ${escapeHtml(orderCode)}</title>
+  <style>
+    body{font-family:'Plus Jakarta Sans',Arial,sans-serif;background:#f5efe2;color:#1c1917;padding:24px;}
+    .box{max-width:560px;margin:0 auto;background:#fff;border:1.5px solid #c59d5f;border-radius:16px;padding:24px;box-shadow:0 8px 24px rgba(15,76,58,0.08);}
+    h1{margin:0;color:#0f4c3a;font-size:20px;}
+    .sub{font-size:12px;color:#6b645c;margin:4px 0 18px;}
+    .row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed #e6dcc8;font-size:13px;}
+    .badge{display:inline-block;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;padding:4px 10px;border-radius:999px;font-weight:700;font-size:12px;}
+    .total{font-size:18px;font-weight:800;color:#0f4c3a;margin-top:12px;text-align:right;}
+    .btn{margin-top:18px;background:#0f4c3a;color:#fff;border:none;padding:10px 16px;border-radius:10px;font-weight:700;cursor:pointer;}
+    @media print{.btn{display:none;}body{background:#fff;padding:0;}.box{box-shadow:none;border:1px solid #ccc;}}
+  </style></head><body>
+  <div class="box">
+    <h1>SIMADU DIGITAL INVITATION</h1>
+    <div class="sub">&amp; mens creative • Kuitansi Pembayaran Resmi</div>
+    <div class="row"><span>Kode Transaksi</span><b>${escapeHtml(orderCode)}</b></div>
+    <div class="row"><span>Status</span><span class="badge">${escapeHtml(p.status)}</span></div>
+    <div class="row"><span>Paket</span><b>${escapeHtml(p.pkgName || "VIP")}</b></div>
+    <div class="row"><span>Link / Slug Aktif</span><b>${escapeHtml(p.slug || "-")}</b></div>
+    <div class="row"><span>Pengirim / Konsumen</span><b>${escapeHtml(p.sender || inv.ownerName || "-")}</b></div>
+    <div class="row"><span>Tanggal Aktivasi</span><b>${escapeHtml(paidDate)}</b></div>
+    <div class="row"><span>Berlaku Hingga</span><b>${escapeHtml(expDate)}</b></div>
+    <div class="total">Total: ${formatRp(p.amount)}</div>
+    <button class="btn" onclick="window.print()">Cetak / Simpan PDF</button>
+  </div></body></html>`;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([invoiceHtml], { type: "text/html;charset=utf-8" }));
+  a.download = `kuitansi-${orderCode}.html`;
+  a.click();
+  toast(`Kuitansi ${orderCode} berhasil diunduh!`);
+}
+
+function orderAddonWA(addonName, price) {
+  const inv = getCurrentInv();
+  const waClean = (state.footer.waNumber || "085624736602").replace(/^0/, "").replace(/\D/g, "");
+  const priceText = price > 0 ? formatRp(price) : "Mohon info daftar harga";
+  const msg = encodeURIComponent(`Halo Admin SIMADU, saya tertarik memesan layanan tambahan:\n- Layanan: ${addonName}\n- Estimasi: ${priceText}\n- Slug Undangan: ${inv.slug}`);
+  window.open("https://wa.me/62" + waClean + "?text=" + msg, "_blank");
 }
 
 function refreshAdminAll() {
