@@ -2543,7 +2543,19 @@ function populateBuilderSelect() {
   const slugEl = document.getElementById("b_slug"); if (slugEl) slugEl.value = inv.slug;
   const gEl = document.getElementById("b_guestName"); if (gEl) gEl.value = inv.guestName || "";
 }
-function selectTheme(id) { const inv = getCurrentInv(); inv.themeId = id; inv.updatedAt = Date.now(); saveState(); populateBuilderSelect(); renderLivePreview(); renderHomeCatalog(); toast("Tema diterapkan!"); }
+function selectTheme(id) {
+  const inv = getCurrentInv();
+  if (!inv || !id) return;
+  inv.themeId = String(id);
+  inv.updatedAt = Date.now();
+  saveState();
+  populateBuilderSelect();
+  const sel = document.getElementById("b_themeId");
+  if (sel) sel.value = inv.themeId;
+  renderLivePreview();
+  renderHomeCatalog();
+  toast("Tema diterapkan!");
+}
 function saveDraftMeta() {
   const inv = getCurrentInv();
   const newSlug = (document.getElementById("b_slug").value || "").trim().toLowerCase().replace(/[^a-z0-9-_]/g, "-");
@@ -2551,7 +2563,16 @@ function saveDraftMeta() {
   inv.guestName = document.getElementById("b_guestName").value; inv.updatedAt = Date.now(); saveState();
 }
 function ensureUniqueSlugInput() { const s = "simadu-" + Math.random().toString(36).slice(2, 7); document.getElementById("b_slug").value = s; saveDraftMeta(); toast("Slug unik dibuat: " + s); }
-function renderLivePreview() { const inv = getCurrentInv(); const theme = getAllThemes().find(t => t.id === inv.themeId) || BUILTIN_THEMES[0]; const iframe = document.getElementById("previewIframe"); if (iframe) iframe.srcdoc = renderThemeHtml(theme, inv); }
+function renderLivePreview() {
+  const inv = getCurrentInv();
+  const themes = getAllThemes();
+  const theme = themes.find(t => String(t.id) === String(inv.themeId)) || BUILTIN_THEMES[0];
+  const iframe = document.getElementById("previewIframe");
+  if (iframe) {
+    iframe.removeAttribute("src");
+    iframe.srcdoc = renderThemeHtml(theme, inv);
+  }
+}
 function setPreviewMode(m) { const sh = document.getElementById("previewShell"); if (sh) sh.className = "preview-shell " + m; }
 function openFullscreenPreview() { const inv = getCurrentInv(); const theme = getAllThemes().find(t => t.id === inv.themeId) || BUILTIN_THEMES[0]; document.getElementById("modalPreviewIframe").srcdoc = renderThemeHtml(theme, inv); document.getElementById("previewModal").classList.add("open"); }
 function previewThemeModal(themeId) { const inv = getCurrentInv(); const theme = getAllThemes().find(t => t.id === themeId) || BUILTIN_THEMES[0]; document.getElementById("modalPreviewIframe").srcdoc = renderThemeHtml(theme, inv); document.getElementById("previewModal").classList.add("open"); }
