@@ -1811,7 +1811,81 @@ function getAllThemes() {
   });
   return [...BUILTIN_THEMES, ...filteredCustom];
 }
+const LS_DEVICE_KEY = "simadu_device_id_v7";
+function getDeviceId() {
+  try {
+    let id = localStorage.getItem(LS_DEVICE_KEY);
+    if (!id) {
+      id = "dev_" + Math.random().toString(36).slice(2, 10);
+      localStorage.setItem(LS_DEVICE_KEY, id);
+    }
+    return id;
+  } catch {
+    return "dev_fallback";
+  }
+}
+
+function normalizePhone(p) {
+  return String(p || "").replace(/\D/g, "");
+}
+
+function isOwnerOfInv(inv) {
+  if (!inv) return false;
+  if (isAdminSession()) return true;
+  const myPhone = normalizePhone(session?.phone);
+  const invPhone = normalizePhone(inv.ownerPhone);
+  const myDev = getDeviceId();
+  if (myPhone && invPhone && myPhone === invPhone) return true;
+  if (inv.ownerDeviceId && inv.ownerDeviceId === myDev) return true;
+  return false;
+}
+
+function getOwnedInvitations() {
+  if (isAdminSession()) return state.invitations;
+  return state.invitations.filter(isOwnerOfInv);
+}
+
+function ensureUserIsolatedInvitation() {
+  if (isAdminSession()) {
+    let inv = state.invitations.find(i => i.slug === state.activeSlug);
+    if (!inv) { inv = state.invitations[0] || defaultInvitation(); state.activeSlug = inv.slug; }
+    return inv;
+  }
+  const owned = getOwnedInvitations();
+  const myPhone = normalizePhone(session?.phone);
+  const myDev = getDeviceId();
+
+  if (owned.length > 0) {
+    if (!owned.some(i => i.slug === state.activeSlug)) {
+      state.activeSlug = owned[0].slug;
+      saveState();
+    }
+    return owned.find(i => i.slug === state.activeSlug) || owned[0];
+  }
+
+  // Buat undangan terpisah khusus konsumen/perangkat ini (bukan simadu-vip-2026)
+  const slug = "undangan-" + myDev.replace("dev_", "") + "-" + Math.random().toString(36).slice(2, 5);
+  const fresh = defaultInvitation(slug);
+  fresh.ownerDeviceId = myDev;
+  fresh.ownerPhone = myPhone;
+  fresh.ownerName = session?.phone ? "Konsumen " + session.phone : "Konsumen Baru";
+  fresh.updatedAt = Date.now();
+  state.invitations.unshift(fresh);
+  state.activeSlug = slug;
+  saveState();
+  return fresh;
+}
+
 function getCurrentInv() {
+  if (!isAdminSession()) {
+    const owned = getOwnedInvitations();
+    const match = owned.find(i => i.slug === state.activeSlug) || owned[0];
+    if (match) {
+      state.activeSlug = match.slug;
+      return match;
+    }
+    return ensureUserIsolatedInvitation();
+  }
   let inv = state.invitations.find(i => i.slug === state.activeSlug);
   if (!inv) { inv = state.invitations[0] || defaultInvitation(); state.activeSlug = inv.slug; }
   return inv;
@@ -2062,7 +2136,9 @@ function submitAuthLogin() {
   if (pass !== savedPass) return toast("Password salah! Default: 1234");
   session = { role: "consumer", phone, adminUnlocked: false };
   saveSession();
-  applyRoleUI(); closeAuthModal(); toast("Selamat datang kembali!");
+  ensureUserIsolatedInvitation();
+  refreshAllUI();
+  closeAuthModal(); toast("Selamat datang kembali!");
 }
 function unlockAdmin() {
   const pin = document.getElementById("adminPinInput").value.trim();
@@ -2424,10 +2500,10 @@ async function publishInvitation() {
     toast("Gagal menerbitkan ke Cloud: " + err.message);
   }
 }
-async function createNewBlankInvitation() { const slug = "undangan-" + Math.random().toString(36).slice(2, 7); const inv = defaultInvitation(slug); inv.updatedAt = Date.now(); state.invitations.unshift(inv); state.activeSlug = slug; saveState(); loadProfileToForm(); populateBuilderSelect(); renderLivePreview(); pushInvitationToCloud(inv).catch(() => {}); toast("Undangan baru dibuat & disinkronkan: " + slug); }
+async function createNewBlankInvitation() { const slug = "undangan-" + Math.random().toString(36).slice(2, 7); const inv = defaultInvitation(slug); inv.ownerDeviceId = getDeviceId(); inv.ownerPhone = normalizePhone(session?.phone || ""); inv.ownerName = session?.phone ? "Konsumen " + session.phone : inv.ownerName; inv.updatedAt = Date.now(); state.invitations.unshift(inv); state.activeSlug = slug; saveState(); loadProfileToForm(); populateBuilderSelect(); renderLivePreview(); pushInvitationToCloud(inv).catch(() => {}); toast("Undangan baru dibuat & disinkronkan: " + slug); }
 async function duplicateCurrentInvitation() {
   const cur = getCurrentInv(); const slug = cur.slug + "-copy-" + Math.random().toString(36).slice(2, 5);
-  const copy = JSON.parse(JSON.stringify(cur)); copy.slug = slug; copy.status = "Trial 24 Jam"; copy.isVip = false; copy.expiresAt = Date.now() + 24 * 3600 * 1000; copy.updatedAt = Date.now();
+  const copy = JSON.parse(JSON.stringify(cur)); copy.slug = slug; copy.ownerDeviceId = getDeviceId(); copy.ownerPhone = normalizePhone(session?.phone || copy.ownerPhone); copy.status = "Trial 24 Jam"; copy.isVip = false; copy.expiresAt = Date.now() + 24 * 3600 * 1000; copy.updatedAt = Date.now();
   state.invitations.unshift(copy); state.activeSlug = slug; saveState(); loadProfileToForm(); renderMyInvList(); pushInvitationToCloud(copy).catch(() => {}); toast("Undangan diduplikat & disinkronkan: " + slug);
 }
 function downloadInvitationHTML() {
@@ -2455,7 +2531,8 @@ function getRemainingDaysText(inv) {
 function renderMyInvList() {
   const c = document.getElementById("myInvList"); if (!c) return;
   const cur = getCurrentInv(); document.getElementById("myInvLicenseBadge").textContent = cur.status;
-  c.innerHTML = state.invitations.map(inv => `
+  const list = getOwnedInvitations();
+  c.innerHTML = list.map(inv => `
     <div class="inv-item">
       <div class="inv-head">
         <div><b>${escapeHtml(inv.groomShort)}${inv.brideShort ? " & " + escapeHtml(inv.brideShort) : ""}</b><div class="hint" style="margin:2px 0;">Slug: <code>${escapeHtml(inv.slug)}</code> • Tema: ${escapeHtml(inv.themeId)}</div></div>
@@ -3019,7 +3096,7 @@ function refreshHomeSummary() {
   const inv = getCurrentInv();
   document.getElementById("homePkgLabel").textContent = inv.status;
   document.getElementById("homeStatusBadge").textContent = inv.status;
-  document.getElementById("homeInvCount").textContent = state.invitations.length;
+  document.getElementById("homeInvCount").textContent = getOwnedInvitations().length;
   document.getElementById("homePhotoCount").textContent = (inv.gallery || []).filter(Boolean).length + "/12";
 }
 function refreshAllUI() {
