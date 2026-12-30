@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIMADU DIGITAL INVITATION v2.14.0 (Production Ready — Invoice, Analytics, Validation & Upsell) — Platform Undangan Digital</title>
+  <title>SIMADU DIGITAL INVITATION v2.14.1 (Production Ready — Hardened Security, Invoice, Analytics & Upsell) — Platform Undangan Digital</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -2173,7 +2173,10 @@ function closeAuthModal() { document.getElementById("authModal").classList.remov
 function submitAuthLogin() {
   const phone = document.getElementById("authPhoneInput").value.trim(); const pass = document.getElementById("authPassInput").value.trim();
   if (!phone) return toast("Masukkan nomor WhatsApp.");
-  if (phone === "085624736602" && pass === state.adminPin) {
+  if (phone === "085624736602") {
+    if (!checkAdminPinCooldown()) return;
+    if (pass !== state.adminPin) return recordAdminPinFail();
+    resetAdminPinFails();
     session = { role: "admin", phone, adminUnlocked: true };
     saveSession();
     document.getElementById("adminLockCard").style.display = "none"; document.getElementById("adminPanelContent").style.display = "block";
@@ -2187,9 +2190,40 @@ function submitAuthLogin() {
   refreshAllUI();
   closeAuthModal(); toast("Selamat datang kembali!");
 }
+function safeHttpUrl(url, fallback = "#") {
+  const s = String(url || "").trim();
+  if (!s) return fallback;
+  return /^https?:\/\//i.test(s) ? s : fallback;
+}
+function checkAdminPinCooldown() {
+  const until = Number(sessionStorage.getItem("simadu_pin_lock_until") || 0);
+  if (Date.now() < until) {
+    const sec = Math.ceil((until - Date.now()) / 1000);
+    toast(`Terlalu banyak percobaan gagal. Coba lagi dalam ${sec} detik.`);
+    return false;
+  }
+  return true;
+}
+function recordAdminPinFail() {
+  const fails = Number(sessionStorage.getItem("simadu_pin_fails") || 0) + 1;
+  if (fails >= 5) {
+    sessionStorage.setItem("simadu_pin_lock_until", String(Date.now() + 60000));
+    sessionStorage.setItem("simadu_pin_fails", "0");
+    toast("PIN salah 5 kali. Login Admin dikunci sementara 60 detik.");
+  } else {
+    sessionStorage.setItem("simadu_pin_fails", String(fails));
+    toast(`PIN Admin salah! (${fails}/5 percobaan)`);
+  }
+}
+function resetAdminPinFails() {
+  sessionStorage.removeItem("simadu_pin_fails");
+  sessionStorage.removeItem("simadu_pin_lock_until");
+}
 function unlockAdmin() {
+  if (!checkAdminPinCooldown()) return;
   const pin = document.getElementById("adminPinInput").value.trim();
-  if (pin !== state.adminPin) return toast("PIN Admin salah!");
+  if (pin !== state.adminPin) return recordAdminPinFail();
+  resetAdminPinFails();
   session = { role: "admin", phone: session.phone || "085624736602", adminUnlocked: true };
   saveSession();
   document.getElementById("adminLockCard").style.display = "none"; document.getElementById("adminPanelContent").style.display = "block";
@@ -2296,7 +2330,7 @@ function renderThemeHtml(theme, inv) {
     groomParents: inv.groomParents || "", brideParents: inv.brideParents || "", groomIg: inv.groomIg || "", brideIg: inv.brideIg || "",
     eventDateFormatted: formatDateIndo(inv.eventDate), eventTime1: inv.eventTime1 || "", eventTime2: inv.eventTime2 || "",
     dressCode: inv.dressCode || "", venueName: inv.venueName || "", venueAddress: inv.venueAddress || "",
-    mapsUrl: inv.mapsUrl || "#", liveUrl: inv.liveUrl || "", socialTikTok: inv.socialTikTok || "", socialFacebook: inv.socialFacebook || "",
+    mapsUrl: safeHttpUrl(inv.mapsUrl, "#"), liveUrl: safeHttpUrl(inv.liveUrl, ""), socialTikTok: inv.socialTikTok || "", socialFacebook: inv.socialFacebook || "",
     quote: inv.quote || "", greeting: inv.greeting || "", closing: inv.closing || "",
     guestName: inv.guestName || "Tamu Undangan",
     coverPhoto: inv.coverPhoto || "", groomPhoto: inv.groomPhoto || "", bridePhoto: inv.bridePhoto || "", closingPhoto: inv.closingPhoto || "",
