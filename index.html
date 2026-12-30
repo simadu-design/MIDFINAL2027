@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIMADU DIGITAL INVITATION v2.13.37 (Resilient UI Render Fix) — Platform Undangan Digital</title>
+  <title>SIMADU DIGITAL INVITATION v2.13.32 (Complete Sync, Delete & Activation Fix) — Platform Undangan Digital</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1652,61 +1652,11 @@ function toast(msg) {
   window.__toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
 }
 
-function normalizePhoneKey(phone) {
-  const digits = String(phone || "").replace(/\D/g, "");
-  if (!digits) return "";
-  if (digits.startsWith("0")) return "62" + digits.slice(1);
-  return digits;
-}
-function getGuestDeviceOwnerKey() {
-  const k = "simadu_guest_owner_key_v7";
-  try {
-    let val = localStorage.getItem(k);
-    if (!val) {
-      val = "guest_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
-      localStorage.setItem(k, val);
-    }
-    return val;
-  } catch {
-    return "guest_local";
-  }
-}
-function getActiveOwnerKey() {
-  if (typeof session !== "undefined" && session && session.role === "admin" && session.adminUnlocked) return "admin";
-  const norm = normalizePhoneKey(typeof session !== "undefined" && session && session.phone);
-  return norm ? ("phone_" + norm) : getGuestDeviceOwnerKey();
-}
-function isOwnedByCurrentAccount(inv) {
-  if (!inv) return false;
-  if (session && session.role === "admin" && session.adminUnlocked) return true;
-  const activeKey = getActiveOwnerKey();
-  const invKey = inv.ownerKey || (normalizePhoneKey(inv.ownerPhone) ? "phone_" + normalizePhoneKey(inv.ownerPhone) : "");
-  if (invKey) return invKey === activeKey;
-  // Legacy record without ownerKey: only claimable if not the shared demo slug while logged out
-  if (activeKey.startsWith("guest_")) return inv.slug === ("draft-" + activeKey);
-  return false;
-}
-function getUserInvitations() {
-  if (!state || !Array.isArray(state.invitations)) return [defaultInvitation()];
-  if (typeof session !== "undefined" && session && session.role === "admin" && session.adminUnlocked) return state.invitations;
-  const activeKey = getActiveOwnerKey();
-  let mine = state.invitations.filter(isOwnedByCurrentAccount);
-  if (!mine.length) {
-    const slug = activeKey.startsWith("guest_") ? ("draft-" + activeKey) : ("inv-" + activeKey.replace(/^phone_/, "") + "-" + Math.random().toString(36).slice(2, 5));
-    const fresh = defaultInvitation(slug);
-    fresh.ownerKey = activeKey;
-    fresh.ownerPhone = activeKey.startsWith("phone_") ? activeKey.replace(/^phone_/, "") : "";
-    state.invitations.unshift(fresh);
-    mine = [fresh];
-  }
-  return mine;
-}
 function defaultInvitation(slug = "simadu-vip-2026") {
   const now = Date.now();
-  const activeKey = (typeof getActiveOwnerKey === "function") ? getActiveOwnerKey() : "guest_local";
   return {
-    slug, ownerKey: activeKey, themeId: "royal-emerald", guestName: "Bpk. Budi Santoso", status: "Trial 24 Jam", isVip: false,
-    expiresAt: now + 24 * 3600 * 1000, updatedAt: now, ownerName: "Tamu SIMADU", ownerPhone: activeKey.startsWith("phone_") ? activeKey.replace(/^phone_/, "") : "", ownerEmail: "",
+    slug, themeId: "royal-emerald", guestName: "Bpk. Budi Santoso", status: "Trial 24 Jam", isVip: false,
+    expiresAt: now + 24 * 3600 * 1000, updatedAt: now, ownerName: "Tamu SIMADU", ownerPhone: "081234567890", ownerEmail: "",
     category: "Pernikahan", groomShort: "Raka", brideShort: "Nadia", groomFull: "Raka Pratama, S.T.", brideFull: "Nadia Putri, S.Pd.",
     groomParents: "Putra dari Bpk. Hendra & Ibu Sari", brideParents: "Putri dari Bpk. Ahmad & Ibu Dewi",
     groomIg: "@rakapratama", brideIg: "@nadiaputri", eventDate: "2026-12-28",
@@ -1731,12 +1681,6 @@ function defaultInvitation(slug = "simadu-vip-2026") {
 
 const LS_SESSION_KEY = "simadu_session_v7";
 function defaultSession() { return { role: "consumer", phone: "", adminUnlocked: false }; }
-function getRoleActiveSlugKey() {
-  const isAdmin = Boolean(session && session.role === "admin" && session.adminUnlocked);
-  if (isAdmin) return "admin";
-  const ph = String((session && session.phone) || "").replace(/\D/g, "");
-  return ph ? ("consumer_" + ph) : "consumer_guest";
-}
 function loadSession() {
   try {
     const raw = localStorage.getItem(LS_SESSION_KEY);
@@ -1868,17 +1812,8 @@ function getAllThemes() {
   return [...BUILTIN_THEMES, ...filteredCustom];
 }
 function getCurrentInv() {
-  state.roleActiveSlugs = (state.roleActiveSlugs && typeof state.roleActiveSlugs === "object") ? state.roleActiveSlugs : {};
-  const ownerKey = getActiveOwnerKey();
-  const isAdmin = ownerKey === "admin";
-  const pool = getUserInvitations();
-  let targetSlug = isAdmin
-    ? (state.roleActiveSlugs.admin || state.adminDefaultSlug || pool[0]?.slug || "simadu-vip-2026")
-    : (state.roleActiveSlugs[ownerKey] || "");
-  let inv = pool.find(i => i.slug === targetSlug) || pool[0] || defaultInvitation();
-  if (!inv.ownerKey && !isAdmin) inv.ownerKey = ownerKey;
-  state.roleActiveSlugs[ownerKey] = inv.slug;
-  if (!isAdmin) state.activeSlug = inv.slug;
+  let inv = state.invitations.find(i => i.slug === state.activeSlug);
+  if (!inv) { inv = state.invitations[0] || defaultInvitation(); state.activeSlug = inv.slug; }
   return inv;
 }
 
@@ -1970,14 +1905,10 @@ async function pullCloudLive(showToast = false) {
     };
     const invMap = new Map();
     state.invitations.forEach(i => { if (!isSlugDeleted(i.slug, i.updatedAt || 0)) invMap.set(i.slug, i); });
-    const isAdminPull = Boolean(session && session.role === "admin" && session.adminUnlocked);
-    const activeOwnerPull = getActiveOwnerKey();
     (invRows || []).forEach(row => {
       const d = row.data || {}; const slug = row.slug || d.slug;
       if (!slug) return;
       const incoming = { ...defaultInvitation(slug), ...d, slug };
-      const incOwner = incoming.ownerKey || (normalizePhoneKey(incoming.ownerPhone) ? "phone_" + normalizePhoneKey(incoming.ownerPhone) : "");
-      if (!isAdminPull && incOwner && incOwner !== activeOwnerPull) return;
       if (isSlugDeleted(slug, incoming.updatedAt || 0)) return;
       const existing = invMap.get(slug);
       if (!existing || (incoming.updatedAt || 0) >= (existing.updatedAt || 0)) invMap.set(slug, incoming);
@@ -2129,7 +2060,7 @@ function submitAuthLogin() {
   }
   const savedPass = state.userPasswords[phone] || "1234";
   if (pass !== savedPass) return toast("Password salah! Default: 1234");
-  session = { role: "consumer", phone, adminUnlocked: false }; state.roleActiveSlugs = state.roleActiveSlugs || {}; state.roleActiveSlugs[getActiveOwnerKey()] = "";
+  session = { role: "consumer", phone, adminUnlocked: false };
   saveSession();
   applyRoleUI(); closeAuthModal(); toast("Selamat datang kembali!");
 }
@@ -2200,10 +2131,9 @@ function renderHomePackages() {
 }
 function renderHomeCatalog() {
   const q = (document.getElementById("homeThemeSearchInput")?.value || "").toLowerCase();
-  const curInv = (typeof state !== "undefined" && Array.isArray(state.invitations) && state.invitations.length) ? getCurrentInv() : defaultInvitation();
-  const inv = curInv;
+  const inv = getCurrentInv();
   const list = getAllThemes().filter(t => (activeHomeCategory === "ALL" || t.category === activeHomeCategory) && (!q || t.name.toLowerCase().includes(q) || (t.category || "").toLowerCase().includes(q)));
-  const catCnt = document.getElementById("homeCatalogCount"); if (catCnt) catCnt.textContent = list.length + " Tema";
+  document.getElementById("homeCatalogCount").textContent = list.length + " Tema";
   const grid = document.getElementById("homeThemeCatalogGrid"); if (!grid) return;
   grid.innerHTML = list.map(t => `
     <div class="theme-card ${inv.themeId === t.id ? "selected" : ""}">
@@ -2335,11 +2265,7 @@ function saveProfileAuto() {
   inv.updatedAt = Date.now();
   syncUserProfileStore(inv, "save");
   clearTimeout(_profileSaveTimer);
-  _profileSaveTimer = setTimeout(() => {
-    saveState();
-    renderLivePreview();
-    renderHomeCatalog();
-  }, 250);
+  _profileSaveTimer = setTimeout(() => { saveState(); }, 350);
 }
 async function saveProfileAndSync() {
   saveProfileAuto(); renderLivePreview(); refreshHomeSummary();
@@ -2529,7 +2455,7 @@ function getRemainingDaysText(inv) {
 function renderMyInvList() {
   const c = document.getElementById("myInvList"); if (!c) return;
   const cur = getCurrentInv(); document.getElementById("myInvLicenseBadge").textContent = cur.status;
-  c.innerHTML = getUserInvitations().map(inv => `
+  c.innerHTML = state.invitations.map(inv => `
     <div class="inv-item">
       <div class="inv-head">
         <div><b>${escapeHtml(inv.groomShort)}${inv.brideShort ? " & " + escapeHtml(inv.brideShort) : ""}</b><div class="hint" style="margin:2px 0;">Slug: <code>${escapeHtml(inv.slug)}</code> • Tema: ${escapeHtml(inv.themeId)}</div></div>
@@ -2760,7 +2686,7 @@ function refreshAdminAll() {
   const rBody = document.getElementById("admRsvpBody");
   if (rBody) rBody.innerHTML = state.rsvps.map((r, i) => `<tr><td>${escapeHtml(r.name || "-")}</td><td>${escapeHtml(r.attendance || "-")}</td><td>${escapeHtml(r.message || "-")}</td><td>${r.hidden ? "Disembunyikan" : "Tampil"}</td><td><button class="btn btn-sm btn-danger" onclick="deleteRsvp(${i})">Hapus</button></td></tr>`).join("") || `<tr><td colspan="5">Belum ada data RSVP.</td></tr>`;
   const kBody = document.getElementById("admKonsumenBody");
-  if (kBody) kBody.innerHTML = state.invitations.map(i => `<tr><td>${escapeHtml(i.ownerName || "-")}</td><td>${escapeHtml(i.ownerPhone || i.ownerKey || "-")}</td><td>${escapeHtml(i.groomShort)} (${escapeHtml(i.slug)})</td><td>${escapeHtml(i.status)}</td></tr>`).join("");
+  if (kBody) kBody.innerHTML = state.invitations.map(i => `<tr><td>${escapeHtml(i.ownerName || "-")}</td><td>${escapeHtml(i.ownerPhone || "-")}</td><td>${escapeHtml(i.groomShort)} (${escapeHtml(i.slug)})</td><td>${escapeHtml(i.status)}</td></tr>`).join("");
   const sbCfg = getSbCfg();
   if (document.getElementById("sb_url")) document.getElementById("sb_url").value = sbCfg.url || "";
   if (document.getElementById("sb_key")) document.getElementById("sb_key").value = sbCfg.key || "";
@@ -2772,7 +2698,7 @@ function renderAdminActivationQueue() {
 }
 function renderAdminInvitationValidityList() {
   const c = document.getElementById("admInvitationValidityList"); if (!c) return;
-  c.innerHTML = getUserInvitations().map(inv => `<div class="inv-item"><div class="inv-head"><div><b>${escapeHtml(inv.slug)}</b> (${escapeHtml(inv.groomShort)})<div class="hint">Status: ${escapeHtml(inv.status)} • Sisa: <b>${getRemainingDaysText(inv)}</b></div></div></div><div class="pill-row"><button class="btn btn-sm btn-primary" onclick="adjustInvitationDays('${inv.slug}', 30)">+30 Hari</button><button class="btn btn-sm btn-soft" onclick="adjustInvitationDays('${inv.slug}', 90)">+90 Hari</button><button class="btn btn-sm btn-warn" onclick="adjustInvitationDays('${inv.slug}', -30)">-30 Hari</button><button class="btn btn-sm btn-danger" onclick="adjustInvitationDays('${inv.slug}', -90)">-90 Hari</button><button class="btn btn-sm btn-soft" onclick="setAdminUnlimited('${inv.slug}')">Unlimited (Admin)</button></div></div>`).join("");
+  c.innerHTML = state.invitations.map(inv => `<div class="inv-item"><div class="inv-head"><div><b>${escapeHtml(inv.slug)}</b> (${escapeHtml(inv.groomShort)})<div class="hint">Status: ${escapeHtml(inv.status)} • Sisa: <b>${getRemainingDaysText(inv)}</b></div></div></div><div class="pill-row"><button class="btn btn-sm btn-primary" onclick="adjustInvitationDays('${inv.slug}', 30)">+30 Hari</button><button class="btn btn-sm btn-soft" onclick="adjustInvitationDays('${inv.slug}', 90)">+90 Hari</button><button class="btn btn-sm btn-warn" onclick="adjustInvitationDays('${inv.slug}', -30)">-30 Hari</button><button class="btn btn-sm btn-danger" onclick="adjustInvitationDays('${inv.slug}', -90)">-90 Hari</button><button class="btn btn-sm btn-soft" onclick="setAdminUnlimited('${inv.slug}')">Unlimited (Admin)</button></div></div>`).join("");
 }
 
 // =====================================================================
@@ -3050,7 +2976,7 @@ function renderFooter() {
     <div><b>${escapeHtml(f.brandTitle).replace(/\n/g,"<br>")}</b><p style="margin:6px 0 0;opacity:.85;">${escapeHtml(f.brandDesc)}</p></div>
     <div><b>Hubungi Kami</b><br><a class="footer-pill" href="https://wa.me/${waClean}" target="_blank">WA: ${escapeHtml(f.waNumber)}</a><br><span class="footer-pill">${escapeHtml(f.igHandle)}</span><br><span class="footer-pill">${escapeHtml(f.ttHandle)}</span></div>
     <div><b>${escapeHtml(f.printTitle)}</b><p style="margin:6px 0;">${escapeHtml(f.printDesc)}</p><span class="footer-pill">WA: ${escapeHtml(f.printPhone)}</span></div>
-    <div><b>Informasi</b><br><button class="footer-link-btn" onclick="openFooterInfo('Kebijakan Privasi','Data undangan Anda tersimpan aman dan hanya digunakan untuk kebutuhan layanan undangan digital.')">${escapeHtml(f.privacyText)}</button><br><button class="footer-link-btn" onclick="openFooterInfo('Tentang Aplikasi','SIMADU DIGITAL INVITATION v2.13.37 Resilient UI Render Fix.')">${escapeHtml(f.aboutText)}</button><p style="margin-top:8px;opacity:.8;">${escapeHtml(f.copyright)}</p></div>`;
+    <div><b>Informasi</b><br><button class="footer-link-btn" onclick="openFooterInfo('Kebijakan Privasi','Data undangan Anda tersimpan aman dan hanya digunakan untuk kebutuhan layanan undangan digital.')">${escapeHtml(f.privacyText)}</button><br><button class="footer-link-btn" onclick="openFooterInfo('Tentang Aplikasi','SIMADU DIGITAL INVITATION v2.13.32 Complete Sync & Activation Fix.')">${escapeHtml(f.aboutText)}</button><p style="margin-top:8px;opacity:.8;">${escapeHtml(f.copyright)}</p></div>`;
 }
 function openFooterInfo(title, body) { document.getElementById("footerInfoTitle").textContent = title; document.getElementById("footerInfoBody").textContent = body; document.getElementById("footerInfoModal").classList.add("open"); }
 function closeFooterInfoModal() { document.getElementById("footerInfoModal").classList.remove("open"); }
@@ -3091,29 +3017,16 @@ function updateStorageUsageUI() {
 }
 function refreshHomeSummary() {
   const inv = getCurrentInv();
-  const pkgEl = document.getElementById("homePkgLabel"); if (pkgEl) pkgEl.textContent = inv.status;
-  const stEl = document.getElementById("homeStatusBadge"); if (stEl) stEl.textContent = inv.status;
-  const cntEl = document.getElementById("homeInvCount"); if (cntEl) cntEl.textContent = getUserInvitations().length;
-  const phEl = document.getElementById("homePhotoCount"); if (phEl) phEl.textContent = (inv.gallery || []).filter(Boolean).length + "/12";
+  document.getElementById("homePkgLabel").textContent = inv.status;
+  document.getElementById("homeStatusBadge").textContent = inv.status;
+  document.getElementById("homeInvCount").textContent = state.invitations.length;
+  document.getElementById("homePhotoCount").textContent = (inv.gallery || []).filter(Boolean).length + "/12";
 }
 function refreshAllUI() {
-  const steps = [
-    applyRoleUI, applyPricingToDOM, refreshHomeSummary, renderHomeCategories,
-    renderHomePackages, renderHomeCatalog, loadProfileToForm, populateBuilderSelect,
-    renderMyInvList, renderGuestList, renderConsumerPaymentInfo, renderPayments,
-    renderFooter, updateStorageUsageUI
-  ];
-  for (const fn of steps) {
-    try { fn(); } catch (err) { console.warn("UI step error:", fn.name, err); }
-  }
+  applyRoleUI(); applyPricingToDOM(); refreshHomeSummary(); renderHomeCategories(); renderHomePackages(); renderHomeCatalog();
+  loadProfileToForm(); populateBuilderSelect(); renderMyInvList(); renderGuestList(); renderConsumerPaymentInfo(); renderPayments(); renderFooter(); updateStorageUsageUI();
 }
 
-window.addEventListener("error", function(ev) {
-  try {
-    const sub = document.getElementById("homeCatalogSubtitle");
-    if (sub && ev && ev.message) sub.textContent = "Error JS: " + ev.message;
-  } catch (_) {}
-});
 (async function initApp() {
   const params = new URLSearchParams(location.search); const slug = params.get("u");
   if (slug) {
