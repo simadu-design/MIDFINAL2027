@@ -2686,6 +2686,107 @@ function getRemainingDaysText(inv) {
   if (days <= 1) return Math.max(1, Math.ceil(diff / (3600 * 1000))) + " jam";
   return days + " hari";
 }
+
+function buildCategoryInviteMessage(inv, guestName) {
+  const g = (guestName || inv.guestName || "Tamu Undangan").trim();
+  const link = `${location.origin}${location.pathname}?u=${encodeURIComponent(inv.slug)}&to=${encodeURIComponent(g)}`;
+  const cat = String(inv.category || "Pernikahan");
+  const names = `${inv.groomShort || ""}${inv.brideShort ? " & " + inv.brideShort : ""}`.trim() || inv.slug;
+  const dateStr = formatDateIndo(inv.eventDate);
+  const times = [inv.eventTime1, inv.eventTime2].filter(Boolean).join(" • ");
+  const loc = [inv.venueName, inv.venueAddress].filter(Boolean).join(" — ");
+
+  let opening = "Dengan memohon rahmat dan ridho Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada acara kami.";
+  if (cat === "Pernikahan") {
+    opening = "Tanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberikan doa restu pada acara pernikahan kami.";
+  } else if (cat === "Khitanan") {
+    opening = "Dengan memohon rahmat dan ridho Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara Walimatul Khitan putra kami.";
+  } else if (cat === "Syukuran / Aqiqah") {
+    opening = "Dengan penuh rasa syukur atas karunia-Nya, kami mengundang Bapak/Ibu/Saudara/i untuk hadir dalam acara Tasyakuran & Aqiqah.";
+  } else if (cat === "Ulang Tahun") {
+    opening = "Hai! Kami mengundangmu untuk hadir dan ikut merayakan momen spesial ulang tahun.";
+  } else if (cat === "Lamaran / Tunangan") {
+    opening = "Dengan penuh kebahagiaan, kami mengundang Bapak/Ibu/Saudara/i untuk menyaksikan dan mendoakan acara lamaran kami.";
+  } else if (cat === "Siraman / Pengajian") {
+    opening = "Assalamu'alaikum Warahmatullahi Wabarakatuh. Kami mengundang Bapak/Ibu/Saudara/i untuk mengikuti rangkaian pengajian & doa bersama.";
+  }
+
+  return [
+    `Kepada Yth. ${g},`,
+    "",
+    `${opening}`,
+    "",
+    `📌 *${cat}: ${names}*`,
+    `🗓️ Tanggal: ${dateStr}`,
+    times ? `⏰ Waktu: ${times}` : "",
+    loc ? `📍 Lokasi: ${loc}` : "",
+    "",
+    `🔗 Buka Undangan Digital:`,
+    link,
+    "",
+    `Mohon maaf apabila ada kesalahan penulisan nama/gelar. Terima kasih atas doa & kehadirannya.`
+  ].filter(line => line !== null && line !== undefined).join("\n").replace(/\n{3,}/g, "\n\n");
+}
+
+function shareInvitationWA(slug, guestName) {
+  const inv = state.invitations.find(i => i.slug === slug) || getCurrentInv();
+  if (!isAdminSession() && isInvitationExpired(inv)) {
+    return toast("Link sudah kedaluwarsa & tidak bisa disebar lewat WA! Silakan aktivasi VIP dulu.");
+  }
+  const msg = encodeURIComponent(buildCategoryInviteMessage(inv, guestName));
+  window.open("https://wa.me/?text=" + msg, "_blank");
+}
+
+async function dataUrlToFile(srcUrl, filename = "sampul-undangan.jpg") {
+  if (!srcUrl) return null;
+  if (/^data:image\//i.test(srcUrl)) {
+    const res = await fetch(srcUrl);
+    const blob = await res.blob();
+    const ext = (blob.type.split("/")[1] || "jpg").replace("jpeg", "jpg");
+    return new File([blob], `sampul-undangan.${ext}`, { type: blob.type || "image/jpeg" });
+  }
+  if (/^https?:\/\//i.test(srcUrl)) {
+    const res = await fetch(srcUrl, { mode: "cors" });
+    if (!res.ok) return null;
+    const blob = await res.blob();
+    if (!blob.type.startsWith("image/")) return null;
+    const ext = (blob.type.split("/")[1] || "jpg").replace("jpeg", "jpg");
+    return new File([blob], `sampul-undangan.${ext}`, { type: blob.type || "image/jpeg" });
+  }
+  return null;
+}
+
+async function shareInvitationWithCover(slug, guestName) {
+  const inv = state.invitations.find(i => i.slug === slug) || getCurrentInv();
+  if (!isAdminSession() && isInvitationExpired(inv)) {
+    return toast("Link sudah kedaluwarsa & tidak bisa disebar! Silakan aktivasi VIP dulu.");
+  }
+  const text = buildCategoryInviteMessage(inv, guestName);
+  const coverSrc = inv.coverPhoto || inv.groomPhoto || inv.bridePhoto || inv.closingPhoto || "";
+  if (navigator.share && coverSrc) {
+    try {
+      const file = await dataUrlToFile(coverSrc);
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ title: `Undangan ${inv.category || ""}`, text, files: [file] });
+        toast("Sampul & pesan undangan berhasil dibagikan!");
+        return;
+      }
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+    }
+  }
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: `Undangan ${inv.category || ""}`, text });
+      return;
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+    }
+  }
+  window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+  toast("Membuka WhatsApp (untuk lampiran foto sampul otomatis, gunakan HP dengan Web Share).");
+}
+
 function renderMyInvList() {
   const c = document.getElementById("myInvList"); if (!c) return;
   const cur = getCurrentInv(); document.getElementById("myInvLicenseBadge").textContent = cur.status;
@@ -2714,7 +2815,9 @@ function renderMyInvList() {
         <button class="btn btn-sm btn-soft" onclick="state.activeSlug='${inv.slug}'; saveState(); switchTab('builder');">Preview</button>
         ${(!isAdminSession() && isInvitationExpired(inv))
           ? `<button class="btn btn-sm btn-danger" disabled title="Link kedaluwarsa">Terkunci (Expired)</button>`
-          : `<button class="btn btn-sm" onclick="copyShareLink('${inv.slug}')">Salin Link</button>`}
+          : `<button class="btn btn-sm" onclick="copyShareLink('${inv.slug}')">Salin Link</button>
+             <button class="btn btn-sm btn-primary" onclick="shareInvitationWA('${inv.slug}')">Share WA</button>
+             <button class="btn btn-sm btn-soft" onclick="shareInvitationWithCover('${inv.slug}')">Share + Foto</button>`}
         <button class="btn btn-sm btn-warn" onclick="state.activeSlug='${inv.slug}'; saveState(); openActivationModal();">Aktivasi VIP</button>
         <button class="btn btn-sm btn-danger" onclick="deleteInvitation('${inv.slug}')">Hapus</button>
       </div>
