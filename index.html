@@ -1448,7 +1448,7 @@ function mergeCustomThemesByTimestamp(localList, cloudRows, deletedThemeMap = {}
       map.set(id, incoming);
     }
   });
-  return Array.from(map.values());
+  return Array.from(map.values()).sort((a, b) => Number(b.updatedAt || 0) - Number(a.updatedAt || 0));
 }
 
 let __sbRealtimeWs = null;
@@ -1938,12 +1938,14 @@ function getPublishedCatalogThemeIds(inv) {
 
 function getAllThemes() {
   const delMap = state.deletedThemeMap || {};
-  const filteredCustom = (state.customThemes || []).filter(t => {
-    if (!t || !t.id) return false;
-    const delTs = Number(delMap[t.id] || 0);
-    return !(delTs > 0 && delTs >= Number(t.updatedAt || 0));
-  });
-  return [...BUILTIN_THEMES, ...filteredCustom];
+  const filteredCustom = (state.customThemes || [])
+    .filter(t => {
+      if (!t || !t.id) return false;
+      const delTs = Number(delMap[t.id] || 0);
+      return !(delTs > 0 && delTs >= Number(t.updatedAt || 0));
+    })
+    .sort((a, b) => Number(b.updatedAt || 0) - Number(a.updatedAt || 0));
+  return [...filteredCustom, ...BUILTIN_THEMES];
 }
 const LS_DEVICE_KEY = "simadu_device_id_v7";
 function getDeviceId() {
