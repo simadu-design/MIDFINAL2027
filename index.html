@@ -2148,7 +2148,12 @@ function isOwnerOfInv(inv) {
   const myPhone = normalizePhone(session?.phone);
   const invPhone = normalizePhone(inv.ownerPhone);
   const myDev = getDeviceId();
-  if (myPhone && invPhone && myPhone === invPhone) return true;
+  if (myPhone) {
+    if (invPhone && myPhone === invPhone) return true;
+    // Only match by deviceId if the invitation has no ownerPhone assigned yet
+    if (!invPhone && inv.ownerDeviceId && inv.ownerDeviceId === myDev) return true;
+    return false;
+  }
   if (inv.ownerDeviceId && inv.ownerDeviceId === myDev) return true;
   return false;
 }
@@ -2161,7 +2166,7 @@ function getOwnedInvitations() {
 function ensureUserIsolatedInvitation() {
   if (isAdminSession()) {
     let inv = state.invitations.find(i => i.slug === state.activeSlug);
-    if (!inv) { inv = state.invitations[0] || defaultInvitation(); state.activeSlug = inv.slug; }
+    if (!inv) { inv = state.invitations.find(i => isAdminInvProtected(i)) || state.invitations[0] || defaultInvitation(); state.activeSlug = inv.slug; }
     return inv;
   }
   const owned = getOwnedInvitations();
@@ -2200,7 +2205,11 @@ function getCurrentInv() {
     return ensureUserIsolatedInvitation();
   }
   let inv = state.invitations.find(i => i.slug === state.activeSlug);
-  if (!inv) { inv = state.invitations[0] || defaultInvitation(); state.activeSlug = inv.slug; }
+  if (!inv) {
+    // Admin defaults to its own protected/admin invitation instead of a consumer's
+    inv = state.invitations.find(i => isAdminInvProtected(i)) || state.invitations[0] || defaultInvitation();
+    state.activeSlug = inv.slug;
+  }
   return inv;
 }
 
@@ -2311,8 +2320,16 @@ async function pullCloudLive(showToast = false) {
       if (!existing || (incoming.updatedAt || 0) >= (existing.updatedAt || 0)) invMap.set(slug, incoming);
     });
     state.invitations = Array.from(invMap.values());
-    if (state.invitations.length && !state.invitations.some(i => i.slug === state.activeSlug)) {
-      state.activeSlug = state.invitations[0].slug;
+    if (isAdminSession()) {
+      if (state.invitations.length && !state.invitations.some(i => i.slug === state.activeSlug)) {
+        const ownAdmin = state.invitations.find(i => isAdminInvProtected(i));
+        state.activeSlug = (ownAdmin || state.invitations[0]).slug;
+      }
+    } else {
+      const ownedAfterPull = state.invitations.filter(isOwnerOfInv);
+      if (ownedAfterPull.length && !ownedAfterPull.some(i => i.slug === state.activeSlug)) {
+        state.activeSlug = ownedAfterPull[0].slug;
+      }
     }
     const cloudDelThemes = (kv.simadu_deleted_themes && typeof kv.simadu_deleted_themes === "object") ? kv.simadu_deleted_themes : {};
     state.deletedThemeMap = { ...(state.deletedThemeMap || {}), ...cloudDelThemes };
