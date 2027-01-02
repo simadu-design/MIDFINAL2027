@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIMADU DIGITAL INVITATION v3.6.4 (Production Ready — Hardened Security, Invoice, Analytics & Upsell) — Platform Undangan Digital</title>
+  <title>SIMADU DIGITAL INVITATION v3.6.6 (Production Ready — Hardened Security, Invoice, Analytics & Upsell) — Platform Undangan Digital</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1529,7 +1529,7 @@ const BUILTIN_THEMES = [
       .card{background:#fff;border:1px solid #cbd9ce;border-radius:18px;padding:18px;margin-top:14px}
       .btn{display:inline-block;background:#2d6a4f;color:#fff;font-weight:700;padding:10px 20px;border-radius:999px;text-decoration:none;border:none;cursor:pointer;margin-top:10px}
     </style></head><body>
-      <div class="sec"><p style="font-size:11px;letter-spacing:2px">WALIMATUL KHITAN / ACARA</p><h1>{{groomShort}}</h1><p>{{eventDateFormatted}}</p><div class="card"><small>Kepada Yth:</small><h3>{{guestName}}</h3></div><div class="card"><p>{{greeting}}</p><b>{{groomFull}}</b><br><small>{{groomParents}}</small></div><div class="card"><b>{{eventTime1}}</b><p>{{venueName}}<br>{{venueAddress}}</p><a class="btn" href="{{mapsUrl}}" target="_blank">Lokasi Maps</a></div><div class="card">{{banksHtml}}</div><p>{{closing}}</p></div>
+      <div class="sec" data-section="cover"><p style="font-size:11px;letter-spacing:2px">WALIMATUL KHITAN / ACARA</p><h1>{{groomShort}}</h1><p>{{eventDateFormatted}}</p><div class="card"><small>Kepada Yth:</small><h3>{{guestName}}</h3></div></div><div class="sec" data-section="profile"><div class="card"><p>{{greeting}}</p><b>{{groomFull}}</b><br><small>{{groomParents}}</small></div></div><div class="sec" data-section="event"><div class="card"><b>{{eventTime1}}</b><p>{{venueName}}<br>{{venueAddress}}</p><a class="btn" href="{{mapsUrl}}" target="_blank">Lokasi Maps</a></div></div><div class="sec" data-section="gift"><div class="card">{{banksHtml}}</div></div><div class="sec" data-section="closing"><p>{{closing}}</p></div>
     </body></html>`
   },
   {
@@ -1544,7 +1544,7 @@ const BUILTIN_THEMES = [
       .card{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:18px;margin-top:14px}
       .btn{display:inline-block;background:#f5d07a;color:#0f172a;font-weight:800;padding:10px 20px;border-radius:999px;text-decoration:none;border:none;cursor:pointer;margin-top:10px}
     </style></head><body>
-      <div class="sec"><p style="letter-spacing:3px;font-size:11px;color:#94a3b8">SPECIAL EVENT</p><h1>{{groomShort}}</h1><p>{{eventDateFormatted}}</p><div class="card"><small>Kepada Yth:</small><h3 style="color:#f5d07a">{{guestName}}</h3></div><div class="card"><p>{{greeting}}</p><b>{{eventTime1}}</b><p>{{venueName}}<br>{{venueAddress}}</p><a class="btn" href="{{mapsUrl}}" target="_blank">Buka Maps</a></div><p>{{closing}}</p></div>
+      <div class="sec" data-section="cover"><p style="letter-spacing:3px;font-size:11px;color:#94a3b8">SPECIAL EVENT</p><h1>{{groomShort}}</h1><p>{{eventDateFormatted}}</p><div class="card"><small>Kepada Yth:</small><h3 style="color:#f5d07a">{{guestName}}</h3></div></div><div class="sec" data-section="profile"><div class="card"><p>{{greeting}}</p></div></div><div class="sec" data-section="event"><div class="card"><b>{{eventTime1}}</b><p>{{venueName}}<br>{{venueAddress}}</p><a class="btn" href="{{mapsUrl}}" target="_blank">Buka Maps</a></div></div><div class="sec" data-section="closing"><p>{{closing}}</p></div>
     </body></html>`
   }
 ];
@@ -2648,7 +2648,7 @@ function renderHomeCatalog() {
     <div class="theme-card ${inv.themeId === t.id ? "selected" : ""}">
       <div class="theme-mini-wrap">
         <span class="theme-mini-badge">${escapeHtml(t.badge || t.category)}</span>
-        <div class="theme-mini-stage"><iframe class="theme-mini-iframe" sandbox="allow-same-origin" srcdoc="${escapeHtml(renderThemeHtml(t, inv))}"></iframe></div>
+        <div class="theme-mini-stage"><iframe class="theme-mini-iframe" sandbox="allow-same-origin" srcdoc="${escapeHtml(renderThemeHtml(t, inv, { miniThumb: true }))}"></iframe></div>
         <div class="theme-mini-shimmer"></div>
       </div>
       <div class="theme-body">
@@ -2662,7 +2662,7 @@ function renderHomeCatalog() {
     </div>`).join("") || `<div class="info-box">Tema tidak ditemukan.</div>`;
 }
 
-function renderThemeHtml(theme, inv) {
+function renderThemeHtml(theme, inv, opts = {}) {
   const galHtml = (inv.gallery || []).filter(Boolean).map(u => `<img src="${escapeHtml(u)}" alt="Foto">`).join("") || "<small>Belum ada foto galeri.</small>";
   const banks = [
     inv.bank1Number ? `<div><b>${escapeHtml(inv.bank1Name)}</b>: ${escapeHtml(inv.bank1Number)} (a.n. ${escapeHtml(inv.bank1Holder)})</div>` : "",
@@ -2744,7 +2744,7 @@ function renderThemeHtml(theme, inv) {
       html = html.includes("</head>") ? html.replace("</head>", hideStyle + "</head>") : (hideStyle + html);
     }
   }
-  if (typeof buildGuestEnhancementScript === "function" && !window.__isMiniThumb) {
+  if (typeof buildGuestEnhancementScript === "function" && !opts.miniThumb && !window.__isMiniThumb) {
     html = html.replace("</body>", buildGuestEnhancementScript(inv) + "</body>");
   }
   return html;
@@ -3480,7 +3480,7 @@ function refreshAdminAll() {
     const inv = getCurrentInv();
     tGrid.innerHTML = getAllThemes().filter(t => !q || t.name.toLowerCase().includes(q) || (t.category || "").toLowerCase().includes(q)).map(t => {
       const isCustom = !BUILTIN_THEMES.some(b => b.id === t.id);
-      return `<div class="theme-card"><div class="theme-mini-wrap"><span class="theme-mini-badge">${isCustom ? "Kustom" : "Bawaan"}</span><div class="theme-mini-stage"><iframe class="theme-mini-iframe" sandbox="allow-same-origin" srcdoc="${escapeHtml(renderThemeHtml(t, inv))}"></iframe></div></div><div class="theme-body"><p class="theme-name">${escapeHtml(t.name)}</p><span class="theme-price">${escapeHtml(t.category)}</span><div class="theme-actions"><button class="btn btn-sm btn-soft" onclick="previewThemeModal('${t.id}')">Lihat</button>${isCustom ? `<button class="btn btn-sm btn-danger" onclick="deleteCustomTheme('${t.id}')">Hapus</button>` : `<button class="btn btn-sm btn-primary" onclick="handleCatalogUseTheme('${t.id}')">Pakai</button>`}</div></div></div>`;
+      return `<div class="theme-card"><div class="theme-mini-wrap"><span class="theme-mini-badge">${isCustom ? "Kustom" : "Bawaan"}</span><div class="theme-mini-stage"><iframe class="theme-mini-iframe" sandbox="allow-same-origin" srcdoc="${escapeHtml(renderThemeHtml(t, inv, { miniThumb: true }))}"></iframe></div></div><div class="theme-body"><p class="theme-name">${escapeHtml(t.name)}</p><span class="theme-price">${escapeHtml(t.category)}</span><div class="theme-actions"><button class="btn btn-sm btn-soft" onclick="previewThemeModal('${t.id}')">Lihat</button>${isCustom ? `<button class="btn btn-sm btn-danger" onclick="deleteCustomTheme('${t.id}')">Hapus</button>` : `<button class="btn btn-sm btn-primary" onclick="handleCatalogUseTheme('${t.id}')">Pakai</button>`}</div></div></div>`;
     }).join("");
   }
   const pBody = document.getElementById("adminPaymentBody");
@@ -3790,7 +3790,7 @@ function renderFooter() {
     <div><b>${escapeHtml(f.brandTitle).replace(/\n/g,"<br>")}</b><p style="margin:6px 0 0;opacity:.85;">${escapeHtml(f.brandDesc)}</p></div>
     <div><b>Hubungi Kami</b><br><a class="footer-pill" href="https://wa.me/${waClean}" target="_blank">WA: ${escapeHtml(f.waNumber)}</a><br><span class="footer-pill">${escapeHtml(f.igHandle)}</span><br><span class="footer-pill">${escapeHtml(f.ttHandle)}</span></div>
     <div><b>${escapeHtml(f.printTitle)}</b><p style="margin:6px 0;">${escapeHtml(f.printDesc)}</p><span class="footer-pill">WA: ${escapeHtml(f.printPhone)}</span></div>
-    <div><b>Informasi</b><br><button class="footer-link-btn" onclick="openFooterInfo('Kebijakan Privasi','Data undangan Anda tersimpan aman dan hanya digunakan untuk kebutuhan layanan undangan digital.')">${escapeHtml(f.privacyText)}</button><br><button class="footer-link-btn" onclick="openFooterInfo('Tentang Aplikasi','SIMADU DIGITAL INVITATION v3.6.4 Production Ready.')">${escapeHtml(f.aboutText)}</button><p style="margin-top:8px;opacity:.8;">${escapeHtml(f.copyright)}</p></div>`;
+    <div><b>Informasi</b><br><button class="footer-link-btn" onclick="openFooterInfo('Kebijakan Privasi','Data undangan Anda tersimpan aman dan hanya digunakan untuk kebutuhan layanan undangan digital.')">${escapeHtml(f.privacyText)}</button><br><button class="footer-link-btn" onclick="openFooterInfo('Tentang Aplikasi','SIMADU DIGITAL INVITATION v3.6.6 Production Ready.')">${escapeHtml(f.aboutText)}</button><p style="margin-top:8px;opacity:.8;">${escapeHtml(f.copyright)}</p></div>`;
 }
 function openFooterInfo(title, body) { document.getElementById("footerInfoTitle").textContent = title; document.getElementById("footerInfoBody").textContent = body; document.getElementById("footerInfoModal").classList.add("open"); }
 function closeFooterInfoModal() { document.getElementById("footerInfoModal").classList.remove("open"); }
