@@ -1944,7 +1944,7 @@ function defaultInvitation(slug = "simadu-vip-2026") {
   const now = Date.now();
   return {
     slug, themeId: "royal-emerald", guestName: "Bpk. Budi Santoso", status: "Trial 24 Jam", isVip: false,
-    expiresAt: now + 24 * 3600 * 1000, updatedAt: now, ownerName: "Tamu SIMADU", ownerPhone: "081234567890", ownerEmail: "",
+    expiresAt: now + 24 * 3600 * 1000, updatedAt: now, ownerName: "Tamu SIMADU", ownerPhone: "", ownerEmail: "",
     category: "Pernikahan", groomShort: "Raka", brideShort: "Nadia", groomFull: "Raka Pratama, S.T.", brideFull: "Nadia Putri, S.Pd.",
     groomParents: "Putra dari Bpk. Hendra & Ibu Sari", brideParents: "Putri dari Bpk. Ahmad & Ibu Dewi",
     groomIg: "@rakapratama", brideIg: "@nadiaputri", eventDate: "2026-12-28",
@@ -2149,13 +2149,11 @@ function isOwnerOfInv(inv) {
   const invPhone = normalizePhone(inv.ownerPhone);
   const myDev = getDeviceId();
   if (myPhone) {
-    if (invPhone && myPhone === invPhone) return true;
-    // Only match by deviceId if the invitation has no ownerPhone assigned yet
-    if (!invPhone && inv.ownerDeviceId && inv.ownerDeviceId === myDev) return true;
-    return false;
+    // Ketat: jika sedang login dengan nomor HP, wajib cocok dengan ownerPhone
+    return Boolean(invPhone && myPhone === invPhone);
   }
-  if (inv.ownerDeviceId && inv.ownerDeviceId === myDev) return true;
-  return false;
+  // Jika belum login HP, hanya tampilkan yang dibuat di perangkat ini dan belum punya ownerPhone
+  return Boolean(!invPhone && inv.ownerDeviceId && inv.ownerDeviceId === myDev);
 }
 
 function getOwnedInvitations() {
@@ -2297,7 +2295,7 @@ async function pullCloudLive(showToast = false) {
     const isSlugDeleted = (slug, updatedAt = 0) => {
       const delTs = Number(deletedMap[slug] || 0);
       if (delTs > 0 && delTs >= Number(updatedAt || 0)) return true;
-      return deletedSet.has(slug) && !updatedAt;
+      return deletedSet.has(slug) && delTs === 0;
     };
     const invMap = new Map();
     state.invitations.forEach(i => { if (!isSlugDeleted(i.slug, i.updatedAt || 0)) invMap.set(i.slug, i); });
@@ -2945,8 +2943,22 @@ function selectTheme(id) {
 function saveDraftMeta() {
   const inv = getCurrentInv();
   const newSlug = (document.getElementById("b_slug").value || "").trim().toLowerCase().replace(/[^a-z0-9-_]/g, "-");
-  if (newSlug && newSlug !== inv.slug) { inv.slug = newSlug; state.activeSlug = newSlug; }
-  inv.guestName = document.getElementById("b_guestName").value; inv.updatedAt = Date.now(); saveState();
+  if (newSlug && newSlug !== inv.slug) {
+    const oldSlug = inv.slug;
+    const now = Date.now();
+    inv.slug = newSlug;
+    state.activeSlug = newSlug;
+    if (oldSlug) {
+      state.deletedMap = { ...(state.deletedMap || {}), [oldSlug]: now };
+      state.deletedSlugs = Array.from(new Set([...(state.deletedSlugs || []), oldSlug]));
+      deleteInvitationFromCloud(oldSlug).catch(() => {});
+      pushCloudStateKey("simadu_deleted_map", state.deletedMap).catch(() => {});
+      pushCloudStateKey("simadu_deleted_slugs", state.deletedSlugs).catch(() => {});
+    }
+  }
+  inv.guestName = document.getElementById("b_guestName").value;
+  inv.updatedAt = Date.now();
+  saveState();
 }
 function ensureUniqueSlugInput() { const s = "simadu-" + Math.random().toString(36).slice(2, 7); document.getElementById("b_slug").value = s; saveDraftMeta(); toast("Slug unik dibuat: " + s); }
 function renderLivePreview() {
@@ -3281,6 +3293,9 @@ async function deleteInvitation(slug) {
   state.deletedMap = { ...(state.deletedMap || {}), [slug]: now };
   state.deletedSlugs = Array.from(new Set([...(state.deletedSlugs || []), slug]));
   state.invitations = state.invitations.filter(i => i.slug !== slug);
+  if (state.userProfiles && state.userProfiles["slug_" + slug]) {
+    delete state.userProfiles["slug_" + slug];
+  }
   if (state.activeSlug === slug) {
     const remainingOwned = getOwnedInvitations();
     state.activeSlug = remainingOwned[0]?.slug || "";
@@ -3288,12 +3303,17 @@ async function deleteInvitation(slug) {
   saveState();
   renderMyInvList();
   refreshHomeSummary();
-  await Promise.all([
-    deleteInvitationFromCloud(slug).catch(() => {}),
-    pushCloudStateKey("simadu_deleted_map", state.deletedMap).catch(() => {}),
-    pushCloudStateKey("simadu_deleted_slugs", state.deletedSlugs).catch(() => {})
-  ]);
-  toast(`Undangan "${slug}" dihapus & tombstone disinkronkan.`);
+  let cloudErr = null;
+  try { await deleteInvitationFromCloud(slug); } catch (err) { cloudErr = err; }
+  try { await pushCloudStateKey("simadu_deleted_map", state.deletedMap); } catch (err) { cloudErr = cloudErr || err; }
+  try { await pushCloudStateKey("simadu_deleted_slugs", state.deletedSlugs); } catch (err) { cloudErr = cloudErr || err; }
+  if (cloudErr) {
+    setCloudBadge("Cloud: Cek RLS/Sync", "badge-warn");
+    toast(`Undangan "${slug}" dihapus lokal & tombstone dicatat, cek sync Cloud: ${cloudErr.message}`);
+  } else {
+    setCloudBadge("Cloud: Tersinkron", "");
+    toast(`Undangan "${slug}" dihapus & tombstone disinkronkan ke Cloud.`);
+  }
 }
 
 function addBulkGuests() {
