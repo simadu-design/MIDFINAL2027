@@ -2925,6 +2925,13 @@ function selectTheme(id) {
   const inv = getCurrentInv();
   if (!inv || !id) return;
   inv.themeId = String(id);
+  const chosenTheme = getAllThemes().find(t => String(t.id) === String(id));
+  if (chosenTheme && chosenTheme.category) {
+    inv.category = chosenTheme.category;
+    const catSel = document.getElementById("p_category");
+    if (catSel) catSel.value = chosenTheme.category;
+    applyCategoryLabels();
+  }
   inv.updatedAt = Date.now();
   saveState();
   populateBuilderSelect();
@@ -2932,7 +2939,8 @@ function selectTheme(id) {
   if (sel) sel.value = inv.themeId;
   renderLivePreview();
   renderHomeCatalog();
-  toast("Tema diterapkan!");
+  renderMyInvList();
+  toast("Tema & kategori diterapkan!");
 }
 function saveDraftMeta() {
   const inv = getCurrentInv();
@@ -2986,7 +2994,31 @@ async function publishInvitation() {
     toast("Tersimpan lokal, tapi gagal menerbitkan ke Cloud: " + err.message);
   }
 }
-async function createNewBlankInvitation() { const slug = "undangan-" + Math.random().toString(36).slice(2, 7); const inv = defaultInvitation(slug); inv.ownerDeviceId = getDeviceId(); inv.ownerPhone = normalizePhone(session?.phone || ""); inv.ownerName = session?.phone ? "Konsumen " + session.phone : inv.ownerName; applyAdminVipIfNeeded(inv); inv.updatedAt = Date.now(); state.invitations.unshift(inv); state.activeSlug = slug; saveState(); loadProfileToForm(); populateBuilderSelect(); renderLivePreview(); pushInvitationToCloud(inv).catch(() => {}); toast("Undangan baru dibuat & disinkronkan: " + slug); }
+async function createNewBlankInvitation() {
+  const slug = "undangan-" + Math.random().toString(36).slice(2, 7);
+  const inv = defaultInvitation(slug);
+  const preferredCat = (typeof activeHomeCategory !== "undefined" && activeHomeCategory && activeHomeCategory !== "ALL")
+    ? activeHomeCategory
+    : (document.getElementById("p_category")?.value || "Pernikahan");
+  inv.category = preferredCat;
+  const matchTheme = getAllThemes().find(t => t.category === preferredCat);
+  if (matchTheme) inv.themeId = matchTheme.id;
+  inv.ownerDeviceId = getDeviceId();
+  inv.ownerPhone = normalizePhone(session?.phone || "");
+  inv.ownerName = session?.phone ? "Konsumen " + session.phone : inv.ownerName;
+  applyAdminVipIfNeeded(inv);
+  inv.updatedAt = Date.now();
+  state.invitations.unshift(inv);
+  state.activeSlug = slug;
+  saveState();
+  loadProfileToForm();
+  populateBuilderSelect();
+  renderLivePreview();
+  renderMyInvList();
+  refreshHomeSummary();
+  pushInvitationToCloud(inv).catch(() => {});
+  toast(`Undangan baru (${preferredCat}) dibuat: ${slug}`);
+}
 async function duplicateCurrentInvitation() {
   const cur = getCurrentInv(); const slug = cur.slug + "-copy-" + Math.random().toString(36).slice(2, 5);
   const copy = JSON.parse(JSON.stringify(cur)); copy.slug = slug; copy.ownerDeviceId = getDeviceId(); copy.ownerPhone = normalizePhone(session?.phone || copy.ownerPhone); if (isAdminSession()) { applyAdminVipIfNeeded(copy); } else { copy.status = "Trial 24 Jam"; copy.isVip = false; copy.expiresAt = Date.now() + 24 * 3600 * 1000; } copy.updatedAt = Date.now();
@@ -3188,8 +3220,15 @@ function closeShareSheetModal() { document.getElementById("shareSheetModal").cla
 
 function renderMyInvList() {
   const c = document.getElementById("myInvList"); if (!c) return;
-  const cur = getCurrentInv(); document.getElementById("myInvLicenseBadge").textContent = cur.status;
   const list = getOwnedInvitations();
+  const badgeEl = document.getElementById("myInvLicenseBadge");
+  if (!list.length) {
+    if (badgeEl) badgeEl.textContent = "Belum Ada Undangan";
+    c.innerHTML = `<div class="empty-state"><b>Belum ada undangan.</b><br>Klik <b>+ Undangan Baru</b> atau pilih tema dari <b>Beranda</b> untuk membuat undangan pertama Anda.<div style="margin-top:10px;"><button type="button" class="btn btn-primary btn-sm" onclick="createNewBlankInvitation()">+ Buat Undangan Baru</button></div></div>`;
+    return;
+  }
+  const cur = list.find(i => i.slug === state.activeSlug) || list[0];
+  if (badgeEl) badgeEl.textContent = cur.status;
   c.innerHTML = list.map(inv => {
     const rList = (state.rsvps || []).filter(r => r.slug === inv.slug);
     const hadir = rList.filter(r => r.attendance === "Hadir").length;
@@ -3242,11 +3281,18 @@ async function deleteInvitation(slug) {
   state.deletedMap = { ...(state.deletedMap || {}), [slug]: now };
   state.deletedSlugs = Array.from(new Set([...(state.deletedSlugs || []), slug]));
   state.invitations = state.invitations.filter(i => i.slug !== slug);
-  if (state.activeSlug === slug) state.activeSlug = state.invitations[0]?.slug || "";
-  saveState(); renderMyInvList(); refreshHomeSummary();
-  await deleteInvitationFromCloud(slug).catch(() => {});
-  await pushCloudStateKey("simadu_deleted_map", state.deletedMap).catch(() => {});
-  await pushCloudStateKey("simadu_deleted_slugs", state.deletedSlugs).catch(() => {});
+  if (state.activeSlug === slug) {
+    const remainingOwned = getOwnedInvitations();
+    state.activeSlug = remainingOwned[0]?.slug || "";
+  }
+  saveState();
+  renderMyInvList();
+  refreshHomeSummary();
+  await Promise.all([
+    deleteInvitationFromCloud(slug).catch(() => {}),
+    pushCloudStateKey("simadu_deleted_map", state.deletedMap).catch(() => {}),
+    pushCloudStateKey("simadu_deleted_slugs", state.deletedSlugs).catch(() => {})
+  ]);
   toast(`Undangan "${slug}" dihapus & tombstone disinkronkan.`);
 }
 
