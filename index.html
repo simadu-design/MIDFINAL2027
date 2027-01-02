@@ -2156,9 +2156,18 @@ function isOwnerOfInv(inv) {
   return Boolean(!invPhone && inv.ownerDeviceId && inv.ownerDeviceId === myDev);
 }
 
+function isSlugInTombstone(slug, updatedAt = 0) {
+  if (!slug) return false;
+  const delMap = state.deletedMap || {};
+  const delSet = new Set(state.deletedSlugs || []);
+  const delTs = Number(delMap[slug] || 0);
+  if (delTs > 0 && delTs >= Number(updatedAt || 0)) return true;
+  return delSet.has(slug) && delTs === 0;
+}
 function getOwnedInvitations() {
-  if (isAdminSession()) return state.invitations;
-  return state.invitations.filter(isOwnerOfInv);
+  const clean = (state.invitations || []).filter(i => !isSlugInTombstone(i.slug, i.updatedAt || 0));
+  if (isAdminSession()) return clean;
+  return clean.filter(isOwnerOfInv);
 }
 
 function ensureUserIsolatedInvitation() {
@@ -2249,7 +2258,7 @@ async function pushInvitationToCloud(inv) {
 }
 async function deleteInvitationFromCloud(slug) {
   const cfg = getSbCfg(); if (!cfg.url || !cfg.key) return false;
-  try { await sbFetch("invitations?slug=eq." + encodeURIComponent(slug), { method: "DELETE" }); } catch (e) {}
+  await sbFetch("invitations?slug=eq." + encodeURIComponent(slug), { method: "DELETE" });
   return true;
 }
 function setCloudBadge(text, cls = "") {
@@ -3020,6 +3029,8 @@ async function createNewBlankInvitation() {
   inv.ownerName = session?.phone ? "Konsumen " + session.phone : inv.ownerName;
   applyAdminVipIfNeeded(inv);
   inv.updatedAt = Date.now();
+  if (state.deletedMap && state.deletedMap[slug]) delete state.deletedMap[slug];
+  if (Array.isArray(state.deletedSlugs)) state.deletedSlugs = state.deletedSlugs.filter(s => s !== slug);
   state.invitations.unshift(inv);
   state.activeSlug = slug;
   saveState();
@@ -3303,6 +3314,7 @@ async function deleteInvitation(slug) {
   saveState();
   renderMyInvList();
   refreshHomeSummary();
+  if (typeof populateBuilderSelect === "function") populateBuilderSelect();
   let cloudErr = null;
   try { await deleteInvitationFromCloud(slug); } catch (err) { cloudErr = err; }
   try { await pushCloudStateKey("simadu_deleted_map", state.deletedMap); } catch (err) { cloudErr = cloudErr || err; }
