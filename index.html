@@ -139,17 +139,60 @@
     }
     .cat-chip.active { background: var(--primary-light); border-color: var(--primary); color: #0f4c3a; }
 
-    .admin-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    .admin-pills {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      margin-bottom: 14px;
+      background: #f5efe2;
+      padding: 8px;
+      border-radius: 16px;
+      border: 1px solid #e6dcc8;
+    }
+    @media (min-width: 640px) {
+      .admin-pills { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .adm-sub { padding-top: 4px; }
+    .adm-sub > h3.card-title { padding-bottom: 8px; border-bottom: 1px solid #efe8d8; margin-bottom: 10px; }
     .adm-theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     @media (min-width: 640px) { .adm-theme-grid { grid-template-columns: repeat(3, 1fr); } }
     .adm-draft-preview { border: 1.5px solid #cbd5e1; border-radius: 14px; overflow: hidden; background: #f8fafc; margin-top: 12px; }
     .adm-draft-head { padding: 8px 12px; background: #f0fdf4; border-bottom: 1px solid #bbf7d0; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; font-weight: 700; color: #0f4c3a; }
     .adm-draft-iframe { width: 100%; height: 340px; border: none; background: #fff; display: block; }
     .admin-pill {
-      border: 1px solid #cbd5e1; background: #fff; color: #334155;
-      padding: 7px 12px; border-radius: 10px; font-size: 11px; font-weight: 700; cursor: pointer;
+      border: 1px solid #e2d8c5;
+      background: #ffffff;
+      color: #292524;
+      padding: 9px 10px;
+      border-radius: 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      text-align: center;
+      line-height: 1.25;
+      min-height: 38px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: all .16s ease;
+      box-shadow: 0 1px 3px rgba(15, 76, 58, 0.04);
     }
-    .admin-pill.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .admin-pill:hover {
+      background: #fdfaf2;
+      border-color: #c59d5f;
+      color: #0f4c3a;
+      transform: translateY(-1px);
+    }
+    .admin-pill.active {
+      background: linear-gradient(135deg, #0f4c3a 0%, #16654d 100%);
+      border-color: #0f4c3a;
+      color: #fdfaf2;
+      box-shadow: 0 4px 12px rgba(15, 76, 58, 0.22);
+    }
 
     .gallery-slot { border: 1px solid #e2e8f0; border-radius: 12px; padding: 8px; background: #f8fafc; }
     .gallery-thumb { width: 100%; height: 90px; object-fit: cover; border-radius: 8px; background: #e2e8f0; display: block; margin-bottom: 6px; }
@@ -622,9 +665,8 @@
       .header-actions::-webkit-scrollbar { display: none; }
       .sub-tabs { flex-wrap: nowrap; overflow-x: auto; padding: 4px; gap: 4px; }
       .sub-tab { padding: 7px 10px; font-size: 11.5px; }
-      .admin-pills { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 5px; }
-      .admin-pills::-webkit-scrollbar { display: none; }
-      .admin-pill { flex: 0 0 auto; white-space: nowrap; }
+      .admin-pills { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 7px; }
+      .admin-pill { font-size: 11px; padding: 8px 8px; }
       .grid-3 { grid-template-columns: repeat(3, 1fr); gap: 6px; }
       .stat-card { padding: 10px 6px; }
       .stat-val { font-size: 16px; }
@@ -1037,19 +1079,19 @@
           <h2 class="card-title" style="margin:0;">Master Admin</h2>
           <button class="btn btn-sm btn-danger" onclick="lockAdmin()">Kunci</button>
         </div>
-        <div class="admin-pills">
-          <button class="admin-pill active" onclick="switchAdminSub('dashboard', this)">Dashboard</button>
-          <button class="admin-pill" onclick="switchAdminSub('import', this)">Import HTML</button>
-          <button class="admin-pill" onclick="switchAdminSub('katalog', this)">Katalog Tema</button>
-          <button class="admin-pill" onclick="switchAdminSub('bayar', this)">Pembayaran &amp; Link</button>
-          <button class="admin-pill" onclick="switchAdminSub('supabase', this)">Cloud Supabase</button>
-          <button class="admin-pill" onclick="switchAdminSub('rsvp', this)">RSVP Tamu</button>
-          <button class="admin-pill" onclick="switchAdminSub('pin', this)">Keamanan PIN</button>
-          <button class="admin-pill" onclick="switchAdminSub('paket', this)">Paket &amp; Harga</button>
-          <button class="admin-pill" onclick="switchAdminSub('rekening', this)">Rekening &amp; QRIS</button>
-          <button class="admin-pill" onclick="switchAdminSub('aktivasi', this)">Aktivasi</button>
-          <button class="admin-pill" onclick="switchAdminSub('konsumen', this)">Konsumen</button>
-          <button class="admin-pill" onclick="switchAdminSub('footer', this)">Footer</button>
+        <div class="admin-pills" role="tablist" aria-label="Menu Panel Admin">
+          <button type="button" class="admin-pill active" onclick="switchAdminSub('dashboard', this)">📊 Dashboard</button>
+          <button type="button" class="admin-pill" onclick="switchAdminSub('import', this)">📥 Import HTML</button>
+          <button type="button" class="admin-pill" onclick="switchAdminSub('katalog', this)">🎨 Katalog Tema</button>
+          <button type="button" class="admin-pill" onclick="switchAdminSub('bayar', this)">💳 Pembayaran</button>
+          <button type="button" class="admin-pill" onclick="switchAdminSub('supabase', this)">☁️ Cloud SB</button>
+          <button type="button" class="admin-pill" onclick="switchAdminSub('rsvp', this)">💬 RSVP Tamu</button>
+          <button type="button" class="admin-pill" onclick="switchAdminSub('pin', this)">🔐 PIN Admin</button>
+          <button type="button" class="admin-pill" onclick="switchAdminSub('paket', this)">🏷️ Paket &amp; Harga</button>
+          <button type="button" class="admin-pill" onclick="switchAdminSub('rekening', this)">🏦 Rekening &amp; QRIS</button>
+          <button type="button" class="admin-pill" onclick="switchAdminSub('aktivasi', this)">⚡ Aktivasi</button>
+          <button type="button" class="admin-pill" onclick="switchAdminSub('konsumen', this)">👥 Konsumen</button>
+          <button type="button" class="admin-pill" onclick="switchAdminSub('footer', this)">📄 Footer</button>
         </div>
 
         <div id="adm-sub-dashboard" class="adm-sub">
@@ -2256,6 +2298,16 @@ async function pullCloudLive(showToast = false) {
       const incoming = { ...defaultInvitation(slug), ...d, slug };
       if (isSlugDeleted(slug, incoming.updatedAt || 0)) return;
       const existing = invMap.get(slug);
+      if (existing && isAdminInvProtected(existing)) {
+        incoming.unlimited = true;
+        incoming.isAdminFree = true;
+        incoming.ownerRole = "admin";
+        incoming.isVip = true;
+        incoming.expiresAt = null;
+        if (!incoming.status || /trial|kedaluwarsa|expired/i.test(incoming.status)) {
+          incoming.status = "VIP Unlimited (Admin)";
+        }
+      }
       if (!existing || (incoming.updatedAt || 0) >= (existing.updatedAt || 0)) invMap.set(slug, incoming);
     });
     state.invitations = Array.from(invMap.values());
@@ -2356,8 +2408,15 @@ function switchProfileSub(name, btn) {
 }
 function switchAdminSub(name, btn) {
   document.querySelectorAll(".adm-sub").forEach(d => d.style.display = "none");
-  const el = document.getElementById("adm-sub-" + name); if (el) el.style.display = "block";
-  btn.parentElement.querySelectorAll(".admin-pill").forEach(b => b.classList.remove("active")); btn.classList.add("active");
+  const el = document.getElementById("adm-sub-" + name);
+  if (el) {
+    el.style.display = "block";
+    el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+  if (btn && btn.parentElement) {
+    btn.parentElement.querySelectorAll(".admin-pill").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+  }
   if (name === "katalog" || name === "aktivasi" || name === "bayar" || name === "rsvp") refreshAdminAll();
 }
 function hydrateSessionBeforeRender() {
@@ -2901,10 +2960,10 @@ async function publishInvitation() {
     toast("Tersimpan lokal, tapi gagal menerbitkan ke Cloud: " + err.message);
   }
 }
-async function createNewBlankInvitation() { const slug = "undangan-" + Math.random().toString(36).slice(2, 7); const inv = defaultInvitation(slug); inv.ownerDeviceId = getDeviceId(); inv.ownerPhone = normalizePhone(session?.phone || ""); inv.ownerName = session?.phone ? "Konsumen " + session.phone : inv.ownerName; inv.updatedAt = Date.now(); state.invitations.unshift(inv); state.activeSlug = slug; saveState(); loadProfileToForm(); populateBuilderSelect(); renderLivePreview(); pushInvitationToCloud(inv).catch(() => {}); toast("Undangan baru dibuat & disinkronkan: " + slug); }
+async function createNewBlankInvitation() { const slug = "undangan-" + Math.random().toString(36).slice(2, 7); const inv = defaultInvitation(slug); inv.ownerDeviceId = getDeviceId(); inv.ownerPhone = normalizePhone(session?.phone || ""); inv.ownerName = session?.phone ? "Konsumen " + session.phone : inv.ownerName; applyAdminVipIfNeeded(inv); inv.updatedAt = Date.now(); state.invitations.unshift(inv); state.activeSlug = slug; saveState(); loadProfileToForm(); populateBuilderSelect(); renderLivePreview(); pushInvitationToCloud(inv).catch(() => {}); toast("Undangan baru dibuat & disinkronkan: " + slug); }
 async function duplicateCurrentInvitation() {
   const cur = getCurrentInv(); const slug = cur.slug + "-copy-" + Math.random().toString(36).slice(2, 5);
-  const copy = JSON.parse(JSON.stringify(cur)); copy.slug = slug; copy.ownerDeviceId = getDeviceId(); copy.ownerPhone = normalizePhone(session?.phone || copy.ownerPhone); copy.status = "Trial 24 Jam"; copy.isVip = false; copy.expiresAt = Date.now() + 24 * 3600 * 1000; copy.updatedAt = Date.now();
+  const copy = JSON.parse(JSON.stringify(cur)); copy.slug = slug; copy.ownerDeviceId = getDeviceId(); copy.ownerPhone = normalizePhone(session?.phone || copy.ownerPhone); if (isAdminSession()) { applyAdminVipIfNeeded(copy); } else { copy.status = "Trial 24 Jam"; copy.isVip = false; copy.expiresAt = Date.now() + 24 * 3600 * 1000; } copy.updatedAt = Date.now();
   state.invitations.unshift(copy); state.activeSlug = slug; saveState(); loadProfileToForm(); renderMyInvList(); pushInvitationToCloud(copy).catch(() => {}); toast("Undangan diduplikat & disinkronkan: " + slug);
 }
 function downloadInvitationHTML() {
@@ -2914,6 +2973,19 @@ function downloadInvitationHTML() {
 
 function isAdminSession() {
   return Boolean(session && session.role === "admin" && session.adminUnlocked);
+}
+function isAdminInvProtected(inv) {
+  return Boolean(inv && (inv.unlimited || inv.isAdminFree || inv.ownerRole === "admin"));
+}
+function applyAdminVipIfNeeded(inv) {
+  if (!isAdminSession() || !inv) return inv;
+  inv.unlimited = true;
+  inv.isAdminFree = true;
+  inv.ownerRole = "admin";
+  inv.isVip = true;
+  inv.status = "VIP Unlimited (Admin)";
+  inv.expiresAt = null;
+  return inv;
 }
 function isInvitationExpired(inv) {
   if (!inv) return false;
@@ -3100,11 +3172,15 @@ function renderMyInvList() {
     const payPending = (state.payments || []).some(p => p.slug === inv.slug && p.status === "Pending");
     const coverSrc = inv.coverPhoto || inv.groomPhoto || inv.bridePhoto || inv.closingPhoto || "";
     const titleText = `${inv.groomShort || ""}${inv.brideShort ? " & " + inv.brideShort : ""}`.trim() || inv.slug;
-    const isExp = !isAdminSession() && isInvitationExpired(inv);
+    const adminMode = isAdminSession();
+    const isAdminProt = isAdminInvProtected(inv);
+    const isExp = !adminMode && !isAdminProt && isInvitationExpired(inv);
+    const statusText = (adminMode || isAdminProt) ? "VIP Unlimited (Admin)" : `${escapeHtml(inv.status)} • ${getRemainingDaysText(inv)}`;
+    const badgeCls = (adminMode || isAdminProt || inv.isVip) ? "" : "badge-warn";
     return `
     <div class="inv-item">
       <div class="inv-cover-wrap">
-        <span class="badge inv-cover-badge ${inv.isVip ? "" : "badge-warn"}">${escapeHtml(inv.status)} • ${getRemainingDaysText(inv)}</span>
+        <span class="badge inv-cover-badge ${badgeCls}">${statusText}</span>
         ${coverSrc
           ? `<img src="${escapeHtml(coverSrc)}" alt="${escapeHtml(titleText)}">`
           : `<div class="inv-cover-placeholder"><div style="font-size:19px;font-family:'Playfair Display',Georgia,serif;">${escapeHtml(titleText)}</div><small style="opacity:.82;font-weight:600;margin-top:4px;">${escapeHtml(inv.category || 'Undangan Digital')} • ${escapeHtml(inv.themeId)}</small></div>`}
@@ -3127,7 +3203,9 @@ function renderMyInvList() {
         ${isExp
           ? `<button class="btn btn-sm btn-danger" disabled title="Link kedaluwarsa">Terkunci</button>`
           : `<button class="btn btn-sm btn-primary" onclick="openShareSheetModal('${inv.slug}')">Bagikan</button>`}
-        <button class="btn btn-sm btn-warn" onclick="state.activeSlug='${inv.slug}'; saveState(); openActivationModal();">Aktivasi VIP</button>
+        ${(adminMode || isAdminProt)
+          ? `<button class="btn btn-sm btn-soft" onclick="setAdminUnlimited('${inv.slug}')">Unlimited ✓</button>`
+          : `<button class="btn btn-sm btn-warn" onclick="state.activeSlug='${inv.slug}'; saveState(); openActivationModal();">Aktivasi VIP</button>`}
       </div>
     </div>`;
   }).join("");
