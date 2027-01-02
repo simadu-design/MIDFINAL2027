@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIMADU DIGITAL INVITATION v2.14.1 (Production Ready — Hardened Security, Invoice, Analytics & Upsell) — Platform Undangan Digital</title>
+  <title>SIMADU DIGITAL INVITATION v3.6.4 (Production Ready — Hardened Security, Invoice, Analytics & Upsell) — Platform Undangan Digital</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1486,12 +1486,12 @@ const BUILTIN_THEMES = [
       .gal{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
       .gal img{width:100%;height:130px;object-fit:cover;border-radius:10px}
     </style></head><body>
-      <div class="sec"><p style="letter-spacing:3px;font-size:11px;color:#e8c98a">UNDANGAN SPESIAL</p><h1>{{groomShort}} &amp; {{brideShort}}</h1><p>{{eventDateFormatted}}</p><div class="card"><small>Kepada Yth:</small><h3 style="margin:6px 0;color:#f6e3b8">{{guestName}}</h3></div><button class="btn" onclick="window.scrollTo({top:520,behavior:'smooth'})">Buka Undangan</button></div>
-      <div class="sec"><p>{{quote}}</p><p>{{greeting}}</p><div class="card"><b>{{groomFull}}</b><br><small>{{groomParents}}</small><br><br>&amp;<br><br><b>{{brideFull}}</b><br><small>{{brideParents}}</small></div></div>
-      <div class="sec"><h2 style="color:#f6e3b8">Jadwal &amp; Lokasi</h2><div class="card"><b>{{eventTime1}}</b><br><b>{{eventTime2}}</b><p>{{venueName}}<br>{{venueAddress}}</p><a class="btn" href="{{mapsUrl}}" target="_blank">Buka Google Maps</a></div></div>
-      <div class="sec"><h2 style="color:#f6e3b8">Galeri</h2><div class="gal">{{galleryHtml}}</div></div>
-      <div class="sec"><h2 style="color:#f6e3b8">Amplop Digital</h2><div class="card">{{banksHtml}}</div></div>
-      <div class="sec"><p>{{closing}}</p><p style="color:#e8c98a;font-size:12px">SIMADU DIGITAL INVITATION</p></div>
+      <div class="sec" data-section="cover"><p style="letter-spacing:3px;font-size:11px;color:#e8c98a">UNDANGAN SPESIAL</p><h1>{{groomShort}} &amp; {{brideShort}}</h1><p>{{eventDateFormatted}}</p><div class="card"><small>Kepada Yth:</small><h3 style="margin:6px 0;color:#f6e3b8">{{guestName}}</h3></div><button class="btn" onclick="window.scrollTo({top:520,behavior:'smooth'})">Buka Undangan</button></div>
+      <div class="sec" data-section="profile"><p data-section="quote">{{quote}}</p><p>{{greeting}}</p><div class="card"><b>{{groomFull}}</b><br><small>{{groomParents}}</small><br><br>&amp;<br><br><b>{{brideFull}}</b><br><small>{{brideParents}}</small></div></div>
+      <div class="sec" data-section="event"><h2 style="color:#f6e3b8">Jadwal &amp; Lokasi</h2><div class="card"><b>{{eventTime1}}</b><br><b>{{eventTime2}}</b><p>{{venueName}}<br>{{venueAddress}}</p><a class="btn" href="{{mapsUrl}}" target="_blank">Buka Google Maps</a></div></div>
+      <div class="sec" data-section="gallery"><h2 style="color:#f6e3b8">Galeri</h2><div class="gal">{{galleryHtml}}</div></div>
+      <div class="sec" data-section="gift"><h2 style="color:#f6e3b8">Amplop Digital</h2><div class="card">{{banksHtml}}</div></div>
+      <div class="sec" data-section="closing"><p>{{closing}}</p><p style="color:#e8c98a;font-size:12px">SIMADU DIGITAL INVITATION</p></div>
     
 </body></html>`
   },
@@ -1509,12 +1509,12 @@ const BUILTIN_THEMES = [
       .gal{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
       .gal img{width:100%;height:130px;object-fit:cover;border-radius:10px}
     </style></head><body>
-      <div class="sec"><p style="letter-spacing:3px;font-size:11px;color:#a67c37">THE INVITATION</p><h1>{{groomShort}} &amp; {{brideShort}}</h1><p>{{eventDateFormatted}}</p><div class="card"><small>Kepada Yth:</small><h3 style="margin:6px 0;color:#8a6427">{{guestName}}</h3></div><button class="btn" onclick="window.scrollTo({top:520,behavior:'smooth'})">Buka Undangan</button></div>
-      <div class="sec"><p><i>{{quote}}</i></p><p>{{greeting}}</p><div class="card"><b>{{groomFull}}</b><br><small>{{groomParents}}</small><br><br>&amp;<br><br><b>{{brideFull}}</b><br><small>{{brideParents}}</small></div></div>
-      <div class="sec"><h2 style="color:#8a6427">Waktu &amp; Tempat</h2><div class="card"><b>{{eventTime1}}</b><br><b>{{eventTime2}}</b><p>{{venueName}}<br>{{venueAddress}}</p><a class="btn" href="{{mapsUrl}}" target="_blank">Google Maps</a></div></div>
-      <div class="sec"><h2 style="color:#8a6427">Galeri Foto</h2><div class="gal">{{galleryHtml}}</div></div>
-      <div class="sec"><h2 style="color:#8a6427">Amplop Digital</h2><div class="card">{{banksHtml}}</div></div>
-      <div class="sec"><p>{{closing}}</p><small>SIMADU DIGITAL INVITATION</small></div>
+      <div class="sec" data-section="cover"><p style="letter-spacing:3px;font-size:11px;color:#a67c37">THE INVITATION</p><h1>{{groomShort}} &amp; {{brideShort}}</h1><p>{{eventDateFormatted}}</p><div class="card"><small>Kepada Yth:</small><h3 style="margin:6px 0;color:#8a6427">{{guestName}}</h3></div><button class="btn" onclick="window.scrollTo({top:520,behavior:'smooth'})">Buka Undangan</button></div>
+      <div class="sec" data-section="profile"><p data-section="quote"><i>{{quote}}</i></p><p>{{greeting}}</p><div class="card"><b>{{groomFull}}</b><br><small>{{groomParents}}</small><br><br>&amp;<br><br><b>{{brideFull}}</b><br><small>{{brideParents}}</small></div></div>
+      <div class="sec" data-section="event"><h2 style="color:#8a6427">Waktu &amp; Tempat</h2><div class="card"><b>{{eventTime1}}</b><br><b>{{eventTime2}}</b><p>{{venueName}}<br>{{venueAddress}}</p><a class="btn" href="{{mapsUrl}}" target="_blank">Google Maps</a></div></div>
+      <div class="sec" data-section="gallery"><h2 style="color:#8a6427">Galeri Foto</h2><div class="gal">{{galleryHtml}}</div></div>
+      <div class="sec" data-section="gift"><h2 style="color:#8a6427">Amplop Digital</h2><div class="card">{{banksHtml}}</div></div>
+      <div class="sec" data-section="closing"><p>{{closing}}</p><small>SIMADU DIGITAL INVITATION</small></div>
     </body></html>`
   },
   {
@@ -2870,7 +2870,16 @@ function renderGallery12() {
     </div>`).join("");
 }
 function setGallerySlot(idx, val) { const inv = getCurrentInv(); inv.gallery[idx] = val; inv.updatedAt = Date.now(); saveState(); refreshHomeSummary(); }
-async function uploadGallerySlot(ev, idx) { const f = ev.target.files?.[0]; if (!f) return; const dataUrl = await compressImageFile(f); setGallerySlot(idx, dataUrl); renderGallery12(); toast(`Foto galeri slot ${idx+1} terpasang.`); }
+async function uploadGallerySlot(ev, idx) {
+  const f = ev.target.files?.[0]; if (!f) return;
+  try {
+    const dataUrl = await compressImageFile(f);
+    setGallerySlot(idx, dataUrl); renderGallery12();
+    toast(`Foto galeri slot ${idx+1} terpasang.`);
+  } catch (err) {
+    toast("Gagal memproses foto galeri. Pastikan file berupa gambar valid.");
+  } finally { ev.target.value = ""; }
+}
 function renderExtraBanks() {
   const inv = getCurrentInv(); const c = document.getElementById("extraBanksContainer"); if (!c) return;
   c.innerHTML = (inv.extraBanks || []).map((b, i) => `
@@ -3279,9 +3288,15 @@ function openActivationModal() { renderConsumerPaymentInfo(); document.getElemen
 function closeActivationModal() { document.getElementById("activationModal").classList.remove("open"); }
 async function handleProofUpload(ev) {
   const f = ev.target.files?.[0]; if (!f) return;
-  pendingProofDataUrl = await compressImageFile(f, 520, 0.6, 55);
-  document.getElementById("proofFileLabel").textContent = "Bukti terlampir: " + f.name;
-  const img = document.getElementById("proofPreviewImg"); img.src = pendingProofDataUrl; img.style.display = "block";
+  try {
+    pendingProofDataUrl = await compressImageFile(f, 520, 0.6, 55);
+    document.getElementById("proofFileLabel").textContent = "Bukti terlampir: " + f.name;
+    const img = document.getElementById("proofPreviewImg"); img.src = pendingProofDataUrl; img.style.display = "block";
+  } catch (err) {
+    pendingProofDataUrl = "";
+    document.getElementById("proofFileLabel").textContent = "Gagal memproses gambar bukti transfer.";
+    toast("Gagal memproses bukti transfer. Coba gunakan file JPG/PNG lain.");
+  } finally { ev.target.value = ""; }
 }
 function applyPromoCode() {
   const code = (document.getElementById("payPromoCode").value || "").trim().toUpperCase(); const p = getPricing();
@@ -3726,7 +3741,15 @@ function renderAdminQrisEditor() {
   if (img) { if (state.adminQrisUrl) { img.src = state.adminQrisUrl; img.style.display = "block"; if (st) st.textContent = "QRIS aktif."; } else { img.style.display = "none"; if (st) st.textContent = "Belum ada gambar QRIS."; } }
 }
 function previewAdminQrisUrl(v) { state.adminQrisUrl = v; renderAdminQrisEditor(); }
-async function handleAdminQrisUpload(ev) { const f = ev.target.files?.[0]; if (!f) return; state.adminQrisUrl = await compressImageFile(f, 480, 0.65, 55); renderAdminQrisEditor(); toast("Gambar QRIS berhasil dimuat."); }
+async function handleAdminQrisUpload(ev) {
+  const f = ev.target.files?.[0]; if (!f) return;
+  try {
+    state.adminQrisUrl = await compressImageFile(f, 480, 0.65, 55);
+    renderAdminQrisEditor(); toast("Gambar QRIS berhasil dimuat.");
+  } catch (err) {
+    toast("Gagal memproses gambar QRIS. Pastikan file berupa gambar valid.");
+  } finally { ev.target.value = ""; }
+}
 function clearAdminQris() { state.adminQrisUrl = ""; renderAdminQrisEditor(); }
 async function saveAdminPaymentSettings() {
   state.adminQrisLabel = document.getElementById("adm_qrisLabel").value.trim(); state.adminQrisUrl = document.getElementById("adm_qrisUrl").value.trim() || state.adminQrisUrl;
@@ -3767,7 +3790,7 @@ function renderFooter() {
     <div><b>${escapeHtml(f.brandTitle).replace(/\n/g,"<br>")}</b><p style="margin:6px 0 0;opacity:.85;">${escapeHtml(f.brandDesc)}</p></div>
     <div><b>Hubungi Kami</b><br><a class="footer-pill" href="https://wa.me/${waClean}" target="_blank">WA: ${escapeHtml(f.waNumber)}</a><br><span class="footer-pill">${escapeHtml(f.igHandle)}</span><br><span class="footer-pill">${escapeHtml(f.ttHandle)}</span></div>
     <div><b>${escapeHtml(f.printTitle)}</b><p style="margin:6px 0;">${escapeHtml(f.printDesc)}</p><span class="footer-pill">WA: ${escapeHtml(f.printPhone)}</span></div>
-    <div><b>Informasi</b><br><button class="footer-link-btn" onclick="openFooterInfo('Kebijakan Privasi','Data undangan Anda tersimpan aman dan hanya digunakan untuk kebutuhan layanan undangan digital.')">${escapeHtml(f.privacyText)}</button><br><button class="footer-link-btn" onclick="openFooterInfo('Tentang Aplikasi','SIMADU DIGITAL INVITATION v2.13.32 Complete Sync & Activation Fix.')">${escapeHtml(f.aboutText)}</button><p style="margin-top:8px;opacity:.8;">${escapeHtml(f.copyright)}</p></div>`;
+    <div><b>Informasi</b><br><button class="footer-link-btn" onclick="openFooterInfo('Kebijakan Privasi','Data undangan Anda tersimpan aman dan hanya digunakan untuk kebutuhan layanan undangan digital.')">${escapeHtml(f.privacyText)}</button><br><button class="footer-link-btn" onclick="openFooterInfo('Tentang Aplikasi','SIMADU DIGITAL INVITATION v3.6.4 Production Ready.')">${escapeHtml(f.aboutText)}</button><p style="margin-top:8px;opacity:.8;">${escapeHtml(f.copyright)}</p></div>`;
 }
 function openFooterInfo(title, body) { document.getElementById("footerInfoTitle").textContent = title; document.getElementById("footerInfoBody").textContent = body; document.getElementById("footerInfoModal").classList.add("open"); }
 function closeFooterInfoModal() { document.getElementById("footerInfoModal").classList.remove("open"); }
@@ -3803,7 +3826,8 @@ function updateStorageUsageUI() {
   try {
     const pct = Math.min(100, Math.round((JSON.stringify(localStorage).length / (5 * 1024 * 1024)) * 100));
     const t = document.getElementById("storageUsageText"); const b = document.getElementById("storageUsageBar");
-    if (t) t.textContent = pct + "%"; if (b) b.style.width = pct + "%";
+    if (t) t.textContent = pct + "%" + (pct >= 80 ? " (Hampir penuh! Gunakan URL)" : "");
+    if (b) { b.style.width = pct + "%"; b.style.background = pct >= 80 ? "#b91c1c" : "linear-gradient(90deg, #0f4c3a, #c59d5f)"; }
   } catch {}
 }
 function refreshHomeSummary() {
