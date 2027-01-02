@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIMADU DIGITAL INVITATION v3.6.6 (Production Ready — Hardened Security, Invoice, Analytics & Upsell) — Platform Undangan Digital</title>
+  <title>SIMADU DIGITAL INVITATION v2.14.1 (Production Ready — Hardened Security, Invoice, Analytics & Upsell) — Platform Undangan Digital</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -139,60 +139,17 @@
     }
     .cat-chip.active { background: var(--primary-light); border-color: var(--primary); color: #0f4c3a; }
 
-    .admin-pills {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 7px;
-      margin-bottom: 14px;
-      background: #f5efe2;
-      padding: 8px;
-      border-radius: 16px;
-      border: 1px solid #e6dcc8;
-    }
-    @media (min-width: 640px) {
-      .admin-pills { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    }
-    .adm-sub { padding-top: 4px; }
-    .adm-sub > h3.card-title { padding-bottom: 8px; border-bottom: 1px solid #efe8d8; margin-bottom: 10px; }
+    .admin-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
     .adm-theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     @media (min-width: 640px) { .adm-theme-grid { grid-template-columns: repeat(3, 1fr); } }
     .adm-draft-preview { border: 1.5px solid #cbd5e1; border-radius: 14px; overflow: hidden; background: #f8fafc; margin-top: 12px; }
     .adm-draft-head { padding: 8px 12px; background: #f0fdf4; border-bottom: 1px solid #bbf7d0; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; font-weight: 700; color: #0f4c3a; }
     .adm-draft-iframe { width: 100%; height: 340px; border: none; background: #fff; display: block; }
     .admin-pill {
-      border: 1px solid #e2d8c5;
-      background: #ffffff;
-      color: #292524;
-      padding: 9px 10px;
-      border-radius: 12px;
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      text-align: center;
-      line-height: 1.25;
-      min-height: 38px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      transition: all .16s ease;
-      box-shadow: 0 1px 3px rgba(15, 76, 58, 0.04);
+      border: 1px solid #cbd5e1; background: #fff; color: #334155;
+      padding: 7px 12px; border-radius: 10px; font-size: 11px; font-weight: 700; cursor: pointer;
     }
-    .admin-pill:hover {
-      background: #fdfaf2;
-      border-color: #c59d5f;
-      color: #0f4c3a;
-      transform: translateY(-1px);
-    }
-    .admin-pill.active {
-      background: linear-gradient(135deg, #0f4c3a 0%, #16654d 100%);
-      border-color: #0f4c3a;
-      color: #fdfaf2;
-      box-shadow: 0 4px 12px rgba(15, 76, 58, 0.22);
-    }
+    .admin-pill.active { background: var(--primary); border-color: var(--primary); color: #fff; }
 
     .gallery-slot { border: 1px solid #e2e8f0; border-radius: 12px; padding: 8px; background: #f8fafc; }
     .gallery-thumb { width: 100%; height: 90px; object-fit: cover; border-radius: 8px; background: #e2e8f0; display: block; margin-bottom: 6px; }
@@ -589,99 +546,6 @@
       .inv-head { flex-direction: column; align-items: flex-start; gap: 6px; }
     }
 
-  
-    /* === MOBILE & CLEAN CARD POLISH (Undanganku Thumbnail, Compact RSVP & Neat Panels) === */
-    .inv-cover-wrap {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      border-radius: 12px;
-      overflow: hidden;
-      background: #0f4c3a;
-      margin-bottom: 10px;
-      border: 1px solid #e6dcc8;
-    }
-    .inv-cover-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .inv-cover-placeholder {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: linear-gradient(135deg, #093326 0%, #0f4c3a 60%, #1c5e49 100%);
-      color: #f6e3b8;
-      font-weight: 800;
-      text-align: center;
-      padding: 12px;
-    }
-    .inv-cover-badge {
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      z-index: 2;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.22);
-    }
-    .inv-rsvp-strip {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      background: #fdfaf2;
-      border: 1px solid #e6dcc8;
-      border-radius: 10px;
-      padding: 8px 10px;
-      margin: 8px 0 10px;
-      font-size: 11.5px;
-      color: #334155;
-    }
-    .inv-rsvp-strip b { color: #0f4c3a; }
-    .inv-actions-clean {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-    }
-    @media (max-width: 560px) {
-      .container { padding: 10px 10px 24px; }
-      .card { padding: 13px; margin-bottom: 12px; border-radius: 16px; }
-      .app-header { padding: 8px 12px; gap: 6px; }
-      .brand-logo { width: 36px; height: 36px; }
-      .brand-title { font-size: 13px; }
-      .brand-sub { font-size: 10px; }
-      .header-actions {
-        width: 100%;
-        justify-content: flex-start;
-        overflow-x: auto;
-        flex-wrap: nowrap;
-        padding-bottom: 2px;
-        scrollbar-width: none;
-      }
-      .header-actions::-webkit-scrollbar { display: none; }
-      .sub-tabs { flex-wrap: nowrap; overflow-x: auto; padding: 4px; gap: 4px; }
-      .sub-tab { padding: 7px 10px; font-size: 11.5px; }
-      .admin-pills { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 7px; }
-      .admin-pill { font-size: 11px; padding: 8px 8px; }
-      .grid-3 { grid-template-columns: repeat(3, 1fr); gap: 6px; }
-      .stat-card { padding: 10px 6px; }
-      .stat-val { font-size: 16px; }
-      .stat-lbl { font-size: 10px; }
-      .inv-actions-clean { grid-template-columns: repeat(2, 1fr); }
-      .inv-actions-clean .btn { width: 100%; padding: 8px 8px; }
-      .pill-row { gap: 6px; }
-      .flow-stepper { gap: 5px; }
-      .flow-step { padding: 6px 6px; font-size: 10.5px; gap: 5px; flex-direction: column; text-align: center; }
-      .guest-row { flex-direction: column; align-items: stretch; gap: 8px; }
-      .guest-row .pill-row { display: grid; grid-template-columns: repeat(2, 1fr); }
-      .bottom-nav .nav-btn { font-size: 9.5px; padding: 6px 1px; }
-      .bottom-nav .nav-btn .ico { font-size: 15px; }
-    }
-
   </style>
   <link rel="icon" type="image/png" href="/sid4.png?v=7">
   <link rel="apple-touch-icon" href="/sid4.png?v=7">
@@ -711,7 +575,6 @@
     <button class="btn btn-sm btn-soft admin-only-ui" id="refreshCloudBtn" style="display:none;" type="button" onclick="pullCloudLive(true)">Refresh Cloud</button>
     <span class="badge" id="sessionRoleBadge">Mode Konsumen</span>
     <button class="btn btn-sm btn-soft" id="authBtn" onclick="openAuthModal()">Masuk</button>
-    <button class="btn btn-sm btn-soft" id="profileMenuBtn" type="button" onclick="openAccountModal()" title="Info Profil &amp; Akun" style="font-size:15px;padding:6px 10px;line-height:1;">☰</button>
     <button class="btn btn-sm admin-only-ui" style="display:none;" onclick="exportBackupJSON()">Backup JSON</button>
     <label class="btn btn-sm admin-only-ui" style="display:none;cursor:pointer;">Restore<input type="file" accept=".json" hidden onchange="importBackupJSON(event)"></label>
   </div>
@@ -785,7 +648,7 @@
 
   <section id="tab-profile" class="tab-pane">
     <div class="card card-soft">
-      <h2 class="card-title">Data Acara Undangan</h2>
+      <h2 class="card-title">Panel Data Undangan Konsumen</h2>
       <p class="card-desc">Isi data di bawah ini. Setiap undangan punya <b>data terpisah berdasarkan Slug</b> agar tidak saling tertukar saat 1 konsumen membuat banyak acara.</p>
       <div class="info-box" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:#f0fdf4;border-color:#bbf7d0;">
         <div><b>Sedang Mengedit:</b> <code id="activeSlugBadgeProf">simadu-vip-2026</code></div>
@@ -796,14 +659,41 @@
       </div>
 
       <div class="sub-tabs">
-        <button class="sub-tab active" onclick="switchProfileSub('acara', this)">Data &amp; Acara</button>
+        <button class="sub-tab active" onclick="switchProfileSub('akun', this)">Akun</button>
+        <button class="sub-tab" onclick="switchProfileSub('acara', this)">Data &amp; Acara</button>
         <button class="sub-tab" onclick="switchProfileSub('media', this)">Foto (12) &amp; Musik</button>
         <button class="sub-tab" onclick="switchProfileSub('cerita', this)">Cerita &amp; Turut</button>
         <button class="sub-tab" onclick="switchProfileSub('amplop', this)">Amplop Digital</button>
         <button class="sub-tab" onclick="switchProfileSub('halaman', this)">Halaman</button>
       </div>
 
-      <div id="prof-acara" class="prof-sub">
+      <div id="prof-akun" class="prof-sub">
+        <div class="grid-2">
+          <div class="field"><label>Nama Lengkap Konsumen</label><input id="p_ownerName" type="text" oninput="saveProfileAuto()"></div>
+          <div class="field"><label>Nomor WhatsApp Aktif</label><input id="p_ownerPhone" type="tel" oninput="saveProfileAuto()"></div>
+        </div>
+        <div class="field"><label>Email</label><input id="p_ownerEmail" type="email" oninput="saveProfileAuto()"></div>
+        <div class="info-box"><b>Status Lisensi:</b> <span id="profLicenseText">Trial 24 Jam</span></div>
+        <div class="info-box" style="margin-top:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div><b>Keamanan Password Akun</b><div class="hint" style="margin:0;">Ubah password login Anda atau ajukan reset ke default via Admin.</div></div>
+            <div class="pill-row">
+              <button type="button" class="btn btn-sm btn-soft" onclick="toggleChangePasswordBox()">Ganti Password</button>
+              <button type="button" class="btn btn-sm btn-warn" onclick="requestResetPasswordWA('profil')">Lupa Password</button>
+            </div>
+          </div>
+          <div id="changePasswordBox" style="display:none;margin-top:12px;border-top:1px dashed #cbd5e1;padding-top:12px;">
+            <div class="field"><label>Password Lama</label><input id="cp_old" type="password" placeholder="Masukkan password lama"></div>
+            <div class="grid-2">
+              <div class="field"><label>Password Baru</label><input id="cp_new" type="password" placeholder="Minimal 4 karakter"></div>
+              <div class="field"><label>Konfirmasi Password Baru</label><input id="cp_confirm" type="password" placeholder="Ulangi password baru"></div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="submitChangePassword()">Simpan Password Baru</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="prof-acara" class="prof-sub" style="display:none;">
         <div class="info-box" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:#fdf8ef;border-color:#e6dcc8;"><div><b>Onboarding Cepat</b><div class="hint" style="margin:0;">Isi contoh data sesuai kategori agar preview langsung terlihat.</div></div><button type="button" class="btn btn-sm btn-soft" onclick="fillSampleByCategory()">Isi Contoh Otomatis</button></div>
         <div class="field">
           <label>Kategori Acara (12 Kategori)</label>
@@ -933,7 +823,7 @@
       </div>
 
       <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px;">
-        <button type="button" class="btn btn-primary btn-block" onclick="saveProfileAndSync()">Simpan Data Acara &amp; Terapkan ke Undangan</button>
+        <button type="button" class="btn btn-primary btn-block" onclick="saveProfileAndSync()">Simpan Profil &amp; Terapkan ke Undangan</button>
         <button type="button" class="btn btn-soft btn-block" onclick="saveProfileAndGoBuilder()">Lanjut ke Preview &amp; Sebar →</button>
       </div>
     </div>
@@ -1079,19 +969,19 @@
           <h2 class="card-title" style="margin:0;">Master Admin</h2>
           <button class="btn btn-sm btn-danger" onclick="lockAdmin()">Kunci</button>
         </div>
-        <div class="admin-pills" role="tablist" aria-label="Menu Panel Admin">
-          <button type="button" class="admin-pill active" onclick="switchAdminSub('dashboard', this)">📊 Dashboard</button>
-          <button type="button" class="admin-pill" onclick="switchAdminSub('import', this)">📥 Import HTML</button>
-          <button type="button" class="admin-pill" onclick="switchAdminSub('katalog', this)">🎨 Katalog Tema</button>
-          <button type="button" class="admin-pill" onclick="switchAdminSub('bayar', this)">💳 Pembayaran</button>
-          <button type="button" class="admin-pill" onclick="switchAdminSub('supabase', this)">☁️ Cloud SB</button>
-          <button type="button" class="admin-pill" onclick="switchAdminSub('rsvp', this)">💬 RSVP Tamu</button>
-          <button type="button" class="admin-pill" onclick="switchAdminSub('pin', this)">🔐 PIN Admin</button>
-          <button type="button" class="admin-pill" onclick="switchAdminSub('paket', this)">🏷️ Paket &amp; Harga</button>
-          <button type="button" class="admin-pill" onclick="switchAdminSub('rekening', this)">🏦 Rekening &amp; QRIS</button>
-          <button type="button" class="admin-pill" onclick="switchAdminSub('aktivasi', this)">⚡ Aktivasi</button>
-          <button type="button" class="admin-pill" onclick="switchAdminSub('konsumen', this)">👥 Konsumen</button>
-          <button type="button" class="admin-pill" onclick="switchAdminSub('footer', this)">📄 Footer</button>
+        <div class="admin-pills">
+          <button class="admin-pill active" onclick="switchAdminSub('dashboard', this)">Dashboard</button>
+          <button class="admin-pill" onclick="switchAdminSub('import', this)">Import HTML</button>
+          <button class="admin-pill" onclick="switchAdminSub('katalog', this)">Katalog Tema</button>
+          <button class="admin-pill" onclick="switchAdminSub('bayar', this)">Pembayaran &amp; Link</button>
+          <button class="admin-pill" onclick="switchAdminSub('supabase', this)">Cloud Supabase</button>
+          <button class="admin-pill" onclick="switchAdminSub('rsvp', this)">RSVP Tamu</button>
+          <button class="admin-pill" onclick="switchAdminSub('pin', this)">Keamanan PIN</button>
+          <button class="admin-pill" onclick="switchAdminSub('paket', this)">Paket &amp; Harga</button>
+          <button class="admin-pill" onclick="switchAdminSub('rekening', this)">Rekening &amp; QRIS</button>
+          <button class="admin-pill" onclick="switchAdminSub('aktivasi', this)">Aktivasi</button>
+          <button class="admin-pill" onclick="switchAdminSub('konsumen', this)">Konsumen</button>
+          <button class="admin-pill" onclick="switchAdminSub('footer', this)">Footer</button>
         </div>
 
         <div id="adm-sub-dashboard" class="adm-sub">
@@ -1265,7 +1155,7 @@
 
 <nav class="bottom-nav" id="bottomNav">
   <button type="button" class="nav-btn active" data-tab="home" onclick="switchTab('home')"><span class="ico">🏠</span><span>Beranda</span></button>
-  <button type="button" class="nav-btn" data-tab="profile" onclick="switchTab('profile')"><span class="ico">📝</span><span>Data Acara</span></button>
+  <button type="button" class="nav-btn" data-tab="profile" onclick="switchTab('profile')"><span class="ico">👤</span><span>Profil</span></button>
   <button type="button" class="nav-btn" data-tab="builder" onclick="switchTab('builder')"><span class="ico">✨</span><span>Buat</span></button>
   <button type="button" class="nav-btn" data-tab="myinv" onclick="switchTab('myinv')"><span class="ico">💌</span><span>Undanganku</span></button>
   <button type="button" class="nav-btn" data-tab="payment" onclick="switchTab('payment')"><span class="ico">💳</span><span>Bayar</span></button>
@@ -1329,73 +1219,6 @@
       <div style="font-weight:800;color:#0f4c3a;margin-bottom:4px;">Panel Terpisah: Kirim Bukti ke WA Admin</div>
       <div class="hint" style="margin:0 0 8px;">Setelah pengajuan masuk ke Dashboard Admin, Anda bisa mengirim bukti transfer/QRIS ke WhatsApp Admin agar segera di-ACC 90 hari.</div>
       <button type="button" class="btn btn-warn btn-block" onclick="sendActivationProofWA()">Kirim Bukti Pembayaran ke WA Admin</button>
-    </div>
-  </div>
-</div>
-
-
-<div id="rsvpDetailModal" class="modal-backdrop">
-  <div class="modal-box" style="max-width:440px;padding:16px;overflow-y:auto;">
-    <div class="modal-head" style="margin:-16px -16px 12px;padding:12px 16px;">
-      <span id="rsvpDetailTitle">Daftar RSVP Tamu</span>
-      <button type="button" class="btn btn-sm" onclick="closeRsvpDetailModal()">Tutup</button>
-    </div>
-    <div id="rsvpDetailStats" class="inv-rsvp-strip" style="margin-top:0;"></div>
-    <div id="rsvpDetailList" style="max-height:55vh;overflow-y:auto;"></div>
-  </div>
-</div>
-
-<div id="shareSheetModal" class="modal-backdrop">
-  <div class="modal-box" style="max-width:400px;padding:16px;">
-    <div class="modal-head" style="margin:-16px -16px 12px;padding:12px 16px;">
-      <span id="shareSheetTitle">Bagikan Undangan</span>
-      <button type="button" class="btn btn-sm" onclick="closeShareSheetModal()">Tutup</button>
-    </div>
-    <div id="shareSheetPreview" class="inv-cover-wrap" style="margin-bottom:12px;"></div>
-    <div style="display:flex;flex-direction:column;gap:8px;">
-      <button type="button" class="btn btn-primary btn-block" id="btnShareWa">Kirim via WhatsApp</button>
-      <button type="button" class="btn btn-soft btn-block" id="btnSharePhoto">Share + Foto Sampul</button>
-      <button type="button" class="btn btn-block" id="btnShareCopy">Salin Link Undangan</button>
-      <button type="button" class="btn btn-block" id="btnShareRsvpLink">Salin Link Langsung ke Form RSVP</button>
-    </div>
-  </div>
-</div>
-
-
-<div id="accountModal" class="modal-backdrop">
-  <div class="modal-box" style="max-width:440px;padding:16px;overflow-y:auto;max-height:88vh;">
-    <div class="modal-head" style="margin:-16px -16px 12px;padding:12px 16px;">
-      <span>Info Profil &amp; Akun</span>
-      <button type="button" class="btn btn-sm" onclick="closeAccountModal()">Tutup</button>
-    </div>
-    <div id="modalAkunBody">
-        <div class="grid-2">
-          <div class="field"><label>Nama Lengkap Konsumen</label><input id="p_ownerName" type="text" oninput="saveProfileAuto()"></div>
-          <div class="field"><label>Nomor WhatsApp Aktif</label><input id="p_ownerPhone" type="tel" oninput="saveProfileAuto()"></div>
-        </div>
-        <div class="field"><label>Email</label><input id="p_ownerEmail" type="email" oninput="saveProfileAuto()"></div>
-        <div class="info-box"><b>Status Lisensi:</b> <span id="profLicenseText">Trial 24 Jam</span></div>
-        <div class="info-box" style="margin-top:10px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <div><b>Keamanan Password Akun</b><div class="hint" style="margin:0;">Ubah password login Anda atau ajukan reset ke default via Admin.</div></div>
-            <div class="pill-row">
-              <button type="button" class="btn btn-sm btn-soft" onclick="toggleChangePasswordBox()">Ganti Password</button>
-              <button type="button" class="btn btn-sm btn-warn" onclick="requestResetPasswordWA('profil')">Lupa Password</button>
-            </div>
-          </div>
-          <div id="changePasswordBox" style="display:none;margin-top:12px;border-top:1px dashed #cbd5e1;padding-top:12px;">
-            <div class="field"><label>Password Lama</label><input id="cp_old" type="password" placeholder="Masukkan password lama"></div>
-            <div class="grid-2">
-              <div class="field"><label>Password Baru</label><input id="cp_new" type="password" placeholder="Minimal 4 karakter"></div>
-              <div class="field"><label>Konfirmasi Password Baru</label><input id="cp_confirm" type="password" placeholder="Ulangi password baru"></div>
-            </div>
-            <button type="button" class="btn btn-primary btn-sm" onclick="submitChangePassword()">Simpan Password Baru</button>
-          </div>
-        </div>
-      </div>
-    <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;">
-      <button type="button" class="btn btn-primary btn-block" onclick="saveProfileAndSync(); closeAccountModal();">Simpan Info Profil</button>
-      <button type="button" class="btn btn-danger btn-block" onclick="closeAccountModal(); openAuthModal();">Keluar / Ganti Akun</button>
     </div>
   </div>
 </div>
@@ -1486,12 +1309,12 @@ const BUILTIN_THEMES = [
       .gal{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
       .gal img{width:100%;height:130px;object-fit:cover;border-radius:10px}
     </style></head><body>
-      <div class="sec" data-section="cover"><p style="letter-spacing:3px;font-size:11px;color:#e8c98a">UNDANGAN SPESIAL</p><h1>{{groomShort}} &amp; {{brideShort}}</h1><p>{{eventDateFormatted}}</p><div class="card"><small>Kepada Yth:</small><h3 style="margin:6px 0;color:#f6e3b8">{{guestName}}</h3></div><button class="btn" onclick="window.scrollTo({top:520,behavior:'smooth'})">Buka Undangan</button></div>
-      <div class="sec" data-section="profile"><p data-section="quote">{{quote}}</p><p>{{greeting}}</p><div class="card"><b>{{groomFull}}</b><br><small>{{groomParents}}</small><br><br>&amp;<br><br><b>{{brideFull}}</b><br><small>{{brideParents}}</small></div></div>
-      <div class="sec" data-section="event"><h2 style="color:#f6e3b8">Jadwal &amp; Lokasi</h2><div class="card"><b>{{eventTime1}}</b><br><b>{{eventTime2}}</b><p>{{venueName}}<br>{{venueAddress}}</p><a class="btn" href="{{mapsUrl}}" target="_blank">Buka Google Maps</a></div></div>
-      <div class="sec" data-section="gallery"><h2 style="color:#f6e3b8">Galeri</h2><div class="gal">{{galleryHtml}}</div></div>
-      <div class="sec" data-section="gift"><h2 style="color:#f6e3b8">Amplop Digital</h2><div class="card">{{banksHtml}}</div></div>
-      <div class="sec" data-section="closing"><p>{{closing}}</p><p style="color:#e8c98a;font-size:12px">SIMADU DIGITAL INVITATION</p></div>
+      <div class="sec"><p style="letter-spacing:3px;font-size:11px;color:#e8c98a">UNDANGAN SPESIAL</p><h1>{{groomShort}} &amp; {{brideShort}}</h1><p>{{eventDateFormatted}}</p><div class="card"><small>Kepada Yth:</small><h3 style="margin:6px 0;color:#f6e3b8">{{guestName}}</h3></div><button class="btn" onclick="window.scrollTo({top:520,behavior:'smooth'})">Buka Undangan</button></div>
+      <div class="sec"><p>{{quote}}</p><p>{{greeting}}</p><div class="card"><b>{{groomFull}}</b><br><small>{{groomParents}}</small><br><br>&amp;<br><br><b>{{brideFull}}</b><br><small>{{brideParents}}</small></div></div>
+      <div class="sec"><h2 style="color:#f6e3b8">Jadwal &amp; Lokasi</h2><div class="card"><b>{{eventTime1}}</b><br><b>{{eventTime2}}</b><p>{{venueName}}<br>{{venueAddress}}</p><a class="btn" href="{{mapsUrl}}" target="_blank">Buka Google Maps</a></div></div>
+      <div class="sec"><h2 style="color:#f6e3b8">Galeri</h2><div class="gal">{{galleryHtml}}</div></div>
+      <div class="sec"><h2 style="color:#f6e3b8">Amplop Digital</h2><div class="card">{{banksHtml}}</div></div>
+      <div class="sec"><p>{{closing}}</p><p style="color:#e8c98a;font-size:12px">SIMADU DIGITAL INVITATION</p></div>
     
 </body></html>`
   },
@@ -1509,12 +1332,12 @@ const BUILTIN_THEMES = [
       .gal{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
       .gal img{width:100%;height:130px;object-fit:cover;border-radius:10px}
     </style></head><body>
-      <div class="sec" data-section="cover"><p style="letter-spacing:3px;font-size:11px;color:#a67c37">THE INVITATION</p><h1>{{groomShort}} &amp; {{brideShort}}</h1><p>{{eventDateFormatted}}</p><div class="card"><small>Kepada Yth:</small><h3 style="margin:6px 0;color:#8a6427">{{guestName}}</h3></div><button class="btn" onclick="window.scrollTo({top:520,behavior:'smooth'})">Buka Undangan</button></div>
-      <div class="sec" data-section="profile"><p data-section="quote"><i>{{quote}}</i></p><p>{{greeting}}</p><div class="card"><b>{{groomFull}}</b><br><small>{{groomParents}}</small><br><br>&amp;<br><br><b>{{brideFull}}</b><br><small>{{brideParents}}</small></div></div>
-      <div class="sec" data-section="event"><h2 style="color:#8a6427">Waktu &amp; Tempat</h2><div class="card"><b>{{eventTime1}}</b><br><b>{{eventTime2}}</b><p>{{venueName}}<br>{{venueAddress}}</p><a class="btn" href="{{mapsUrl}}" target="_blank">Google Maps</a></div></div>
-      <div class="sec" data-section="gallery"><h2 style="color:#8a6427">Galeri Foto</h2><div class="gal">{{galleryHtml}}</div></div>
-      <div class="sec" data-section="gift"><h2 style="color:#8a6427">Amplop Digital</h2><div class="card">{{banksHtml}}</div></div>
-      <div class="sec" data-section="closing"><p>{{closing}}</p><small>SIMADU DIGITAL INVITATION</small></div>
+      <div class="sec"><p style="letter-spacing:3px;font-size:11px;color:#a67c37">THE INVITATION</p><h1>{{groomShort}} &amp; {{brideShort}}</h1><p>{{eventDateFormatted}}</p><div class="card"><small>Kepada Yth:</small><h3 style="margin:6px 0;color:#8a6427">{{guestName}}</h3></div><button class="btn" onclick="window.scrollTo({top:520,behavior:'smooth'})">Buka Undangan</button></div>
+      <div class="sec"><p><i>{{quote}}</i></p><p>{{greeting}}</p><div class="card"><b>{{groomFull}}</b><br><small>{{groomParents}}</small><br><br>&amp;<br><br><b>{{brideFull}}</b><br><small>{{brideParents}}</small></div></div>
+      <div class="sec"><h2 style="color:#8a6427">Waktu &amp; Tempat</h2><div class="card"><b>{{eventTime1}}</b><br><b>{{eventTime2}}</b><p>{{venueName}}<br>{{venueAddress}}</p><a class="btn" href="{{mapsUrl}}" target="_blank">Google Maps</a></div></div>
+      <div class="sec"><h2 style="color:#8a6427">Galeri Foto</h2><div class="gal">{{galleryHtml}}</div></div>
+      <div class="sec"><h2 style="color:#8a6427">Amplop Digital</h2><div class="card">{{banksHtml}}</div></div>
+      <div class="sec"><p>{{closing}}</p><small>SIMADU DIGITAL INVITATION</small></div>
     </body></html>`
   },
   {
@@ -1529,7 +1352,7 @@ const BUILTIN_THEMES = [
       .card{background:#fff;border:1px solid #cbd9ce;border-radius:18px;padding:18px;margin-top:14px}
       .btn{display:inline-block;background:#2d6a4f;color:#fff;font-weight:700;padding:10px 20px;border-radius:999px;text-decoration:none;border:none;cursor:pointer;margin-top:10px}
     </style></head><body>
-      <div class="sec" data-section="cover"><p style="font-size:11px;letter-spacing:2px">WALIMATUL KHITAN / ACARA</p><h1>{{groomShort}}</h1><p>{{eventDateFormatted}}</p><div class="card"><small>Kepada Yth:</small><h3>{{guestName}}</h3></div></div><div class="sec" data-section="profile"><div class="card"><p>{{greeting}}</p><b>{{groomFull}}</b><br><small>{{groomParents}}</small></div></div><div class="sec" data-section="event"><div class="card"><b>{{eventTime1}}</b><p>{{venueName}}<br>{{venueAddress}}</p><a class="btn" href="{{mapsUrl}}" target="_blank">Lokasi Maps</a></div></div><div class="sec" data-section="gift"><div class="card">{{banksHtml}}</div></div><div class="sec" data-section="closing"><p>{{closing}}</p></div>
+      <div class="sec"><p style="font-size:11px;letter-spacing:2px">WALIMATUL KHITAN / ACARA</p><h1>{{groomShort}}</h1><p>{{eventDateFormatted}}</p><div class="card"><small>Kepada Yth:</small><h3>{{guestName}}</h3></div><div class="card"><p>{{greeting}}</p><b>{{groomFull}}</b><br><small>{{groomParents}}</small></div><div class="card"><b>{{eventTime1}}</b><p>{{venueName}}<br>{{venueAddress}}</p><a class="btn" href="{{mapsUrl}}" target="_blank">Lokasi Maps</a></div><div class="card">{{banksHtml}}</div><p>{{closing}}</p></div>
     </body></html>`
   },
   {
@@ -1544,7 +1367,7 @@ const BUILTIN_THEMES = [
       .card{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:18px;margin-top:14px}
       .btn{display:inline-block;background:#f5d07a;color:#0f172a;font-weight:800;padding:10px 20px;border-radius:999px;text-decoration:none;border:none;cursor:pointer;margin-top:10px}
     </style></head><body>
-      <div class="sec" data-section="cover"><p style="letter-spacing:3px;font-size:11px;color:#94a3b8">SPECIAL EVENT</p><h1>{{groomShort}}</h1><p>{{eventDateFormatted}}</p><div class="card"><small>Kepada Yth:</small><h3 style="color:#f5d07a">{{guestName}}</h3></div></div><div class="sec" data-section="profile"><div class="card"><p>{{greeting}}</p></div></div><div class="sec" data-section="event"><div class="card"><b>{{eventTime1}}</b><p>{{venueName}}<br>{{venueAddress}}</p><a class="btn" href="{{mapsUrl}}" target="_blank">Buka Maps</a></div></div><div class="sec" data-section="closing"><p>{{closing}}</p></div>
+      <div class="sec"><p style="letter-spacing:3px;font-size:11px;color:#94a3b8">SPECIAL EVENT</p><h1>{{groomShort}}</h1><p>{{eventDateFormatted}}</p><div class="card"><small>Kepada Yth:</small><h3 style="color:#f5d07a">{{guestName}}</h3></div><div class="card"><p>{{greeting}}</p><b>{{eventTime1}}</b><p>{{venueName}}<br>{{venueAddress}}</p><a class="btn" href="{{mapsUrl}}" target="_blank">Buka Maps</a></div><p>{{closing}}</p></div>
     </body></html>`
   }
 ];
@@ -1944,7 +1767,7 @@ function defaultInvitation(slug = "simadu-vip-2026") {
   const now = Date.now();
   return {
     slug, themeId: "royal-emerald", guestName: "Bpk. Budi Santoso", status: "Trial 24 Jam", isVip: false,
-    expiresAt: now + 24 * 3600 * 1000, updatedAt: now, ownerName: "Tamu SIMADU", ownerPhone: "", ownerEmail: "",
+    expiresAt: now + 24 * 3600 * 1000, updatedAt: now, ownerName: "Tamu SIMADU", ownerPhone: "081234567890", ownerEmail: "",
     category: "Pernikahan", groomShort: "Raka", brideShort: "Nadia", groomFull: "Raka Pratama, S.T.", brideFull: "Nadia Putri, S.Pd.",
     groomParents: "Putra dari Bpk. Hendra & Ibu Sari", brideParents: "Putri dari Bpk. Ahmad & Ibu Dewi",
     groomIg: "@rakapratama", brideIg: "@nadiaputri", eventDate: "2026-12-28",
@@ -2148,32 +1971,20 @@ function isOwnerOfInv(inv) {
   const myPhone = normalizePhone(session?.phone);
   const invPhone = normalizePhone(inv.ownerPhone);
   const myDev = getDeviceId();
-  if (myPhone) {
-    // Ketat: jika sedang login dengan nomor HP, wajib cocok dengan ownerPhone
-    return Boolean(invPhone && myPhone === invPhone);
-  }
-  // Jika belum login HP, hanya tampilkan yang dibuat di perangkat ini dan belum punya ownerPhone
-  return Boolean(!invPhone && inv.ownerDeviceId && inv.ownerDeviceId === myDev);
+  if (myPhone && invPhone && myPhone === invPhone) return true;
+  if (inv.ownerDeviceId && inv.ownerDeviceId === myDev) return true;
+  return false;
 }
 
-function isSlugInTombstone(slug, updatedAt = 0) {
-  if (!slug) return false;
-  const delMap = state.deletedMap || {};
-  const delSet = new Set(state.deletedSlugs || []);
-  const delTs = Number(delMap[slug] || 0);
-  if (delTs > 0 && delTs >= Number(updatedAt || 0)) return true;
-  return delSet.has(slug) && delTs === 0;
-}
 function getOwnedInvitations() {
-  const clean = (state.invitations || []).filter(i => !isSlugInTombstone(i.slug, i.updatedAt || 0));
-  if (isAdminSession()) return clean;
-  return clean.filter(isOwnerOfInv);
+  if (isAdminSession()) return state.invitations;
+  return state.invitations.filter(isOwnerOfInv);
 }
 
 function ensureUserIsolatedInvitation() {
   if (isAdminSession()) {
     let inv = state.invitations.find(i => i.slug === state.activeSlug);
-    if (!inv) { inv = state.invitations.find(i => isAdminInvProtected(i)) || state.invitations[0] || defaultInvitation(); state.activeSlug = inv.slug; }
+    if (!inv) { inv = state.invitations[0] || defaultInvitation(); state.activeSlug = inv.slug; }
     return inv;
   }
   const owned = getOwnedInvitations();
@@ -2212,11 +2023,7 @@ function getCurrentInv() {
     return ensureUserIsolatedInvitation();
   }
   let inv = state.invitations.find(i => i.slug === state.activeSlug);
-  if (!inv) {
-    // Admin defaults to its own protected/admin invitation instead of a consumer's
-    inv = state.invitations.find(i => isAdminInvProtected(i)) || state.invitations[0] || defaultInvitation();
-    state.activeSlug = inv.slug;
-  }
+  if (!inv) { inv = state.invitations[0] || defaultInvitation(); state.activeSlug = inv.slug; }
   return inv;
 }
 
@@ -2258,7 +2065,7 @@ async function pushInvitationToCloud(inv) {
 }
 async function deleteInvitationFromCloud(slug) {
   const cfg = getSbCfg(); if (!cfg.url || !cfg.key) return false;
-  await sbFetch("invitations?slug=eq." + encodeURIComponent(slug), { method: "DELETE" });
+  try { await sbFetch("invitations?slug=eq." + encodeURIComponent(slug), { method: "DELETE" }); } catch (e) {}
   return true;
 }
 function setCloudBadge(text, cls = "") {
@@ -2304,7 +2111,7 @@ async function pullCloudLive(showToast = false) {
     const isSlugDeleted = (slug, updatedAt = 0) => {
       const delTs = Number(deletedMap[slug] || 0);
       if (delTs > 0 && delTs >= Number(updatedAt || 0)) return true;
-      return deletedSet.has(slug) && delTs === 0;
+      return deletedSet.has(slug) && !updatedAt;
     };
     const invMap = new Map();
     state.invitations.forEach(i => { if (!isSlugDeleted(i.slug, i.updatedAt || 0)) invMap.set(i.slug, i); });
@@ -2314,29 +2121,11 @@ async function pullCloudLive(showToast = false) {
       const incoming = { ...defaultInvitation(slug), ...d, slug };
       if (isSlugDeleted(slug, incoming.updatedAt || 0)) return;
       const existing = invMap.get(slug);
-      if (existing && isAdminInvProtected(existing)) {
-        incoming.unlimited = true;
-        incoming.isAdminFree = true;
-        incoming.ownerRole = "admin";
-        incoming.isVip = true;
-        incoming.expiresAt = null;
-        if (!incoming.status || /trial|kedaluwarsa|expired/i.test(incoming.status)) {
-          incoming.status = "VIP Unlimited (Admin)";
-        }
-      }
       if (!existing || (incoming.updatedAt || 0) >= (existing.updatedAt || 0)) invMap.set(slug, incoming);
     });
     state.invitations = Array.from(invMap.values());
-    if (isAdminSession()) {
-      if (state.invitations.length && !state.invitations.some(i => i.slug === state.activeSlug)) {
-        const ownAdmin = state.invitations.find(i => isAdminInvProtected(i));
-        state.activeSlug = (ownAdmin || state.invitations[0]).slug;
-      }
-    } else {
-      const ownedAfterPull = state.invitations.filter(isOwnerOfInv);
-      if (ownedAfterPull.length && !ownedAfterPull.some(i => i.slug === state.activeSlug)) {
-        state.activeSlug = ownedAfterPull[0].slug;
-      }
+    if (state.invitations.length && !state.invitations.some(i => i.slug === state.activeSlug)) {
+      state.activeSlug = state.invitations[0].slug;
     }
     const cloudDelThemes = (kv.simadu_deleted_themes && typeof kv.simadu_deleted_themes === "object") ? kv.simadu_deleted_themes : {};
     state.deletedThemeMap = { ...(state.deletedThemeMap || {}), ...cloudDelThemes };
@@ -2432,15 +2221,8 @@ function switchProfileSub(name, btn) {
 }
 function switchAdminSub(name, btn) {
   document.querySelectorAll(".adm-sub").forEach(d => d.style.display = "none");
-  const el = document.getElementById("adm-sub-" + name);
-  if (el) {
-    el.style.display = "block";
-    el.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }
-  if (btn && btn.parentElement) {
-    btn.parentElement.querySelectorAll(".admin-pill").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-  }
+  const el = document.getElementById("adm-sub-" + name); if (el) el.style.display = "block";
+  btn.parentElement.querySelectorAll(".admin-pill").forEach(b => b.classList.remove("active")); btn.classList.add("active");
   if (name === "katalog" || name === "aktivasi" || name === "bayar" || name === "rsvp") refreshAdminAll();
 }
 function hydrateSessionBeforeRender() {
@@ -2672,7 +2454,7 @@ function renderHomeCatalog() {
     <div class="theme-card ${inv.themeId === t.id ? "selected" : ""}">
       <div class="theme-mini-wrap">
         <span class="theme-mini-badge">${escapeHtml(t.badge || t.category)}</span>
-        <div class="theme-mini-stage"><iframe class="theme-mini-iframe" sandbox="allow-same-origin" srcdoc="${escapeHtml(renderThemeHtml(t, inv, { miniThumb: true }))}"></iframe></div>
+        <div class="theme-mini-stage"><iframe class="theme-mini-iframe" sandbox="allow-same-origin" srcdoc="${escapeHtml(renderThemeHtml(t, inv))}"></iframe></div>
         <div class="theme-mini-shimmer"></div>
       </div>
       <div class="theme-body">
@@ -2686,7 +2468,7 @@ function renderHomeCatalog() {
     </div>`).join("") || `<div class="info-box">Tema tidak ditemukan.</div>`;
 }
 
-function renderThemeHtml(theme, inv, opts = {}) {
+function renderThemeHtml(theme, inv) {
   const galHtml = (inv.gallery || []).filter(Boolean).map(u => `<img src="${escapeHtml(u)}" alt="Foto">`).join("") || "<small>Belum ada foto galeri.</small>";
   const banks = [
     inv.bank1Number ? `<div><b>${escapeHtml(inv.bank1Name)}</b>: ${escapeHtml(inv.bank1Number)} (a.n. ${escapeHtml(inv.bank1Holder)})</div>` : "",
@@ -2768,7 +2550,7 @@ function renderThemeHtml(theme, inv, opts = {}) {
       html = html.includes("</head>") ? html.replace("</head>", hideStyle + "</head>") : (hideStyle + html);
     }
   }
-  if (typeof buildGuestEnhancementScript === "function" && !opts.miniThumb && !window.__isMiniThumb) {
+  if (typeof buildGuestEnhancementScript === "function" && !window.__isMiniThumb) {
     html = html.replace("</body>", buildGuestEnhancementScript(inv) + "</body>");
   }
   return html;
@@ -2894,16 +2676,7 @@ function renderGallery12() {
     </div>`).join("");
 }
 function setGallerySlot(idx, val) { const inv = getCurrentInv(); inv.gallery[idx] = val; inv.updatedAt = Date.now(); saveState(); refreshHomeSummary(); }
-async function uploadGallerySlot(ev, idx) {
-  const f = ev.target.files?.[0]; if (!f) return;
-  try {
-    const dataUrl = await compressImageFile(f);
-    setGallerySlot(idx, dataUrl); renderGallery12();
-    toast(`Foto galeri slot ${idx+1} terpasang.`);
-  } catch (err) {
-    toast("Gagal memproses foto galeri. Pastikan file berupa gambar valid.");
-  } finally { ev.target.value = ""; }
-}
+async function uploadGallerySlot(ev, idx) { const f = ev.target.files?.[0]; if (!f) return; const dataUrl = await compressImageFile(f); setGallerySlot(idx, dataUrl); renderGallery12(); toast(`Foto galeri slot ${idx+1} terpasang.`); }
 function renderExtraBanks() {
   const inv = getCurrentInv(); const c = document.getElementById("extraBanksContainer"); if (!c) return;
   c.innerHTML = (inv.extraBanks || []).map((b, i) => `
@@ -2932,13 +2705,6 @@ function selectTheme(id) {
   const inv = getCurrentInv();
   if (!inv || !id) return;
   inv.themeId = String(id);
-  const chosenTheme = getAllThemes().find(t => String(t.id) === String(id));
-  if (chosenTheme && chosenTheme.category) {
-    inv.category = chosenTheme.category;
-    const catSel = document.getElementById("p_category");
-    if (catSel) catSel.value = chosenTheme.category;
-    applyCategoryLabels();
-  }
   inv.updatedAt = Date.now();
   saveState();
   populateBuilderSelect();
@@ -2946,28 +2712,13 @@ function selectTheme(id) {
   if (sel) sel.value = inv.themeId;
   renderLivePreview();
   renderHomeCatalog();
-  renderMyInvList();
-  toast("Tema & kategori diterapkan!");
+  toast("Tema diterapkan!");
 }
 function saveDraftMeta() {
   const inv = getCurrentInv();
   const newSlug = (document.getElementById("b_slug").value || "").trim().toLowerCase().replace(/[^a-z0-9-_]/g, "-");
-  if (newSlug && newSlug !== inv.slug) {
-    const oldSlug = inv.slug;
-    const now = Date.now();
-    inv.slug = newSlug;
-    state.activeSlug = newSlug;
-    if (oldSlug) {
-      state.deletedMap = { ...(state.deletedMap || {}), [oldSlug]: now };
-      state.deletedSlugs = Array.from(new Set([...(state.deletedSlugs || []), oldSlug]));
-      deleteInvitationFromCloud(oldSlug).catch(() => {});
-      pushCloudStateKey("simadu_deleted_map", state.deletedMap).catch(() => {});
-      pushCloudStateKey("simadu_deleted_slugs", state.deletedSlugs).catch(() => {});
-    }
-  }
-  inv.guestName = document.getElementById("b_guestName").value;
-  inv.updatedAt = Date.now();
-  saveState();
+  if (newSlug && newSlug !== inv.slug) { inv.slug = newSlug; state.activeSlug = newSlug; }
+  inv.guestName = document.getElementById("b_guestName").value; inv.updatedAt = Date.now(); saveState();
 }
 function ensureUniqueSlugInput() { const s = "simadu-" + Math.random().toString(36).slice(2, 7); document.getElementById("b_slug").value = s; saveDraftMeta(); toast("Slug unik dibuat: " + s); }
 function renderLivePreview() {
@@ -3015,36 +2766,10 @@ async function publishInvitation() {
     toast("Tersimpan lokal, tapi gagal menerbitkan ke Cloud: " + err.message);
   }
 }
-async function createNewBlankInvitation() {
-  const slug = "undangan-" + Math.random().toString(36).slice(2, 7);
-  const inv = defaultInvitation(slug);
-  const preferredCat = (typeof activeHomeCategory !== "undefined" && activeHomeCategory && activeHomeCategory !== "ALL")
-    ? activeHomeCategory
-    : (document.getElementById("p_category")?.value || "Pernikahan");
-  inv.category = preferredCat;
-  const matchTheme = getAllThemes().find(t => t.category === preferredCat);
-  if (matchTheme) inv.themeId = matchTheme.id;
-  inv.ownerDeviceId = getDeviceId();
-  inv.ownerPhone = normalizePhone(session?.phone || "");
-  inv.ownerName = session?.phone ? "Konsumen " + session.phone : inv.ownerName;
-  applyAdminVipIfNeeded(inv);
-  inv.updatedAt = Date.now();
-  if (state.deletedMap && state.deletedMap[slug]) delete state.deletedMap[slug];
-  if (Array.isArray(state.deletedSlugs)) state.deletedSlugs = state.deletedSlugs.filter(s => s !== slug);
-  state.invitations.unshift(inv);
-  state.activeSlug = slug;
-  saveState();
-  loadProfileToForm();
-  populateBuilderSelect();
-  renderLivePreview();
-  renderMyInvList();
-  refreshHomeSummary();
-  pushInvitationToCloud(inv).catch(() => {});
-  toast(`Undangan baru (${preferredCat}) dibuat: ${slug}`);
-}
+async function createNewBlankInvitation() { const slug = "undangan-" + Math.random().toString(36).slice(2, 7); const inv = defaultInvitation(slug); inv.ownerDeviceId = getDeviceId(); inv.ownerPhone = normalizePhone(session?.phone || ""); inv.ownerName = session?.phone ? "Konsumen " + session.phone : inv.ownerName; inv.updatedAt = Date.now(); state.invitations.unshift(inv); state.activeSlug = slug; saveState(); loadProfileToForm(); populateBuilderSelect(); renderLivePreview(); pushInvitationToCloud(inv).catch(() => {}); toast("Undangan baru dibuat & disinkronkan: " + slug); }
 async function duplicateCurrentInvitation() {
   const cur = getCurrentInv(); const slug = cur.slug + "-copy-" + Math.random().toString(36).slice(2, 5);
-  const copy = JSON.parse(JSON.stringify(cur)); copy.slug = slug; copy.ownerDeviceId = getDeviceId(); copy.ownerPhone = normalizePhone(session?.phone || copy.ownerPhone); if (isAdminSession()) { applyAdminVipIfNeeded(copy); } else { copy.status = "Trial 24 Jam"; copy.isVip = false; copy.expiresAt = Date.now() + 24 * 3600 * 1000; } copy.updatedAt = Date.now();
+  const copy = JSON.parse(JSON.stringify(cur)); copy.slug = slug; copy.ownerDeviceId = getDeviceId(); copy.ownerPhone = normalizePhone(session?.phone || copy.ownerPhone); copy.status = "Trial 24 Jam"; copy.isVip = false; copy.expiresAt = Date.now() + 24 * 3600 * 1000; copy.updatedAt = Date.now();
   state.invitations.unshift(copy); state.activeSlug = slug; saveState(); loadProfileToForm(); renderMyInvList(); pushInvitationToCloud(copy).catch(() => {}); toast("Undangan diduplikat & disinkronkan: " + slug);
 }
 function downloadInvitationHTML() {
@@ -3054,19 +2779,6 @@ function downloadInvitationHTML() {
 
 function isAdminSession() {
   return Boolean(session && session.role === "admin" && session.adminUnlocked);
-}
-function isAdminInvProtected(inv) {
-  return Boolean(inv && (inv.unlimited || inv.isAdminFree || inv.ownerRole === "admin"));
-}
-function applyAdminVipIfNeeded(inv) {
-  if (!isAdminSession() || !inv) return inv;
-  inv.unlimited = true;
-  inv.isAdminFree = true;
-  inv.ownerRole = "admin";
-  inv.isVip = true;
-  inv.status = "VIP Unlimited (Admin)";
-  inv.expiresAt = null;
-  return inv;
 }
 function isInvitationExpired(inv) {
   if (!inv) return false;
@@ -3183,117 +2895,39 @@ async function shareInvitationWithCover(slug, guestName) {
   toast("Membuka WhatsApp (untuk lampiran foto sampul otomatis, gunakan HP dengan Web Share).");
 }
 
-
-function openAccountModal() {
-  if (!isLoggedIn()) {
-    requireAuthForIntent(null, "Silakan login atau daftar akun dulu untuk melihat info profil.");
-    return;
-  }
-  loadProfileToForm();
-  document.getElementById("accountModal").classList.add("open");
-}
-function closeAccountModal() {
-  document.getElementById("accountModal").classList.remove("open");
-}
-
-function openRsvpDetailModal(slug) {
-  const inv = state.invitations.find(i => i.slug === slug) || getCurrentInv();
-  const rList = (state.rsvps || []).filter(r => r.slug === slug);
-  const hadir = rList.filter(r => r.attendance === "Hadir").length;
-  const tidak = rList.filter(r => r.attendance === "Tidak Hadir").length;
-  const ragu = rList.filter(r => r.attendance === "Masih Ragu").length;
-  document.getElementById("rsvpDetailTitle").textContent = "RSVP • " + (inv.groomShort || slug);
-  document.getElementById("rsvpDetailStats").innerHTML = `<span><b>${hadir}</b> Hadir</span><span><b>${ragu}</b> Ragu</span><span><b>${tidak}</b> Tidak Hadir</span><span><b>${rList.length}</b> Total</span>`;
-  const listEl = document.getElementById("rsvpDetailList");
-  listEl.innerHTML = rList.length ? rList.map(r => `
-    <div class="info-box" style="margin-bottom:8px;padding:10px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-        <b>${escapeHtml(r.name || "-")}</b>
-        <span class="badge ${r.attendance === 'Hadir' ? '' : r.attendance === 'Tidak Hadir' ? 'badge-danger' : 'badge-warn'}">${escapeHtml(r.attendance || "-")}</span>
-      </div>
-      <div style="font-size:12px;color:#475569;margin-top:4px;">${escapeHtml(r.message || "Tanpa ucapan.")}</div>
-    </div>`).join("") : `<div class="empty-state">Belum ada tamu yang mengisi RSVP untuk undangan ini.</div>`;
-  document.getElementById("rsvpDetailModal").classList.add("open");
-}
-function closeRsvpDetailModal() { document.getElementById("rsvpDetailModal").classList.remove("open"); }
-
-function openShareSheetModal(slug) {
-  const inv = state.invitations.find(i => i.slug === slug) || getCurrentInv();
-  if (!isAdminSession() && isInvitationExpired(inv)) {
-    return toast("Link sudah kedaluwarsa & tidak bisa disebar! Silakan aktivasi VIP dulu.");
-  }
-  const coverSrc = inv.coverPhoto || inv.groomPhoto || inv.bridePhoto || inv.closingPhoto || "";
-  const titleText = `${inv.groomShort || ""}${inv.brideShort ? " & " + inv.brideShort : ""}`.trim() || inv.slug;
-  document.getElementById("shareSheetTitle").textContent = "Bagikan • " + titleText;
-  const prev = document.getElementById("shareSheetPreview");
-  prev.innerHTML = coverSrc
-    ? `<img src="${escapeHtml(coverSrc)}" alt="Cover">`
-    : `<div class="inv-cover-placeholder"><div style="font-size:18px;">${escapeHtml(titleText)}</div><small style="opacity:.85;font-weight:600;margin-top:4px;">Tema: ${escapeHtml(inv.themeId)}</small></div>`;
-  document.getElementById("btnShareWa").onclick = () => { shareInvitationWA(slug); closeShareSheetModal(); };
-  document.getElementById("btnSharePhoto").onclick = () => { shareInvitationWithCover(slug); closeShareSheetModal(); };
-  document.getElementById("btnShareCopy").onclick = () => { copyShareLink(slug); closeShareSheetModal(); };
-  document.getElementById("btnShareRsvpLink").onclick = () => {
-    const url = `${location.origin}${location.pathname}?u=${encodeURIComponent(slug)}#simaduRsvpBox`;
-    navigator.clipboard?.writeText(url).then(() => toast("Link Form RSVP disalin!")).catch(() => prompt("Salin link RSVP:", url));
-    closeShareSheetModal();
-  };
-  document.getElementById("shareSheetModal").classList.add("open");
-}
-function closeShareSheetModal() { document.getElementById("shareSheetModal").classList.remove("open"); }
-
 function renderMyInvList() {
   const c = document.getElementById("myInvList"); if (!c) return;
+  const cur = getCurrentInv(); document.getElementById("myInvLicenseBadge").textContent = cur.status;
   const list = getOwnedInvitations();
-  const badgeEl = document.getElementById("myInvLicenseBadge");
-  if (!list.length) {
-    if (badgeEl) badgeEl.textContent = "Belum Ada Undangan";
-    c.innerHTML = `<div class="empty-state"><b>Belum ada undangan.</b><br>Klik <b>+ Undangan Baru</b> atau pilih tema dari <b>Beranda</b> untuk membuat undangan pertama Anda.<div style="margin-top:10px;"><button type="button" class="btn btn-primary btn-sm" onclick="createNewBlankInvitation()">+ Buat Undangan Baru</button></div></div>`;
-    return;
-  }
-  const cur = list.find(i => i.slug === state.activeSlug) || list[0];
-  if (badgeEl) badgeEl.textContent = cur.status;
   c.innerHTML = list.map(inv => {
     const rList = (state.rsvps || []).filter(r => r.slug === inv.slug);
     const hadir = rList.filter(r => r.attendance === "Hadir").length;
     const tidak = rList.filter(r => r.attendance === "Tidak Hadir").length;
     const ragu = rList.filter(r => r.attendance === "Masih Ragu").length;
     const payPending = (state.payments || []).some(p => p.slug === inv.slug && p.status === "Pending");
-    const coverSrc = inv.coverPhoto || inv.groomPhoto || inv.bridePhoto || inv.closingPhoto || "";
-    const titleText = `${inv.groomShort || ""}${inv.brideShort ? " & " + inv.brideShort : ""}`.trim() || inv.slug;
-    const adminMode = isAdminSession();
-    const isAdminProt = isAdminInvProtected(inv);
-    const isExp = !adminMode && !isAdminProt && isInvitationExpired(inv);
-    const statusText = (adminMode || isAdminProt) ? "VIP Unlimited (Admin)" : `${escapeHtml(inv.status)} • ${getRemainingDaysText(inv)}`;
-    const badgeCls = (adminMode || isAdminProt || inv.isVip) ? "" : "badge-warn";
     return `
     <div class="inv-item">
-      <div class="inv-cover-wrap">
-        <span class="badge inv-cover-badge ${badgeCls}">${statusText}</span>
-        ${coverSrc
-          ? `<img src="${escapeHtml(coverSrc)}" alt="${escapeHtml(titleText)}">`
-          : `<div class="inv-cover-placeholder"><div style="font-size:19px;font-family:'Playfair Display',Georgia,serif;">${escapeHtml(titleText)}</div><small style="opacity:.82;font-weight:600;margin-top:4px;">${escapeHtml(inv.category || 'Undangan Digital')} • ${escapeHtml(inv.themeId)}</small></div>`}
+      <div class="inv-head">
+        <div><b>${escapeHtml(inv.groomShort)}${inv.brideShort ? " & " + escapeHtml(inv.brideShort) : ""}</b><div class="hint" style="margin:2px 0;">Slug: <code>${escapeHtml(inv.slug)}</code> • Tema: ${escapeHtml(inv.themeId)}</div></div>
+        <span class="badge ${inv.isVip ? "" : "badge-warn"}">${escapeHtml(inv.status)} (${getRemainingDaysText(inv)})</span>
       </div>
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
-        <div>
-          <b style="font-size:15px;color:#0f4c3a;">${escapeHtml(titleText)}</b>
-          <div class="hint" style="margin:2px 0;">Slug: <code>${escapeHtml(inv.slug)}</code></div>
-        </div>
-        <button type="button" class="btn btn-sm btn-danger" style="padding:4px 8px;font-size:10px;" onclick="deleteInvitation('${inv.slug}')">Hapus</button>
+      ${payPending && !inv.isVip ? `<div class="hint" style="color:#1d4ed8;font-weight:700;margin-bottom:6px;">⏳ Pengajuan aktivasi sedang menunggu ACC Admin.</div>` : ""}
+      <div class="analytics-mini-grid">
+        <div class="analytics-chip"><b>${rList.length}</b><small>Total RSVP</small></div>
+        <div class="analytics-chip"><b>${hadir}</b><small>Hadir</small></div>
+        <div class="analytics-chip"><b>${tidak}</b><small>Tidak Hadir</small></div>
+        <div class="analytics-chip"><b>${ragu}</b><small>Masih Ragu</small></div>
       </div>
-      ${payPending && !inv.isVip ? `<div class="hint" style="color:#1d4ed8;font-weight:700;margin:6px 0;">⏳ Pengajuan aktivasi sedang menunggu ACC Admin.</div>` : ""}
-      <div class="inv-rsvp-strip">
-        <span>RSVP: <b>${hadir}</b> Hadir • <b>${ragu}</b> Ragu • <b>${tidak}</b> Tidak</span>
-        <button type="button" class="copy-mini" style="margin:0;" onclick="openRsvpDetailModal('${inv.slug}')">Detail (${rList.length})</button>
-      </div>
-      <div class="inv-actions-clean">
+      <div class="pill-row">
         <button class="btn btn-sm btn-primary" onclick="state.activeSlug='${inv.slug}'; saveState(); loadProfileToForm(); switchTab('profile');">Edit</button>
         <button class="btn btn-sm btn-soft" onclick="state.activeSlug='${inv.slug}'; saveState(); switchTab('builder');">Preview</button>
-        ${isExp
-          ? `<button class="btn btn-sm btn-danger" disabled title="Link kedaluwarsa">Terkunci</button>`
-          : `<button class="btn btn-sm btn-primary" onclick="openShareSheetModal('${inv.slug}')">Bagikan</button>`}
-        ${(adminMode || isAdminProt)
-          ? `<button class="btn btn-sm btn-soft" onclick="setAdminUnlimited('${inv.slug}')">Unlimited ✓</button>`
-          : `<button class="btn btn-sm btn-warn" onclick="state.activeSlug='${inv.slug}'; saveState(); openActivationModal();">Aktivasi VIP</button>`}
+        ${(!isAdminSession() && isInvitationExpired(inv))
+          ? `<button class="btn btn-sm btn-danger" disabled title="Link kedaluwarsa">Terkunci (Expired)</button>`
+          : `<button class="btn btn-sm" onclick="copyShareLink('${inv.slug}')">Salin Link</button>
+             <button class="btn btn-sm btn-primary" onclick="shareInvitationWA('${inv.slug}')">Share WA</button>
+             <button class="btn btn-sm btn-soft" onclick="shareInvitationWithCover('${inv.slug}')">Share + Foto</button>`}
+        <button class="btn btn-sm btn-warn" onclick="state.activeSlug='${inv.slug}'; saveState(); openActivationModal();">Aktivasi VIP</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteInvitation('${inv.slug}')">Hapus</button>
       </div>
     </div>`;
   }).join("");
@@ -3304,28 +2938,12 @@ async function deleteInvitation(slug) {
   state.deletedMap = { ...(state.deletedMap || {}), [slug]: now };
   state.deletedSlugs = Array.from(new Set([...(state.deletedSlugs || []), slug]));
   state.invitations = state.invitations.filter(i => i.slug !== slug);
-  if (state.userProfiles && state.userProfiles["slug_" + slug]) {
-    delete state.userProfiles["slug_" + slug];
-  }
-  if (state.activeSlug === slug) {
-    const remainingOwned = getOwnedInvitations();
-    state.activeSlug = remainingOwned[0]?.slug || "";
-  }
-  saveState();
-  renderMyInvList();
-  refreshHomeSummary();
-  if (typeof populateBuilderSelect === "function") populateBuilderSelect();
-  let cloudErr = null;
-  try { await deleteInvitationFromCloud(slug); } catch (err) { cloudErr = err; }
-  try { await pushCloudStateKey("simadu_deleted_map", state.deletedMap); } catch (err) { cloudErr = cloudErr || err; }
-  try { await pushCloudStateKey("simadu_deleted_slugs", state.deletedSlugs); } catch (err) { cloudErr = cloudErr || err; }
-  if (cloudErr) {
-    setCloudBadge("Cloud: Cek RLS/Sync", "badge-warn");
-    toast(`Undangan "${slug}" dihapus lokal & tombstone dicatat, cek sync Cloud: ${cloudErr.message}`);
-  } else {
-    setCloudBadge("Cloud: Tersinkron", "");
-    toast(`Undangan "${slug}" dihapus & tombstone disinkronkan ke Cloud.`);
-  }
+  if (state.activeSlug === slug) state.activeSlug = state.invitations[0]?.slug || "";
+  saveState(); renderMyInvList(); refreshHomeSummary();
+  await deleteInvitationFromCloud(slug).catch(() => {});
+  await pushCloudStateKey("simadu_deleted_map", state.deletedMap).catch(() => {});
+  await pushCloudStateKey("simadu_deleted_slugs", state.deletedSlugs).catch(() => {});
+  toast(`Undangan "${slug}" dihapus & tombstone disinkronkan.`);
 }
 
 function addBulkGuests() {
@@ -3383,15 +3001,9 @@ function openActivationModal() { renderConsumerPaymentInfo(); document.getElemen
 function closeActivationModal() { document.getElementById("activationModal").classList.remove("open"); }
 async function handleProofUpload(ev) {
   const f = ev.target.files?.[0]; if (!f) return;
-  try {
-    pendingProofDataUrl = await compressImageFile(f, 520, 0.6, 55);
-    document.getElementById("proofFileLabel").textContent = "Bukti terlampir: " + f.name;
-    const img = document.getElementById("proofPreviewImg"); img.src = pendingProofDataUrl; img.style.display = "block";
-  } catch (err) {
-    pendingProofDataUrl = "";
-    document.getElementById("proofFileLabel").textContent = "Gagal memproses gambar bukti transfer.";
-    toast("Gagal memproses bukti transfer. Coba gunakan file JPG/PNG lain.");
-  } finally { ev.target.value = ""; }
+  pendingProofDataUrl = await compressImageFile(f, 520, 0.6, 55);
+  document.getElementById("proofFileLabel").textContent = "Bukti terlampir: " + f.name;
+  const img = document.getElementById("proofPreviewImg"); img.src = pendingProofDataUrl; img.style.display = "block";
 }
 function applyPromoCode() {
   const code = (document.getElementById("payPromoCode").value || "").trim().toUpperCase(); const p = getPricing();
@@ -3575,7 +3187,7 @@ function refreshAdminAll() {
     const inv = getCurrentInv();
     tGrid.innerHTML = getAllThemes().filter(t => !q || t.name.toLowerCase().includes(q) || (t.category || "").toLowerCase().includes(q)).map(t => {
       const isCustom = !BUILTIN_THEMES.some(b => b.id === t.id);
-      return `<div class="theme-card"><div class="theme-mini-wrap"><span class="theme-mini-badge">${isCustom ? "Kustom" : "Bawaan"}</span><div class="theme-mini-stage"><iframe class="theme-mini-iframe" sandbox="allow-same-origin" srcdoc="${escapeHtml(renderThemeHtml(t, inv, { miniThumb: true }))}"></iframe></div></div><div class="theme-body"><p class="theme-name">${escapeHtml(t.name)}</p><span class="theme-price">${escapeHtml(t.category)}</span><div class="theme-actions"><button class="btn btn-sm btn-soft" onclick="previewThemeModal('${t.id}')">Lihat</button>${isCustom ? `<button class="btn btn-sm btn-danger" onclick="deleteCustomTheme('${t.id}')">Hapus</button>` : `<button class="btn btn-sm btn-primary" onclick="handleCatalogUseTheme('${t.id}')">Pakai</button>`}</div></div></div>`;
+      return `<div class="theme-card"><div class="theme-mini-wrap"><span class="theme-mini-badge">${isCustom ? "Kustom" : "Bawaan"}</span><div class="theme-mini-stage"><iframe class="theme-mini-iframe" sandbox="allow-same-origin" srcdoc="${escapeHtml(renderThemeHtml(t, inv))}"></iframe></div></div><div class="theme-body"><p class="theme-name">${escapeHtml(t.name)}</p><span class="theme-price">${escapeHtml(t.category)}</span><div class="theme-actions"><button class="btn btn-sm btn-soft" onclick="previewThemeModal('${t.id}')">Lihat</button>${isCustom ? `<button class="btn btn-sm btn-danger" onclick="deleteCustomTheme('${t.id}')">Hapus</button>` : `<button class="btn btn-sm btn-primary" onclick="handleCatalogUseTheme('${t.id}')">Pakai</button>`}</div></div></div>`;
     }).join("");
   }
   const pBody = document.getElementById("adminPaymentBody");
@@ -3836,15 +3448,7 @@ function renderAdminQrisEditor() {
   if (img) { if (state.adminQrisUrl) { img.src = state.adminQrisUrl; img.style.display = "block"; if (st) st.textContent = "QRIS aktif."; } else { img.style.display = "none"; if (st) st.textContent = "Belum ada gambar QRIS."; } }
 }
 function previewAdminQrisUrl(v) { state.adminQrisUrl = v; renderAdminQrisEditor(); }
-async function handleAdminQrisUpload(ev) {
-  const f = ev.target.files?.[0]; if (!f) return;
-  try {
-    state.adminQrisUrl = await compressImageFile(f, 480, 0.65, 55);
-    renderAdminQrisEditor(); toast("Gambar QRIS berhasil dimuat.");
-  } catch (err) {
-    toast("Gagal memproses gambar QRIS. Pastikan file berupa gambar valid.");
-  } finally { ev.target.value = ""; }
-}
+async function handleAdminQrisUpload(ev) { const f = ev.target.files?.[0]; if (!f) return; state.adminQrisUrl = await compressImageFile(f, 480, 0.65, 55); renderAdminQrisEditor(); toast("Gambar QRIS berhasil dimuat."); }
 function clearAdminQris() { state.adminQrisUrl = ""; renderAdminQrisEditor(); }
 async function saveAdminPaymentSettings() {
   state.adminQrisLabel = document.getElementById("adm_qrisLabel").value.trim(); state.adminQrisUrl = document.getElementById("adm_qrisUrl").value.trim() || state.adminQrisUrl;
@@ -3885,7 +3489,7 @@ function renderFooter() {
     <div><b>${escapeHtml(f.brandTitle).replace(/\n/g,"<br>")}</b><p style="margin:6px 0 0;opacity:.85;">${escapeHtml(f.brandDesc)}</p></div>
     <div><b>Hubungi Kami</b><br><a class="footer-pill" href="https://wa.me/${waClean}" target="_blank">WA: ${escapeHtml(f.waNumber)}</a><br><span class="footer-pill">${escapeHtml(f.igHandle)}</span><br><span class="footer-pill">${escapeHtml(f.ttHandle)}</span></div>
     <div><b>${escapeHtml(f.printTitle)}</b><p style="margin:6px 0;">${escapeHtml(f.printDesc)}</p><span class="footer-pill">WA: ${escapeHtml(f.printPhone)}</span></div>
-    <div><b>Informasi</b><br><button class="footer-link-btn" onclick="openFooterInfo('Kebijakan Privasi','Data undangan Anda tersimpan aman dan hanya digunakan untuk kebutuhan layanan undangan digital.')">${escapeHtml(f.privacyText)}</button><br><button class="footer-link-btn" onclick="openFooterInfo('Tentang Aplikasi','SIMADU DIGITAL INVITATION v3.6.6 Production Ready.')">${escapeHtml(f.aboutText)}</button><p style="margin-top:8px;opacity:.8;">${escapeHtml(f.copyright)}</p></div>`;
+    <div><b>Informasi</b><br><button class="footer-link-btn" onclick="openFooterInfo('Kebijakan Privasi','Data undangan Anda tersimpan aman dan hanya digunakan untuk kebutuhan layanan undangan digital.')">${escapeHtml(f.privacyText)}</button><br><button class="footer-link-btn" onclick="openFooterInfo('Tentang Aplikasi','SIMADU DIGITAL INVITATION v2.13.32 Complete Sync & Activation Fix.')">${escapeHtml(f.aboutText)}</button><p style="margin-top:8px;opacity:.8;">${escapeHtml(f.copyright)}</p></div>`;
 }
 function openFooterInfo(title, body) { document.getElementById("footerInfoTitle").textContent = title; document.getElementById("footerInfoBody").textContent = body; document.getElementById("footerInfoModal").classList.add("open"); }
 function closeFooterInfoModal() { document.getElementById("footerInfoModal").classList.remove("open"); }
@@ -3921,8 +3525,7 @@ function updateStorageUsageUI() {
   try {
     const pct = Math.min(100, Math.round((JSON.stringify(localStorage).length / (5 * 1024 * 1024)) * 100));
     const t = document.getElementById("storageUsageText"); const b = document.getElementById("storageUsageBar");
-    if (t) t.textContent = pct + "%" + (pct >= 80 ? " (Hampir penuh! Gunakan URL)" : "");
-    if (b) { b.style.width = pct + "%"; b.style.background = pct >= 80 ? "#b91c1c" : "linear-gradient(90deg, #0f4c3a, #c59d5f)"; }
+    if (t) t.textContent = pct + "%"; if (b) b.style.width = pct + "%";
   } catch {}
 }
 function refreshHomeSummary() {
